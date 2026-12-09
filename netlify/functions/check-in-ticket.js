@@ -1,0 +1,106 @@
+const { getSupabase } = require('./lib/supabase');
+const { requireAdmin } = require('./lib/admin-auth');
+
+function json(statusCode, body) {
+    return {
+        statusCode,
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+    };
+}
+
+function cleanCode(code) {
+    return String(code || '').trim().toUpperCase();
+}
+
+function normalizeEventName(name) {
+    return String(name || '').trim().toLowerCase();
+}
+
+exports.handler = async function(event) {
+    if (event.httpMethod !== 'POST') {
+        return json(405, { error: 'Method not allowed' });
+    }
+
+    const admin = requireAdmin(event);
+    if (!admin) {
+        return json(401, { error: 'Admin login required.' });
+    }
+
+    const supabase = getSupabase();
+    if (!supabase) {
+        return json(500, { error: 'Supabase is not configured.' });
+    }
+
+    let payload;
+    try {
+        payload = JSON.parse(event.body || '{}');
+    } catch (error) {
+        return json(400, { error: 'Invalid request body.' });
+    }
+
+    const code = cleanCode(payload.ticket);
+    const selectedEventName = String(payload.eventName || '').trim();
+    if (!code) {
+        return json(400, { error: 'Missing ticket code.' });
+    }
+
+    const { data: ticket, error: lookupError } = await supabase
+        .from('event_tickets')
+        .select('ticket_code, event_name, holder_name, holder_email, status, checked_in, checked_in_at')
+        .eq('ticket_code', code)
+        .maybeSingle();
+
+    if (lookupError) {
+        console.error('Ticket lookup error:', lookupError);
+        return json(500, { error: 'Unable to look up ticket.' });
+    }
+
+    if (!ticket) {
+        return json(404, { status: 'not_found', error: 'Ticket not found.' });
+    }
+
+    if (selectedEventName && normalizeEventName(ticket.event_name) !== normalizeEventName(selectedEventName)) {
+        return json(409, {
+            status: 'wrong_event',
+            error: `Wrong event ticket. This ticket is for ${ticket.event_name}, not ${selectedEventName}.`,
+            ticket
+        });
+    }
+
+    if (ticket.status !== 'valid') {
+        return json(409, { status: ticket.status, error: 'Ticket is not valid.', ticket });
+    }
+
+    if (ticket.checked_in) {
+        return json(409, { status: 'already_checked_in', error: 'Ticket has already been checked in.', ticket });
+    }
+
+    const checkedInAt = new Date().toISOString();
+    const checkedInBy = admin.username || 'Makena admin';
+    const { data: updatedTicket, error: updateError } = await supabase
+        .from('event_tickets')
+        .update({
+            checked_in: true,
+            checked_in_at: checkedInAt,
+            checked_in_by: checkedInBy,
+            updated_at: checkedInAt
+        })
+        .eq('ticket_code', code)
+        .eq('checked_in', false)
+        .select('ticket_code, event_name, holder_name, holder_email, status, checked_in, checked_in_at, checked_in_by')
+        .single();
+
+    if (updateError) {
+        console.error('Ticket check-in error:', updateError);
+        return json(500, { error: 'Unable to check in ticket.' });
+    }
+
+    return json(200, {
+        status: 'checked_in',
+        message: 'Ticket checked in successfully.',
+        ticket: updatedTicket
+    });
+};
