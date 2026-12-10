@@ -11,25 +11,44 @@
  const top = d.getElementById('mk-top'), menu = d.getElementById('mk-menu'), mb = d.getElementById('mk-mb');
  if (top) {
   let ly = scrollY, tk = 0;
-  const onScroll = () => { tk = 0; const y = scrollY; top.classList.toggle('sc', y > 30); top.classList.toggle('hid', y > ly && y > 300 && !(menu && menu.classList.contains('on')) && !top.contains(d.activeElement)); ly = y; };
+  const onScroll = () => { tk = 0; if (root.classList.contains('mk-menu-fix')) return; const y = scrollY; top.classList.toggle('sc', y > 30); top.classList.toggle('hid', y > ly && y > 300 && !(menu && menu.classList.contains('on')) && !top.contains(d.activeElement)); ly = y; };
   addEventListener('scroll', () => { if (!tk) { tk = 1; requestAnimationFrame(onScroll); } }, { passive: true });
   top.addEventListener('focusin', () => top.classList.remove('hid')); /* clavier : l'en-tête revient dès qu'un de ses liens a le focus */
   onScroll();
  }
- /* menu plein écran : bouton, Échap, focus rendu */
+ /* menu : la page (#mk-page) devient une carte qui glisse à gauche, le panneau du menu apparaît à droite.
+    La page est figée à sa position de lecture (position fixe + scrollTop), rendue inerte, puis restituée à la fermeture. */
  if (menu && mb) {
-  const set = open => { menu.classList.toggle('on', open); root.classList.toggle('mk-menu-on', open); mb.setAttribute('aria-expanded', open); mb.textContent = open ? T('commun.fermer', 'Close') : T('commun.menu', 'Menu'); if (open) menu.querySelector('a').focus({ preventScroll: true }); };
+  const pg = d.getElementById('mk-page'), carte = pg && !RM;
+  let y = 0, tm = 0;
+  if (!pg) menu.classList.add('mk-menu--seul'); /* page sans enveloppe : le panneau passe au-dessus */
+  const liberer = () => { root.classList.remove('mk-menu-fix'); pg.scrollTop = 0; scrollTo({ top: y, behavior: 'instant' }); };
+  const set = open => {
+   if (open === menu.classList.contains('on')) return;
+   menu.classList.toggle('on', open); mb.setAttribute('aria-expanded', open); mb.textContent = open ? T('commun.fermer', 'Close') : T('commun.menu', 'Menu');
+   if (pg) pg.inert = open;
+   if (carte) {
+    clearTimeout(tm);
+    if (open && !root.classList.contains('mk-menu-fix')) { y = scrollY; root.style.setProperty('--mk-y', y + 'px'); root.classList.add('mk-menu-fix'); pg.scrollTop = y; void pg.offsetWidth; }
+    if (!open) tm = setTimeout(liberer, 600);
+   }
+   root.classList.toggle('mk-menu-on', open);
+   if (open) menu.querySelector('nav a, a').focus({ preventScroll: true });
+  };
+  const fermer = () => { set(false); mb.focus({ preventScroll: true }); };
   mb.addEventListener('click', e => { e.preventDefault(); set(!menu.classList.contains('on')); });
-  d.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('on')) { set(false); mb.focus(); } });
-  menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
-  /* garde le focus entre le bouton et les liens du menu tant qu'il est ouvert */
+  d.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('on')) fermer(); });
+  menu.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.classList.contains('mk-menu-x')) { e.preventDefault(); fermer(); } else set(false); });
+  /* toucher la carte (ou le fond) ferme le menu */
+  d.addEventListener('click', e => { if (menu.classList.contains('on') && !e.target.closest('#mk-menu,#mk-mb')) fermer(); });
+  /* garde le focus dans le menu tant qu'il est ouvert */
   d.addEventListener('keydown', e => { if (e.key !== 'Tab' || !menu.classList.contains('on')) return;
-   const f = [mb, ...menu.querySelectorAll('a')], i = f.indexOf(d.activeElement);
+   const f = [...(pg ? [] : [mb]), ...menu.querySelectorAll('a')], i = f.indexOf(d.activeElement);
    if (i === -1 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); } });
  }
  /* barre collante : visible après 60 % d'écran, sauf si la page la pilote elle-même (data-mk-manual) */
  const sb = d.querySelector('.mk-sb');
- if (sb && !sb.hasAttribute('data-mk-manual')) { const show = () => sb.classList.toggle('on', scrollY > innerHeight * .6); addEventListener('scroll', show, { passive: true }); show(); }
+ if (sb && !sb.hasAttribute('data-mk-manual')) { const show = () => { if (!root.classList.contains('mk-menu-fix')) sb.classList.toggle('on', scrollY > innerHeight * .6); }; addEventListener('scroll', show, { passive: true }); show(); }
 
  /* pied de page « le vinyle » */
  const ft = d.getElementById('vyrc');

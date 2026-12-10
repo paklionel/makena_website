@@ -55,13 +55,15 @@ ${textesClient()}
 </head>
 <body>
 <a class="mk-skip" href="#main">${e(tt('commun.evitement'))}</a>
-${entete(c)}
 ${menu(c)}
+<div class="mk-page" id="mk-page">
+${entete(c)}
 <main id="main" class="${e(r.classe || '')}">
 ${r.corps}
 </main>
 ${r.barre || ''}
 ${pied(c, r.sans_liste)}
+</div>
 </body>
 </html>
 `;

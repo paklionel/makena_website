@@ -56,16 +56,35 @@ html.mk :focus-visible{outline:2.5px solid var(--ink);outline-offset:3px;border-
 .mk-tr{display:flex;gap:8px}
 .mk-pill{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:99px;background:var(--sand);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);font-weight:700;text-decoration:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .mk-pill--ink{background:var(--ink);color:var(--sand);box-shadow:none}
-/* ---------- menu plein écran ---------- */
-.mk-menu{position:fixed;inset:0;z-index:90;background:var(--sand);padding:96px var(--pad) max(34px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto;overscroll-behavior:contain;clip-path:circle(0 at 92% 4%);visibility:hidden;transition:clip-path .7s var(--e),visibility 0s .7s}
-.mk-menu.on,html:not(.mk-js) .mk-menu:target{clip-path:circle(150% at 92% 4%);visibility:visible;transition:clip-path .7s var(--e)}
-.mk-menu nav a{display:block;font:700 clamp(34px,10vw,80px)/1.05 var(--dsp);letter-spacing:-.05em;text-decoration:none;border-bottom:1px solid var(--line);padding:6px 0}
-.mk-menu nav a:nth-child(3n+1){color:var(--pink)}.mk-menu nav a:nth-child(3n+2){color:var(--org)}.mk-menu nav a:nth-child(3n){color:var(--tide)}
-.mk-menu-ft{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 14px;margin-top:20px;color:var(--mut);font-size:14px}
+/* ---------- menu ----------
+   Sans JS : panneau plein écran (:target). Avec JS : la page devient une carte arrondie qui rétrécit et glisse
+   à gauche ; le menu est un panneau sombre à droite (--mk-pw). La page est figée (position fixe, scrollTop = y). */
+html.mk{--mk-pw:min(68vw,380px)}
+.mk-menu{position:fixed;inset:0;z-index:90;background:var(--ink);color:var(--sand);padding:max(16px,env(safe-area-inset-top)) var(--pad) max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px;overflow-y:auto;overscroll-behavior:contain;visibility:hidden}
+html:not(.mk-js) .mk-menu:target{visibility:visible}
+.mk-menu-x{align-self:flex-end;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:99px;box-shadow:inset 0 0 0 2px var(--sand);color:var(--sand);font-weight:700;text-decoration:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.mk-menu-x span{font-size:22px;line-height:1}
+.mk-menu nav{margin-block:auto}
+.mk-menu nav a{display:block;font:700 clamp(30px,8.5vw,46px)/1.05 var(--dsp);letter-spacing:-.05em;text-decoration:none;border-bottom:1px solid rgba(244,237,226,.16);padding:8px 0;color:var(--sand)}
+.mk-menu nav a:nth-child(4n+1){color:var(--pink)}.mk-menu nav a:nth-child(4n+2){color:var(--org)}.mk-menu nav a:nth-child(4n+3){color:var(--teal)}
+html.mk-js .mk-menu{inset:0 0 0 auto;width:var(--mk-pw);z-index:1;padding-inline:24px;transition:visibility 0s .55s}
+html.mk-js .mk-menu.on{visibility:visible;transition:none}html.mk-js .mk-menu.mk-menu--seul{z-index:110;box-shadow:-20px 0 60px rgba(0,0,0,.35)}
+html.mk-js .mk-menu>*{opacity:0;transform:translateX(28px);transition:opacity .3s,transform .3s var(--e)}
+html.mk-js .mk-menu.on>*,html.mk-js .mk-menu.on nav a{opacity:1;transform:none;transition:opacity .45s .12s,transform .55s .12s var(--e)}
+html.mk-js .mk-menu nav a{opacity:0;transform:translateX(36px)}
+html.mk-js .mk-menu.on nav a:nth-child(2){transition-delay:.16s}html.mk-js .mk-menu.on nav a:nth-child(3){transition-delay:.2s}html.mk-js .mk-menu.on nav a:nth-child(4){transition-delay:.24s}
+html.mk-js .mk-menu.on nav a:nth-child(5){transition-delay:.28s}html.mk-js .mk-menu.on nav a:nth-child(n+6){transition-delay:.32s}
+.mk-page{transition:transform .55s var(--e),border-radius .55s var(--e),box-shadow .55s}
+html.mk-menu-on{overflow:hidden}html.mk.mk-menu-fix{background:var(--ink);overflow:hidden}
+.mk-menu-fix .mk-page{position:fixed;inset:0;z-index:2;overflow:hidden;background:var(--sand);transform:translateZ(0)}
+.mk-menu-fix .mk-top{top:var(--mk-y,0px)}
+.mk-menu-fix .mk-sb{bottom:calc(max(10px,env(safe-area-inset-bottom)) - var(--mk-y,0px))}
+.mk-menu-on .mk-page{transform:translateX(calc(-1 * var(--mk-pw))) scale(.86);border-radius:28px;box-shadow:0 30px 80px -24px rgba(0,0,0,.7);cursor:pointer}
+@media(min-width:768px){.mk-menu-on .mk-page{transform:translateX(calc(-1 * var(--mk-pw))) scale(.9)}}
+.mk-menu-ft{display:flex;flex-direction:column;color:rgba(244,237,226,.72);font-size:14px}
 .mk-menu-ft a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
-html.mk-menu-on{overflow:hidden}
 @media(hover:hover) and (pointer:fine){.mk-menu nav a:hover{padding-left:10px;transition:padding .3s var(--e)}.mk-pill:hover{transform:translateY(-1px)}}
-@media(prefers-reduced-motion:reduce){.mk-top{transition:background .2s}.mk-menu,.mk-menu.on{transition:none;clip-path:none}.mk-menu:not(.on){visibility:hidden}html:not(.mk-js) .mk-menu:target{visibility:visible}}
+@media(prefers-reduced-motion:reduce){.mk-top{transition:background .2s}html.mk-js .mk-menu,html.mk-js .mk-menu>*,html.mk-js .mk-menu nav a,.mk-page{transition:none!important;transform:none!important}html.mk-js .mk-menu{z-index:110;box-shadow:-20px 0 60px rgba(0,0,0,.35)}html.mk-js .mk-menu>*,html.mk-js .mk-menu nav a{opacity:1}.mk-menu-on .mk-page{border-radius:0;box-shadow:none}}
 
 /* ---------- pied de page « le vinyle » (source : maquettes/_pied) ---------- */
 footer.vy{--vy-sand2:#EADFCF;--vy-paper:#FBF7EF;--vy-pink:#FF2E93;--vy-org:#FF8A1F;--vy-sun:#C93F0A;--vy-teal:#10B5B0;--vy-ink:#1A1410;--vy-mut:#6B5B4E;--vy-line:rgba(26,20,16,.14);--vy-e:cubic-bezier(.22,1,.36,1);--vy-dsp:"Bricolage Grotesque",system-ui,sans-serif;--vy-body:"Instrument Sans",system-ui,sans-serif;--vy-mono:"DM Mono",ui-monospace,monospace;

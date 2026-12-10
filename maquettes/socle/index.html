@@ -24,17 +24,10 @@
 </head>
 <body>
 <a class="mk-skip" href="#top">Skip to content</a>
-<!--SOCLE:ENTETE-->
-<header class="mk-top" id="mk-top">
- <a class="mk-logo" href="/" aria-label="Makena home"><img src="/assets/socle/logo.webp" width="58" height="52" alt=""></a>
- <div class="mk-tr">
-  <a class="mk-pill mk-pill--ink" href="/#events" data-mk-ev="header_tickets">Tickets</a>
-  <a class="mk-pill" id="mk-mb" href="#mk-menu" role="button" aria-controls="mk-menu" aria-expanded="false">Menu</a>
- </div>
-</header>
-<!--/SOCLE:ENTETE-->
+
 <!--SOCLE:MENU-->
 <div class="mk-menu" id="mk-menu">
+ <a class="mk-menu-x" href="#top" role="button">Close<span aria-hidden="true">×</span></a>
  <nav aria-label="Main">
   <a href="/#events">Events</a>
   <a href="/afro-plus-dc">Festival</a>
@@ -46,6 +39,16 @@
  <div class="mk-menu-ft"><a href="mailto:admin@makenaevents.com">admin@makenaevents.com</a><a href="https://www.instagram.com/makena_entertainment" target="_blank" rel="noopener">@makena_entertainment</a></div>
 </div>
 <!--/SOCLE:MENU-->
+<div class="mk-page" id="mk-page">
+<!--SOCLE:ENTETE-->
+<header class="mk-top" id="mk-top">
+ <a class="mk-logo" href="/" aria-label="Makena home"><img src="/assets/socle/logo.webp" width="58" height="52" alt=""></a>
+ <div class="mk-tr">
+  <a class="mk-pill mk-pill--ink" href="/#events" data-mk-ev="header_tickets">Tickets</a>
+  <a class="mk-pill" id="mk-mb" href="#mk-menu" role="button" aria-controls="mk-menu" aria-expanded="false">Menu</a>
+ </div>
+</header>
+<!--/SOCLE:ENTETE-->
 <main id="top">
 <section class="demo"><div class="mk-wrap">
  <p class="mk-mono" style="color:var(--sun)">Makena · socle visuel</p>
@@ -90,6 +93,7 @@
 </div></footer>
 <!--/SOCLE:PIED-->
 <div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">Next party · May 22</span><b>Welcome Party</b></span><a class="mk-btn mk-btn--org" href="/#events" data-mk-ev="sticky_bar">Get tickets</a></div>
+</div>
 <div class="mk-toast" id="mk-toast" role="status" aria-live="polite"></div>
 <script>document.getElementById('dtoast').addEventListener('click',()=>{const t=document.getElementById('mk-toast');t.textContent='Saved. See you on the dance floor.';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)})</script>
 </body>

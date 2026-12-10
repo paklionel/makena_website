@@ -39,6 +39,7 @@ export const entete = c => `<header class="mk-top" id="mk-top">
 </header>`;
 
 export const menu = c => `<div class="mk-menu" id="mk-menu">
+ <a class="mk-menu-x" href="#main" role="button">${th('commun.fermer')}<span aria-hidden="true">×</span></a>
  <nav aria-label="Main">
 ${c.menu.map(m => `  <a href="${href(m.href)}">${e(m.texte)}</a>`).join('\n')}
  </nav>

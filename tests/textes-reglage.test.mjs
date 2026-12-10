@@ -80,7 +80,8 @@ test('navigateur : les scripts de la page affichent les textes du réglage', asy
     await p.goto(srv.url + '/ambassador');
     await p.click('#mk-mb');
     assert.equal((await p.textContent('#mk-mb')).trim(), 'Shut');
-    await p.click('#mk-mb');
+    assert.equal((await p.textContent('#mk-menu .mk-menu-x')).replace('×', '').trim(), 'Shut');
+    await p.click('#mk-menu .mk-menu-x'); await p.waitForTimeout(700);
     await p.focus('#firstName'); await p.keyboard.press('Tab');
     await p.focus('#firstName'); await p.keyboard.press('Tab');
     assert.equal(await p.textContent('#firstName-err'), 'Name please.');
