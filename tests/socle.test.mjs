@@ -4,7 +4,7 @@ import { chromium, serveur, DEMO } from './aide.mjs';
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
-const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
+const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
 
 test('socle.css applique les tokens, reste clair en mode sombre, sans débordement', async () => {
   const p = await page();
@@ -58,4 +58,74 @@ test('boutons lisibles : texte d\'une autre couleur que le fond, rembourrage con
   await p.goto(srv.url + DEMO);
   const r = await p.evaluate(() => [...document.querySelectorAll('.mk-btn,.mk-pill')].map(e => { const c = getComputedStyle(e); return { t: e.textContent.trim(), fg: c.color, bg: c.backgroundColor, pad: parseFloat(c.paddingLeft) }; }));
   for (const x of r) { assert.notEqual(x.fg, x.bg, `${x.t} : texte = fond`); assert.ok(x.pad >= 14, `${x.t} : rembourrage ${x.pad}`); }
+});
+
+const enBas = async p => { await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(700); };
+
+test('bras du vinyle suit le lien survolé', async () => {
+  const p = await page();
+  await p.goto(srv.url + DEMO); await enBas(p);
+  await p.focus('#vytrk a[href="/trips.html"]'); await p.waitForTimeout(50);
+  assert.equal(await p.evaluate(() => document.getElementById('vyarm').style.transform), 'rotate(11.6deg)');
+  assert.equal((await p.textContent('#vynpt')).trim(), 'Trips');
+  assert.deepEqual(p.errs, []);
+});
+
+test('liste d\'invités : vide, incomplet, puis envoi vers sign-up avec l\'e-mail gardé', async () => {
+  const p = await page();
+  await p.goto(srv.url + DEMO); await enBas(p);
+  await p.click('#vyglform button');
+  assert.equal((await p.textContent('#vygle')).trim(), 'Enter your email to get the code.');
+  await p.fill('#vyglm', 'a@b'); await p.click('#vyglform button');
+  assert.equal((await p.textContent('#vygle')).trim(), 'Check the email: it looks incomplete.');
+  await p.fill('#vyglm', 'keisha@mail.com');
+  assert.equal((await p.textContent('#vygle')).trim(), '', 'message effacé pendant la saisie');
+  await Promise.all([p.waitForURL(/\/sign-up\.html$/), p.click('#vyglform button')]);
+  assert.equal(await p.evaluate(() => sessionStorage.getItem('mk-gl-email')), 'keisha@mail.com');
+});
+
+test('liste d\'invités : sessionStorage interdit, la navigation a lieu sans erreur', async () => {
+  const p = await page();
+  await p.addInitScript(() => Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('denied'); } }));
+  await p.goto(srv.url + DEMO); await enBas(p);
+  await p.fill('#vyglm', 'keisha@mail.com');
+  await Promise.all([p.waitForURL(/\/sign-up\.html$/), p.click('#vyglform button')]);
+  assert.deepEqual(p.errs, []);
+});
+
+test('aucun e-mail envoyé à Plausible', async () => {
+  const p = await page(); const appels = [];
+  await p.exposeFunction('__pl', a => appels.push(a));
+  await p.addInitScript(() => { window.plausible = (...a) => window.__pl(JSON.stringify(a)); });
+  await p.goto(srv.url + DEMO); await enBas(p);
+  await p.click('#vytrk a[href="/trips.html"]', { noWaitAfter: true }).catch(() => {});
+  await p.goto(srv.url + DEMO); await enBas(p);
+  await p.fill('#vyglm', 'keisha@mail.com');
+  await Promise.all([p.waitForURL(/\/sign-up\.html$/), p.click('#vyglform button')]);
+  assert.ok(appels.length >= 2, 'des événements sont envoyés');
+  for (const a of appels) assert.ok(!a.includes('@'), `e-mail dans ${a}`);
+});
+
+test('barre collante : le bas du pied de page reste visible au-dessus', async () => {
+  const p = await page();
+  await p.goto(srv.url + DEMO);
+  /* défilement à la molette, comme un visiteur, jusqu'au vrai bas de page */
+  for (let i = 0; i < 40; i++) { await p.mouse.wheel(0, 400); await p.waitForTimeout(40); }
+  await p.waitForTimeout(900);
+  const r = await p.evaluate(() => ({ sb: document.querySelector('.mk-sb').getBoundingClientRect().top, on: document.querySelector('.mk-sb').classList.contains('on'), lg: document.querySelector('.vy-lg').getBoundingClientRect().bottom }));
+  assert.ok(r.on, 'barre visible');
+  assert.ok(r.lg <= r.sb, `liens légaux (${r.lg}) sous la barre (${r.sb})`);
+});
+
+test('reduced-motion : le disque ne tourne pas', async () => {
+  const p = await page({ reducedMotion: 'reduce' });
+  await p.goto(srv.url + DEMO); await enBas(p);
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.vy-disc svg')).animationName), 'none');
+});
+
+test('pied de page : marges latérales comme le reste de la page', async () => {
+  const p = await page();
+  await p.goto(srv.url + DEMO); await enBas(p);
+  const x = await p.evaluate(() => document.querySelector('#vynpt').getBoundingClientRect().left);
+  assert.ok(x >= 16, `titre collé au bord (${x}px)`);
 });

@@ -24,4 +24,40 @@
    const f = [mb, ...menu.querySelectorAll('a')], i = f.indexOf(d.activeElement);
    if (i === -1 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); } });
  }
+ /* barre collante : visible après 60 % d'écran, sauf si la page la pilote elle-même (data-mk-manual) */
+ const sb = d.querySelector('.mk-sb');
+ if (sb && !sb.hasAttribute('data-mk-manual')) { const show = () => sb.classList.toggle('on', scrollY > innerHeight * .6); addEventListener('scroll', show, { passive: true }); show(); }
+
+ /* pied de page « le vinyle » */
+ const ft = d.getElementById('vyrc');
+ if (ft) {
+  const q = s => ft.querySelector(s), qa = s => [...ft.querySelectorAll(s)];
+  /* marge du bas quand la barre collante est visible ; ne fait que grandir, la page ne saute jamais */
+  let pb = 0;
+  const pad = () => { if (!sb || !sb.classList.contains('on')) return; const h = sb.offsetHeight + 8;
+   if (h <= pb || ft.getBoundingClientRect().top > innerHeight + 200) return;
+   const atBottom = scrollY + innerHeight >= d.documentElement.scrollHeight - 2;
+   pb = h; ft.style.setProperty('--vy-pb', pb + 'px'); if (atBottom) scrollTo({ top: d.documentElement.scrollHeight, behavior: 'instant' }); };
+  let tk = 0; addEventListener('scroll', () => { if (!tk) { tk = 1; requestAnimationFrame(() => { tk = 0; pad(); }); } }, { passive: true }); addEventListener('resize', pad);
+  /* le bras suit le morceau pointé ; le disque tourne seulement à l'écran */
+  const arm = q('#vyarm'), npt = q('#vynpt'), nps = q('#vynps'), REST = -26; let cur = null;
+  const play = a => { arm.style.transform = 'rotate(' + (a ? +a.dataset.a : REST) + 'deg)'; qa('.vy-cur').forEach(x => x.classList.remove('vy-cur'));
+   if (a) { a.classList.add('vy-cur'); npt.textContent = (a.querySelector('b') || a).textContent; nps.textContent = a.dataset.sub || ''; } };
+  const home = () => play(cur);
+  qa('#vytrk a,.vy-sb2 a').forEach(a => { a.addEventListener('pointerenter', () => play(a)); a.addEventListener('focus', () => play(a)); a.addEventListener('pointerleave', home); a.addEventListener('blur', home);
+   a.addEventListener('click', () => track('footer_track', { k: a.dataset.k || (a.querySelector('b') || a).textContent.trim() })); });
+  new IntersectionObserver(es => es.forEach(e => { ft.classList.toggle('vy-on', e.isIntersecting); pad(); if (e.isIntersecting && !cur) { cur = q('#vytrk a'); setTimeout(() => play(cur), RM ? 0 : 350); } }), { threshold: .25 }).observe(ft);
+  /* liste d'invités : contrôle à la sortie du champ et à l'envoi, effacé pendant la saisie, puis suite sur sign-up.html */
+  const f = q('#vyglform');
+  if (f) {
+   const m = q('#vyglm'), er = q('#vygle'), box = q('#vyglf');
+   const bad = v => !v.trim() ? 'Enter your email to get the code.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? 'Check the email: it looks incomplete.' : '';
+   const show = msg => { er.textContent = msg; if (msg) { m.setAttribute('aria-invalid', 'true'); box.dataset.bad = ''; } else { m.removeAttribute('aria-invalid'); delete box.dataset.bad; } };
+   m.addEventListener('blur', () => { if (m.value) show(bad(m.value)); });
+   m.addEventListener('input', () => { if (m.getAttribute('aria-invalid')) show(''); });
+   f.addEventListener('submit', e => { e.preventDefault(); const msg = bad(m.value); show(msg); if (msg) { m.focus(); return; }
+    try { sessionStorage.setItem('mk-gl-email', m.value.trim()); } catch (err) { /* stockage refusé : sign-up.html redemandera l'e-mail */ }
+    track('footer_signup'); location.assign('/sign-up.html'); });
+  }
+ }
 })();
