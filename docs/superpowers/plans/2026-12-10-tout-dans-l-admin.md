@@ -1,0 +1,31 @@
+# Tout modifiable dans l'admin — plan d'implémentation
+
+> Exécution : inline (executing-plans), TDD, un commit par tâche sur `claude/site-admin-modeles`.
+
+**But :** plus aucune modification courante (soirées, festivals, voyages, accueil, e-mails, textes) ne passe par le code. Le code ne sert plus qu'à ajouter un modèle ou une fonctionnalité.
+
+**Architecture :** un mécanisme générique de « réglages » : un schéma (même format que les pages) par document `app_settings` `site:…`, édité avec le formulaire généré de l'admin, lu côté fonctions par un lecteur avec cache (60 s, base en panne : on garde les valeurs du code). Les valeurs du code restent les valeurs par défaut : rien ne change tant que l'admin n'enregistre pas.
+
+**Contraintes :** aucune table créée ni modifiée ; seules des clés `site:` ; pas de secret dans le code ; site en anglais ; 18+ sauf Afriskii 21+.
+
+## Tâches
+
+1. **C1 Corrections** (fait) — `admin-event-orders` : commandes partielles limitées aux pass qui incluent la soirée, part = prix / soirées sauf montant fixé ; `check-in-ticket` : course → 409 `already_checked_in`. Test : `tests/corrections-fonctions.test.mjs`.
+2. **C2 Réglages + séjours** —
+   - `lib/reglages-site.js` : `lireReglage(cle, {env, f, maintenant})` (cache 60 s, échec 10 s, ne lève jamais).
+   - `lib/site/reglages.mjs` : `REGLAGES = { sejours, emails, ambassadeurs, textes }` → `{ cle, schema, defauts() }`.
+   - `admin.mjs` : `GET ?action=reglage&nom=` et `POST {action:'reglage', nom, contenu, version}` (permission `reglages`, propriétaire).
+   - `lib/trips.js` : `chargerSejours()` fusionne `site:sejours` sur les valeurs du code ; `sejour(code)`, `listeSejours()`. Utilisé par `trip-booking-checkout`, `trip-emails`, `admin-trip-balance-request`, `admin-trip-blast`, `page.mjs` (modèle réservation).
+   - Admin : écran « Séjours » (formulaire généré). Ajout d'un séjour = nouveau code + page voyage + page réservation.
+   - Tests : fusion, checkout facture le prix modifié, séjour inconnu 400, nom du produit du solde lu dans le réglage.
+3. **C3 E-mails** — `site:emails` : sujet, titre, intro, fin pour billet, pass, acompte, liste d'attente colocation, relance, solde, bienvenue ambassadeur, destinataire des candidatures. Annonce « We're live » par séjour (dans `site:sejours`). Remplacement `{name}`, `{event}`, `{trip}`, `{ref}`. Tests : sujet modifié utilisé, valeurs échappées.
+4. **C4 Ambassadeurs** — `site:ambassadeurs` : pourcentage, coupon Stripe existant (facultatif), commissions. Approbation : crée le code promo Stripe (réutilise le coupon ou en crée un), envoie la bienvenue. Échec Stripe → 502 sans approuver. Tests avec faux Stripe et faux Resend.
+5. **C5 Textes d'interface** — `site:textes` : libellés des modèles et messages des scripts clients (injectés en JSON dans la page). Billets de l'admin : champ « inclut » (pass).
+6. **C6 Passe finale** — suite, captures 375/1280, audit UX, revue, PR.
+
+## Points de vigilance (Review Focus)
+- Réglage illisible ou base en panne : le site et le paiement continuent avec les valeurs du code.
+- Prix modifié : la page de réservation et Stripe affichent le même montant (même source).
+- Code de séjour renommé après des réservations : interdit (unique, aide « ne plus changer »).
+- Textes avec `<`, `"` : toujours échappés dans les e-mails et les pages.
+- Approbation ambassadeur relancée deux fois : pas de second code promo.

@@ -91,11 +91,21 @@ exports.handler = async function(event) {
         .eq('ticket_code', code)
         .eq('checked_in', false)
         .select('ticket_code, event_name, holder_name, holder_email, status, checked_in, checked_in_at, checked_in_by')
-        .single();
+        .maybeSingle();
 
     if (updateError) {
         console.error('Ticket check-in error:', updateError);
         return json(500, { error: 'Unable to check in ticket.' });
+    }
+
+    if (!updatedTicket) {
+        // Un autre appareil a scanné ce billet entre la lecture et l'écriture.
+        const { data: deja } = await supabase
+            .from('event_tickets')
+            .select('ticket_code, event_name, holder_name, holder_email, status, checked_in, checked_in_at, checked_in_by')
+            .eq('ticket_code', code)
+            .maybeSingle();
+        return json(409, { status: 'already_checked_in', error: 'Ticket has already been checked in.', ticket: deja || ticket });
     }
 
     return json(200, {
