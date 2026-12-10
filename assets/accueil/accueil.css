@@ -700,3 +700,8 @@ html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
 .ac .cities a:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){.ac .cities a:hover{background:rgba(244,237,226,.28)}}
 .ac .rowb{scroll-margin:96px 0 24px}
+/* haut de page : fondu entre 3 photos d'événements */
+.ac .hb .hs{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.ac .hb .hs.on{opacity:1}
+.ac .hb .hs i{background-image:var(--img,var(--p-hero))}
+@media (prefers-reduced-motion:reduce){.ac .hb .hs{transition:none}}

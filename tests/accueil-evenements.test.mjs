@@ -101,3 +101,32 @@ test('villes : l\'adresse /#ev-paris ouvre Paris ; sans JavaScript elle y mène'
   for (let i = 0; i < 30 && !vu; i++) { vu = await q.evaluate(dansVue); if (!vu) await q.waitForTimeout(100); }
   assert.ok(vu, 'Paris dans la vue sans JS');
 });
+
+const actif = p => p.evaluate(() => [...document.querySelectorAll('#hb .hs')].findIndex(h => h.classList.contains('on')));
+
+test('fondu : 3 photos d\'événements, les 2 dernières posées après le chargement, elles alternent', async () => {
+  const p = await page();
+  await p.addInitScript(() => { window.__acFade = 300; window.__avant = null; document.addEventListener('DOMContentLoaded', () => { window.__avant = [...document.querySelectorAll('#hb .hs')].map(h => h.style.getPropertyValue('--img')); }); });
+  await p.goto(srv.url + '/', { waitUntil: 'load' });
+  const r = await p.evaluate(() => ({ n: document.querySelectorAll('#hb .hs').length, p: [...document.querySelectorAll('#hb .hs')].map(h => h.dataset.p || 'hero'), avant: window.__avant, apres: [...document.querySelectorAll('#hb .hs')].map(h => h.style.getPropertyValue('--img')) }));
+  assert.equal(r.n, 3);
+  assert.deepEqual(r.p, ['hero', 'fete', 'boat']);
+  assert.deepEqual(r.avant, ['', '', ''], 'rien posé avant le chargement');
+  assert.deepEqual(r.apres, ['', 'var(--p-fete)', 'var(--p-boat)']);
+  const vus = await p.evaluate(() => new Promise(ok => { const v = new Set(); const t = setInterval(() => v.add([...document.querySelectorAll('#hb .hs')].findIndex(h => h.classList.contains('on'))), 50); setTimeout(() => { clearInterval(t); ok([...v].sort()); }, 1200); }));
+  assert.deepEqual(vus, [0, 1, 2], 'les 3 photos passent');
+  assert.deepEqual(p.errs, []);
+});
+
+test('fondu : immobile avec reduced-motion et hors de l\'écran', async () => {
+  const p = await page({ reducedMotion: 'reduce' });
+  await p.addInitScript(() => { window.__acFade = 300; });
+  await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.waitForTimeout(1000);
+  assert.equal(await actif(p), 0);
+  const q = await page();
+  await q.addInitScript(() => { window.__acFade = 300; });
+  await q.goto(srv.url + '/', { waitUntil: 'load' });
+  await q.evaluate(() => scrollTo(0, document.body.scrollHeight / 2)); await q.waitForTimeout(400);
+  const a = await actif(q); await q.waitForTimeout(1000);
+  assert.equal(await actif(q), a, 'en pause hors écran');
+});

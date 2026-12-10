@@ -156,6 +156,16 @@
   }
  }
 
+ /* haut de page : fondu entre les photos, posées après le chargement, en pause hors écran */
+ const hs = hb ? $$('.hs', hb) : [];
+ if (hs.length > 1 && !RM) {
+  let k = 0, vu = true, tm = 0;
+  const pas = () => { tm = 0; if (!vu) return; hs[k].classList.remove('on'); k = (k + 1) % hs.length; hs[k].classList.add('on'); tm = setTimeout(pas, window.__acFade || 6000); };
+  const go = () => { hs.forEach(h => { if (h.dataset.p) h.style.setProperty('--img', 'var(--p-' + h.dataset.p + ')'); }); tm = setTimeout(pas, window.__acFade || 6000);
+   new IntersectionObserver(es => { vu = es[0].isIntersecting; if (vu && !tm) tm = setTimeout(pas, window.__acFade || 6000); }).observe(hero); };
+  if (d.readyState === 'complete') go(); else addEventListener('load', go);
+ }
+
  /* barre collante : après l'accueil, cachée sur les billets, les événements passés et le formulaire */
  const sb = d.querySelector('.mk-sb[data-mk-manual]'), join = $('#join');
  const onS = () => {
