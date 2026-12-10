@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Unbounded:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/assets/socle/socle.css">
+<script src="/assets/socle/socle.js" defer></script>
 <!--/SOCLE:HEAD-->
 <style>
 .demo{padding:110px 0 60px}.demo h1{font:700 clamp(40px,11vw,96px)/.92 var(--dsp);letter-spacing:-.05em}.demo h1 span{color:var(--pink)}
@@ -24,8 +25,28 @@
 </head>
 <body>
 <a class="mk-skip" href="#top">Skip to content</a>
-<!--SOCLE:ENTETE--><!--/SOCLE:ENTETE-->
-<!--SOCLE:MENU--><!--/SOCLE:MENU-->
+<!--SOCLE:ENTETE-->
+<header class="mk-top" id="mk-top">
+ <a class="mk-logo" href="/" aria-label="Makena home"><img src="/assets/socle/logo.webp" width="42" height="52" alt=""></a>
+ <div class="mk-tr">
+  <a class="mk-pill mk-pill--ink" href="/#events" data-mk-ev="header_tickets">Tickets</a>
+  <a class="mk-pill" id="mk-mb" href="#mk-menu" role="button" aria-controls="mk-menu" aria-expanded="false">Menu</a>
+ </div>
+</header>
+<!--/SOCLE:ENTETE-->
+<!--SOCLE:MENU-->
+<div class="mk-menu" id="mk-menu">
+ <nav aria-label="Main">
+  <a href="/#events">Events</a>
+  <a href="/afro-plus-dc.html">Festival</a>
+  <a href="/trips.html">Trips</a>
+  <a href="/ticket.html">My tickets</a>
+  <a href="/ambassador.html">Ambassadors</a>
+  <a href="/#faq">FAQ</a>
+ </nav>
+ <div class="mk-menu-ft"><a href="mailto:admin@makenaevents.com">admin@makenaevents.com</a><a href="https://www.instagram.com/makena_entertainment" target="_blank" rel="noopener">@makena_entertainment</a></div>
+</div>
+<!--/SOCLE:MENU-->
 <main id="top">
 <section class="demo"><div class="mk-wrap">
  <p class="mk-mono" style="color:var(--sun)">Makena · socle visuel</p>
