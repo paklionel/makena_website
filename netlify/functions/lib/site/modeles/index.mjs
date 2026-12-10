@@ -1,0 +1,12 @@
+// Catalogue des modèles de page : { id: { schema, rendre } }. Chaque schéma reçoit les champs SEO communs.
+import * as festival from './festival.mjs';
+import * as simple from './simple.mjs';
+
+const L = (fr, en) => ({ fr, en });
+export const SEO = [
+  { cle: 'seo_titre', type: 'texte', max: 70, libelle: L('Titre Google (facultatif)', 'Google title (optional)'), aide: L('60 caractères environ. Vide : titre automatique.', 'About 60 characters. Empty: automatic title.') },
+  { cle: 'seo_description', type: 'texte', max: 170, libelle: L('Description Google (facultatif)', 'Google description (optional)'), aide: L('150 caractères environ. Vide : description automatique.', 'About 150 characters. Empty: automatic description.') },
+];
+const avecSeo = m => ({ ...m, schema: [...m.schema, ...SEO] });
+
+export const MODELES = { festival: avecSeo(festival), simple: avecSeo(simple) };

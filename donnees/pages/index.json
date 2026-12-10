@@ -1,0 +1,16 @@
+[
+ {
+  "id": "portimao",
+  "modele": "festival",
+  "chemin": "/afronation",
+  "titre": "Afronation Portimão",
+  "statut": "publie"
+ },
+ {
+  "id": "404",
+  "modele": "simple",
+  "chemin": "/404",
+  "titre": "Page not found",
+  "statut": "publie"
+ }
+]

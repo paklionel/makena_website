@@ -16,7 +16,13 @@ export function serveur() {
     const f = normalize(join(RACINE, p));
     if (!f.startsWith(RACINE)) { res.writeHead(403).end(); return; }
     let body;
-    try { body = await readFile(f); } catch { res.writeHead(404).end('404'); return; }
+    try { body = await readFile(f); } catch {
+      /* pas de fichier statique : comme sur Netlify (preferStatic), la fonction de rendu répond */
+      const { default: page } = await import('../netlify/functions/page.mjs');
+      const r = await page(new Request('http://x' + req.url, { headers: req.headers }), {}, async () => null);
+      res.writeHead(r.status, Object.fromEntries(r.headers)).end(Buffer.from(await r.arrayBuffer()));
+      return;
+    }
     res.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream' }).end(body);
   });
   return new Promise(r => s.listen(0, '127.0.0.1', () => r({ url: `http://127.0.0.1:${s.address().port}`, close: () => s.close() })));

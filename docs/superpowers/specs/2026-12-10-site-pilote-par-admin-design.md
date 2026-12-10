@@ -26,6 +26,17 @@ Tout ce qu'un visiteur voit (textes, titres, images, événements, dates, FAQ, l
 - Toutes les fonctions admin exigent le jeton admin existant (`lib/admin-auth.js`).
 - Pas de déploiement de prévisualisation ; rien dans `main` sans validation du propriétaire.
 
+## Exigences de chaque page (propriétaire)
+
+- PC : tout l'espace utilisé entre 1280 et 1920 px (largeur commune `--mk-max`, colonnes et grilles alignées). Test : à 1440 et 1920 px, le contenu de chaque section occupe au moins 80 % de la largeur utile.
+- SEO : titre et description uniques par page (modifiables dans l'admin), canonique, Open Graph et Twitter, JSON-LD adapté (Event, Organization, FAQPage, BreadcrumbList), un seul h1, liens internes, plan du site.
+- Parcours : action principale au premier écran et dans la barre du bas, trois clics au plus jusqu'au billet.
+- Effet waouh : un moment visuel fort par page, sans nuire à la vitesse (LCP) ni à l'accessibilité (reduced-motion).
+
+## Urgence (propriétaire)
+
+Créer l'urgence avec des faits : compte à rebours réel, disponibilité et paliers lus en direct (`ticket-availability`), prix qui monte au palier suivant, mention « presque complet » seulement si vraie. Aucune fausse rareté. Chaque page est revue pour la conversion.
+
 ## Modèle de contenu
 
 ### Pages

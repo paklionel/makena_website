@@ -17,7 +17,7 @@ Site d'événements et de voyages Makena : soirées, festivals, voyages de group
 
 - **Le cœur de Makena, ce sont les événements** : soirées et séries d'événements dans une ville, par exemple Portimão (autour d'Afronation : pool parties, boat parties, after parties) et Paris (Fête de la Musique), Washington D.C. (Afro Plus DC).
 - **Les voyages de groupe (Afriskii, Jamaica…) ne font que commencer** : ils sont secondaires. Ne jamais les mettre devant les événements dans la hiérarchie d'une page, d'un menu ou d'un parcours.
-- **Tout doit pouvoir se gérer depuis l'admin (phase suivante)** : créer des pages festival, ajouter, modifier, supprimer leurs événements avec tous leurs détails, puis vendre avec Stripe. Les pages festival sont donc générées depuis des données (`donnees/festivals/*.json`, même schéma que la future base). Voir `docs/superpowers/specs/2026-12-10-festival-portimao-design.md`.
+- **Tout doit pouvoir se gérer depuis l'admin (phase suivante)** : créer des pages festival, ajouter, modifier, supprimer leurs événements avec tous leurs détails, puis vendre avec Stripe. Toutes les pages sont rendues par `netlify/functions/page.mjs` depuis leur contenu (`donnees/pages/*.json` par défaut, `app_settings` une fois modifié dans l'admin) ; après un changement dans `donnees/pages` ou `assets/socle/blocs`, lancer `node outils/site/genere.mjs`.
 
 ## Design (maquettes validées dans `maquettes/`)
 
@@ -25,6 +25,9 @@ Site d'événements et de voyages Makena : soirées, festivals, voyages de group
 - Polices : Bricolage Grotesque (titres), Instrument Sans (texte), DM Mono (étiquettes), Unbounded (chiffres).
 - Interdits : sections sombres, dégradés sur boutons ou textes, italiques à empattement, visuels de flyers avec du texte, design générique.
 - Formes arrondies, séparateurs SVG courbes, halo orange pour l'élément mis en avant, sélecteurs à bulle qui glisse.
+- **PC aussi soigné que le mobile (exigence du propriétaire)** : mobile d'abord, mais sur PC (1280–1920 px) tout l'espace est occupé : pas de colonne étroite au milieu de grands vides. Largeur commune `--mk-max` du socle, mises en page en colonnes et grilles alignées sur la même grille d'une section à l'autre. Test de remplissage à 1440 et 1920 px sur chaque page.
+- **À chaque page construite** : SEO optimisé (titre et description uniques, canonique, Open Graph, données structurées, un seul h1, maillage interne), parcours client simple, action principale visible dès le premier écran et rappelée (barre du bas), et un effet waouh (un moment visuel fort) sans nuire à la vitesse ni à l'accessibilité.
+- **Urgence pour convertir, toujours vraie** : compte à rebours vers la vraie date, places et paliers restants lus en direct (`ticket-availability`), « le prix monte au palier suivant », « presque complet » seulement si c'est vrai. Jamais de fausse rareté ni de faux minuteur (confiance et droit de la consommation). Toute page qui ne pousse pas à l'action est revue.
 - Une animation par section, `prefers-reduced-motion` respecté. Mobile d'abord (390 px), zones cliquables ≥ 44 px, aucun débordement.
 - Textes du site en anglais. Aucune information répétée : les petites lignes de règles vont dans la FAQ et la politique de remboursement.
 - Pied de page partagé « le vinyle » : source unique dans `maquettes/_pied/` (voir son README).

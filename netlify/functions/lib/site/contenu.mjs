@@ -1,0 +1,47 @@
+// Trouve la page d'un chemin et son contenu : brouillon (aperçu) → publié (app_settings) → défaut du dépôt.
+import { INDEX, DEFAUTS } from './defauts.gen.mjs';
+import { MODELES } from './modeles/index.mjs';
+import { completer } from './champs.mjs';
+
+export const BASE = 'https://makenaevents.com';
+export const cle = { index: 'site:index', page: (l, id) => `site:page:${l}:${id}`, brouillon: (l, id) => `site:brouillon:${l}:${id}` };
+
+async function lireJson(lireReglage, k) {
+  try {
+    const v = await lireReglage(k);
+    return v == null ? null : JSON.parse(v);
+  } catch {
+    return null; // base en panne ou valeur illisible : on se rabat sur la suite
+  }
+}
+
+export function normaliser(chemin) {
+  let c = String(chemin || '/').split(/[?#]/)[0].replace(/\/{2,}/g, '/');
+  if (c.endsWith('.html')) c = c.slice(0, -5);
+  if (c.endsWith('/index')) c = c.slice(0, -5);
+  if (c.length > 1 && c.endsWith('/')) c = c.slice(0, -1);
+  return c || '/';
+}
+
+export async function lireIndex(lireReglage) {
+  const i = await lireJson(lireReglage, cle.index);
+  return Array.isArray(i) && i.every(p => p && p.id && p.modele && p.chemin) ? i : INDEX;
+}
+
+/** { page, contenu } ou null. `id` permet de charger une page sans passer par son chemin (404, admin). */
+export async function chargerPage({ chemin, id, langue = 'en', apercu = false, lireReglage }) {
+  const index = await lireIndex(lireReglage);
+  const c = chemin && normaliser(chemin);
+  const page = index.find(p => (id ? p.id === id : p.chemin === c) && (p.statut === 'publie' || (apercu && p.statut !== 'archive')));
+  if (!page || !MODELES[page.modele]) return null;
+  const langues = langue === 'en' ? ['en'] : [langue, 'en'];
+  let contenu = null;
+  for (const l of langues) {
+    if (apercu) contenu = await lireJson(lireReglage, cle.brouillon(l, page.id));
+    contenu = contenu || await lireJson(lireReglage, cle.page(l, page.id));
+    if (contenu) break;
+  }
+  contenu = contenu || DEFAUTS[page.id];
+  if (!contenu || typeof contenu !== 'object') return null;
+  return { page, contenu: completer(MODELES[page.modele].schema, contenu) };
+}

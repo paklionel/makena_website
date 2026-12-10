@@ -1,0 +1,47 @@
+// Modèle « simple » : titre, introduction, sections de texte, un bouton (404, mentions légales, remboursements…).
+import { echappe as e, lienSur } from '../echappe.mjs';
+
+const L = (fr, en) => ({ fr, en });
+export const schema = [
+  { cle: 'etiquette', type: 'texte', libelle: L('Petit texte au-dessus du titre', 'Small text above the title') },
+  { cle: 'titre', type: 'texte', libelle: L('Titre', 'Title'), requis: true, max: 80 },
+  { cle: 'intro', type: 'texte_long', libelle: L('Introduction', 'Intro') },
+  { cle: 'maj', type: 'date', libelle: L('Mis à jour le', 'Last updated') },
+  { cle: 'bouton', type: 'groupe', libelle: L('Bouton', 'Button'), champs: [
+    { cle: 'texte', type: 'texte', libelle: L('Texte', 'Text'), requis: true },
+    { cle: 'href', type: 'lien', libelle: L('Lien', 'Link'), requis: true }] },
+  { cle: 'sections', type: 'liste', libelle: L('Sections', 'Sections'), aide: L('Une ligne vide sépare deux paragraphes ; « - » en début de ligne fait une liste.', 'A blank line separates paragraphs; “- ” at the start of a line makes a list.'), champs: [
+    { cle: 'titre', type: 'texte', libelle: L('Titre', 'Title') },
+    { cle: 'texte', type: 'texte_long', libelle: L('Texte', 'Text'), requis: true, max: 20000 }] },
+  { cle: 'indexer', type: 'booleen', libelle: L('Visible dans Google', 'Shown in Google'), defaut: true },
+];
+
+const MOIS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** Texte brut → paragraphes et listes, toujours échappés. Les liens s'écrivent [texte](https://… ou /page). */
+export function paragraphes(t) {
+  const enLigne = s => e(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, u) => {
+    const l = lienSur(u.replace(/&amp;/g, '&'));
+    return l ? `<a href="${e(l)}">${txt}</a>` : txt;
+  });
+  return String(t || '').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).map(b => {
+    const lignes = b.split('\n');
+    if (lignes.every(l => /^\s*-\s+/.test(l))) return `<ul>${lignes.map(l => `<li>${enLigne(l.replace(/^\s*-\s+/, ''))}</li>`).join('')}</ul>`;
+    return `<p>${lignes.map(enLigne).join('<br>')}</p>`;
+  }).join('');
+}
+
+export function rendre(d) {
+  const maj = d.maj ? (([a, m, j]) => `${MOIS[m - 1]} ${j}, ${a}`)(d.maj.split('-').map(Number)) : '';
+  const bouton = d.bouton && d.bouton.href ? `<div class="pg-bt"><a class="mk-btn mk-btn--org" href="${e(lienSur(d.bouton.href) || '/')}">${e(d.bouton.texte)}</a></div>` : '';
+  return {
+    titre: `${d.titre} | Makena Events`,
+    description: d.intro ? String(d.intro).slice(0, 160) : d.titre,
+    noindex: !d.indexer,
+    tete: '<link rel="stylesheet" href="/assets/site/page.css">',
+    classe: 'pg',
+    corps: `<div class="mk-wrap">${d.etiquette ? `<p class="mk-mono pg-k">${e(d.etiquette)}</p>` : ''}<h1>${e(d.titre)}</h1>`
+      + (d.intro ? `<div class="pg-in">${paragraphes(d.intro)}</div>` : '') + (maj ? `<p class="mk-mono pg-maj">Last updated ${maj}</p>` : '') + bouton
+      + d.sections.map(s => `<section class="pg-s">${s.titre ? `<h2>${e(s.titre)}</h2>` : ''}${paragraphes(s.texte)}</section>`).join('') + '</div>',
+  };
+}
