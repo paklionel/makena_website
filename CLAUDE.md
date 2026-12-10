@@ -6,6 +6,7 @@ Site d'événements et de voyages Makena : soirées, festivals, voyages de group
 
 ## Garde-fous
 
+- **Phase actuelle : refonte visuelle uniquement.** HTML, CSS et JS d'affichage. Aucune modification ni ajout côté Supabase (tables, règles, fonctions, appels), ni dans la logique Stripe, billets ou admin. La sécurité et la partie admin viendront ensuite.
 - Ne jamais committer dans `main` ni fusionner sans demande explicite du propriétaire. Une branche de travail par tâche.
 - Pas de déploiement de prévisualisation : voir `.claude/rules/no-preview-deploys.md`. Chaque build Netlify coûte des crédits ; on vérifie en local (`npm run serve`, navigateur, captures).
 - Ne pas casser l'existant : paiement Stripe, billets et check-in, formulaire de réduction, pages admin.
