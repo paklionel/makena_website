@@ -1,0 +1,97 @@
+{
+ "slug": "guide-pool",
+ "etiquette": "Portimão guide",
+ "titre": "Best pool parties in Portimão",
+ "intro": "Pool and day parties during Afronation week: sun, music and the right crowd, from noon.",
+ "sections": [
+  {
+   "titre": "Pool and day parties in 2026",
+   "texte": "These were the first events to sell out last year.",
+   "cartes": [
+    {
+     "nom": "Wet Dreams Pool Party",
+     "quand": "Jul 1, 2026 · 12 PM – 6 PM",
+     "type": "jour",
+     "texte": "Dive into the ultimate pool party experience with summer vibes and great music.",
+     "photo": "images/festival/portimao/wet-dreams.webp"
+    },
+    {
+     "nom": "Festival Kick Off",
+     "quand": "Jul 2, 2026 · 12 PM – 6 PM",
+     "type": "jour",
+     "texte": "Start your festival journey right with this energetic day party celebration.",
+     "photo": "images/festival/portimao/festival-kick-off.webp"
+    },
+    {
+     "nom": "Where Tall People Meet",
+     "quand": "Jul 3, 2026 · 12 PM – 6 PM",
+     "type": "jour",
+     "texte": "Brunch and day party for the tall crowd. Food, cocktails, and sunset energy.",
+     "photo": "images/festival/portimao/where-tall-people-meet.webp"
+    },
+    {
+     "nom": "RnB & Old School Day Party",
+     "quand": "Jul 4, 2026 · 12 PM – 6 PM",
+     "type": "jour",
+     "texte": "R&B 2000s day party. Old school vibes, limited crowd.",
+     "photo": "images/festival/portimao/rnb-old-school.webp"
+    },
+    {
+     "nom": "Sexiest Pre Game",
+     "quand": "Jul 5, 2026 · 12 PM – 6 PM",
+     "type": "jour",
+     "texte": "The ultimate warm-up: exclusive pre-party energy before the main event.",
+     "photo": "images/festival/portimao/sexiest-pre-game.webp"
+    },
+    {
+     "nom": "All Orange Day Party",
+     "quand": "Jul 6, 2026 · 12 PM – 6 PM",
+     "type": "jour",
+     "texte": "All Orange brunch party.",
+     "photo": "images/festival/portimao/all-orange-day-party.webp"
+    }
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "When is Afronation week 2027?",
+   "r": "Makena's Afronation week runs June 5–13, 2027 in Portimão. Tap Get notified to hear first when tickets open."
+  },
+  {
+   "q": "How old do I need to be?",
+   "r": "18 or older, with a photo ID checked at the door."
+  },
+  {
+   "q": "What time do day parties run?",
+   "r": "From noon to 6 PM."
+  }
+ ],
+ "liens": [
+  {
+   "titre": "Boat party",
+   "texte": "The day on the water.",
+   "lien": "/boat-parties-portimao"
+  },
+  {
+   "titre": "After parties",
+   "texte": "Every night party of the week, night by night.",
+   "lien": "/afronation-after-parties-portimao"
+  },
+  {
+   "titre": "Portimão FAQ",
+   "texte": "Tickets, timing, age, refunds.",
+   "lien": "/afronation-portimao-faq"
+  }
+ ],
+ "seo_titre": "Best Pool Parties in Portimão 2027 | Makena",
+ "seo_description": "Pool and day parties in Portimão during Afronation week. 2027 dates: June 5–13. Get notified when tickets open.",
+ "cible": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation",
+  "bouton": "See the week",
+  "inscription": "/sign-up"
+ }
+}

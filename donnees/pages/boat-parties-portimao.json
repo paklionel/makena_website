@@ -1,0 +1,62 @@
+{
+ "slug": "guide-boat",
+ "etiquette": "Portimão guide",
+ "titre": "Boat parties in Portimão",
+ "intro": "The Makena Boat Party: DJs, the Portimão coastline and one of the strongest day experiences of Afronation week.",
+ "sections": [
+  {
+   "titre": "The 2026 boat party",
+   "texte": "Limited by the size of the boat: it is the event with the fewest places.",
+   "cartes": [
+    {
+     "nom": "Makena Boat Party",
+     "quand": "Jul 2, 2026 · 12 PM – 4 PM",
+     "type": "bateau",
+     "texte": "Set sail with DJs and the crowd for four hours on the water.",
+     "photo": "images/festival/portimao/makena-boat-party.webp"
+    }
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "When is Afronation week 2027?",
+   "r": "Makena's Afronation week runs June 5–13, 2027 in Portimão. Tap Get notified to hear first when tickets open."
+  },
+  {
+   "q": "How old do I need to be?",
+   "r": "18 or older, with a photo ID checked at the door."
+  },
+  {
+   "q": "How long is the boat party?",
+   "r": "About four hours, from noon to 4 PM in 2026."
+  }
+ ],
+ "liens": [
+  {
+   "titre": "Pool and day parties",
+   "texte": "Daytime events: pool, R&B, all orange.",
+   "lien": "/pool-parties-portimao"
+  },
+  {
+   "titre": "After parties",
+   "texte": "Every night party of the week, night by night.",
+   "lien": "/afronation-after-parties-portimao"
+  },
+  {
+   "titre": "Portimão FAQ",
+   "texte": "Tickets, timing, age, refunds.",
+   "lien": "/afronation-portimao-faq"
+  }
+ ],
+ "seo_titre": "Boat Parties in Portimão 2027 | Makena",
+ "seo_description": "The Makena Boat Party in Portimão during Afronation week. 2027 dates: June 5–13. Get notified when tickets open.",
+ "cible": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation",
+  "bouton": "See the week",
+  "inscription": "/sign-up"
+ }
+}

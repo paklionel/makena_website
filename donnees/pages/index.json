@@ -153,6 +153,41 @@
   ]
  },
  {
+  "id": "afronation-after-parties-portimao",
+  "modele": "guide",
+  "chemin": "/afronation-after-parties-portimao",
+  "titre": "Afronation after parties in Portimão",
+  "statut": "publie"
+ },
+ {
+  "id": "afronation-after-party-portimao",
+  "modele": "guide",
+  "chemin": "/afronation-after-party-portimao",
+  "titre": "The best Afronation after party in Portimão",
+  "statut": "publie"
+ },
+ {
+  "id": "pool-parties-portimao",
+  "modele": "guide",
+  "chemin": "/pool-parties-portimao",
+  "titre": "Best pool parties in Portimão",
+  "statut": "publie"
+ },
+ {
+  "id": "boat-parties-portimao",
+  "modele": "guide",
+  "chemin": "/boat-parties-portimao",
+  "titre": "Boat parties in Portimão",
+  "statut": "publie"
+ },
+ {
+  "id": "afronation-portimao-faq",
+  "modele": "guide",
+  "chemin": "/afronation-portimao-faq",
+  "titre": "Afronation Portimão FAQ",
+  "statut": "publie"
+ },
+ {
   "id": "404",
   "modele": "simple",
   "chemin": "/404",
