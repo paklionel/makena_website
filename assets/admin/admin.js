@@ -2,6 +2,7 @@
 import { t, lib, langue, changerLangue } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
 import { ouvrirCreation } from './creer.js';
+import { afficherBillets } from './billets.js';
 
 const JETON = 'makena_admin_token';
 const API = '/.netlify/functions/admin-site';
@@ -71,7 +72,7 @@ function coque() {
   tete.hidden = false;
   tete.replaceChildren(
     el('a', { class: 'ad-logo', href: '#/' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') })),
-    el('nav', { class: 'ad-nav', 'aria-label': t('admin') }, el('a', { href: '#/', 'aria-current': location.hash.startsWith('#/page/') ? null : 'page', texte: t('pages') }), el('a', { href: '/admin/outils', texte: t('outils') })),
+    el('nav', { class: 'ad-nav', 'aria-label': t('admin') }, el('a', { href: '#/', 'aria-current': location.hash.startsWith('#/page/') || location.hash.startsWith('#/billets') ? null : 'page', texte: t('pages') }), el('a', { href: '#/billets', 'aria-current': location.hash.startsWith('#/billets') ? 'page' : null, texte: t('bi_nav') }), el('a', { href: '/admin/outils', texte: t('outils') })),
     boutonsLangue(),
     el('button', { type: 'button', class: 'ad-bt ad-bt--discret', texte: t('deconnexion'), onclick: () => { try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; afficherConnexion(); } }),
   );
@@ -279,6 +280,7 @@ function route() {
   if (!jeton()) return afficherConnexion();
   const m = location.hash.match(/^#\/page\/(.+)$/);
   if (m) return afficherPage(decodeURIComponent(m[1]));
+  if (location.hash.startsWith('#/billets')) { coque(); return afficherBillets(main, { api, annoncer, signaler, surChangement: v => { sale = v !== false; } }); }
   return afficherListe();
 }
 window.addEventListener('hashchange', () => {

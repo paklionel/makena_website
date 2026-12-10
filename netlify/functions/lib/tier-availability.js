@@ -1,4 +1,4 @@
-const { getTicketDefinition, getTicketTiers, listTicketDefinitions } = require('./ticket-catalog');
+const { getTicketDefinition, getTicketTiers, listTicketDefinitions, isSiteTicketActive } = require('./ticket-catalog');
 
 const ACTIVE_TICKET_IDS = new Set([
     'dc_trio_pass',
@@ -136,7 +136,7 @@ function getEventEndDatetime(dateText, timeText) {
 
 function buildAvailability(ticketId, ticket, soldTickets = [], reservations = [], overrideMap = new Map(), soldOutDelayHours = 24) {
     const tiers = getTicketTiers(ticket);
-    const isWhitelistedEvent = ACTIVE_TICKET_IDS.has(ticketId);
+    const isWhitelistedEvent = ACTIVE_TICKET_IDS.has(ticketId) || isSiteTicketActive(ticketId);
 
     const now = new Date();
     const eventEnd = getEventEndDatetime(ticket.date, ticket.time);
@@ -327,6 +327,7 @@ async function listAvailability(supabase) {
 }
 
 module.exports = {
+    buildAvailability,
     getAvailabilityForTicket,
     listAvailability
 };

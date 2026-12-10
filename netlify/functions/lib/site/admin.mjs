@@ -5,6 +5,10 @@ import { MODELES } from './modeles/index.mjs';
 import { DEFAUTS, STATIQUES } from './defauts.gen.mjs';
 import { valider, completer } from './champs.mjs';
 import { cle, lireIndex, normaliser } from './contenu.mjs';
+import { SCHEMA_BILLETS } from './billets.mjs';
+import billetsSite from '../site-tickets.js';
+
+const CLE_BILLETS = 'site:billets';
 
 export const LANGUES = ['en', 'fr'];
 const PROTEGEES = new Set(['accueil', '404', 'commun']);
@@ -126,6 +130,25 @@ async function mettreEnLigne(base, qui, id) {
   throw new Error('index modifié pendant la publication');
 }
 
+async function lireBillets(base) {
+  const l = await base.lire(CLE_BILLETS);
+  const v = valeur(l);
+  return json(200, { schema: SCHEMA_BILLETS, contenu: completer(SCHEMA_BILLETS, { billets: Array.isArray(v) ? v : [] }), version: l?.updated_at ?? null });
+}
+
+async function enregistrerBillets(base, qui, { contenu, version }) {
+  const c = contenu && typeof contenu === 'object' ? contenu : {};
+  const v = valider(SCHEMA_BILLETS, c);
+  const erreurs = [...v.erreurs];
+  if (v.ok) (c.billets || []).forEach((b, i) => {
+    if (!billetsSite.versCatalogue(b)) erreurs.push({ champ: `billets[${i}].paliers`, code: 'palier', message: { fr: 'prix positif et places en nombre entier', en: 'positive price and whole number of seats' } });
+  });
+  if (erreurs.length) return json(400, { erreur: 'validation', erreurs });
+  const r = await base.ecrire(garde(CLE_BILLETS), JSON.stringify(c.billets), { version: version ?? null, qui });
+  if (r.conflit) return conflit(r.conflit);
+  return json(200, { ok: true, version: r.version });
+}
+
 async function archiver(base, purger, qui, { id, versionIndex }) {
   if (PROTEGEES.has(id)) return json(400, { erreur: 'protegee' });
   const index = await lireIndex(async k => (await base.lire(k))?.value ?? null);
@@ -149,6 +172,7 @@ export async function traiter(req, { base, purger }) {
       const action = u.searchParams.get('action');
       if (action === 'liste') return await liste(base);
       if (action === 'page') return await page(base, u.searchParams.get('id'), langue);
+      if (action === 'billets') return await lireBillets(base);
       return json(400, { erreur: 'action' });
     }
     if (req.method !== 'POST') return json(405, { erreur: 'methode' });
@@ -157,6 +181,7 @@ export async function traiter(req, { base, purger }) {
     let corps;
     try { corps = JSON.parse(texte); } catch { return json(400, { erreur: 'json' }); }
     const langue = corps.langue || 'en';
+    if (corps.action === 'billets') return await enregistrerBillets(base, admin.username, corps);
     if (!LANGUES.includes(langue) || (corps.action !== 'creer' && typeof corps.id !== 'string')) return json(400, { erreur: 'requete' });
     const args = { ...corps, langue };
     if (corps.action === 'brouillon' || corps.action === 'publier') return await enregistrer(base, purger, admin.username, args);

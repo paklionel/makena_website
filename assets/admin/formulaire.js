@@ -127,7 +127,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {} } = 
     };
     dessiner();
     const ajouter = el('button', { type: 'button', class: 'ad-bt', 'data-liste-ajout': chemin, texte: `${t('ajouter')} : ${lib(c.libelle).toLowerCase()}`, onclick: () => {
-      lire(etat, chemin).push(neuf(c)); surChangement(); dessiner();
+      lire(etat, chemin).push(neuf({ type: 'groupe', champs: c.champs })); surChangement(); dessiner();
       boite.lastElementChild?.querySelector('input, textarea, select')?.focus();
     } });
     return el('fieldset', { class: 'ad-groupe ad-groupe--liste' }, el('legend', { texte: lib(c.libelle) }), c.aide ? el('p', { class: 'ad-aide', texte: lib(c.aide) }) : null, boite, ajouter);

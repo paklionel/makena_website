@@ -1,0 +1,74 @@
+// Écran « Billets et prix » : prix et places par palier (fonction existante admin-ticket-config, table ticket_config_overrides)
+// puis billets ajoutés dans l'admin (site:billets), édités avec le formulaire généré par le schéma.
+import { t } from './i18n.js';
+import { creerFormulaire } from './formulaire.js';
+
+function el(tag, attrs = {}, ...enfants) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k === 'texte') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const x of enfants.flat()) if (x != null && x !== false) e.append(x);
+  return e;
+}
+const montant = (c, devise) => `${(c / 100).toFixed(2)} ${String(devise || 'usd').toUpperCase()}`;
+
+/** Prix et places d'un palier ; `envoyer(corps)` appelle admin-ticket-config. */
+function lignePalier(ticket, tier, envoyer, annoncer) {
+  const id = `${ticket.id}-${tier.id}`;
+  const prix = el('input', { id: 'px-' + id, 'data-prix': true, type: 'number', min: 0, step: '0.01', inputmode: 'decimal', value: (tier.effectivePrice / 100).toFixed(2) });
+  const places = el('input', { id: 'pl-' + id, 'data-capacite': true, type: 'number', min: 0, step: 1, inputmode: 'numeric', placeholder: t('bi_illimite'), value: tier.effectiveCapacity ?? '' });
+  const err = el('p', { class: 'ad-err', id: 'err-' + id, role: 'alert' });
+  const bouton = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-enregistrer': true, texte: t('bi_enregistrer'), onclick: async () => {
+    const c = Math.round(Number(prix.value) * 100);
+    const cap = places.value === '' ? null : Number(places.value);
+    if (prix.value === '' || !Number.isFinite(c) || c < 0) { err.textContent = t('bi_prix_err'); prix.focus(); return; }
+    if (cap !== null && (!Number.isInteger(cap) || cap < 0)) { err.textContent = t('bi_places_err'); places.focus(); return; }
+    err.textContent = ''; bouton.disabled = true;
+    try { await envoyer({ ticketId: ticket.id, tierId: tier.id, priceCents: c, capacity: cap }); annoncer(t('bi_ok', { n: `${ticket.name} · ${tier.name}` }), { ton: 'ok' }); } catch { err.textContent = t('err_reseau'); } finally { bouton.disabled = false; }
+  } });
+  for (const i of [prix, places]) i.addEventListener('input', () => { err.textContent = ''; });
+  return el('tr', { 'data-palier': `${ticket.id}:${tier.id}` },
+    el('th', { scope: 'row' }, tier.name, el('span', { class: 'ad-ligne-sous ad-ligne-sous--toujours', texte: `${t('bi_origine')} ${montant(tier.defaultPrice, ticket.currency)} · ${tier.defaultCapacity ?? '∞'}` })),
+    el('td', {}, el('label', { class: 'ad-cache', for: 'px-' + id, texte: `${t('bi_prix')} ${tier.name}` }), prix),
+    el('td', {}, el('label', { class: 'ad-cache', for: 'pl-' + id, texte: `${t('bi_places')} ${tier.name}` }), places),
+    el('td', {}, bouton, err));
+}
+
+export async function afficherBillets(main, { api, annoncer, signaler, surChangement }) {
+  main.className = 'ad-main ad-main--billets';
+  main.replaceChildren(el('h1', { texte: t('bi_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  const jeton = () => { try { return localStorage.getItem('makena_admin_token'); } catch { return null; } };
+  const config = async corps => {
+    const r = await fetch('/.netlify/functions/admin-ticket-config', { method: corps ? 'POST' : 'GET', headers: { Authorization: `Bearer ${jeton()}`, 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined });
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  };
+  const [cfg, site] = await Promise.all([config().catch(() => null), api('?action=billets').catch(e => { signaler(e); return null; })]);
+
+  /* 1. Prix et places des billets en vente */
+  const cherche = el('input', { id: 'bi-cherche', type: 'search', autocomplete: 'off', placeholder: t('bi_cherche_aide') });
+  const blocs = (cfg?.tickets || []).map((ticket, i) => el('details', { class: 'ad-billet', open: i === 0 || cfg.tickets.length <= 3, 'data-nom': `${ticket.name} ${ticket.id}`.toLowerCase() },
+    el('summary', {}, el('span', { texte: ticket.name }), el('span', { class: 'ad-meta', texte: `${ticket.date || ''} · ${ticket.tiers.length} ${t(ticket.tiers.length > 1 ? 'bi_paliers' : 'bi_palier_1')}${ticket.tiers.some(x => x.hasOverride) ? ' · ' + t('bi_modifie') : ''}` })),
+    el('div', { class: 'ad-cadre' }, el('table', { class: 'ad-table ad-table--paliers' },
+      el('thead', {}, el('tr', {}, ...['bi_palier', 'bi_prix', 'bi_places', 'bi_action'].map(k => el('th', { scope: 'col', texte: t(k) })))),
+      el('tbody', {}, ...ticket.tiers.map(tier => lignePalier(ticket, tier, config, annoncer)))))));
+  cherche.addEventListener('input', () => { const q = cherche.value.trim().toLowerCase(); blocs.forEach(b => { b.hidden = !!q && !b.dataset.nom.includes(q); }); });
+  const section1 = el('section', { class: 'ad-section', id: 'sec-1' }, el('h2', { texte: t('bi_prix_titre') }), el('p', { class: 'ad-aide', texte: t('bi_prix_aide') }),
+    cfg ? el('div', {}, el('div', { class: 'ad-champ' }, el('label', { for: 'bi-cherche', texte: t('bi_cherche') }), cherche), ...blocs) : el('p', { class: 'ad-note', texte: t('err_base') }));
+
+  /* 2. Billets ajoutés dans l'admin */
+  let section2 = null, bouton = null;
+  if (site) {
+    let version = site.version;
+    const f = creerFormulaire(site.schema, site.contenu, { surChangement });
+    bouton = el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-action': 'billets', texte: t('bi_enregistrer_tout'), onclick: async () => {
+      if (!f.verifier()) { annoncer(t('err_champs'), { ton: 'erreur' }); return; }
+      bouton.disabled = true;
+      try { const r = await api('', { action: 'billets', contenu: f.valeurs(), version }); version = r.version; surChangement(false); annoncer(t('bi_ok_site'), { ton: 'ok' }); } catch (e) { if (e.statut === 400 && e.corps?.erreurs) f.erreursServeur(e.corps.erreurs); signaler(e, () => afficherBillets(main, { api, annoncer, signaler, surChangement })); } finally { bouton.disabled = false; }
+    } });
+    section2 = el('div', { id: 'sec-2' }, f.element);
+  }
+  main.replaceChildren(el('h1', { texte: t('bi_titre') }), el('p', { class: 'ad-sous', texte: t('bi_intro') }), section1, section2, bouton ? el('div', { class: 'ad-barre' }, bouton) : null);
+}

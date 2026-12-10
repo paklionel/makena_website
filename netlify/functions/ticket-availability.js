@@ -1,3 +1,4 @@
+const { chargerBilletsSite } = require('./lib/site-tickets'); // billets ajoutés dans l'admin du site
 const { getSupabase } = require('./lib/supabase');
 const { listAvailability } = require('./lib/tier-availability');
 
@@ -13,6 +14,7 @@ function json(statusCode, body) {
 }
 
 exports.handler = async function(event) {
+    await chargerBilletsSite();
     if (event.httpMethod !== 'GET') {
         return json(405, { error: 'Method not allowed' });
     }

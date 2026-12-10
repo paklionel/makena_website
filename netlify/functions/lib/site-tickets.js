@@ -1,0 +1,77 @@
+// Billets ajoutés depuis l'admin du site (app_settings « site:billets »).
+// Ils complètent le catalogue du code (ticket-catalog.js) sans jamais en remplacer un : identifiants « site_… » seulement.
+// Format enregistré par l'admin : { id, nom, description, date AAAA-MM-JJ, heure, lieu, devise, actif, paliers: [{ nom, prix, capacite, seuil }] }.
+const { setSiteTickets } = require('./ticket-catalog');
+
+const CACHE_MS = 60 * 1000;
+const DELAI_MS = 2500;
+const MOIS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const ID = /^site_[a-z0-9_]{1,60}$/;
+
+let chargeA = -Infinity;
+
+function dateOk(v) {
+    if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+    const d = new Date(v + 'T00:00:00Z');
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+}
+const texte = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const entierOuNull = v => (v === null || v === undefined || v === '' ? null : Number.isInteger(v) && v >= 0 ? v : NaN);
+
+/** Billet de l'admin → définition au format du catalogue, ou null s'il est invalide. */
+function versCatalogue(b) {
+    if (!b || typeof b !== 'object' || !ID.test(b.id) || !texte(b.nom, 200) || !dateOk(b.date)) return null;
+    if (!Array.isArray(b.paliers) || b.paliers.length === 0) return null;
+    const tiers = [];
+    for (const [i, p] of b.paliers.entries()) {
+        const amount = Math.round(Number(p && p.prix) * 100);
+        const capacity = entierOuNull(p && p.capacite);
+        const seuil = entierOuNull(p && p.seuil);
+        if (!texte(p && p.nom, 80) || !Number.isFinite(amount) || amount < 0 || amount > 10000000 || Number.isNaN(capacity) || Number.isNaN(seuil)) return null;
+        tiers.push({ id: `tier_${i + 1}`, name: texte(p.nom, 80), amount, capacity, lowInventoryThreshold: seuil === null ? 10 : seuil });
+    }
+    const [a, m, j] = b.date.split('-').map(Number);
+    return {
+        id: b.id,
+        name: texte(b.nom, 200),
+        description: texte(b.description, 1000),
+        amount: tiers[0].amount,
+        currency: b.devise === 'eur' ? 'eur' : 'usd',
+        date: `${MOIS[m - 1]} ${j}, ${a}`,
+        time: texte(b.heure, 80),
+        location: texte(b.lieu, 200),
+        siteActive: b.actif === true,
+        tiers
+    };
+}
+
+/** Remplace les billets du site dans le catalogue ; rend ceux qui ont été retenus. */
+function appliquer(liste) {
+    const retenus = (Array.isArray(liste) ? liste : []).map(versCatalogue).filter(Boolean);
+    setSiteTickets(retenus);
+    return retenus;
+}
+
+/** Lit site:billets (cache 60 s). Ne lève jamais : en cas d'échec, la dernière liste connue reste. */
+async function chargerBilletsSite({ env = process.env, f = fetch, maintenant = Date.now() } = {}) {
+    if (maintenant - chargeA < CACHE_MS) return true;
+    const url = env.SUPABASE_URL, cle = env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !cle) return false;
+    try {
+        const r = await f(`${url}/rest/v1/app_settings?select=value&key=eq.${encodeURIComponent('site:billets')}`, {
+            headers: { apikey: cle, Authorization: `Bearer ${cle}` }, signal: AbortSignal.timeout(DELAI_MS)
+        });
+        if (!r.ok) throw new Error('app_settings ' + r.status);
+        const lignes = await r.json();
+        appliquer(lignes[0] ? JSON.parse(lignes[0].value) : []);
+        chargeA = maintenant;
+        return true;
+    } catch (error) {
+        console.error('site:billets non chargé :', error.message);
+        return false;
+    }
+}
+
+function oublierCache() { chargeA = -Infinity; }
+
+module.exports = { appliquer, chargerBilletsSite, oublierCache, versCatalogue };

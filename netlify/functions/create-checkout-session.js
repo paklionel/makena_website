@@ -1,3 +1,4 @@
+const { chargerBilletsSite } = require('./lib/site-tickets'); // billets ajoutés dans l'admin du site
 const Stripe = require('stripe');
 const { getTicketDefinition, isPackageTicket } = require('./lib/ticket-catalog');
 const { getSupabase } = require('./lib/supabase');
@@ -24,6 +25,7 @@ function getBaseUrl(event) {
 }
 
 exports.handler = async function(event) {
+    await chargerBilletsSite();
     if (event.httpMethod !== 'POST') {
         return json(405, { error: 'Method not allowed' });
     }

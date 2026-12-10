@@ -1,3 +1,4 @@
+const { chargerBilletsSite } = require('./site-tickets'); // billets ajoutés dans l'admin du site
 const { getSupabase } = require('./supabase');
 const { sendTicketEmail, sendBundleTicketEmail } = require('../send-ticket-email');
 const {
@@ -14,6 +15,7 @@ function buildTicketCode(sessionId, index) {
 }
 
 async function saveTicketsToSupabase(session, lineItems) {
+    await chargerBilletsSite();
     const supabase = getSupabase();
     if (!supabase) return { stored: false, reason: 'Supabase is not configured.' };
 

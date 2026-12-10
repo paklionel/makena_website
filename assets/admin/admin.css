@@ -196,3 +196,31 @@ kbd{font:500 var(--t-meta) ui-monospace,monospace;border:1px solid var(--ligne2)
 }
 @media (hover:hover) and (pointer:fine){.ad-som a:hover{background:var(--accent-f)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Billets et prix */
+.ad-cache{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ad-ligne-sous--toujours{display:block}
+.ad-main--billets .ad-section{margin-bottom:32px}
+.ad-billet{margin-top:12px}
+.ad-billet>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;min-height:44px;padding:10px 14px;cursor:pointer;font-size:var(--t-corps);font-weight:500;background:var(--papier);border:1px solid var(--ligne);border-radius:var(--r)}
+.ad-billet[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0}
+.ad-billet[open]>.ad-cadre{border-top-left-radius:0;border-top-right-radius:0}
+.ad-billet .ad-meta{font-weight:400}
+.ad-table--paliers td{vertical-align:middle}
+.ad-table--paliers input{width:120px;min-height:44px;font-size:16px}
+.ad-table--paliers .ad-err{white-space:normal;max-width:220px;margin:4px 0 0}
+@media (max-width:767.98px){
+  .ad-table--paliers thead{display:none}
+  .ad-table--paliers tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:12px;border-bottom:1px solid var(--ligne)}
+  .ad-table--paliers tr:last-child{border-bottom:0}
+  .ad-table--paliers th,.ad-table--paliers td,.ad-table--paliers td:nth-child(2),.ad-table--paliers td:nth-child(3){display:block;padding:0;height:auto;border:0;white-space:normal}
+  .ad-table--paliers th{grid-column:1/-1}
+  .ad-table--paliers td:last-child{grid-column:1/-1}
+  .ad-table--paliers .ad-cache{position:static;width:auto;height:auto;clip:auto;display:block;font-size:var(--t-meta);color:var(--mut);margin-bottom:4px}
+  .ad-table--paliers input{width:100%}
+  .ad-table--paliers [data-enregistrer]{width:100%}
+}
+.ad-main--billets>h1{text-align:left}
+.ad-main--billets .ad-section>.ad-aide{margin-bottom:16px}
+.ad-table--paliers input{padding:0 12px;border:1px solid var(--ligne2);border-radius:10px;background:#fff;color:inherit;font:inherit}
+.ad-table--paliers input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
