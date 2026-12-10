@@ -5,6 +5,8 @@ import { t, lib } from './i18n.js';
 import { choisirImage, srcImage } from './images.js';
 
 const MAX = { texte: 300, texte_long: 5000 };
+/** Libellé d'une valeur de liste de choix ; la valeur brute si elle n'a pas de traduction. */
+const nomChoix = x => { const s = t('choix.' + x); return s === 'choix.' + x ? x : s; };
 const vide = v => v === undefined || v === null || v === '';
 const idDe = chemin => chemin.replace(/[^a-zA-Z0-9]+/g, '-').replace(/-$/, '');
 const cles = chemin => chemin.split(/\.|\[(\d+)\]/).filter(x => x !== undefined && x !== '').map(x => (/^\d+$/.test(x) ? Number(x) : x));
@@ -63,7 +65,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {} } = 
     const commun = { id, 'data-chemin': chemin, 'aria-describedby': `err-${idDe(chemin)}${c.aide ? ' aide-' + idDe(chemin) : ''}`, required: !!c.requis };
     let input;
     if (c.type === 'texte_long') input = el('textarea', { ...commun, rows: 4, maxlength: c.max || MAX.texte_long });
-    else if (c.type === 'choix') input = el('select', commun, ...(c.requis ? [] : [el('option', { value: '', texte: '—' })]), ...c.valeurs.map(x => el('option', { value: x, texte: x })));
+    else if (c.type === 'choix') input = el('select', commun, ...(c.requis ? [] : [el('option', { value: '', texte: '—' })]), ...c.valeurs.map(x => el('option', { value: x, texte: nomChoix(x) })));
     else if (c.type === 'booleen') input = el('input', { ...commun, type: 'checkbox' });
     else {
       const type = { date: 'date', heure: 'time', nombre: 'number' }[c.type] || 'text';

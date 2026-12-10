@@ -19,6 +19,16 @@ const $ = s => document.querySelector(s);
 const main = $('#ad-main');
 const etat = $('[data-ad-etat]');
 let sale = false; // modifications non enregistrées
+let formCourant = null; // { id, valeurs } : page en cours d'édition, pour garder la saisie si la session expire
+const REPRISE = 'mk-admin-reprise:';
+/** Session expirée : la saisie non enregistrée est gardée dans ce navigateur, puis proposée à la réouverture de la page. */
+function sessionExpiree() {
+  if (sale && formCourant) { try { localStorage.setItem(REPRISE + formCourant.id, JSON.stringify(formCourant.valeurs())); } catch { /* stockage plein ou bloqué */ } }
+  try { localStorage.removeItem(JETON); } catch { /* rien */ }
+  sale = false; afficherConnexion();
+}
+/** Quitter l'écran courant sans enregistrer : demande confirmation s'il reste des modifications. */
+const peutQuitter = () => !sale || window.confirm(t('quitter'));
 let filtre = { q: '', type: '', page: 0 };
 
 const jeton = () => { try { return localStorage.getItem(JETON); } catch { return null; } };
@@ -57,7 +67,7 @@ async function apiBrut(query, corps) {
     r = await fetch(API + (query || ''), { method: corps ? 'POST' : 'GET', headers: { Authorization: `Bearer ${jeton()}`, 'Content-Type': 'application/json' }, body: corps ? JSON.stringify({ langue: 'en', ...corps }) : undefined });
   } catch { throw new Erreur(0, { erreur: 'reseau' }); }
   const d = await r.json().catch(() => ({}));
-  if (r.status === 401) { try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; afficherConnexion(); throw new Erreur(401, d); }
+  if (r.status === 401) { sessionExpiree(); throw new Erreur(401, d); }
   if (!r.ok) throw new Erreur(r.status, d);
   return d;
 }
@@ -73,7 +83,7 @@ async function fonctionBrute(nom, { methode = 'GET', query = '', corps } = {}) {
     r = await fetch('/.netlify/functions/' + nom + query, { method: methode, headers: { Authorization: `Bearer ${jeton()}`, ...(corps ? { 'Content-Type': 'application/json' } : {}) }, body: corps ? JSON.stringify(corps) : undefined });
   } catch { throw new Erreur(0, { erreur: 'reseau' }); }
   const d = await r.json().catch(() => ({}));
-  if (r.status === 401) { try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; afficherConnexion(); throw new Erreur(401, d); }
+  if (r.status === 401) { sessionExpiree(); throw new Erreur(401, d); }
   if (!r.ok) throw new Erreur(r.status, d);
   return d;
 }
@@ -98,7 +108,7 @@ function signaler(e, recharger) {
 function boutonsLangue() {
   return el('div', { class: 'ad-langue', role: 'group', 'aria-label': t('langue') }, ...['fr', 'en'].map(l => el('button', {
     type: 'button', class: 'ad-langue-bt', 'data-ad-langue': l, 'aria-pressed': String(langue === l), texte: l.toUpperCase(),
-    onclick: () => { if (langue !== l) { changerLangue(l); route(); } },
+    onclick: () => { if (langue !== l && peutQuitter()) { sale = false; changerLangue(l); route(); } },
   })));
 }
 function coque() {
@@ -118,8 +128,11 @@ function coque() {
       peut('reglages') ? el('a', { href: '#/reglages', 'aria-current': ecranCourant() === 'reglages' ? 'page' : null, texte: t('reglages') }) : null,
       peut('comptes') ? el('a', { href: '#/comptes', 'aria-current': ecranCourant() === 'comptes' ? 'page' : null, texte: t('comptes') }) : null,),
     boutonsLangue(),
-    el('button', { type: 'button', class: 'ad-bt ad-bt--discret', texte: t('deconnexion'), onclick: () => { try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; afficherConnexion(); } }),
+    el('button', { type: 'button', class: 'ad-bt ad-bt--discret', texte: t('deconnexion'), onclick: () => { if (!peutQuitter()) return; try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; afficherConnexion(); } }),
   );
+  /* menu défilant sur mobile : l'onglet courant reste visible */
+  const courant = tete.querySelector('.ad-nav [aria-current]'), nav = tete.querySelector('.ad-nav');
+  if (courant && nav.scrollWidth > nav.clientWidth) { const n = nav.getBoundingClientRect(), c = courant.getBoundingClientRect(); nav.scrollLeft += c.left - n.left - (n.width - c.width) / 2; }
 }
 
 /* ───────── Connexion (formulaire d'authentification) ───────── */
@@ -214,7 +227,7 @@ async function afficherListe() {
 }
 
 /* ───────── Éditeur d'une page (formulaire) ───────── */
-async function afficherPage(id) {
+async function afficherPage(id, { restaurer = null } = {}) {
   coque();
   main.className = 'ad-main ad-main--form';
   main.setAttribute('aria-busy', 'true');
@@ -227,7 +240,11 @@ async function afficherPage(id) {
   let versionIndex = d.versionIndex;
   const nom = d.page.id === 'commun' ? t('commun_titre') : d.page.titre;
   const source = el('span', { class: 'ad-statut ad-statut--' + (d.source === 'brouillon' ? 'brouillon' : 'publie'), texte: t('source_' + d.source) });
-  const f = creerFormulaire(d.schema, d.contenu, { surChangement: () => { sale = true; } });
+  let reprise = null;
+  if (!restaurer) { try { reprise = JSON.parse(localStorage.getItem(REPRISE + id) || 'null'); } catch { /* copie illisible */ } }
+  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; } });
+  if (restaurer) sale = true;
+  formCourant = { id, valeurs: () => f.valeurs() };
   const boutons = {};
   const occupe = v => Object.values(boutons).forEach(b => { b.disabled = v; });
 
@@ -241,6 +258,7 @@ async function afficherPage(id) {
       if (action === 'publier') { versions.brouillon = null; source.className = 'ad-statut ad-statut--publie'; source.textContent = t('source_publie'); }
       else { source.className = 'ad-statut ad-statut--brouillon'; source.textContent = t('source_brouillon'); }
       sale = false;
+      try { localStorage.removeItem(REPRISE + id); } catch { /* rien */ }
       return r;
     } catch (e) {
       if (e.statut === 400 && e.corps?.erreurs) f.erreursServeur(e.corps.erreurs);
@@ -276,6 +294,10 @@ async function afficherPage(id) {
     el('div', { class: 'ad-edit' }, sommaire(f.element), el('div', { class: 'ad-edit-corps' }, f.element, plus)),
     el('div', { class: 'ad-barre' }, ...Object.values(boutons)),
   );
+  if (reprise) annoncer(t('reprise_dispo'), { ton: 'erreur', action: { texte: t('reprise_restaurer'), faire: () => {
+    try { localStorage.removeItem(REPRISE + id); } catch { /* rien */ }
+    afficherPage(id, { restaurer: reprise }).then(() => annoncer(t('reprise_ok'), { ton: 'ok' }));
+  } } });
 }
 
 /** Sommaire des sections du formulaire (colonne de gauche sur grand écran). */
@@ -338,6 +360,7 @@ let navigation = 0;
 const gardien = () => { const n = navigation; return () => n === navigation; };
 const JAMAIS = () => new Promise(() => {});
 function route() {
+  formCourant = null;
   navigation++;
   fermerApercu();
   quitterScan();

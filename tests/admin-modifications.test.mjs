@@ -1,0 +1,74 @@
+// Admin : une modification non enregistrée n'est jamais perdue sans prévenir (langue, déconnexion, session expirée).
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { serveur, chromium } from './aide.mjs';
+import { ouvrirAdmin } from './aide-admin.mjs';
+
+let srv, b;
+before(async () => { srv = await serveur(); b = await chromium.launch(); });
+after(async () => { await b.close(); srv.close(); });
+
+const editer = async (o = {}) => {
+  const p = await ouvrirAdmin(b, srv, o);
+  await p.goto(srv.url + '/admin#/page/terms');
+  await p.waitForSelector('[data-chemin="titre"]');
+  await p.fill('[data-chemin="titre"]', 'Changé');
+  return p;
+};
+
+test('changer de langue avec une modification en cours demande confirmation ; refuser garde la saisie', async () => {
+  const p = await editer();
+  let vu = '';
+  p.once('dialog', d => { vu = d.message(); d.dismiss(); });
+  await p.click('[data-ad-langue="en"]');
+  assert.match(vu, /pas enregistr/);
+  assert.equal(await p.inputValue('[data-chemin="titre"]'), 'Changé');
+  assert.equal(await p.getAttribute('[data-ad-langue="fr"]', 'aria-pressed'), 'true');
+});
+
+test('se déconnecter avec une modification en cours demande confirmation ; refuser reste dans l\'éditeur', async () => {
+  const p = await editer();
+  let vu = '';
+  p.once('dialog', d => { vu = d.message(); d.dismiss(); });
+  await p.click('.ad-tete .ad-bt--discret');
+  assert.match(vu, /pas enregistr/);
+  assert.equal(await p.inputValue('[data-chemin="titre"]'), 'Changé');
+  assert.equal(await p.$('#ad-login'), null);
+});
+
+test('session expirée pendant l\'édition : après reconnexion, la saisie peut être restaurée', async () => {
+  let expire = true;
+  const p = await editer({ api: async q => (expire && q.method() === 'POST' ? (expire = false, { status: 401, contentType: 'application/json', body: '{"erreur":"session"}' }) : null) });
+  await p.click('[data-ad-action="publier"]');
+  await p.waitForSelector('#ad-login');
+  await p.fill('#ad-user', 'lea'); await p.fill('#ad-pass', 'bon');
+  await p.click('#ad-login button[type=submit]');
+  await p.waitForSelector('[data-chemin="titre"]');
+  assert.notEqual(await p.inputValue('[data-chemin="titre"]'), 'Changé', 'version enregistrée affichée d\'abord');
+  await p.click('[data-ad-etat] button');
+  assert.equal(await p.inputValue('[data-chemin="titre"]'), 'Changé');
+  assert.equal(await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mk-admin-reprise')).length), 0, 'copie locale effacée après restauration');
+  assert.deepEqual(p.errs, []);
+});
+
+test('375px : l\'onglet courant du menu admin est visible (pas caché hors écran)', async () => {
+  const p = await ouvrirAdmin(b, srv, { largeur: 375 });
+  await p.goto(srv.url + '/admin#/reglages');
+  await p.waitForSelector('.ad-nav [aria-current="page"]');
+  await p.waitForTimeout(400);
+  const r = await p.evaluate(() => { const n = document.querySelector('.ad-nav').getBoundingClientRect(), a = document.querySelector('.ad-nav [aria-current="page"]').getBoundingClientRect(); return a.left >= n.left - 1 && a.right <= n.right + 1; });
+  assert.equal(r, true);
+});
+
+test('listes de choix : libellés lisibles en FR et en EN (plus de codes internes)', async () => {
+  for (const [langue, attendu] of [['fr', ['Annoncé', 'En vente', 'Passé']], ['en', ['Announced', 'On sale', 'Past']]]) {
+    const p = await ouvrirAdmin(b, srv, { langue });
+    await p.goto(srv.url + '/admin#/page/dc-welcome-party');
+    await p.waitForSelector('select[data-chemin="statut"]');
+    const r = await p.$$eval('select[data-chemin="statut"] option', l => l.map(o => [o.value, o.textContent]));
+    assert.deepEqual(r.map(x => x[1]), attendu, langue);
+    assert.deepEqual(r.map(x => x[0]), ['annonce', 'en_vente', 'passe'], 'valeurs inchangées');
+    const types = await p.$$eval('select[data-chemin="type"] option', l => l.map(o => o.textContent));
+    assert.deepEqual(types, langue === 'fr' ? ['Jour', 'Nuit', 'Bateau'] : ['Day', 'Night', 'Boat']);
+  }
+});
