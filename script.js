@@ -927,7 +927,7 @@ document.addEventListener('keydown', (e) => {
             '<strong>Save up to $20 — bundle your events!</strong>' +
             '<span>Trio Pass saves $10 · 5-Event Pass saves $20 · Full Week Pass saves even more</span>' +
             '</div>' +
-            '<a href="dc-packages.html" class="bundle-nudge__cta">See Packages</a>' +
+            '<a href="/afro-plus-dc" class="bundle-nudge__cta">See Packages</a>' +
             '<button class="bundle-nudge__close" aria-label="Dismiss">✕</button>' +
             '</div>';
         document.body.appendChild(nudge);
