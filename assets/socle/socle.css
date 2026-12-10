@@ -65,30 +65,44 @@ html:not(.mk-js) .mk-menu:target{visibility:visible}
 .mk-menu-hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .mk-menu-t{font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(244,237,226,.6)}
 .mk-menu-x{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(244,237,226,.35);color:var(--sand);font-size:24px;line-height:1;text-decoration:none;touch-action:manipulation;transition:background .25s,color .25s,transform .4s var(--e)}
-.mk-menu nav{margin-block:auto;display:flex;flex-direction:column;counter-reset:mk}
-.mk-menu nav a{position:relative;display:flex;align-items:baseline;gap:clamp(6px,1.2vw,18px);min-height:48px;padding:10px 0;border-bottom:1px solid rgba(244,237,226,.12);color:var(--sand);text-decoration:none;touch-action:manipulation}
-.mk-menu nav a:first-child{border-top:1px solid rgba(244,237,226,.12)}
+.mk-menu nav{margin-block:auto;display:flex;flex-direction:column;border-top:1px solid rgba(244,237,226,.12)}
+.mk-menu nav>a,.mk-menu summary{position:relative;display:flex;cursor:pointer;list-style:none;align-items:baseline;gap:clamp(6px,1.2vw,18px);min-height:48px;padding:10px 0;border-bottom:1px solid rgba(244,237,226,.12);color:var(--sand);text-decoration:none;touch-action:manipulation}
+.mk-menu summary::-webkit-details-marker{display:none}
 .mk-menu-n{flex:none;width:1.9em;font:500 12px/1 var(--mono);letter-spacing:.06em;color:var(--pink)}
-.mk-menu nav a:nth-child(4n+2) .mk-menu-n{color:var(--org)}.mk-menu nav a:nth-child(4n+3) .mk-menu-n{color:var(--teal)}.mk-menu nav a:nth-child(4n) .mk-menu-n{color:var(--sun)}
+.mk-menu nav>:nth-child(4n+2) .mk-menu-n{color:var(--org)}.mk-menu nav>:nth-child(4n+3) .mk-menu-n{color:var(--teal)}.mk-menu nav>:nth-child(4n) .mk-menu-n{color:var(--sun)}
 .mk-menu-l{font:600 clamp(17px,2.35vw,30px)/1.15 var(--dsp);letter-spacing:-.035em;min-width:0;transition:transform .35s var(--e),color .25s}
-.mk-menu nav a::after{content:'↗';margin-left:auto;align-self:center;font-size:clamp(14px,1.4vw,18px);color:var(--org);opacity:0;transform:translate(-8px,6px);transition:opacity .25s,transform .35s var(--e)}
-.mk-menu nav a[aria-current=page] .mk-menu-l{color:var(--org)}
-.mk-menu nav a[aria-current=page]::after{content:'●';opacity:1;transform:none;font-size:10px}
+.mk-menu summary::after{content:'';margin-left:auto;align-self:center;width:9px;height:9px;border:solid var(--org);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .35s var(--e)}
+.mk-menu details:not([open]) summary::after{transform:rotate(-45deg)}
+.mk-menu nav>a::after{content:'↗';margin-left:auto;align-self:center;font-size:clamp(14px,1.4vw,18px);color:var(--org);opacity:0;transform:translate(-8px,6px);transition:opacity .25s,transform .35s var(--e)}
+.mk-menu nav>a[aria-current=page] .mk-menu-l,.mk-menu-sub a[aria-current=page] .mk-menu-c{color:var(--org)}
+.mk-menu nav>a[aria-current=page]::after{content:'●';opacity:1;transform:none;font-size:10px}
+/* sous-liens : chaque destination (ville + dates) sur un rail, photo de la ville en fond du panneau au survol */
+.mk-menu-sub{display:flex;flex-direction:column;margin:0 0 12px calc(1.9em + clamp(6px,1.2vw,18px));padding-left:clamp(10px,1vw,16px);border-left:1px solid rgba(244,237,226,.18);font-size:12px}
+.mk-menu-sub a{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:44px;padding:9px 0;color:rgba(244,237,226,.88);text-decoration:none;touch-action:manipulation}
+.mk-menu-c{position:relative;font:500 clamp(15px,1.6vw,20px)/1.2 var(--dsp);letter-spacing:-.02em;transition:transform .35s var(--e),color .25s}
+.mk-menu-c::before{content:'';position:absolute;left:calc(-1 * clamp(10px,1vw,16px) - 4px);top:.55em;width:7px;height:7px;border-radius:50%;background:var(--org);transform:scale(0);transition:transform .3s var(--e)}
+.mk-menu-sub a[aria-current=page] .mk-menu-c::before{transform:none}
+.mk-menu-i{flex:none;font:500 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:rgba(244,237,226,.55)}
+.mk-menu-sub a:last-child .mk-menu-c{font-size:clamp(13px,1.2vw,15px);font-family:var(--body);color:var(--org)}
+.mk-menu-sub a:last-child .mk-menu-c::after{content:' →'}
+.mk-menu-ph{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .5s,transform 1.2s var(--e);pointer-events:none}
+.mk-menu-sub a:focus-visible .mk-menu-ph{opacity:.3;transform:none}
+@media(max-width:767.98px){.mk-menu-sub a{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:7px 0}.mk-menu-sub a .mk-menu-i{font-size:12px}}
 .mk-menu-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 20px;border-radius:99px;background:var(--org);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;touch-action:manipulation;transition:background .25s}
 .mk-menu-cta span{transition:transform .35s var(--e)}
 .mk-menu-ft{display:flex;flex-direction:column;font-size:clamp(12px,1.1vw,14px);color:rgba(244,237,226,.6)}
 .mk-menu-ft a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;overflow-wrap:anywhere}
 /* vinyle en coin, même motif que le pied de page */
-.mk-menu-disc{position:absolute;z-index:-1;right:calc(var(--mk-pw) * -.4);bottom:calc(var(--mk-pw) * -.42);width:calc(var(--mk-pw) * .85);aspect-ratio:1;border-radius:50%;pointer-events:none;opacity:.55;
+.mk-menu-disc{position:absolute;z-index:-1;right:calc(var(--mk-pw) * -.4);bottom:calc(var(--mk-pw) * -.42);width:calc(var(--mk-pw) * .85);aspect-ratio:1;border-radius:50%;pointer-events:none;opacity:.55;z-index:-2;
  background:radial-gradient(circle,var(--ink) 0 2.5%,#8a1f52 3% 15%,var(--ink) 15.5% 17%,transparent 17.5%),repeating-radial-gradient(circle,#2a221c 0 2px,#1f1915 2px 5px);box-shadow:inset 0 0 0 1px rgba(244,237,226,.08)}
 html.mk-js .mk-menu{inset:0 0 0 auto;width:var(--mk-pw);z-index:1;transition:visibility 0s .55s}
 html.mk-js .mk-menu.on{visibility:visible;transition:none}html.mk-js .mk-menu.mk-menu--seul{z-index:110;box-shadow:-20px 0 60px rgba(0,0,0,.35)}
-html.mk-js .mk-menu>:not(.mk-menu-disc),html.mk-js .mk-menu nav a{opacity:0;transform:translateX(24px);transition:opacity .2s,transform .3s var(--e)}
+html.mk-js .mk-menu>:not(.mk-menu-disc),html.mk-js .mk-menu nav>*{opacity:0;transform:translateX(24px);transition:opacity .2s,transform .3s var(--e)}
 html.mk-js .mk-menu-disc{transform:scale(.6) rotate(-90deg);opacity:0;transition:transform .8s var(--e),opacity .4s}
-html.mk-js .mk-menu.on>:not(.mk-menu-disc),html.mk-js .mk-menu.on nav a{opacity:1;transform:none;transition:opacity .45s .1s,transform .6s .1s var(--e)}
+html.mk-js .mk-menu.on>:not(.mk-menu-disc),html.mk-js .mk-menu.on nav>*{opacity:1;transform:none;transition:opacity .45s .1s,transform .6s .1s var(--e)}
 html.mk-js .mk-menu.on .mk-menu-disc{opacity:.55;transform:none;transition:transform 1s .15s var(--e),opacity .6s .15s}
-html.mk-js .mk-menu.on nav a:nth-child(1){transition-delay:.14s}html.mk-js .mk-menu.on nav a:nth-child(2){transition-delay:.18s}html.mk-js .mk-menu.on nav a:nth-child(3){transition-delay:.22s}
-html.mk-js .mk-menu.on nav a:nth-child(4){transition-delay:.26s}html.mk-js .mk-menu.on nav a:nth-child(5){transition-delay:.3s}html.mk-js .mk-menu.on nav a:nth-child(n+6){transition-delay:.34s}
+html.mk-js .mk-menu.on nav>:nth-child(1){transition-delay:.14s}html.mk-js .mk-menu.on nav>:nth-child(2){transition-delay:.18s}html.mk-js .mk-menu.on nav>:nth-child(3){transition-delay:.22s}
+html.mk-js .mk-menu.on nav>:nth-child(4){transition-delay:.26s}html.mk-js .mk-menu.on nav>:nth-child(5){transition-delay:.3s}html.mk-js .mk-menu.on nav>:nth-child(n+6){transition-delay:.34s}
 html.mk-js .mk-menu.on .mk-menu-cta{transition-delay:.36s}html.mk-js .mk-menu.on .mk-menu-ft{transition-delay:.4s}
 .mk-page{transition:transform .6s var(--e),border-radius .6s var(--e),box-shadow .6s}
 html.mk-menu-on{overflow:hidden}html.mk.mk-menu-fix{background:var(--ink);overflow:hidden}
@@ -96,10 +110,11 @@ html.mk-menu-on{overflow:hidden}html.mk.mk-menu-fix{background:var(--ink);overfl
 .mk-menu-fix .mk-top{top:var(--mk-y,0px)}
 .mk-menu-fix .mk-sb{bottom:calc(max(10px,env(safe-area-inset-bottom)) - var(--mk-y,0px))}
 .mk-menu-on .mk-page{transform:perspective(1600px) translateX(calc(-1 * var(--mk-pw) + 4vw)) scale(.8) rotateY(10deg);border-radius:26px;box-shadow:0 40px 90px -30px rgba(0,0,0,.8);cursor:pointer}
-@media(hover:hover) and (pointer:fine){.mk-menu nav a:hover .mk-menu-l{transform:translateX(8px);color:var(--org)}.mk-menu nav a:hover::after{opacity:1;transform:none}
+@media(hover:hover) and (pointer:fine){.mk-menu nav>a:hover .mk-menu-l,.mk-menu summary:hover .mk-menu-l{transform:translateX(8px);color:var(--org)}.mk-menu nav>a:hover::after{opacity:1;transform:none}
+ .mk-menu-sub a:hover .mk-menu-c{transform:translateX(6px);color:var(--sand)}.mk-menu-sub a:hover .mk-menu-c::before{transform:none}.mk-menu-sub a:hover .mk-menu-ph{opacity:.3;transform:none}
  .mk-menu-x:hover{background:var(--sand);color:var(--ink);transform:rotate(90deg)}.mk-menu-cta:hover{background:var(--sand)}.mk-menu-cta:hover span{transform:translateX(4px)}.mk-menu-ft a:hover{color:var(--sand)}.mk-pill:hover{transform:translateY(-1px)}}
 @media(prefers-reduced-motion:no-preference){html.mk-js .mk-menu.on .mk-menu-disc{animation:vyspin 9s linear infinite 1.2s}}
-@media(prefers-reduced-motion:reduce){.mk-top{transition:background .2s}html.mk-js .mk-menu,html.mk-js .mk-menu>*,html.mk-js .mk-menu nav a,.mk-page{transition:none!important;transform:none!important}html.mk-js .mk-menu{z-index:110;box-shadow:-20px 0 60px rgba(0,0,0,.35)}html.mk-js .mk-menu>:not(.mk-menu-disc),html.mk-js .mk-menu nav a{opacity:1}html.mk-js .mk-menu-disc{opacity:.55}.mk-menu-on .mk-page{border-radius:0;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.mk-top{transition:background .2s}html.mk-js .mk-menu,html.mk-js .mk-menu>*,html.mk-js .mk-menu nav>*,.mk-page{transition:none!important;transform:none!important}html.mk-js .mk-menu{z-index:110;box-shadow:-20px 0 60px rgba(0,0,0,.35)}html.mk-js .mk-menu>:not(.mk-menu-disc),html.mk-js .mk-menu nav>*{opacity:1}html.mk-js .mk-menu-disc{opacity:.55}.mk-menu-on .mk-page{border-radius:0;box-shadow:none}}
 
 /* ---------- pied de page « le vinyle » (source : maquettes/_pied) ---------- */
 footer.vy{--vy-sand2:#EADFCF;--vy-paper:#FBF7EF;--vy-pink:#FF2E93;--vy-org:#FF8A1F;--vy-sun:#C93F0A;--vy-teal:#10B5B0;--vy-ink:#1A1410;--vy-mut:#6B5B4E;--vy-line:rgba(26,20,16,.14);--vy-e:cubic-bezier(.22,1,.36,1);--vy-dsp:"Bricolage Grotesque",system-ui,sans-serif;--vy-body:"Instrument Sans",system-ui,sans-serif;--vy-mono:"DM Mono",ui-monospace,monospace;

@@ -16,7 +16,9 @@ export const schema = [
     LIEN('instagram', 'Instagram', 'Instagram'), T('instagram_nom', 'Nom Instagram', 'Instagram handle'),
     LIEN('whatsapp', 'Communauté WhatsApp', 'WhatsApp community'), LIEN('eventbrite', 'Eventbrite', 'Eventbrite')] },
   { cle: 'entete_bouton', type: 'groupe', requis: true, libelle: L('Bouton de l\'en-tête', 'Header button'), champs: BOUTON },
-  { cle: 'menu', type: 'liste', requis: true, libelle: L('Menu', 'Menu'), champs: BOUTON },
+  { cle: 'menu', type: 'liste', requis: true, libelle: L('Menu', 'Menu'), aide: L('Un élément avec des sous-liens devient un groupe dépliable (ex. : Destinations → chaque ville).', 'An item with sub-links becomes a collapsible group (e.g. Destinations → each city).'), champs: [...BOUTON,
+    { cle: 'sous', type: 'liste', libelle: L('Sous-liens (facultatif)', 'Sub-links (optional)'), champs: [...BOUTON,
+      T('info', 'Détail (dates…)', 'Detail (dates…)'), { cle: 'image', type: 'image', libelle: L('Photo au survol (PC)', 'Photo on hover (desktop)') }] }] },
   { cle: 'face_a', type: 'liste', requis: true, libelle: L('Pied de page : face A', 'Footer: side A'), aide: L('4 liens au plus.', '4 links at most.'), champs: [
     T('titre', 'Titre', 'Title', { requis: true }), T('sous', 'Sous-titre', 'Subtitle'), LIEN('href', 'Lien', 'Link', { requis: true })] },
   { cle: 'face_b', type: 'liste', libelle: L('Pied de page : face B', 'Footer: side B'), champs: BOUTON },
@@ -38,10 +40,17 @@ export const entete = c => `<header class="mk-top" id="mk-top">
  </div>
 </header>`;
 
+const tete = (m, i) => `<span class="mk-menu-n" aria-hidden="true">${num(i)}</span><span class="mk-menu-l">${e(m.texte)}</span>`;
+const sousLien = s => { const im = imageSure(s.image); return `<a href="${href(s.href)}"><span class="mk-menu-c">${e(s.texte)}</span>${s.info ? `<span class="mk-menu-i">${e(s.info)}</span>` : ''}${im ? `<img class="mk-menu-ph" src="${e(im)}" alt="" loading="lazy" decoding="async">` : ''}</a>`; };
+/* élément simple → lien ; élément avec sous-liens → groupe dépliable (fonctionne sans JS) */
+const lienMenu = (m, i) => Array.isArray(m.sous) && m.sous.length
+  ? `  <details class="mk-menu-grp" open><summary>${tete(m, i)}</summary><div class="mk-menu-sub">${m.sous.map(sousLien).join('')}</div></details>`
+  : `  <a href="${href(m.href)}">${tete(m, i)}</a>`;
+
 export const menu = c => `<div class="mk-menu" id="mk-menu">
  <div class="mk-menu-hd"><span class="mk-menu-t">${th('commun.menu')}</span><a class="mk-menu-x" href="#main" role="button"><span class="mk-vh">${th('commun.fermer')}</span><span aria-hidden="true">×</span></a></div>
  <nav aria-label="Main">
-${c.menu.map((m, i) => `  <a href="${href(m.href)}"><span class="mk-menu-n" aria-hidden="true">${num(i)}</span><span class="mk-menu-l">${e(m.texte)}</span></a>`).join('\n')}
+${c.menu.map((m, i) => lienMenu(m, i)).join('\n')}
  </nav>
  <a class="mk-menu-cta" href="${href(c.entete_bouton.href)}" data-mk-ev="menu_tickets">${e(c.entete_bouton.texte)}<span aria-hidden="true">→</span></a>
  <div class="mk-menu-ft"><a href="mailto:${e(c.marque.email)}">${e(c.marque.email)}</a>${c.reseaux.instagram ? `<a href="${href(c.reseaux.instagram)}" target="_blank" rel="noopener">${e(c.reseaux.instagram_nom || 'Instagram')}</a>` : ''}</div>

@@ -17,12 +17,32 @@
  },
  "menu": [
   {
-   "texte": "Events",
-   "href": "/#events"
-  },
-  {
-   "texte": "Festival",
-   "href": "/afro-plus-dc"
+   "texte": "Destinations",
+   "href": "/#events",
+   "sous": [
+    {
+     "texte": "Washington D.C.",
+     "info": "Sep 2–6",
+     "href": "/afro-plus-dc",
+     "image": "images/accueil/white.webp"
+    },
+    {
+     "texte": "Portimão",
+     "info": "Jun 5–13",
+     "href": "/afronation",
+     "image": "images/accueil/boat.webp"
+    },
+    {
+     "texte": "Paris",
+     "info": "Jun 18–22",
+     "href": "/fete-de-la-musique",
+     "image": "images/accueil/roof.webp"
+    },
+    {
+     "texte": "All events",
+     "href": "/#events"
+    }
+   ]
   },
   {
    "texte": "Trips",

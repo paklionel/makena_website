@@ -26,7 +26,7 @@ export const GROUPES = [
     ['programme', 'Line-up'], ['attendre', 'What to expect.'],
     ['palier_reste', ' · only {n} left at this price', 1], ['palier_puis', ' · then {price}', 1],
   ] },
-  { cle: 'festival', fr: 'Page d’un festival', en: 'Festival page', champs: [
+  { cle: 'festival', fr: 'Page d’une destination', en: 'Destination page', champs: [
     ['presente', 'Makena presents · {city}, {country}'], ['photo', 'Makena party in {city}'], ['avant', 'until the first party'],
     ['voir', 'See {year}'], ['derniere', 'Last time in *{city}.*'], ['un', '{n} event'], ['plusieurs', '{n} events'],
     ['filtre', 'Filter the {year} events by day'], ['tous_jours', 'All days'], ['tous', 'All'], ['tenue', 'Dress code: {dress}'],

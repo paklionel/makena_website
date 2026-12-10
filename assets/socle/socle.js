@@ -34,7 +34,7 @@
     if (!open) tm = setTimeout(liberer, 600);
    }
    root.classList.toggle('mk-menu-on', open);
-   if (open) menu.querySelector('nav a, a').focus({ preventScroll: true });
+   if (open) menu.querySelector('nav a, nav summary').focus({ preventScroll: true });
   };
   const fermer = () => { set(false); mb.focus({ preventScroll: true }); };
   mb.addEventListener('click', e => { e.preventDefault(); set(!menu.classList.contains('on')); });
@@ -44,7 +44,7 @@
   d.addEventListener('click', e => { if (menu.classList.contains('on') && !e.target.closest('#mk-menu,#mk-mb')) fermer(); });
   /* garde le focus dans le menu tant qu'il est ouvert */
   d.addEventListener('keydown', e => { if (e.key !== 'Tab' || !menu.classList.contains('on')) return;
-   const f = [...(pg ? [] : [mb]), ...menu.querySelectorAll('a')], i = f.indexOf(d.activeElement);
+   const f = [...(pg ? [] : [mb]), ...menu.querySelectorAll('a, summary')].filter(x => x.offsetParent !== null || x.tagName === 'SUMMARY'), i = f.indexOf(d.activeElement);
    if (i === -1 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); } });
  }
  /* barre collante : visible après 60 % d'écran, sauf si la page la pilote elle-même (data-mk-manual) */

@@ -33,7 +33,7 @@ for (const vw of [375, 1280]) test(`à ${vw} px : la page glisse à gauche en ca
   assert.equal(s.ov, 0, 'aucun débordement horizontal');
   const m = await p.evaluate(() => { const r = document.getElementById('mk-menu').getBoundingClientRect(), a = [...document.querySelectorAll('#mk-menu nav a')];
     return { w: r.width, fs: Math.max(...a.map(x => parseFloat(getComputedStyle(x).fontSize))), cur: a.filter(x => x.getAttribute('aria-current') === 'page').map(x => x.getAttribute('href')),
-      cta: document.querySelector('#mk-menu .mk-menu-cta')?.getBoundingClientRect().height || 0, num: document.querySelectorAll('#mk-menu nav a .mk-menu-n').length === a.length };
+      cta: document.querySelector('#mk-menu .mk-menu-cta')?.getBoundingClientRect().height || 0, num: [...document.querySelectorAll('#mk-menu nav > a, #mk-menu nav > details > summary')].every(x => x.querySelector('.mk-menu-n')) };
   });
   assert.ok(m.w > vw * 0.45 && m.w < vw * 0.55, `panneau ≈ 50 % (${m.w})`);
   assert.ok(m.fs <= (vw < 768 ? 20 : 30), `liens pas trop gros (${m.fs})`);
@@ -83,4 +83,25 @@ test('mouvement réduit : aucun déplacement ni mise à l’échelle, le panneau
   assert.equal(r.tf, 'none');
   assert.equal(r.vis, 'visible');
   assert.ok(r.nav > 375 * 0.2);
+});
+
+test('Destinations : groupe dépliable qui réunit les villes et tous les événements ; plus de lien « Festival »', async () => {
+  const p = await page({ viewport: { width: 1280, height: 800 }, hasTouch: false });
+  await p.goto(srv.url + '/trips');
+  await p.click('#mk-mb'); await p.waitForTimeout(900);
+  const r = await p.evaluate(() => {
+    const g = document.querySelector('#mk-menu nav details.mk-menu-grp');
+    return { titre: g?.querySelector('summary .mk-menu-l')?.textContent.trim(), ouvert: g?.open, sous: [...(g?.querySelectorAll('.mk-menu-sub a') || [])].map(a => a.getAttribute('href')),
+      haut: [...document.querySelectorAll('#mk-menu nav > a .mk-menu-l')].map(x => x.textContent.trim()) };
+  });
+  assert.equal(r.titre, 'Destinations');
+  assert.ok(r.ouvert, 'déplié par défaut');
+  assert.deepEqual(r.sous, ['/afro-plus-dc', '/afronation', '/fete-de-la-musique', '/#events']);
+  assert.ok(!r.haut.includes('Festival') && !r.haut.includes('Events'), r.haut.join());
+  await p.hover('#mk-menu .mk-menu-sub a[href="/fete-de-la-musique"]'); await p.waitForTimeout(600);
+  const op = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#mk-menu .mk-menu-sub a[href="/fete-de-la-musique"] .mk-menu-ph')).opacity));
+  assert.ok(op > 0.1, `photo de la destination au survol (${op})`);
+  await p.click('#mk-menu summary'); 
+  assert.equal(await p.evaluate(() => document.querySelector('#mk-menu details.mk-menu-grp').open), false, 'se replie');
+  assert.deepEqual(p.errs, []);
 });

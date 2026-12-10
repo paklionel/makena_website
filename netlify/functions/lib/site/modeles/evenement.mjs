@@ -28,8 +28,8 @@ export const schema = [
   { cle: 'age_min', type: 'nombre', libelle: L('Âge minimum', 'Minimum age'), requis: true },
   { cle: 'photo', type: 'image', libelle: L('Affiche ou photo', 'Flyer or photo'), requis: true },
   T('photo_alt', 'Description de l\'image', 'Image description', { requis: true }),
-  { cle: 'festival', type: 'groupe', libelle: L('Festival parent', 'Parent festival'), champs: [
-    T('nom', 'Nom', 'Name', { requis: true }), LIEN('lien', 'Page du festival', 'Festival page', { requis: true })] },
+  { cle: 'festival', type: 'groupe', libelle: L('Destination parente', 'Parent destination'), champs: [
+    T('nom', 'Nom', 'Name', { requis: true }), LIEN('lien', 'Page de la destination', 'Destination page', { requis: true })] },
   T('titre_section', 'Titre du texte', 'Text title', { max: 80 }),
   TL('texte', 'Texte', 'Text'),
   { cle: 'points', type: 'liste', libelle: L('Ce qui vous attend', 'What to expect'), champs: [T('texte', 'Point', 'Point', { requis: true, max: 140 })] },
