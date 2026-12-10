@@ -34,7 +34,7 @@
 <footer><div class="wrap">
  <div class="f1"><a class="logo" href="#" aria-label="Makena home"></a><a class="tp2" href="#top">Back to top ↑</a></div>
  <div class="fc"><div><h4>Explore</h4><a href="#list">Trips</a><a href="#reviews">Reviews</a><a href="#crew">Join the crew</a><a href="#faq">FAQ</a></div><div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Eventbrite</a><a href="#">WhatsApp</a><a href="mailto:admin@makenaevents.com">Email</a></div></div>
- <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>All sales final · Tickets and deposits are non-refundable and can't be resold on Makena.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Ticket policy</a></span></div>
+ <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>Tickets: refunded only if we cancel or postpone · Trip deposits are non-refundable · No resale on Makena.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Ticket policy</a></span></div>
 </div></footer>
 <div class="sb" id="sb"><span class="l"><span class="mono" id="sbm"></span><b id="sbp"></b></span><a class="btn r" id="sbb" href="#" data-ev="sticky_bar" data-trip="afriskii">See the trip</a></div>
 <div class="toast" id="toast" role="status"></div>
@@ -98,9 +98,9 @@ if(FT){$('#sbm').textContent=`Next trip · ${FT.short}`;$('#sbp').textContent=FT
 const FQ=[['Can I come on my own?','Yes. Many people do. Pick a shared room and we match you with a roommate before the trip.'],['What does the waitlist do?','When a trip is sold out and we add rooms, the waitlist gets an email first, in the order people joined.'],
  ['How do I pay?','Each trip has a deposit to lock your spot, then a balance due before the trip. The trip page shows the amounts and the date.'],
  ['Are flights included?','It depends on the trip. The trip page says what is included and how to get there.'],
- ['Can I get a refund?','No. Tickets, deposits and packages are final sale and non-refundable, whatever the reason.'],
+ ['Can I get a refund?','The $250 deposit is non-refundable. Cancel more than 60 days before departure: you lose the deposit only. 30 to 60 days: 50% of the trip is charged. Less than 30 days: no refund. If Makena cancels the trip: full refund within 14 business days.'],
  ['Can I resell or transfer my spot?','Not on Makena. The site has no resale or transfer. If you want to pass your spot on, you arrange it yourself, outside the site.'],
- ['What is the age requirement?','21+ on every trip, with a valid government photo ID.']];
+ ['What is the age requirement?','18+ on every trip, with a valid government photo ID.']];
 $('#acc').innerHTML=FQ.map((q,i)=>`<button type="button" aria-expanded="false" aria-controls="a${i}" id="q${i}">${q[0]}</button><div class="a" id="a${i}" role="region" aria-labelledby="q${i}"><div><p>${q[1]}</p></div></div>`).join('');
 $('#acc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);b.nextElementSibling.classList.toggle('on',o)});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});$$('.rv:not(.in)').forEach(r=>io.observe(r));

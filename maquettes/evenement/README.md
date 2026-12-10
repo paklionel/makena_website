@@ -14,7 +14,7 @@ Aucun fichier existant du site n'est modifié.
 2. Tickets : General et VIP montrent leurs releases (épuisée, en vente, suivantes), puis la description. La barre « % sold » n'apparaît qu'à partir de 80 % vendus. Aucune quantité restante n'est affichée. Compteur − / +, total, checkout.
 3. Déroulé de la soirée (selon bateau, jour ou nuit) et DJ (exemple).
 4. Lien vers les pass du festival (les pass ne sont pas recopiés) et les autres soirées de la semaine.
-5. Infos pratiques, carte, FAQ (non remboursable, pas de revente sur Makena).
+5. Infos pratiques, carte, FAQ (remboursement seulement si Makena annule ou reporte, selon `refunds.html` ; pas de revente sur Makena ; 18 ans et plus).
 
 ## Données simulées
 

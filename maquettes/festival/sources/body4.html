@@ -4,7 +4,7 @@
 <section class="hero" id="top">
  <div class="ctw"><p class="mono">Mockup · switch city</p><div class="cty" id="cty" role="group" aria-label="Preview the page for another city"><span class="bb" id="cb"></span></div></div>
  <div class="hgrid" id="hgrid">
- <div class="ph"><i aria-hidden="true" id="phi"></i><div class="chp"><span class="chip"><span class="dt"></span>On sale</span><span class="chip" id="hage">21+</span></div>
+ <div class="ph"><i aria-hidden="true" id="phi"></i><div class="chp"><span class="chip"><span class="dt"></span>On sale</span><span class="chip" id="hage">18+</span></div>
   <svg class="sky" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><path id="skyF" fill-rule="evenodd" d=""/><path class="mk" id="skyM" d=""/></svg>
  </div>
  <div class="wrap ht">
@@ -65,7 +65,7 @@
 <footer><div class="wrap">
  <div class="f1"><a class="logo" href="#" aria-label="Makena home"></a><a class="tp2" href="#top">Back to top ↑</a></div>
  <div class="fc"><div><h4>Explore</h4><a href="#lineup">Line-up</a><a href="#passes">Passes</a><a href="#know">Good to know</a><a href="#faq">FAQ</a></div><div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Eventbrite</a><a href="#">WhatsApp</a><a href="mailto:admin@makenaevents.com">Email</a></div></div>
- <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>All sales final · Tickets are non-refundable and can't be resold on Makena.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Ticket policy</a></span></div>
+ <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>Tickets: refunded only if we cancel or postpone · Trip deposits are non-refundable · No resale on Makena.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Ticket policy</a></span></div>
 </div></footer>
 <div class="sb" id="sb"><span class="l"><span class="mono" id="sbm"></span><b id="sbp"></b></span><a class="btn r" href="#passes">Get a pass</a></div>
 <dialog id="dlg" aria-label="Event flyer"><div class="fi" id="fi"></div><button class="btn w cl" id="dcl" type="button">Close</button></dialog>
@@ -176,7 +176,7 @@ $('#share').addEventListener('click',async()=>{const d={title:`AfroPlusFest ${CY
 /* good to know + faq */
 function know(){$('#mA').textContent=CY.map[0];$('#mB').textContent=CY.map[1];$('#mC').textContent=CY.map[2];$('#aN').textContent=CY.venue;$('#aA').textContent=CY.addr;
  $('#gl').innerHTML=CY.gk.map((g,i)=>`<div class="gi rv in" style="--c:${GC[i%4]}"><span class="ico"${GC[i%4]==='#FFFFFF'?' style="box-shadow:inset 0 0 0 1px var(--line)"':''}><svg viewBox="0 0 24 24" fill="none" stroke="#1A1410" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[g[0]]}</svg></span><div><h3>${g[1]}</h3><p>${g[2]}</p></div></div>`).join('');
- const FQ=[['Can I buy a single party?','Yes. Every party has its own ticket from the line-up above. Passes are cheaper from three parties.'],['How do group rates work?','Six people or more on the same order get 10% off any pass. Write to us for groups over 15.'],['Can I use a pass for the same party twice?','Yes. Trio and 5-Event tickets go on any party: all different, several for the same night, or a mix. Each one is its own QR code.'],['Can I get a refund?','No. Every ticket and pass is final sale and non-refundable, whatever the reason.'],['Can I resell my ticket?','Not on Makena. The site has no resale or transfer. If you want to pass your ticket on, you arrange it yourself, outside the site.'],['Is the boat included in passes?',`Only in the Full Fest Pass. Every other pass covers the parties at ${CY.venue}.`],['Can I get in after midnight?',`Yes. Doors close at ${CY.doors} for night parties.`],...CY.fq];
+ const FQ=[['Can I buy a single party?','Yes. Every party has its own ticket from the line-up above. Passes are cheaper from three parties.'],['How do group rates work?','Six people or more on the same order get 10% off any pass. Write to us for groups over 15.'],['Can I use a pass for the same party twice?','Yes. Trio and 5-Event tickets go on any party: all different, several for the same night, or a mix. Each one is its own QR code.'],['Can I get a refund?','Only if we cancel: full refund within 10 business days, or credit for a future event. If it’s postponed, your ticket stays valid, or ask for a refund within 14 days of the announcement.'],['Can I resell my ticket?','Not on Makena. The site has no resale or transfer. If you want to pass your ticket on, you arrange it yourself, outside the site.'],['Is the boat included in passes?',`Only in the Full Fest Pass. Every other pass covers the parties at ${CY.venue}.`],['Can I get in after midnight?',`Yes. Doors close at ${CY.doors} for night parties.`],...CY.fq];
  $('#acc').innerHTML=FQ.map((q,i)=>`<button type="button" aria-expanded="false" aria-controls="a${i}" id="q${i}">${q[0]}</button><div class="a" id="a${i}" role="region" aria-labelledby="q${i}"><div><p>${q[1]}</p></div></div>`).join('')}
 $('#acc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);b.nextElementSibling.classList.toggle('on',o)});
 /* load a city */

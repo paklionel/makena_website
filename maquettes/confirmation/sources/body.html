@@ -18,7 +18,7 @@
 <footer><div class="wrap">
  <div class="f1"><a class="logo" href="#" aria-label="Makena home"></a><a class="tp2" href="#top">Back to top ↑</a></div>
  <div class="fc"><div><h4>Explore</h4><a href="#">Events</a><a href="#">Festival</a><a href="#">Trips</a><a href="#help">Help</a></div><div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Eventbrite</a><a href="#">WhatsApp</a><a href="mailto:admin@makenaevents.com">Email</a></div></div>
- <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>All sales final · Tickets and deposits are non-refundable and can't be resold on Makena.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Ticket policy</a></span></div>
+ <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>Tickets: refunded only if we cancel or postpone · Trip deposits are non-refundable · No resale on Makena.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Ticket policy</a></span></div>
 </div></footer>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -80,7 +80,7 @@ function tickets(){const n=ORD.tickets.length;
   <div class="acts"><button class="btn" type="button" id="wal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14h2"/></svg>Add to Wallet</button>
    <button class="btn o" type="button" id="cal">Add to calendar</button><button class="btn o" type="button" id="pdf">Download PDF</button></div>
   ${upsell('pass')}
-  <ol class="nxt2"><li><b>Save your tickets</b><span>Wallet or screenshot. The email has them too.</span></li><li><b>Bring a photo ID</b><span>21+ only, checked at boarding.</span></li><li><b>Be at ${EV.venue} by 11:30 AM</b><span>The boat leaves on time. <a href="${EV.href}">Event details →</a></span></li></ol>`;
+  <ol class="nxt2"><li><b>Save your tickets</b><span>Wallet or screenshot. The email has them too.</span></li><li><b>Bring a photo ID</b><span>18+ only, checked at boarding.</span></li><li><b>Be at ${EV.venue} by 11:30 AM</b><span>The boat leaves on time. <a href="${EV.href}">Event details →</a></span></li></ol>`;
  const r=$('#tkr');r.addEventListener('scroll',()=>{const i=Math.round(r.scrollLeft/(r.firstElementChild.offsetWidth+12));$$('#dots i').forEach((d,j)=>d.classList.toggle('on',j===i))},{passive:true});
  $('#wal').onclick=()=>toast('Wallet pass ready (mockup)');$('#pdf').onclick=()=>toast('PDF ready (mockup)');
  $('#cal').onclick=()=>ics(EV.name,EV.start,EV.end,EV.addr);
@@ -118,7 +118,7 @@ function loading(){
  setTimeout(()=>{$('#xsell').hidden=false;tickets();after()},2600)}
 const FQ=[['I did not get the email','Check spam and promotions. Still nothing after 10 minutes? Email admin@makenaevents.com with your order number.'],
  ['Can I give a ticket to someone in my group?','Each QR works once. Send the ticket screenshot to the friend coming with you. Makena has no resale or transfer.'],
- ['Can I get a refund?','No. Tickets and deposits are final sale and non-refundable, whatever the reason.'],
+ ['Can I get a refund?','Tickets: only if we cancel (full refund within 10 business days) or postpone (ask within 14 days of the announcement). Trips: the $250 deposit is non-refundable, the rest depends on when you cancel. The refund policy has every case.'],
  ['My phone died at the door','Give your name and order number at the entrance. We find your tickets.']];
 $('#acc').innerHTML=FQ.map((q,i)=>`<button type="button" aria-expanded="false" aria-controls="a${i}" id="q${i}">${q[0]}</button><div class="a" id="a${i}" role="region" aria-labelledby="q${i}"><div><p>${q[1]}</p></div></div>`).join('');
 $('#acc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);b.nextElementSibling.classList.toggle('on',o)});

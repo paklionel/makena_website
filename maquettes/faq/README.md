@@ -22,5 +22,4 @@ Reconstruire : d'abord la page voyage (`../voyage/`, voir son README : elle prod
 
 ## Données
 
-Les réponses sur les remboursements suivent `refunds.html` (annulation, report sous 14 jours, barème des voyages, acompte de $250). À vérifier : l'âge minimum (21+ à D.C., 18+ à Portimão) est inventé.
-À aligner ailleurs : la page de confirmation et la FAQ de la page voyage disent encore « no refund, whatever the reason ».
+Les réponses sur les remboursements suivent `refunds.html` (annulation, report sous 14 jours, barème des voyages, acompte de $250), comme toutes les autres maquettes. Âge minimum : 18 ans partout (confirmé).

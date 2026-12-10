@@ -21,7 +21,7 @@ Reconstruire : d'abord le festival (`../festival/sources/` : `python3 mk4.py`, `
    Récapitulatif clair « Your booking » (sur ordinateur, il reste visible à droite).
 3. Programme par jour, galerie de la dernière édition.
 4. Bande « Everything handled » : 4 étapes générées depuis l'acompte et la date du solde, logement (3 photos), partenaire (masqué s'il n'y en a pas).
-5. Infos pratiques, carte, FAQ générée depuis la fiche (non remboursable, pas de revente sur Makena), pied de page.
+5. Infos pratiques, carte, FAQ générée depuis la fiche (barème de remboursement des voyages selon `refunds.html`, 18 ans et plus, pas de revente sur Makena), pied de page.
 
 ## Données simulées
 

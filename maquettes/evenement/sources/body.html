@@ -48,7 +48,7 @@
 <footer><div class="wrap">
  <div class="f1"><a class="logo" href="#" aria-label="Makena home"></a><a class="tp2" href="#top">Back to top ↑</a></div>
  <div class="fc"><div><h4>Explore</h4><a href="#tickets">Tickets</a><a href="#day">The day</a><a href="#know">Good to know</a><a href="#faq">FAQ</a></div><div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Eventbrite</a><a href="#">WhatsApp</a><a href="mailto:admin@makenaevents.com">Email</a></div></div>
- <div class="fb2"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>All sales final · Tickets are non-refundable and can't be resold on Makena.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Ticket policy</a></span></div>
+ <div class="fb2"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>Tickets: refunded only if we cancel or postpone · Trip deposits are non-refundable · No resale on Makena.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Ticket policy</a></span></div>
 </div></footer>
 <div class="sb" id="sb"><span class="l"><span class="mono" id="sbm"></span><b id="sbp"></b></span><a class="btn r" href="#tickets" id="sbb">Get tickets</a></div>
 <dialog id="dlg" aria-label="Event flyer"><div class="fi" id="fi"></div><button class="btn w cl" id="dcl" type="button">Close</button></dialog>
@@ -125,7 +125,7 @@ $('#more').innerHTML=EV.map((e,i)=>i===ei?'':`<a class="row${e.ft?' ft':''}" hre
 $('#mA').textContent=CY.map[0];$('#mB').textContent=CY.map[1];$('#mC').textContent=CY.map[2];$('#aN').textContent=place;$('#aA').textContent=addr;
 const G=[CY.gk[0],CY.gk[1]];if(white)G.push(['dress','All white dress code','White outfits only. No white, no entry.']);if(boat)G.push(CY.gk.find(g=>g[0]==='boat'),['rain','Rain or shine','We sail in light rain. Bring a layer for the deck.']);G.push(['bag','Small bags only','No backpacks. ID and phone are all you need.']);
 $('#gl').innerHTML=G.map((g,i)=>`<div class="gi rv in" style="--c:${GC[i%4]}"><span class="ico"${GC[i%4]==='#FFFFFF'?' style="box-shadow:inset 0 0 0 1px var(--line)"':''}><svg viewBox="0 0 24 24" fill="none" stroke="#1A1410" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[g[0]]}</svg></span><div><h3>${g[1]}</h3><p>${g[2]}</p></div></div>`).join('');
-const FQ=[['Can I get a refund?','No. Every ticket is final sale and non-refundable, whatever the reason.'],['Can I resell my ticket?','Not on Makena. The site has no resale or transfer. If you want to pass your ticket on, you arrange it yourself, outside the site.'],
+const FQ=[['Can I get a refund?','Only if we cancel: full refund within 10 business days, or credit for a future event. If it’s postponed, your ticket stays valid, or ask for a refund within 14 days of the announcement.'],['Can I resell my ticket?','Not on Makena. The site has no resale or transfer. If you want to pass your ticket on, you arrange it yourself, outside the site.'],
  boat?['Can I board late?',`No. The boat leaves at ${tm(E.s)} sharp. Boarding opens at ${tm(open)}.`]:['Can I come in late?',`Yes, until ${CY.doors}. After that, doors close.`],
  ['Is it in a pass?',boat?'Only in the Full Fest Pass. Compare all passes on the festival page.':'Yes, in every pass. Compare them on the festival page.'],...CY.fq];
 $('#acc').innerHTML=FQ.map((q,i)=>`<button type="button" aria-expanded="false" aria-controls="a${i}" id="q${i}">${q[0]}</button><div class="a" id="a${i}" role="region" aria-labelledby="q${i}"><div><p>${q[1]}</p></div></div>`).join('');

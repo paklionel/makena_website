@@ -346,7 +346,7 @@ dialog.sht[open]{display:flex}
 <footer><div class="wrap">
  <div class="f1"><a class="logo" href="#" aria-label="Makena home"></a><a class="tp2" href="#top">Back to top ↑</a></div>
  <div class="fc"><div><h4>Explore</h4><a href="#tickets">Tickets</a><a href="#day">The day</a><a href="#know">Good to know</a><a href="#faq">FAQ</a></div><div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Eventbrite</a><a href="#">WhatsApp</a><a href="mailto:admin@makenaevents.com">Email</a></div></div>
- <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>All sales final · Tickets are non-refundable and can't be resold on Makena.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Ticket policy</a></span></div>
+ <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>Tickets: refunded only if we cancel or postpone · Trip deposits are non-refundable · No resale on Makena.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Ticket policy</a></span></div>
 </div></footer>
 <div class="sb" id="sb"><span class="l"><span class="mono" id="sbm"></span><b id="sbp"></b></span><a class="btn r" href="#tickets" id="sbb">Get tickets</a></div>
 <dialog id="dlg" aria-label="Event flyer"><div class="fi" id="fi"></div><button class="btn w cl" id="dcl" type="button">Close</button></dialog>
@@ -354,10 +354,10 @@ dialog.sht[open]{display:flex}
 <script>
 document.documentElement.classList.add('js');
 const CITIES={
-dc:{lb:'D.C.',name:'Washington D.C.',start:'2027-09-02',cur:['$',''],h24:0,hero:['hero','center 22%'],venue:'Spectrum Lounge',addr:'1920 14th St NW, Washington D.C.',boatV:'The Wharf, Pier 4',boatA:'950 Wharf St SW, Washington D.C.',age:21,doors:'1:30 AM',tier:78,
+dc:{lb:'D.C.',name:'Washington D.C.',start:'2027-09-02',cur:['$',''],h24:0,hero:['hero','center 22%'],venue:'Spectrum Lounge',addr:'1920 14th St NW, Washington D.C.',boatV:'The Wharf, Pier 4',boatA:'950 Wharf St SW, Washington D.C.',age:18,doors:'1:30 AM',tier:78,
  sky:'M0 50H22V44H46V52H70V46H88V50H112L116 10L118 2L120 10L124 50H140V42H162V48H196V40H220V36C228 34 233 26 237 22V18H240V14H242V8H244V14H246V18H249V22C253 26 258 34 266 36V40H290V46H318V38H340V48H366V42H386V50H400',hole:'',
  map:['U ST NW','14TH ST NW','METRO'],
- gk:[['metro','Metro: U Street','Green and Yellow lines, 3 minutes on foot. Rideshare drop-off on 14th St.'],['id','21+ with photo ID','Checked at the door for every party, the boat included.'],['dress','All white on Monday','Dress code for the boat and the closing party.'],['boat','Boarding at The Wharf','Pier 4, 11:30 AM. Exact berth sent to ticket holders.']],
+ gk:[['metro','Metro: U Street','Green and Yellow lines, 3 minutes on foot. Rideshare drop-off on 14th St.'],['id','18+ with photo ID','Checked at the door for every party, the boat included.'],['dress','All white on Monday','Dress code for the boat and the closing party.'],['boat','Boarding at The Wharf','Pier 4, 11:30 AM. Exact berth sent to ticket holders.']],
  rc:['September 2026, first edition',[[3.4,'K','Guests'],[9,'','Parties'],[2,'h','Boat sold out in']],[['Five days, zero bad nights. The boat was the best afternoon of my year.','Amara · Baltimore'],['Came with two friends, left with a group chat of forty.','Kwame · New York']]],
  pass:[50,75,119,179],next:[60,85,169,249],tw:[78,64,81,70],fq:[],
  ev:[
@@ -533,7 +533,7 @@ $('#more').innerHTML=EV.map((e,i)=>i===ei?'':`<a class="row${e.ft?' ft':''}" hre
 $('#mA').textContent=CY.map[0];$('#mB').textContent=CY.map[1];$('#mC').textContent=CY.map[2];$('#aN').textContent=place;$('#aA').textContent=addr;
 const G=[CY.gk[0],CY.gk[1]];if(white)G.push(['dress','All white dress code','White outfits only. No white, no entry.']);if(boat)G.push(CY.gk.find(g=>g[0]==='boat'),['rain','Rain or shine','We sail in light rain. Bring a layer for the deck.']);G.push(['bag','Small bags only','No backpacks. ID and phone are all you need.']);
 $('#gl').innerHTML=G.map((g,i)=>`<div class="gi rv in" style="--c:${GC[i%4]}"><span class="ico"${GC[i%4]==='#FFFFFF'?' style="box-shadow:inset 0 0 0 1px var(--line)"':''}><svg viewBox="0 0 24 24" fill="none" stroke="#1A1410" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[g[0]]}</svg></span><div><h3>${g[1]}</h3><p>${g[2]}</p></div></div>`).join('');
-const FQ=[['Can I get a refund?','No. Every ticket is final sale and non-refundable, whatever the reason.'],['Can I resell my ticket?','Not on Makena. The site has no resale or transfer. If you want to pass your ticket on, you arrange it yourself, outside the site.'],
+const FQ=[['Can I get a refund?','Only if we cancel: full refund within 10 business days, or credit for a future event. If it’s postponed, your ticket stays valid, or ask for a refund within 14 days of the announcement.'],['Can I resell my ticket?','Not on Makena. The site has no resale or transfer. If you want to pass your ticket on, you arrange it yourself, outside the site.'],
  boat?['Can I board late?',`No. The boat leaves at ${tm(E.s)} sharp. Boarding opens at ${tm(open)}.`]:['Can I come in late?',`Yes, until ${CY.doors}. After that, doors close.`],
  ['Is it in a pass?',boat?'Only in the Full Fest Pass. Compare all passes on the festival page.':'Yes, in every pass. Compare them on the festival page.'],...CY.fq];
 $('#acc').innerHTML=FQ.map((q,i)=>`<button type="button" aria-expanded="false" aria-controls="a${i}" id="q${i}">${q[0]}</button><div class="a" id="a${i}" role="region" aria-labelledby="q${i}"><div><p>${q[1]}</p></div></div>`).join('');

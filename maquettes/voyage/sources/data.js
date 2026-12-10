@@ -1,6 +1,6 @@
 /* One object per trip. The page reads ?trip=<key>; every section is built from these fields. */
 const TRIPS={
-afriskii:{tab:'Afriskii',cur:'USD',kick:'Makena × Afriskii · Pennsylvania',name:'Afriskii Snow Weekend',chips:['Winter trip','21+','4 nights'],
+afriskii:{tab:'Afriskii',cur:'USD',kick:'Makena × Afriskii · Pennsylvania',name:'Afriskii Snow Weekend',chips:['Winter trip','18+','4 nights'],
  dates:'Feb 4–8, 2027',short:'Feb 4–8',place:'Camelback Resort, Tannersville',pl:'Camelback',hero:'ski',pos:'center 40%',
  dep:200,bal:'Jan 1, 2027',start:'Feb 4, 2027',parties:5,
  feat:[['parties','All 5 parties'],['room','Room, 4 nights'],['priv','Your own room'],['dinner','Sunday group dinner']],
@@ -19,9 +19,9 @@ afriskii:{tab:'Afriskii',cur:'USD',kick:'Makena × Afriskii · Pennsylvania',nam
  stay:{h:'A private Airbnb near the resort',d:'5-star house a few minutes from Camelback. Makena assigns rooms and handles check-in.',ph:[],slots:['Bedroom','Living room','The view']},
  partner:{n:'Afriskii',d:'Afriskii takes the diaspora to the snow: ski trips, après parties and a crew that comes back every winter.',l:'Follow Afriskii'},
  map:['Camelback Resort','Tannersville, Pennsylvania'],
- know:[['id','21+ with photo ID','Checked at every party, the dinner included.'],['car','Getting there','About 2 hours by car from New York or Philadelphia. Or add the shuttle.'],['ski','No slopes needed','The weekend is about the parties. Add the ski day if you want the mountain.'],['dress','All white on Thursday','Dress code for the Rich All White Party.'],['bag','What to pack','Warm layers, snow boots and swimwear for the pool party.']],
+ know:[['id','18+ with photo ID','Checked at every party, the dinner included.'],['car','Getting there','About 2 hours by car from New York or Philadelphia. Or add the shuttle.'],['ski','No slopes needed','The weekend is about the parties. Add the ski day if you want the mountain.'],['dress','All white on Thursday','Dress code for the Rich All White Party.'],['bag','What to pack','Warm layers, snow boots and swimwear for the pool party.']],
  fq:[['Is skiing included?','No. Add the ski and snowboard day: lift ticket, rental and a private lesson.']]},
-paris:{tab:'Paris',cur:'EUR',kick:'Makena · France',name:'Paris Summer Week',chips:['City trip','21+','5 nights'],
+paris:{tab:'Paris',cur:'EUR',kick:'Makena · France',name:'Paris Summer Week',chips:['City trip','18+','5 nights'],
  dates:'Jul 14–19, 2027',short:'Jul 14–19',place:'Paris, France',pl:'Paris',hero:'pboat',pos:'center 45%',
  dep:150,bal:'Jun 1, 2027',start:'Jul 14, 2027',parties:5,
  feat:[['parties','All 5 parties'],['room','Apartment, 5 nights'],['priv','Your own room'],['dinner','Farewell dinner']],
@@ -41,6 +41,6 @@ paris:{tab:'Paris',cur:'EUR',kick:'Makena · France',name:'Paris Summer Week',ch
  stay:{h:'Apartments in the Marais',d:'Central, walkable, close to the metro. Makena assigns rooms and handles check-in.',ph:[],slots:['Bedroom','Living room','The street']},
  partner:null,
  map:['Le Marais','Paris, France'],
- know:[['id','21+ with photo ID','Checked at every party, the dinner included.'],['plane','Getting there','Fly into CDG or Orly. Add the airport transfer if you want a ride.'],['sun','Summer heat','Around 25 to 30 °C. Light clothes, one jacket for the boat.'],['bag','What to pack','Your passport, comfy shoes for the cobblestones and one all-white outfit.']],
+ know:[['id','18+ with photo ID','Checked at every party, the dinner included.'],['plane','Getting there','Fly into CDG or Orly. Add the airport transfer if you want a ride.'],['sun','Summer heat','Around 25 to 30 °C. Light clothes, one jacket for the boat.'],['bag','What to pack','Your passport, comfy shoes for the cobblestones and one all-white outfit.']],
  fq:[['Are flights included?','No. You book your own flight. Add the airport transfer and we take it from there.']]}
 };
