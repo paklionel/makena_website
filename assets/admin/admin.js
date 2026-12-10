@@ -3,6 +3,7 @@ import { t, lib, langue, changerLangue } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
 import { ouvrirCreation } from './creer.js';
 import { afficherBillets } from './billets.js';
+import { afficherComptes } from './comptes.js';
 
 const JETON = 'makena_admin_token';
 const API = '/.netlify/functions/admin-site';
@@ -14,6 +15,12 @@ let sale = false; // modifications non enregistrées
 let filtre = { q: '', type: '', page: 0 };
 
 const jeton = () => { try { return localStorage.getItem(JETON); } catch { return null; } };
+/** Identité lue dans le jeton (le serveur vérifie chaque droit ; ceci ne sert qu'à montrer les bons écrans). */
+function moi() {
+  try { const p = JSON.parse(atob(jeton().split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); return { nom: p.username, role: p.role || 'proprietaire' }; } catch { return { nom: '', role: '' }; }
+}
+const PEUT = { proprietaire: ['pages', 'billets', 'outils', 'comptes'], editeur: ['pages'], accueil: ['outils'] };
+const peut = ecran => (PEUT[moi().role] || []).includes(ecran);
 function el(tag, attrs = {}, ...enfants) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -53,6 +60,7 @@ function signaler(e, recharger) {
   if (e.statut === 401) return;
   if (e.statut === 409) return annoncer(t('err_conflit', { p: e.corps.par || t('quelquun'), h: heure(e.corps.maj) }), { ton: 'erreur', action: { texte: t('recharger'), faire: () => { sale = false; recharger(); } } });
   if (e.statut === 503) return annoncer(t('err_base'), { ton: 'erreur', action: recharger ? { texte: t('recharger'), faire: recharger } : null });
+  if (e.statut === 403) return annoncer(t('pas_acces'), { ton: 'erreur' });
   if (e.statut === 404) return annoncer(t('err_inconnue'), { ton: 'erreur' });
   if (e.statut === 400 && e.corps?.erreurs) return annoncer(t('err_champs'), { ton: 'erreur' });
   annoncer(t('err_reseau'), { ton: 'erreur', action: recharger ? { texte: t('recharger'), faire: recharger } : null });
@@ -72,7 +80,11 @@ function coque() {
   tete.hidden = false;
   tete.replaceChildren(
     el('a', { class: 'ad-logo', href: '#/' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') })),
-    el('nav', { class: 'ad-nav', 'aria-label': t('admin') }, el('a', { href: '#/', 'aria-current': location.hash.startsWith('#/page/') || location.hash.startsWith('#/billets') ? null : 'page', texte: t('pages') }), el('a', { href: '#/billets', 'aria-current': location.hash.startsWith('#/billets') ? 'page' : null, texte: t('bi_nav') }), el('a', { href: '/admin/outils', texte: t('outils') })),
+    el('nav', { class: 'ad-nav', 'aria-label': t('admin') },
+      peut('pages') ? el('a', { href: '#/', 'aria-current': ecranCourant() === 'pages' ? 'page' : null, texte: t('pages') }) : null,
+      peut('billets') ? el('a', { href: '#/billets', 'aria-current': ecranCourant() === 'billets' ? 'page' : null, texte: t('bi_nav') }) : null,
+      peut('comptes') ? el('a', { href: '#/comptes', 'aria-current': ecranCourant() === 'comptes' ? 'page' : null, texte: t('comptes') }) : null,
+      peut('outils') ? el('a', { href: '/admin/outils', texte: t('outils') }) : null),
     boutonsLangue(),
     el('button', { type: 'button', class: 'ad-bt ad-bt--discret', texte: t('deconnexion'), onclick: () => { try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; afficherConnexion(); } }),
   );
@@ -162,7 +174,7 @@ async function afficherListe() {
     el('div', { class: 'ad-outils' },
       el('div', { class: 'ad-champ ad-champ--cherche' }, el('label', { for: 'ad-cherche' }, t('chercher'), el('kbd', { texte: '/' })), cherche),
       el('div', { class: 'ad-champ' }, el('label', { for: 'ad-type', texte: t('type') }), type)),
-    el('div', { class: 'ad-cadre' }, el('table', { class: 'ad-table' },
+    el('div', { class: 'ad-cadre' }, el('table', { class: 'ad-table ad-table--pages' },
       el('thead', {}, el('tr', {}, ...['col_titre', 'col_adresse', 'col_type', 'col_statut', 'col_maj'].map((k, i) => el('th', { scope: 'col', 'aria-sort': i === 0 ? 'ascending' : null, texte: t(k) })))),
       corps)),
     pied,
@@ -275,12 +287,25 @@ function fermerApercu() {
 
 /* ───────── Navigation ───────── */
 let hashPrecedent = location.hash;
+function ecranCourant() {
+  if (location.hash.startsWith('#/billets')) return 'billets';
+  if (location.hash.startsWith('#/comptes')) return 'comptes';
+  return 'pages';
+}
 function route() {
   fermerApercu();
   if (!jeton()) return afficherConnexion();
+  const ecran = ecranCourant();
+  if (!peut(ecran)) {
+    if (ecran === 'pages' && !location.hash.replace(/^#\/?/, '') && moi().role === 'accueil') { location.replace('/admin/outils'); return; }
+    coque(); annoncer('');
+    main.className = 'ad-main';
+    return main.replaceChildren(el('h1', { texte: t('admin') }), el('p', { class: 'ad-sous', 'data-ad-refus': true, texte: t('pas_acces') }));
+  }
   const m = location.hash.match(/^#\/page\/(.+)$/);
   if (m) return afficherPage(decodeURIComponent(m[1]));
-  if (location.hash.startsWith('#/billets')) { coque(); return afficherBillets(main, { api, annoncer, signaler, surChangement: v => { sale = v !== false; } }); }
+  if (ecran === 'billets') { coque(); return afficherBillets(main, { api, annoncer, signaler, surChangement: v => { sale = v !== false; } }); }
+  if (ecran === 'comptes') { coque(); annoncer(''); return afficherComptes(main, { api, annoncer, signaler, moi: moi().nom }); }
   return afficherListe();
 }
 window.addEventListener('hashchange', () => {

@@ -43,7 +43,7 @@ export function surveiller(lireReglage) {
 export default async function page(req, _context, lireReglage = lecteurSupabase()) {
   const u = new URL(req.url);
   const apercu = u.searchParams.get('apercu') === '1';
-  if (apercu && !auth.requireAdmin({ headers: Object.fromEntries(req.headers) })) {
+  if (apercu && !(await auth.requireRole({ headers: Object.fromEntries(req.headers) }, 'pages', lireReglage))) {
     return new Response('Unauthorized', { status: 401, headers: { 'content-type': 'text/plain', 'cache-control': 'private, no-store', 'netlify-cdn-cache-control': 'no-store' } });
   }
   const base = surveiller(lireReglage);

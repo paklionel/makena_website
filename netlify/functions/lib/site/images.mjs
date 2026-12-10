@@ -2,6 +2,7 @@
 // sous envois/. Seuls WebP, JPEG et PNG passent, vérifiés par leurs premiers octets. Rien d'autre n'est écrit.
 import { randomBytes } from 'node:crypto';
 import auth from '../admin-auth.js';
+import comptes from '../comptes.js';
 
 export const TAILLE_MAX = 8 * 1024 * 1024;
 const TYPES = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
@@ -28,7 +29,10 @@ export function nomFichier(nom, ext, date = new Date()) {
 const espaceAbsent = (statut, texte) => statut === 404 || /bucket not found/i.test(texte);
 
 export async function traiterImages(req, { env = process.env, f = fetch } = {}) {
-  if (!auth.requireAdmin({ headers: Object.fromEntries(req.headers) })) return json(401, { erreur: 'connexion' });
+  const admin = auth.requireAdmin({ headers: Object.fromEntries(req.headers) });
+  if (!admin) return json(401, { erreur: 'connexion' });
+  if (!comptes.autorise(admin.role, 'images')) return json(403, { erreur: 'droits' });
+  if (!(await comptes.jetonToujoursValable(admin, k => comptes.lireSupabase(k, env, f)))) return json(401, { erreur: 'connexion' });
   const url = env.SUPABASE_URL?.replace(/\/$/, ''), cle = env.SUPABASE_SERVICE_ROLE_KEY;
   const entetes = extra => ({ apikey: cle, authorization: `Bearer ${cle}`, ...extra });
   try {

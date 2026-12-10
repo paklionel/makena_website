@@ -1,5 +1,5 @@
 const { getSupabase } = require('./lib/supabase');
-const { requireAdmin } = require('./lib/admin-auth');
+const { requireRole } = require('./lib/admin-auth');
 const { listTicketDefinitions } = require('./lib/ticket-catalog');
 
 function json(statusCode, body) {
@@ -21,7 +21,7 @@ exports.handler = async function(event) {
         return json(405, { error: 'Method not allowed' });
     }
 
-    const admin = requireAdmin(event);
+    const admin = await requireRole(event, 'scan');
     if (!admin) {
         return json(401, { error: 'Admin login required.' });
     }

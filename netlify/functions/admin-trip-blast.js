@@ -1,4 +1,4 @@
-const { requireAdmin } = require('./lib/admin-auth');
+const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 
 function json(statusCode, body) {
@@ -186,7 +186,7 @@ function buildEmail(firstName, siteUrl) {
 }
 
 exports.handler = async function (event) {
-    const admin = requireAdmin(event);
+    const admin = await requireRole(event, 'gestion');
     if (!admin) return json(401, { error: 'Unauthorized' });
 
     const supabase = getSupabase();

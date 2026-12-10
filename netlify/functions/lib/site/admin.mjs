@@ -1,6 +1,7 @@
 // Logique de l'admin du site : lire, enregistrer en brouillon, publier, rétablir, archiver.
 // N'écrit que des clés « site: » de app_settings (jamais de table créée ni modifiée). Base et purge injectables pour les tests.
 import auth from '../admin-auth.js';
+import comptes from '../comptes.js';
 import { MODELES } from './modeles/index.mjs';
 import { DEFAUTS, STATIQUES } from './defauts.gen.mjs';
 import { valider, completer } from './champs.mjs';
@@ -182,16 +183,69 @@ async function archiver(base, purger, qui, { id, versionIndex }) {
   return json(200, { ok: true, version: r.version, purge });
 }
 
+/** Comptes : ceux de l'environnement (propriétaires, non modifiables ici) puis les comptes stockés, sans empreinte. */
+async function listeComptes(base) {
+  const ligne = await base.lire(comptes.CLE);
+  const env = comptes.comptesEnv().map(c => ({ nom: c.nom, role: 'proprietaire', env: true }));
+  const l = comptes.analyser(ligne?.value).map(({ nom, role, actif, cree, par, depuis }) => ({ nom, role, actif: actif !== false, cree, par, depuis }));
+  return json(200, { comptes: [...env, ...l], version: ligne?.updated_at ?? null });
+}
+
+/** Crée ou modifie un compte (rôle, actif, mot de passe) ; on ne peut ni se retirer ses droits ni se supprimer. */
+async function ecrireCompte(base, admin, corps, supprimer = false) {
+  const nom = String(corps.nom || '').trim();
+  if (!comptes.FORMAT_NOM.test(nom)) return json(400, { erreur: 'nom' });
+  const ligne = await base.lire(comptes.CLE);
+  const l = comptes.analyser(ligne?.value);
+  const i = l.findIndex(c => comptes.memeNom(c.nom, nom));
+  const soi = admin.src === 'compte' && comptes.memeNom(admin.username, nom);
+  let nouvelle;
+  if (supprimer) {
+    if (soi) return json(400, { erreur: 'soi' });
+    if (i < 0) return json(404, { erreur: 'introuvable' });
+    nouvelle = l.filter((_, j) => j !== i);
+  } else {
+    if (!comptes.ROLES.includes(corps.role)) return json(400, { erreur: 'role' });
+    if (comptes.comptesEnv().some(c => comptes.memeNom(c.nom, nom)) || (corps.nouveau && i >= 0)) return json(400, { erreur: 'pris' });
+    const mdp = corps.mdp == null || corps.mdp === '' ? null : String(corps.mdp);
+    if ((i < 0 && !mdp) || (mdp && (mdp.length < comptes.MDP_MIN || mdp.length > comptes.MDP_MAX))) return json(400, { erreur: 'mdp' });
+    const actif = corps.actif !== false;
+    if (soi && (corps.role !== admin.role || !actif)) return json(400, { erreur: 'soi' });
+    const maintenant = new Date().toISOString();
+    const avant = i >= 0 ? l[i] : { nom, cree: maintenant, par: admin.username };
+    const change = !!mdp || avant.role !== corps.role || (avant.actif !== false) !== actif;
+    const c = { ...avant, role: corps.role, actif, ...(mdp ? { hash: comptes.hacher(mdp) } : {}), ...(i < 0 || change ? { depuis: maintenant } : {}) };
+    nouvelle = i >= 0 ? l.map((x, j) => (j === i ? c : x)) : [...l, c];
+  }
+  const r = await base.ecrire(garde(comptes.CLE), JSON.stringify(nouvelle), { version: corps.version ?? null, qui: admin.username });
+  comptes.viderCache();
+  if (r.conflit) return conflit(r.conflit);
+  return json(200, { ok: true, version: r.version });
+}
+
+/** Permission demandée par une requête de l'admin du site. */
+function permission(methode, action) {
+  if (action === 'moi') return null;
+  if (action === 'billets') return 'billets';
+  if (action === 'comptes' || action === 'compte' || action === 'compte-supprimer') return 'comptes';
+  return 'pages';
+}
+
 /** Point d'entrée : (Request, { base, purger }) → Response JSON. */
 export async function traiter(req, { base, purger }) {
   const admin = auth.requireAdmin({ headers: Object.fromEntries(req.headers) });
   if (!admin) return json(401, { erreur: 'connexion' });
   try {
+    if (!(await comptes.jetonToujoursValable(admin, async k => (await base.lire(k))?.value ?? null))) return json(401, { erreur: 'connexion' });
+    const peut = action => { const p = permission(req.method, action); return !p || comptes.autorise(admin.role, p); };
     if (req.method === 'GET') {
       const u = new URL(req.url);
       const langue = u.searchParams.get('langue') || 'en';
       if (!LANGUES.includes(langue)) return json(400, { erreur: 'langue' });
       const action = u.searchParams.get('action');
+      if (!peut(action)) return json(403, { erreur: 'droits' });
+      if (action === 'moi') return json(200, { nom: admin.username, role: admin.role });
+      if (action === 'comptes') return await listeComptes(base);
       if (action === 'liste') return await liste(base);
       if (action === 'page') return await page(base, u.searchParams.get('id'), langue);
       if (action === 'billets') return await lireBillets(base);
@@ -203,6 +257,9 @@ export async function traiter(req, { base, purger }) {
     let corps;
     try { corps = JSON.parse(texte); } catch { return json(400, { erreur: 'json' }); }
     const langue = corps.langue || 'en';
+    if (!peut(corps.action)) return json(403, { erreur: 'droits' });
+    if (corps.action === 'compte') return await ecrireCompte(base, admin, corps);
+    if (corps.action === 'compte-supprimer') return await ecrireCompte(base, admin, corps, true);
     if (corps.action === 'billets') return await enregistrerBillets(base, admin.username, corps);
     if (!LANGUES.includes(langue) || (corps.action !== 'creer' && typeof corps.id !== 'string')) return json(400, { erreur: 'requete' });
     const args = { ...corps, langue };

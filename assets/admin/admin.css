@@ -177,7 +177,12 @@ kbd{font:500 var(--t-meta) ui-monospace,monospace;border:1px solid var(--ligne2)
   .ad-nav{order:3;flex:1 1 auto}
   .ad-tete .ad-bt--discret{order:4;padding:0 8px}
   .ad-barre .ad-bt{flex:1 1 auto}
-  .ad-table th:nth-child(2),.ad-table td:nth-child(2),.ad-table th:nth-child(3),.ad-table td:nth-child(3),.ad-table th:nth-child(5),.ad-table td:nth-child(5){display:none}
+  .ad-table--pages th:nth-child(2),.ad-table--pages td:nth-child(2),.ad-table--pages th:nth-child(3),.ad-table--pages td:nth-child(3),.ad-table--pages th:nth-child(5),.ad-table--pages td:nth-child(5){display:none}
+  .ad-table--empile thead{display:none}
+  .ad-table--empile tr{display:block;padding:10px 4px;border-bottom:1px solid var(--ligne)}
+  .ad-table--empile tr:last-child{border-bottom:0}
+  .ad-table--empile th,.ad-table--empile td{display:block;border:0;padding:4px 12px}
+  .ad-table--empile td[data-libelle]::before{content:attr(data-libelle) ' : ';color:var(--mut);font-size:var(--t-meta)}
   .ad-ligne-sous{display:block}
   .ad-table tbody th{min-width:0}
   .ad-table th,.ad-table td{padding:6px 12px;height:auto}
@@ -236,3 +241,16 @@ kbd{font:500 var(--t-meta) ui-monospace,monospace;border:1px solid var(--ligne2)
 .ad-section>h2{margin-bottom:12px}
 .ad-table--donnees td{font-size:var(--t-sec)}
 .ad-section>.ad-cadre{margin-bottom:16px}
+
+/* Comptes */
+.ad-roles{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0 0 20px;padding:14px 18px;border:1px solid var(--ligne);border-radius:16px;background:var(--papier);font-size:14px;line-height:1.5}
+.ad-roles dt{font-weight:600}
+.ad-roles dd{margin:0;color:var(--mut)}
+.ad-inactif th>span:first-child{text-decoration:line-through;color:var(--mut)}
+.ad-form-court{max-width:520px;margin-top:28px;padding:20px 22px}
+.ad-form-court h2{font-size:20px;margin:0 0 16px}
+.ad-champ--ligne{margin:10px 0 0}
+@media (max-width:560px){.ad-roles{grid-template-columns:1fr}.ad-roles dd{margin-bottom:6px}}
+
+.ad-cadre:has(.ad-table--donnees){overflow-x:auto}
+.ad-table select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--ligne2);background:#fff;color:var(--encre)}
