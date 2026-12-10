@@ -4,6 +4,7 @@ import { creerFormulaire } from './formulaire.js';
 import { ouvrirCreation } from './creer.js';
 import { afficherBillets } from './billets.js';
 import { afficherComptes } from './comptes.js';
+import { blocHistorique } from './historique.js';
 
 const JETON = 'makena_admin_token';
 const API = '/.netlify/functions/admin-site';
@@ -222,7 +223,11 @@ async function afficherPage(id) {
   if (d.page.chemin) bt('apercu', '', async () => { if (sale || versions.brouillon === null) { if (!(await envoyer('brouillon'))) return; } ouvrirApercu(d.page.chemin); });
   bt('publier', 'ad-bt--principal', async () => { const r = await envoyer('publier'); if (r) annoncer(r.purge ? t('ok_publie') : t('ok_publie_lent'), { ton: 'ok' }); });
 
-  const plus = el('div', { class: 'ad-plus' },
+  const historique = blocHistorique(id, { api, signaler, heure, restaurer: async (n, quand) => {
+    if (!window.confirm(t(sale ? 'hi_confirmer_sale' : 'hi_confirmer', { d: quand }))) return;
+    try { await api('', { action: 'restaurer', id, n, version: versions.brouillon }); sale = false; await afficherPage(id); annoncer(t('hi_ok', { d: quand }), { ton: 'ok' }); } catch (e) { signaler(e, () => afficherPage(id)); }
+  } });
+  const plus = el('div', { class: 'ad-plus' }, historique,
     el('button', { type: 'button', class: 'ad-bt ad-bt--discret', 'data-ad-action': 'retablir', texte: t('retablir'), onclick: async () => {
       if (!window.confirm(t('confirmer_retablir', { n: nom }))) return;
       try { await api('', { action: 'retablir', id }); sale = false; await afficherPage(id); annoncer(t('ok_retabli'), { ton: 'ok' }); } catch (e) { signaler(e, () => afficherPage(id)); }

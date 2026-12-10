@@ -1,0 +1,24 @@
+// « Versions précédentes » d'une page : les 10 dernières versions publiées, chacune peut revenir dans le brouillon.
+import { t } from './i18n.js';
+import { el } from './dom.js';
+
+/** Bloc repliable chargé à l'ouverture. `restaurer(n, libelle)` remet la version n dans le brouillon. */
+export function blocHistorique(id, { api, signaler, heure, restaurer }) {
+  const liste = el('div', { class: 'ad-historique-corps' }, el('p', { class: 'ad-meta', texte: t('chargement') }));
+  const bloc = el('details', { class: 'ad-historique', 'data-ad-historique': true }, el('summary', { texte: t('hi_titre') }), liste);
+  let charge = false;
+  bloc.addEventListener('toggle', async () => {
+    if (!bloc.open || charge) return;
+    charge = true;
+    let d;
+    try { d = await api('?action=historique&id=' + encodeURIComponent(id)); } catch (e) { charge = false; liste.replaceChildren(el('p', { class: 'ad-meta', texte: t('err_reseau') })); return signaler(e); }
+    if (!d.versions.length) return liste.replaceChildren(el('p', { class: 'ad-meta', texte: t('hi_vide') }));
+    liste.replaceChildren(el('p', { class: 'ad-aide', texte: t('hi_aide') }), el('ol', { class: 'ad-versions' }, ...d.versions.map(v => {
+      const quand = v.le ? heure(v.le) : t('hi_origine');
+      return el('li', { 'data-version': v.n },
+        el('span', {}, el('b', { texte: quand }), el('span', { class: 'ad-meta', texte: [v.par ? t('hi_par', { p: v.par }) : null, v.titre].filter(Boolean).join(' · ') })),
+        el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('hi_remettre'), onclick: () => restaurer(v.n, quand) }));
+    })));
+  });
+  return bloc;
+}

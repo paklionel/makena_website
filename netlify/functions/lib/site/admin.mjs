@@ -15,6 +15,7 @@ const CLE_BILLETS = 'site:billets';
 export const LANGUES = ['en', 'fr'];
 const PROTEGEES = new Set(['accueil', '404', 'commun']);
 const TAILLE_MAX = 512 * 1024;
+const VERSIONS_MAX = 10;
 /** Modèles d'où l'on peut créer une page (les autres sont uniques : accueil, billetterie, commun). */
 export const CREABLES = ['festival', 'evenement', 'voyage', 'guide', 'simple', 'formulaire'];
 const FORMAT_CHEMIN = /^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/;
@@ -85,13 +86,46 @@ async function enregistrer(base, purger, qui, { action, id, langue, contenu, ver
   const v = valider(schema, contenu);
   if (!v.ok) return json(400, { erreur: 'validation', erreurs: v.erreurs });
   const k = garde(action === 'publier' ? cle.page(langue, id) : cle.brouillon(langue, id));
+  const avant = action === 'publier' ? await base.lire(k) : null;
   const r = await base.ecrire(k, JSON.stringify(completer(schema, contenu)), { version: version ?? null, qui });
   if (r.conflit) return conflit(r.conflit);
   if (action === 'brouillon') return json(200, { ok: true, version: r.version });
+  await garderVersion(base, langue, id, avant ? { contenu: valeur(avant), le: avant.updated_at, par: avant.updated_by } : { contenu: DEFAUTS[id] || null, le: null, par: null }, qui);
   await base.supprimer(garde(cle.brouillon(langue, id)));
   const enLigne = id !== 'commun' && p.statut !== 'publie' && await mettreEnLigne(base, qui, id);
   const purge = await purgerSansEchec(purger, [id === 'commun' || enLigne ? 'site' : `page-${id}`]);
   return json(200, { ok: true, version: r.version, purge });
+}
+
+/** Ajoute la version remplacée en tête de l'historique (10 au plus). Un échec n'empêche pas la publication. */
+async function garderVersion(base, langue, id, v, qui) {
+  if (!v.contenu) return;
+  const k = garde(cle.historique(langue, id));
+  for (let essai = 0; essai < 2; essai++) {
+    try {
+      const l = await base.lire(k);
+      const liste = [v, ...(valeur(l) || [])].slice(0, VERSIONS_MAX);
+      const r = await base.ecrire(k, JSON.stringify(liste), { version: l?.updated_at ?? null, qui });
+      if (!r.conflit) return;
+    } catch (e) { console.error('historique :', e.message); return; }
+  }
+}
+
+async function historique(base, id, langue) {
+  if (!(await trouver(base, id))) return json(404, { erreur: 'introuvable' });
+  const l = valeur(await base.lire(cle.historique(langue, id))) || [];
+  return json(200, { versions: l.map((v, n) => ({ n, le: v.le, par: v.par, titre: typeof v.contenu?.titre === 'string' ? v.contenu.titre : null })) });
+}
+
+/** Remet la version n de l'historique dans le brouillon (la page en ligne ne change pas). */
+async function restaurer(base, qui, { id, langue, n, version }) {
+  const p = await trouver(base, id);
+  if (!p || !MODELES[p.modele]) return json(404, { erreur: 'introuvable' });
+  const v = (valeur(await base.lire(cle.historique(langue, id))) || [])[Number(n)];
+  if (!Number.isInteger(Number(n)) || !v?.contenu) return json(404, { erreur: 'introuvable' });
+  const r = await base.ecrire(garde(cle.brouillon(langue, id)), JSON.stringify(completer(MODELES[p.modele].schema, v.contenu)), { version: version ?? null, qui });
+  if (r.conflit) return conflit(r.conflit);
+  return json(200, { ok: true, version: r.version });
 }
 
 async function creer(base, qui, { modele, titre, chemin, depuis, versionIndex }, langue) {
@@ -249,6 +283,7 @@ export async function traiter(req, { base, purger }) {
       if (action === 'liste') return await liste(base);
       if (action === 'page') return await page(base, u.searchParams.get('id'), langue);
       if (action === 'billets') return await lireBillets(base);
+      if (action === 'historique') return await historique(base, u.searchParams.get('id'), langue);
       return json(400, { erreur: 'action' });
     }
     if (req.method !== 'POST') return json(405, { erreur: 'methode' });
@@ -270,6 +305,7 @@ export async function traiter(req, { base, purger }) {
       return json(200, { ok: true });
     }
     if (corps.action === 'archiver') return await archiver(base, purger, admin.username, args);
+    if (corps.action === 'restaurer') return await restaurer(base, admin.username, args);
     if (corps.action === 'creer') return await creer(base, admin.username, corps, langue);
     return json(400, { erreur: 'action' });
   } catch (e) {

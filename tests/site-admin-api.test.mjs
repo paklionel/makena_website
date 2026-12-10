@@ -111,7 +111,7 @@ test('publier : écrit site:page:en:<id>, efface le brouillon et purge la page',
   const { statut, corps } = await lire(await appel(b, { methode: 'POST', corps: { action: 'publier', id: 'privacy', contenu: { ...DEFAUTS.privacy, titre: 'Privacy 2027' }, version: null } }));
   assert.equal(statut, 200);
   assert.equal(corps.purge, true);
-  assert.deepEqual(b.ecrites, ['site:page:en:privacy']);
+  assert.deepEqual(b.ecrites, ['site:page:en:privacy', 'site:historique:en:privacy']);
   assert.deepEqual(b.supprimees, ['site:brouillon:en:privacy']);
   assert.deepEqual(purges, [['page-privacy']]);
 });
@@ -139,7 +139,7 @@ test('deux onglets publient la même page : le second reçoit un conflit 409 qui
   assert.equal(second.statut, 409);
   assert.equal(second.corps.par, 'lea');
   assert.equal(second.corps.maj, premier.corps.version);
-  assert.equal(b.ecrites.length, 1);
+  assert.equal(b.ecrites.filter(k => k.startsWith('site:page:')).length, 1);
 });
 
 test('rétablir : efface le brouillon seulement', async () => {
@@ -167,7 +167,7 @@ test('français : écrit site:page:fr:<id>', async () => {
   const b = baseMemoire();
   const r = await appel(b, { methode: 'POST', corps: { action: 'publier', id: 'terms', langue: 'fr', contenu: DEFAUTS.terms, version: null } });
   assert.equal(r.status, 200);
-  assert.deepEqual(b.ecrites, ['site:page:fr:terms']);
+  assert.deepEqual(b.ecrites, ['site:page:fr:terms', 'site:historique:fr:terms']);
 });
 
 test('base indisponible : 503 « base », jamais d’exception', async () => {

@@ -4,7 +4,7 @@ import { MODELES } from './modeles/index.mjs';
 import { completer } from './champs.mjs';
 
 export const BASE = 'https://makenaevents.com';
-export const cle = { index: 'site:index', page: (l, id) => `site:page:${l}:${id}`, brouillon: (l, id) => `site:brouillon:${l}:${id}` };
+export const cle = { index: 'site:index', page: (l, id) => `site:page:${l}:${id}`, brouillon: (l, id) => `site:brouillon:${l}:${id}`, historique: (l, id) => `site:historique:${l}:${id}` };
 
 async function lireJson(lireReglage, k) {
   try {
