@@ -26,7 +26,7 @@
  /* billets « On sale » : points de position, talon à déchirer */
  const tks = $('#ac-tks');
  if (tks) {
-  tks.addEventListener('scroll', () => { const w = tks.firstElementChild.offsetWidth + 14, i = clamp(Math.round(tks.scrollLeft / w), 0, 2); $$('.dts i', main).forEach((x, k) => x.classList.toggle('on', k === i)); }, { passive: true });
+  tks.addEventListener('scroll', () => { const w = tks.firstElementChild.offsetWidth + 14, i = clamp(Math.round(tks.scrollLeft / w), 0, tks.children.length - 1); $$('.dts i', main).forEach((x, k) => x.classList.toggle('on', k === i)); }, { passive: true });
   $$('.pass', tks).forEach(pass => {
    const ps = $('.ps', pass); if (!ps) return;
    let g = null, glisse = false;

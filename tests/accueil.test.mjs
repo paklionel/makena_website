@@ -84,16 +84,16 @@ test('compte à rebours : date passée → 0, jamais négatif', async () => {
   assert.ok(v.every(x => /^0+$/.test(x)), v.join(','));
 });
 
-test('Coming up : Featured ne garde que Paris et D.C.', async () => {
+test('Coming up : Featured ne garde que Portimão, Paris et D.C.', async () => {
   const p = await page();
   await ouvrir(p); await p.waitForTimeout(300);
   await p.locator('#ac-cfl [data-f="feat"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
   await p.click('#ac-cfl [data-f="feat"]');
   const villes = await p.$$eval('#ac-board .rowb', l => l.filter(e => e.offsetParent).map(e => e.querySelector('.tiles').getAttribute('aria-label')));
-  assert.deepEqual(villes, ['Paris', 'Washington D.C.']);
+  assert.deepEqual(villes, ['Portimão', 'Paris', 'Washington D.C.']);
   assert.equal(await p.getAttribute('#ac-cfl [data-f="feat"]', 'aria-pressed'), 'true');
   await p.click('#ac-cfl [data-f="all"]');
-  assert.equal(await p.$$eval('#ac-board .rowb', l => l.filter(e => e.offsetParent).length), 5);
+  assert.equal(await p.$$eval('#ac-board .rowb', l => l.filter(e => e.offsetParent).length), 6);
   assert.deepEqual(p.errs, []);
 });
 
@@ -212,7 +212,7 @@ test('contraste : petits textes des billets et légendes ≥ 4,5:1', async () =>
     const fond = e => { while (e) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)/.test(c)) return c; e = e.parentElement; } };
     return [...document.querySelectorAll('.ac .pm .bd .mono, .ac .nmb .cap')].map(e => { const a = lum(getComputedStyle(e).color), b = lum(fond(e)); return [e.textContent.trim().slice(0, 20), +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2)]; });
   });
-  assert.ok(r.length >= 6, 'éléments trouvés');
+  assert.ok(r.length >= 5, 'éléments trouvés (2 cartes voyages + 3 légendes)');
   assert.deepEqual(r.filter(([, c]) => c < 4.5), []);
 });
 

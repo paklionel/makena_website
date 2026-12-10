@@ -690,3 +690,5 @@ html:not(.ac-js) .ac .dt,html:not(.ac-js) .ac .stg2 .ph,html:not(.ac-js) .ac .st
 /* lisibilité : grands mots en couleur ≥ 3:1 */
 .ac .cmg .gt{color:#C93F0A}
 .ac .stm .it{color:#D11A72}
+/* clavier : un bloc qui contient le focus est visible tout de suite */
+html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
