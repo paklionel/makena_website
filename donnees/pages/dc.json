@@ -31,7 +31,7 @@
     "description": "Kick off your AfroPlusFest DC experience with the official welcome celebration.",
     "tenue": null,
     "photo": "images/festival/dc/welcome-party.webp",
-    "page": null,
+    "page": "/events/dc-welcome-party",
     "billets": null
    },
    {
@@ -46,7 +46,7 @@
     "description": "Old school R&B, 2000s classics and smooth day-party energy all Friday afternoon.",
     "tenue": null,
     "photo": "images/festival/dc/rnb-day-party.webp",
-    "page": null,
+    "page": "/events/dc-rnb-day-party",
     "billets": null
    },
    {
@@ -61,7 +61,7 @@
     "description": "The ultimate sound clash: two of Africa's biggest genres go head-to-head.",
     "tenue": null,
     "photo": "images/festival/dc/amapiano-vs-afrobeat.webp",
-    "page": null,
+    "page": "/events/dc-amapiano-vs-afrobeat",
     "billets": null
    },
    {
@@ -76,7 +76,7 @@
     "description": "Saturday brunch vibes with great music and an even better crowd.",
     "tenue": null,
     "photo": "images/festival/dc/brunch-day-party.webp",
-    "page": null,
+    "page": "/events/dc-brunch-day-party",
     "billets": null
    },
    {
@@ -91,7 +91,7 @@
     "description": "Caribbean and Latin sounds collide: Dancehall, Soca, Reggaeton and Kompa on one floor.",
     "tenue": null,
     "photo": "images/festival/dc/dancehall-soca-reggaeton-kompa.webp",
-    "page": null,
+    "page": "/events/dc-dancehall-soca-kompa",
     "billets": null
    },
    {
@@ -106,7 +106,7 @@
     "description": "Bring the whole squad and meet the people you only know online.",
     "tenue": null,
     "photo": "images/festival/dc/group-chat-link-up.webp",
-    "page": null,
+    "page": "/events/dc-group-chat-linkup",
     "billets": null
    },
    {
@@ -121,7 +121,7 @@
     "description": "One more for the road: the final Sunday night send-off.",
     "tenue": null,
     "photo": "images/festival/dc/last-last-after-party.webp",
-    "page": null,
+    "page": "/events/dc-last-last-after-party",
     "billets": null
    },
    {
@@ -136,7 +136,7 @@
     "description": "Set sail in all white: the most exclusive experience of the weekend.",
     "tenue": "All white",
     "photo": "images/festival/dc/all-white-boat-party.webp",
-    "page": null,
+    "page": "/events/dc-all-white-boat-party",
     "billets": null
    },
    {
@@ -151,7 +151,7 @@
     "description": "The grand finale. Dress in all white and close out the weekend in style.",
     "tenue": "All white",
     "photo": "images/festival/dc/all-white-closing-party.webp",
-    "page": null,
+    "page": "/events/dc-all-white-closing-party",
     "billets": null
    }
   ]

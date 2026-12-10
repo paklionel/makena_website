@@ -2,6 +2,10 @@
 export const MOIS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const MOIS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const JOURS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const JOURS_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/** « Thursday, September 3, 2026 ». */
+export const dateLongue = iso => { const t = jour(iso); return `${JOURS_LONG[t.js]}, ${MOIS_LONG[t.m - 1]} ${t.j}, ${t.a}`; };
 
 export const jour = iso => {
   const [a, m, j] = String(iso).split('-').map(Number);

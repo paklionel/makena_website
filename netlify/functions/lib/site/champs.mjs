@@ -1,5 +1,5 @@
 // Schémas de contenu : un même schéma valide l'enregistrement, complète les contenus anciens et génère le formulaire admin.
-// Champ : { cle, type, libelle: {fr, en}, aide?, requis?, valeurs? (choix), champs? (groupe, liste), unique? (liste), max? }
+// Champ : { cle, type, libelle: {fr, en}, aide?, requis?, valeurs? (choix), champs? (groupe, liste), unique? (liste), max?, motif? (texte : expression régulière à respecter) }
 import { lienSur, imageSure } from './echappe.mjs';
 
 export const TYPES = ['texte', 'texte_long', 'image', 'lien', 'date', 'heure', 'nombre', 'choix', 'booleen', 'groupe', 'liste'];
@@ -23,6 +23,7 @@ const MSG = {
   lien: { fr: 'lien refusé : https://, mailto:, tel: ou /page', en: 'link refused: https://, mailto:, tel: or /page' },
   image: { fr: 'image refusée : choisissez une image du site', en: 'image refused: pick an image from the site' },
   choix: { fr: 'valeur non proposée', en: 'value not offered' },
+  motif: { fr: 'format refusé', en: 'format refused' },
   double: { fr: 'déjà utilisé dans la liste', en: 'already used in the list' },
 };
 
@@ -36,6 +37,7 @@ function verifier(c, v, chemin, err) {
     case 'texte': case 'texte_long':
       if (typeof v !== 'string') return ajoute('type');
       if (v.length > (c.max || MAX_TEXTE[c.type])) ajoute('long');
+      else if (c.motif && !new RegExp(c.motif).test(v)) ajoute('motif');
       return;
     case 'date': if (!dateOk(v)) ajoute('date'); return;
     case 'heure': if (!heureOk(v)) ajoute('heure'); return;

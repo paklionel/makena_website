@@ -28,6 +28,106 @@
   "statut": "publie"
  },
  {
+  "id": "dc-welcome-party",
+  "modele": "evenement",
+  "chemin": "/events/dc-welcome-party",
+  "titre": "Welcome Party · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-welcome-party"
+  ]
+ },
+ {
+  "id": "dc-rnb-day-party",
+  "modele": "evenement",
+  "chemin": "/events/dc-rnb-day-party",
+  "titre": "R&B Day Party · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-rnb-day-party"
+  ]
+ },
+ {
+  "id": "dc-amapiano-vs-afrobeat",
+  "modele": "evenement",
+  "chemin": "/events/dc-amapiano-vs-afrobeat",
+  "titre": "Amapiano vs Afrobeat Party · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-amapiano-vs-afrobeat"
+  ]
+ },
+ {
+  "id": "dc-brunch-day-party",
+  "modele": "evenement",
+  "chemin": "/events/dc-brunch-day-party",
+  "titre": "Brunch Day Party · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-brunch-day-party"
+  ]
+ },
+ {
+  "id": "dc-dancehall-soca-kompa",
+  "modele": "evenement",
+  "chemin": "/events/dc-dancehall-soca-kompa",
+  "titre": "Dancehall Soca Reggaeton Kompa · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-dancehall-soca-kompa"
+  ]
+ },
+ {
+  "id": "dc-group-chat-linkup",
+  "modele": "evenement",
+  "chemin": "/events/dc-group-chat-linkup",
+  "titre": "Group Chat Link Up · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-group-chat-linkup"
+  ]
+ },
+ {
+  "id": "dc-last-last-after-party",
+  "modele": "evenement",
+  "chemin": "/events/dc-last-last-after-party",
+  "titre": "Last Last After Party · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-last-last-after-party"
+  ]
+ },
+ {
+  "id": "dc-all-white-boat-party",
+  "modele": "evenement",
+  "chemin": "/events/dc-all-white-boat-party",
+  "titre": "All White Boat Party · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-all-white-boat-party"
+  ]
+ },
+ {
+  "id": "dc-all-white-closing-party",
+  "modele": "evenement",
+  "chemin": "/events/dc-all-white-closing-party",
+  "titre": "All White Closing Party · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-all-white-closing-party"
+  ]
+ },
+ {
+  "id": "portimao-welcome-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-welcome-party",
+  "titre": "Welcome Party · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/welcome-party-portimao"
+  ]
+ },
+ {
   "id": "404",
   "modele": "simple",
   "chemin": "/404",

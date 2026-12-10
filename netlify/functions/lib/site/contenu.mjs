@@ -52,3 +52,10 @@ export async function chargerCommun(lireReglage, langue = 'en') {
   for (const l of langue === 'en' ? ['en'] : [langue, 'en']) { c = await lireJson(lireReglage, cle.page(l, 'commun')); if (c) break; }
   return completer(MODELES.commun.schema, c && typeof c === 'object' ? c : DEFAUTS.commun);
 }
+
+/** Nouvelle adresse d'une ancienne (champ `anciens` de l'index), sinon null. */
+export async function ancienneAdresse(chemin, lireReglage) {
+  const c = normaliser(chemin);
+  const p = (await lireIndex(lireReglage)).find(x => x.statut === 'publie' && Array.isArray(x.anciens) && x.anciens.some(a => normaliser(a) === c));
+  return p ? p.chemin : null;
+}

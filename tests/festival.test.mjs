@@ -20,7 +20,7 @@ test('festival : titre, dates, 14 événements 2026 dans l\'ordre', async () => 
     welcome: document.querySelector('.fs-ev[data-id="welcome-party"]').textContent.replace(/\s+/g, ' '),
     wet: document.querySelector('.fs-ev[data-id="wet-dreams"]').textContent.replace(/\s+/g, ' '),
     boat: document.querySelector('.fs-ev[data-id="makena-boat-party"]').dataset.type,
-    liens: document.querySelectorAll('#recap a.fs-ev, #recap .fs-ev a').length,
+    liens: [...document.querySelectorAll('#recap a.fs-ev, #recap .fs-ev a')].map(a => a.getAttribute('href')).filter(h => !/^\/events\/[a-z0-9-]+$/.test(h)).length,
     sections: ['top', 'recap', 'gal', 'know', 'faq', 'guides', 'more'].map(id => !!document.getElementById(id)),
   }));
   assert.equal(r.h1, 'Makena returns in Portimão');
@@ -31,7 +31,7 @@ test('festival : titre, dates, 14 événements 2026 dans l\'ordre', async () => 
   assert.match(r.welcome, /10 PM/); assert.match(r.welcome, /Carvoeiro/);
   assert.match(r.wet, /12 PM – 6 PM/);
   assert.equal(r.boat, 'bateau');
-  assert.equal(r.liens, 0, 'aucune carte n\'est un lien');
+  assert.equal(r.liens, 0, 'une carte ne mène qu\'à la page de sa soirée');
   assert.deepEqual(r.sections, [true, true, true, true, true, true, true]);
 });
 

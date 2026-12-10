@@ -90,7 +90,7 @@ function haut(d) {
 function carte(ev) {
   const lieu = [ev.lieu, ev.adresse].filter(Boolean).join(', ');
   return `<article class="fs-ev" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">`
-    + `<div class="fs-eb"><h4>${e(ev.nom)}</h4><p class="fs-m"><i aria-hidden="true"></i>${NOM_TYPE[ev.type] || ''} · ${e(horaire(ev))}</p>`
+    + `<div class="fs-eb"><h4>${ev.page ? `<a href="${href(ev.page)}">${e(ev.nom)}</a>` : e(ev.nom)}</h4><p class="fs-m"><i aria-hidden="true"></i>${NOM_TYPE[ev.type] || ''} · ${e(horaire(ev))}</p>`
     + (lieu ? `<p class="fs-lieu">${e(lieu)}</p>` : '') + (ev.tenue ? `<p class="fs-tag">Dress code: ${e(ev.tenue)}</p>` : '')
     + `<p class="fs-ds">${e(ev.description)}</p></div></article>`;
 }

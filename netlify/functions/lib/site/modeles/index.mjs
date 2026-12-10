@@ -3,6 +3,7 @@ import * as festival from './festival.mjs';
 import * as simple from './simple.mjs';
 import * as accueil from './accueil.mjs';
 import * as commun from './commun.mjs';
+import * as evenement from './evenement.mjs';
 
 const L = (fr, en) => ({ fr, en });
 export const SEO = [
@@ -12,4 +13,4 @@ export const SEO = [
 const avecSeo = m => ({ ...m, schema: [...m.schema, ...SEO] });
 
 /* commun n'est pas une page : il n'a pas de champs SEO et n'a pas de chemin. */
-export const MODELES = { accueil: avecSeo(accueil), festival: avecSeo(festival), simple: avecSeo(simple), commun };
+export const MODELES = { accueil: avecSeo(accueil), festival: avecSeo(festival), simple: avecSeo(simple), evenement: avecSeo(evenement), commun };

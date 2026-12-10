@@ -1,7 +1,7 @@
 // Rend toutes les pages du site depuis leur contenu (admin → app_settings, sinon donnees/pages du dépôt).
 // Un fichier statique existant passe toujours avant (preferStatic). Cache CDN durable, purgé à chaque publication.
 import auth from './lib/admin-auth.js';
-import { chargerPage, chargerCommun, normaliser } from './lib/site/contenu.mjs';
+import { chargerPage, chargerCommun, normaliser, ancienneAdresse } from './lib/site/contenu.mjs';
 import { rendrePage } from './lib/site/rendu.mjs';
 
 const DELAI_BASE_MS = 2500;
@@ -37,6 +37,8 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
   if (trouve) {
     return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, !apercu) });
   }
+  const nouvelle = await ancienneAdresse(u.pathname, lireReglage);
+  if (nouvelle) return new Response(null, { status: 301, headers: { location: nouvelle, 'cache-control': 'public, max-age=3600', 'netlify-cdn-cache-control': 'public, durable, s-maxage=31536000', 'netlify-cache-tag': 'site' } });
   const p404 = await chargerPage({ id: '404', lireReglage });
   return new Response(rendrePage(p404.page, p404.contenu, { commun }), { status: 404, headers: enTetes('site,page-404', true) });
 }

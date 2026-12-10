@@ -8,7 +8,7 @@
 /check-in.html /check-in 301
 /admin.html /admin 301
 /ticket.html /ticket 301
-/welcome-party-portimao.html /welcome-party-portimao 301
+/welcome-party-portimao.html /events/portimao-welcome-party 301
 /makena-all-packages-portimao.html /makena-all-packages-portimao 301
 /wet-dreams-pool-party-portimao.html /wet-dreams-pool-party-portimao 301
 /french-connection-portimao.html /french-connection-portimao 301
@@ -31,16 +31,33 @@
 /jamaica.html /jamaica 301
 /trips.html /trips 301
 
+# Old party pages now rendered from data (the page function also answers these with a 301)
+/welcome-party-portimao /events/portimao-welcome-party 301
+/dc-welcome-party /events/dc-welcome-party 301
+/dc-welcome-party.html /events/dc-welcome-party 301
+/dc-rnb-day-party /events/dc-rnb-day-party 301
+/dc-rnb-day-party.html /events/dc-rnb-day-party 301
+/dc-amapiano-vs-afrobeat /events/dc-amapiano-vs-afrobeat 301
+/dc-amapiano-vs-afrobeat.html /events/dc-amapiano-vs-afrobeat 301
+/dc-brunch-day-party /events/dc-brunch-day-party 301
+/dc-brunch-day-party.html /events/dc-brunch-day-party 301
+/dc-dancehall-soca-kompa /events/dc-dancehall-soca-kompa 301
+/dc-dancehall-soca-kompa.html /events/dc-dancehall-soca-kompa 301
+/dc-group-chat-linkup /events/dc-group-chat-linkup 301
+/dc-group-chat-linkup.html /events/dc-group-chat-linkup 301
+/dc-last-last-after-party /events/dc-last-last-after-party 301
+/dc-last-last-after-party.html /events/dc-last-last-after-party 301
+/dc-all-white-boat-party /events/dc-all-white-boat-party 301
+/dc-all-white-boat-party.html /events/dc-all-white-boat-party 301
+/dc-all-white-closing-party /events/dc-all-white-closing-party 301
+/dc-all-white-closing-party.html /events/dc-all-white-closing-party 301
+
 # Clean URL rewrites to static HTML files
-/afronation /afronation.html 200
-/afro-plus-dc /afro-plus-dc.html 200
-/fete-de-la-musique /fete-de-la-musique.html 200
 /sign-up /sign-up.html 200
 /checkout-test /checkout-test.html 200
 /check-in /check-in.html 200
 /admin /admin.html 200
 /ticket /ticket.html 200
-/welcome-party-portimao /welcome-party-portimao.html 200
 /makena-all-packages-portimao /makena-all-packages-portimao.html 200
 /wet-dreams-pool-party-portimao /event-detail.html 200
 /french-connection-portimao /event-detail.html 200
@@ -66,6 +83,3 @@
 /privacy /privacy.html 200
 /terms /terms.html 200
 /refunds /refunds.html 200
-
-# Custom 404
-/* /404.html 404
