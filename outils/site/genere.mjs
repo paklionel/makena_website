@@ -10,6 +10,7 @@ import { MODELES } from '../../netlify/functions/lib/site/modeles/index.mjs';
 import { valider } from '../../netlify/functions/lib/site/champs.mjs';
 import { imageSure } from '../../netlify/functions/lib/site/echappe.mjs';
 import { rendrePage } from '../../netlify/functions/lib/site/rendu.mjs';
+import { chargerCommun } from '../../netlify/functions/lib/site/contenu.mjs';
 
 const RACINE = fileURLToPath(new URL('../..', import.meta.url));
 const CIBLE = join(RACINE, 'netlify/functions/lib/site/defauts.gen.mjs');
@@ -43,9 +44,12 @@ export function adressesStatiques() {
 }
 
 /** 404.html : la page 404 par défaut, pour les adresses que Netlify sert sans le moteur (/assets, /admin…). */
-export function page404() {
+export async function page404() {
   const page = JSON.parse(lire('donnees/pages/index.json')).find(p => p.id === '404');
-  return rendrePage(page, JSON.parse(lire('donnees/pages/404.json')), { commun: JSON.parse(lire('donnees/pages/commun.json')) });
+  /* commun lu comme le moteur (menu « Destinations » rempli depuis les pages du dépôt) */
+  const fichier = k => (k === 'site:index' ? 'donnees/pages/index.json' : (k.match(/^site:page:en:([\w-]+)$/) || [])[1] && `donnees/pages/${k.slice(13)}.json`);
+  const commun = await chargerCommun(async k => { const f = fichier(k); return f && existsSync(join(RACINE, f)) ? lire(f) : null; }, 'en', { maintenant: new Date('2000-01-01') });
+  return rendrePage(page, JSON.parse(lire('donnees/pages/404.json')), { commun });
 }
 
 export function construire() {
@@ -79,7 +83,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const actuel = existsSync(CIBLE) ? readFileSync(CIBLE, 'utf8') : null;
   const images = imagesDuSite();
   const imagesActuelles = existsSync(CIBLE_IMAGES) ? readFileSync(CIBLE_IMAGES, 'utf8') : null;
-  const p404 = page404(), p404Actuelle = existsSync(CIBLE_404) ? readFileSync(CIBLE_404, 'utf8') : null;
+  const p404 = await page404(), p404Actuelle = existsSync(CIBLE_404) ? readFileSync(CIBLE_404, 'utf8') : null;
   if (process.argv.includes('--verifier')) {
     if (actuel !== texte || imagesActuelles !== images || p404Actuelle !== p404) { console.error('fichiers générés pas à jour : lancer node outils/site/genere.mjs'); process.exit(1); }
   } else {

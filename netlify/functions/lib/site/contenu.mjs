@@ -2,6 +2,7 @@
 import { INDEX, DEFAUTS } from './defauts.gen.mjs';
 import { MODELES } from './modeles/index.mjs';
 import { completer } from './champs.mjs';
+import { periodeCourte } from './format.mjs';
 
 export const BASE = 'https://makenaevents.com';
 export const cle = { index: 'site:index', page: (l, id) => `site:page:${l}:${id}`, brouillon: (l, id) => `site:brouillon:${l}:${id}`, historique: (l, id) => `site:historique:${l}:${id}` };
@@ -46,11 +47,28 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   return { page, contenu: completer(MODELES[page.modele].schema, contenu) };
 }
 
-/** Contenu commun (en-tête, menu, pied) : publié, sinon celui du dépôt ; toujours complété. */
-export async function chargerCommun(lireReglage, langue = 'en') {
+/** Destinations publiées (modèle festival) : ville, dates courtes, photo, lien ; prochaines d'abord, passées ensuite. */
+export async function chargerDestinations(lireReglage, { maintenant = new Date() } = {}) {
+  const auj = maintenant.toISOString().slice(0, 10);
+  const pages = (await lireIndex(lireReglage)).filter(p => p.modele === 'festival' && p.statut === 'publie');
+  const liste = (await Promise.all(pages.map(p => chargerPage({ id: p.id, lireReglage }).catch(() => null)))).filter(Boolean)
+    .filter(({ contenu: d }) => d.ville && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || ''))
+    .map(({ page, contenu: d }) => ({ texte: d.ville, info: periodeCourte(d.debut, d.fin), href: page.chemin, image: d.photo_haut || '', debut: d.debut, passe: (d.fin || d.debut) < auj }));
+  const prochaines = liste.filter(x => !x.passe).sort((a, b) => a.debut.localeCompare(b.debut));
+  const passees = liste.filter(x => x.passe).sort((a, b) => b.debut.localeCompare(a.debut));
+  return [...prochaines, ...passees].map(({ texte, info, href, image }) => ({ texte, info, href, image }));
+}
+
+/** Contenu commun (en-tête, menu, pied) : publié, sinon celui du dépôt ; toujours complété.
+ *  Un élément du menu marqué « auto » reçoit les destinations publiées avant ses sous-liens saisis à la main. */
+export async function chargerCommun(lireReglage, langue = 'en', { maintenant } = {}) {
   let c = null;
   for (const l of langue === 'en' ? ['en'] : [langue, 'en']) { c = await lireJson(lireReglage, cle.page(l, 'commun')); if (c) break; }
-  return completer(MODELES.commun.schema, c && typeof c === 'object' ? c : DEFAUTS.commun);
+  const commun = completer(MODELES.commun.schema, c && typeof c === 'object' ? c : DEFAUTS.commun);
+  if (!commun.menu.some(m => m.auto)) return commun;
+  const dest = await chargerDestinations(lireReglage, { maintenant });
+  const vus = new Set(dest.map(d => d.href));
+  return { ...commun, menu: commun.menu.map(m => (m.auto ? { ...m, sous: [...dest, ...(m.sous || []).filter(s => !vus.has(s.href))] } : m)) };
 }
 
 /** Nouvelle adresse d'une ancienne (champ `anciens` de l'index), sinon null. */

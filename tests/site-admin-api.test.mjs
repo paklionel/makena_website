@@ -235,3 +235,11 @@ test('corps JSON qui n’est pas un objet (null, tableau, nombre) : 400, pas une
     assert.equal(r.status, 400, texte);
   }
 });
+
+test('publier une destination purge tout le site (le menu liste ses dates)', async () => {
+  const b = baseMemoire();
+  purges.length = 0;
+  const r = await appel(b, { methode: 'POST', corps: { action: 'publier', id: 'dc', langue: 'en', contenu: DEFAUTS.dc } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(purges.at(-1), ['site']);
+});

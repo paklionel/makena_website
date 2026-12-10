@@ -16,7 +16,8 @@ export const schema = [
     LIEN('instagram', 'Instagram', 'Instagram'), T('instagram_nom', 'Nom Instagram', 'Instagram handle'),
     LIEN('whatsapp', 'Communauté WhatsApp', 'WhatsApp community'), LIEN('eventbrite', 'Eventbrite', 'Eventbrite')] },
   { cle: 'entete_bouton', type: 'groupe', requis: true, libelle: L('Bouton de l\'en-tête', 'Header button'), champs: BOUTON },
-  { cle: 'menu', type: 'liste', requis: true, libelle: L('Menu', 'Menu'), aide: L('Un élément avec des sous-liens devient un groupe dépliable (ex. : Destinations → chaque ville).', 'An item with sub-links becomes a collapsible group (e.g. Destinations → each city).'), champs: [...BOUTON,
+  { cle: 'menu', type: 'liste', requis: true, libelle: L('Menu', 'Menu'), aide: L('Un élément avec des sous-liens devient un groupe dépliable. Cochez « Ajouter les destinations publiées » : chaque page destination y apparaît toute seule, avec ses dates.', 'An item with sub-links becomes a collapsible group. Tick “Add published destinations”: every destination page shows up there by itself, with its dates.'), champs: [...BOUTON,
+    { cle: 'auto', type: 'booleen', libelle: L('Ajouter les destinations publiées (ville, dates, photo)', 'Add published destinations (city, dates, photo)') },
     { cle: 'sous', type: 'liste', libelle: L('Sous-liens (facultatif)', 'Sub-links (optional)'), champs: [...BOUTON,
       T('info', 'Détail (dates…)', 'Detail (dates…)'), { cle: 'image', type: 'image', libelle: L('Photo au survol (PC)', 'Photo on hover (desktop)') }] }] },
   { cle: 'face_a', type: 'liste', requis: true, libelle: L('Pied de page : face A', 'Footer: side A'), aide: L('4 liens au plus.', '4 links at most.'), champs: [
