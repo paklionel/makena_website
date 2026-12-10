@@ -1,0 +1,73 @@
+// Images envoyées depuis l'admin : déposées dans l'espace Supabase Storage « site » (public en lecture),
+// sous envois/. Seuls WebP, JPEG et PNG passent, vérifiés par leurs premiers octets. Rien d'autre n'est écrit.
+import { randomBytes } from 'node:crypto';
+import auth from '../admin-auth.js';
+
+export const TAILLE_MAX = 8 * 1024 * 1024;
+const TYPES = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
+const DOSSIER = 'envois';
+const DELAI_MS = 15000;
+
+const json = (statut, corps) => new Response(JSON.stringify(corps), { status: statut, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+
+/** Vrai si les octets correspondent bien au type annoncé. */
+function signatureOk(type, o) {
+  if (type === 'image/png') return o.length > 8 && o[0] === 0x89 && o[1] === 0x50 && o[2] === 0x4e && o[3] === 0x47;
+  if (type === 'image/jpeg') return o.length > 3 && o[0] === 0xff && o[1] === 0xd8 && o[2] === 0xff;
+  if (type === 'image/webp') return o.length > 12 && String.fromCharCode(...o.subarray(0, 4)) === 'RIFF' && String.fromCharCode(...o.subarray(8, 12)) === 'WEBP';
+  return false;
+}
+
+/** AAAA-MM-<description en minuscules sans accents>-<6 hex>.<ext> : jamais de dossier, jamais d'écrasement. */
+export function nomFichier(nom, ext, date = new Date()) {
+  const base = String(nom || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/<[^>]*>/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/-+$/, '') || 'image';
+  return `${date.toISOString().slice(0, 7)}-${base}-${randomBytes(3).toString('hex')}.${ext}`;
+}
+
+const espaceAbsent = (statut, texte) => statut === 404 || /bucket not found/i.test(texte);
+
+export async function traiterImages(req, { env = process.env, f = fetch } = {}) {
+  if (!auth.requireAdmin({ headers: Object.fromEntries(req.headers) })) return json(401, { erreur: 'connexion' });
+  const url = env.SUPABASE_URL?.replace(/\/$/, ''), cle = env.SUPABASE_SERVICE_ROLE_KEY;
+  const entetes = extra => ({ apikey: cle, authorization: `Bearer ${cle}`, ...extra });
+  try {
+    if (req.method === 'GET') {
+      if (new URL(req.url).searchParams.get('action') !== 'liste') return json(400, { erreur: 'action' });
+      if (!url || !cle) return json(503, { erreur: 'base' });
+      const r = await f(`${url}/storage/v1/object/list/site`, {
+        method: 'POST', headers: entetes({ 'content-type': 'application/json' }), signal: AbortSignal.timeout(DELAI_MS),
+        body: JSON.stringify({ prefix: DOSSIER, limit: 1000, offset: 0, sortBy: { column: 'created_at', order: 'desc' } }),
+      });
+      const texte = await r.text();
+      if (!r.ok) return espaceAbsent(r.status, texte) ? json(200, { espace: false, images: [] }) : json(503, { erreur: 'base' });
+      const images = JSON.parse(texte).filter(o => o.name && !o.name.startsWith('.') && /\.(webp|jpe?g|png)$/i.test(o.name))
+        .map(o => ({ url: `${url}/storage/v1/object/public/site/${DOSSIER}/${o.name}`, nom: o.name, date: o.created_at || null }));
+      return json(200, { espace: true, images });
+    }
+    if (req.method !== 'POST') return json(405, { erreur: 'methode' });
+    const type = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!TYPES[type]) return json(415, { erreur: 'type' });
+    const octets = new Uint8Array(await req.arrayBuffer());
+    if (octets.length > TAILLE_MAX) return json(413, { erreur: 'taille' });
+    if (!signatureOk(type, octets)) return json(415, { erreur: 'type' });
+    if (!url || !cle) return json(503, { erreur: 'base' });
+    let nom = '';
+    try { nom = decodeURIComponent(req.headers.get('x-nom') || ''); } catch { nom = ''; }
+    const chemin = `${DOSSIER}/${nomFichier(nom, TYPES[type])}`;
+    const r = await f(`${url}/storage/v1/object/site/${chemin}`, {
+      method: 'POST', body: octets, signal: AbortSignal.timeout(DELAI_MS),
+      headers: entetes({ 'content-type': type, 'x-upsert': 'false', 'cache-control': 'max-age=31536000' }),
+    });
+    if (!r.ok) {
+      const texte = await r.text();
+      if (espaceAbsent(r.status, texte)) return json(503, { erreur: 'espace' });
+      console.error('admin-images : envoi refusé', r.status);
+      return json(503, { erreur: 'base' });
+    }
+    return json(200, { ok: true, url: `${url}/storage/v1/object/public/site/${chemin}` });
+  } catch (e) {
+    console.error('admin-images :', e.message);
+    return json(503, { erreur: 'base' });
+  }
+}

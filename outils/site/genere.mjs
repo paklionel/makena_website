@@ -3,14 +3,23 @@
 // Usage : node outils/site/genere.mjs [--verifier]
 // Écrit netlify/functions/lib/site/defauts.gen.mjs. --verifier : n'écrit rien, échoue si le fichier n'est pas à jour.
 // Vérifie aussi chaque contenu avec le schéma de son modèle et l'existence des images du dépôt.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODELES } from '../../netlify/functions/lib/site/modeles/index.mjs';
 import { valider } from '../../netlify/functions/lib/site/champs.mjs';
+import { imageSure } from '../../netlify/functions/lib/site/echappe.mjs';
 
 const RACINE = fileURLToPath(new URL('../..', import.meta.url));
 const CIBLE = join(RACINE, 'netlify/functions/lib/site/defauts.gen.mjs');
+const CIBLE_IMAGES = join(RACINE, 'assets/admin/images-site.json');
+
+/** Images du dépôt proposées dans l'admin (images/…, WebP, JPEG, PNG), triées. */
+export function imagesDuSite() {
+  const l = readdirSync(join(RACINE, 'images'), { recursive: true }).map(x => 'images/' + String(x).split('\\').join('/'))
+    .filter(x => /\.(webp|jpe?g|png)$/i.test(x) && imageSure(x, '')).sort();
+  return JSON.stringify(l, null, 0) + '\n';
+}
 const lire = p => readFileSync(join(RACINE, p), 'utf8');
 
 function images(schema, v, chemin, err) {
@@ -51,8 +60,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { texte, err } = construire();
   if (err.length) { for (const x of err) console.error(x); process.exit(1); }
   const actuel = existsSync(CIBLE) ? readFileSync(CIBLE, 'utf8') : null;
+  const images = imagesDuSite();
+  const imagesActuelles = existsSync(CIBLE_IMAGES) ? readFileSync(CIBLE_IMAGES, 'utf8') : null;
   if (process.argv.includes('--verifier')) {
-    if (actuel !== texte) { console.error('defauts.gen.mjs pas à jour : lancer node outils/site/genere.mjs'); process.exit(1); }
-  } else if (actuel !== texte) writeFileSync(CIBLE, texte);
+    if (actuel !== texte || imagesActuelles !== images) { console.error('fichiers générés pas à jour : lancer node outils/site/genere.mjs'); process.exit(1); }
+  } else {
+    if (actuel !== texte) writeFileSync(CIBLE, texte);
+    if (imagesActuelles !== images) writeFileSync(CIBLE_IMAGES, images);
+  }
   console.log('ok');
 }

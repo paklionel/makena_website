@@ -1,6 +1,7 @@
 // Formulaire généré depuis le schéma d'un modèle : un champ par entrée du schéma, groupes et listes compris.
 // Chaque saisie met à jour `etat` ; la validation suit les mêmes règles que le serveur (obligatoire, longueur, format).
 import { t, lib } from './i18n.js';
+import { choisirImage, srcImage } from './images.js';
 
 const MAX = { texte: 300, texte_long: 5000 };
 const vide = v => v === undefined || v === null || v === '';
@@ -74,11 +75,25 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {} } = 
     champs.set(chemin, { c, input, valeur });
     const libelle = el('label', { for: id }, lib(c.libelle), c.requis ? el('span', { class: 'ad-req', 'aria-hidden': 'true', texte: ' *' }) : null);
     const aide = c.aide ? el('p', { class: 'ad-aide', id: 'aide-' + idDe(chemin), texte: lib(c.aide) }) : null;
-    const apercu = c.type === 'image' ? el('img', { class: 'ad-vignette', alt: '', src: v ? '/' + String(v).replace(/^\//, '') : null, loading: 'lazy' }) : null;
-    if (apercu) input.addEventListener('change', () => { apercu.src = input.value ? '/' + input.value.replace(/^\//, '') : ''; });
+    const apercu = c.type === 'image' ? el('img', { class: 'ad-vignette', alt: '', src: v ? srcImage(v) : null, loading: 'lazy' }) : null;
+    let choisir = null;
+    if (apercu) {
+      const maj = () => { if (input.value) apercu.src = srcImage(input.value); else apercu.removeAttribute('src'); };
+      input.addEventListener('change', maj);
+      choisir = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-image-choisir': chemin, texte: t('img_choisir'), onclick: async () => {
+        const r = await choisirImage();
+        if (!r) return;
+        input.value = r.url; input.dispatchEvent(new Event('input')); maj();
+        /* description de la photo : champ voisin « <cle>_alt » ou « alt », rempli s'il est vide */
+        const base = chemin.replace(/[^.\]]+$/, '');
+        const alt = [chemin + '_alt', base + 'alt'].map(k => champs.get(k)).find(Boolean);
+        if (r.description && alt && !alt.input.value.trim()) { alt.input.value = r.description; alt.input.dispatchEvent(new Event('input')); }
+      } });
+    }
     const err = el('p', { class: 'ad-err', id: 'err-' + idDe(chemin) });
     if (c.type === 'booleen') return el('div', { class: 'ad-champ ad-champ--case' }, el('div', { class: 'ad-case' }, input, libelle), aide, err);
-    return el('div', { class: 'ad-champ' + (c.type === 'texte_long' ? ' ad-champ--large' : '') }, libelle, aide, apercu, input, err);
+    if (apercu) return el('div', { class: 'ad-champ ad-champ--image' }, libelle, aide, el('div', { class: 'ad-image-ligne' }, apercu, el('div', { class: 'ad-image-saisie' }, input, choisir)), err);
+    return el('div', { class: 'ad-champ' + (c.type === 'texte_long' ? ' ad-champ--large' : '') }, libelle, aide, input, err);
   }
 
   function groupe(c, chemin) {

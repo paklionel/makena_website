@@ -4,53 +4,13 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createRequire } from 'node:module';
-import { serveur, chromium, horsLigne, RACINE } from './aide.mjs';
-import { traiter } from '../netlify/functions/lib/site/admin.mjs';
-
-const require = createRequire(import.meta.url);
-process.env.ADMIN_SESSION_SECRET = 'secret-de-test';
-const { createAdminToken } = require('../netlify/functions/lib/admin-auth.js');
-
-function baseMemoire() {
-  const m = new Map(); let n = 0;
-  return {
-    m, appels: [],
-    async lire(k) { return m.has(k) ? { key: k, ...m.get(k) } : null; },
-    async lister(pre) { return [...m].filter(([k]) => k.startsWith(pre)).map(([key, v]) => ({ key, ...v })); },
-    async ecrire(k, value, { version, qui }) {
-      if ((m.get(k)?.updated_at ?? null) !== (version ?? null)) return { conflit: { key: k, ...m.get(k) } };
-      const l = { value, updated_at: `2026-12-10T10:0${++n}:00+00:00`, updated_by: qui }; m.set(k, l); return { version: l.updated_at };
-    },
-    async supprimer(k) { m.delete(k); },
-  };
-}
+import { serveur, chromium, RACINE } from './aide.mjs';
+import { ouvrirAdmin, baseMemoire } from './aide-admin.mjs';
 
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
-
-/** Ouvre /admin ; `connecte` pose un jeton valide ; `api` remplace la réponse de admin-site si fournie. */
-async function ouvrir({ largeur = 1280, connecte = true, base = baseMemoire(), api, langue } = {}) {
-  const ctx = await b.newContext({ viewport: { width: largeur, height: 900 } }); await horsLigne(ctx);
-  const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); if (process.env.DBG) { p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => console.log('CON', m.text())); }
-  p.requetes = [];
-  await p.route('**/.netlify/functions/admin-login', r => {
-    const { username, password } = JSON.parse(r.request().postData());
-    if (password !== 'bon') return r.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"Invalid credentials."}' });
-    r.fulfill({ contentType: 'application/json', body: JSON.stringify({ token: createAdminToken(username) }) });
-  });
-  await p.route('**/.netlify/functions/admin-site*', async r => {
-    const q = r.request();
-    p.requetes.push({ url: q.url(), methode: q.method(), corps: q.postData() ? JSON.parse(q.postData()) : null });
-    if (api) { const x = await api(q); if (x) return r.fulfill(x); }
-    const rep = await traiter(new Request(q.url(), { method: q.method(), headers: q.headers(), body: q.postData() || undefined }), { base, purger: async () => true });
-    r.fulfill({ status: rep.status, contentType: 'application/json', body: await rep.text() });
-  });
-  await p.addInitScript(([j, l]) => { if (j) localStorage.setItem('makena_admin_token', j); if (l) localStorage.setItem('mk-admin-langue', l); }, [connecte ? createAdminToken('lea') : '', langue || '']);
-  await p.goto(srv.url + '/admin');
-  return p;
-}
+const ouvrir = o => ouvrirAdmin(b, srv, o);
 
 test('/admin : nouveau fichier, l’ancien admin vit à /admin/outils', () => {
   assert.ok(existsSync(join(RACINE, 'admin/index.html')));
