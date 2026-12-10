@@ -105,7 +105,7 @@ test('déjà approuvé avec ce code : ni nouveau code promo ni second e-mail', a
 });
 
 test('code promo déjà présent chez Stripe : réutilisé', async () => {
-  nouveauStripe({ codes: [{ id: 'promo_0', code: 'ADA15', active: true }] });
+  nouveauStripe({ codes: [{ id: 'promo_0', code: 'ADA15', active: true, coupon: { id: 'makena-ambassador-10' }, metadata: { ambassador_id: 'a1' } }] });
   const c = contexte({}, [ADA()]);
   try { assert.equal((await approuver({ discountCode: 'ADA15' })).statusCode, 200); } finally { c.fin(); }
   assert.ok(!stripe.appels.some(([n]) => n === 'promotionCodes.create'));
@@ -124,4 +124,19 @@ test('commissions : taux et seuil Elite lus dans les réglages', async () => {
   const a = JSON.parse(r.body).ambassadors[0];
   assert.equal(a.tier, 'elite');
   assert.equal(a.commission_earned_cents, 2000);
+});
+
+test('code promo déjà pris (autre coupon, autre ambassadeur ou inactif) : 409, candidature en attente, aucun e-mail', async () => {
+  for (const pris of [
+    { id: 'promo_9', code: 'ADA15', active: true, coupon: { id: 'gratuit-100' }, metadata: { ambassador_id: 'a1' } },
+    { id: 'promo_9', code: 'ADA15', active: true, coupon: { id: 'makena-ambassador-10' }, metadata: { ambassador_id: 'a2' } },
+    { id: 'promo_9', code: 'ADA15', active: false, coupon: { id: 'makena-ambassador-10' }, metadata: { ambassador_id: 'a1' } },
+  ]) {
+    nouveauStripe({ codes: [pris] });
+    const c = contexte({}, [ADA()]);
+    try { assert.equal((await approuver({ discountCode: 'ADA15' })).statusCode, 409, JSON.stringify(pris)); } finally { c.fin(); }
+    assert.equal(c.base.tables.ambassador_applications[0].status, 'pending');
+    assert.equal(c.envois.length, 0);
+    assert.ok(!stripe.appels.some(([n]) => n === 'promotionCodes.create'));
+  }
 });

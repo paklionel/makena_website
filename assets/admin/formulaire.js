@@ -99,7 +99,10 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {} } = 
 
   function groupe(c, chemin) {
     if (lire(etat, chemin) == null) ecrire(etat, chemin, neuf(c));
-    return el('fieldset', { class: 'ad-groupe' }, el('legend', { texte: lib(c.libelle) }), c.aide ? el('p', { class: 'ad-aide', texte: lib(c.aide) }) : null, ...c.champs.map(s => champ(s, `${chemin}.${s.cle}`)));
+    const aide = c.aide ? el('p', { class: 'ad-aide', texte: lib(c.aide) }) : null;
+    /* groupe long (ex. textes du site) : replié, titre cliquable ; s'ouvre seul sur une erreur */
+    if (c.replie) return el('details', { class: 'ad-groupe ad-groupe--replie' }, el('summary', { texte: lib(c.libelle) }), aide, ...c.champs.map(s => champ(s, `${chemin}.${s.cle}`)));
+    return el('fieldset', { class: 'ad-groupe' }, el('legend', { texte: lib(c.libelle) }), aide, ...c.champs.map(s => champ(s, `${chemin}.${s.cle}`)));
   }
 
   function nomElement(c, item, i) {
@@ -165,6 +168,13 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {} } = 
     return net(schema, etat);
   }
 
+  /** Ouvre le groupe replié qui contient le champ, puis lui donne le focus. */
+  function ouvrir(input) {
+    if (!input) return;
+    for (let d = input.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+    input.focus();
+  }
+
   /** Vérifie tous les champs visibles ; place le focus sur le premier en erreur. */
   function verifier() {
     let premier = null;
@@ -176,7 +186,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {} } = 
       montrer(chemin, e);
       if (e && !premier) premier = x.input;
     }
-    premier?.focus();
+    ouvrir(premier);
     return !premier;
   }
 
@@ -184,7 +194,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {} } = 
   function erreursServeur(erreurs) {
     let premier = null;
     for (const e of erreurs) { montrer(e.champ, lib(e.message)); premier = premier || champs.get(e.champ)?.input; }
-    premier?.focus();
+    ouvrir(premier);
     return erreurs.filter(e => !champs.has(e.champ));
   }
 

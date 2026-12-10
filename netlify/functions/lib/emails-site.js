@@ -111,14 +111,14 @@ const echapper = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', 
 /** Texte brut (sujet) : {mot} remplacé, ** retirés. */
 function texte(modele, valeurs = {}) {
     const v = { contact: actuels.contact, year: String(new Date().getFullYear()), ...valeurs };
-    return String(modele ?? '').replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k] ?? '') : m)).replace(/\*\*/g, '');
+    return String(modele ?? '').replace(/\{(\w+)\}/g, (m, k) => (Object.hasOwn(v, k) ? String(v[k] ?? '') : m)).replace(/\*\*/g, '');
 }
 
 /** HTML : texte échappé, {mot} remplacé (valeur échappée), **gras**, sauts de ligne. */
 function html(modele, valeurs = {}, gras = 'color:#fff') {
     const v = { contact: actuels.contact, year: String(new Date().getFullYear()), ...valeurs };
     return echapper(modele)
-        .replace(/\{(\w+)\}/g, (m, k) => (k in v ? echapper(v[k]) : m))
+        .replace(/\{(\w+)\}/g, (m, k) => (Object.hasOwn(v, k) ? echapper(v[k]) : m))
         .replace(/\*\*(.+?)\*\*/g, `<strong style="${gras}">$1</strong>`)
         .replace(/\r?\n/g, '<br>');
 }

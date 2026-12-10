@@ -48,12 +48,20 @@ async function couponStripe(stripe) {
     }
 }
 
-/** Code promo Stripe actif pour `code` : réutilisé s'il existe, sinon créé sur le coupon des réglages. */
+const idCoupon = c => (typeof c?.coupon === 'string' ? c.coupon : c?.coupon?.id ?? c?.promotion?.coupon ?? null);
+
+/** Code promo Stripe de cet ambassadeur : réutilisé seulement s'il est actif, sur le coupon des réglages et à lui ;
+ *  pris par ailleurs (autre coupon, autre ambassadeur, désactivé) → erreur « code_pris » ; sinon créé. */
 async function codePromoStripe(stripe, code, ambassadeurId) {
-    const existants = await stripe.promotionCodes.list({ code, limit: 1 });
-    const trouve = (existants.data || []).find(c => c.code === code);
-    if (trouve) return trouve;
     const coupon = await couponStripe(stripe);
+    const existants = await stripe.promotionCodes.list({ code, limit: 10 });
+    const trouve = (existants.data || []).find(c => c.code === code);
+    if (trouve) {
+        if (trouve.active && idCoupon(trouve) === coupon && String(trouve.metadata?.ambassador_id) === String(ambassadeurId)) return trouve;
+        const e = new Error('This discount code already exists in Stripe. Choose another code.');
+        e.code = 'code_pris';
+        throw e;
+    }
     return stripe.promotionCodes.create({ coupon, code, metadata: { ambassador_id: String(ambassadeurId) } });
 }
 

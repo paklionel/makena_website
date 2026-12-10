@@ -82,3 +82,9 @@ test('candidature d’ambassadeur : envoyée au destinataire du réglage', async
   } finally { n.fin(); }
   assert.ok(n.envois.some(e => e.to === 'team@makenaevents.com'), JSON.stringify(n.envois.map(e => e.to)));
 });
+
+test('mots hérités ({constructor}, {toString}) jamais remplacés', () => {
+  const mails = require('../netlify/functions/lib/emails-site.js');
+  assert.equal(mails.texte('A {constructor} B'), 'A {constructor} B');
+  assert.equal(mails.html('A {toString} B'), 'A {toString} B');
+});

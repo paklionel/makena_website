@@ -109,7 +109,7 @@ const CLIENT = GROUPES.flatMap(g => g.champs.filter(c => c[2]).map(([k]) => [g.c
 const L = (fr, en) => ({ fr, en });
 const AIDE = L('Vide : le texte d’origine (en titre du champ). Les mots entre accolades, ex. {city}, sont remplacés à l’affichage ; *mot* s’affiche en couleur.',
   'Empty: the original text (the field title). Words in braces, e.g. {city}, are replaced when shown; *word* shows in colour.');
-export const SCHEMA_TEXTES = GROUPES.map(g => ({ cle: g.cle, type: 'groupe', libelle: L(g.fr, g.en), aide: AIDE,
+export const SCHEMA_TEXTES = GROUPES.map(g => ({ cle: g.cle, type: 'groupe', replie: true, libelle: L(g.fr, g.en), aide: AIDE,
   champs: g.champs.map(([k, v]) => ({ cle: k, type: 'texte', libelle: L(v, v), max: 300 })) }));
 
 /** Fusionne un réglage enregistré avec les textes d'origine : clé inconnue ignorée, vide ou non-texte = origine. */

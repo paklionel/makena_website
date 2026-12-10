@@ -117,6 +117,7 @@ exports.handler = async function(event) {
                     await amb.codePromoStripe(new Stripe(process.env.STRIPE_SECRET_KEY), code, id);
                 } catch (err) {
                     console.error('ambassador promo code error:', err.message);
+                    if (err.code === 'code_pris') return json(409, { error: err.message });
                     return json(502, { error: `Stripe refused the discount code: ${err.message}` });
                 }
             }

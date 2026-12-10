@@ -50,12 +50,13 @@ async function handleBooking(event, supabase, payload) {
     const fxRates = await fetchRates();
 
     // Séjours : valeurs du code + écran « Séjours » de l'admin. Sans tripId : Punta Cana (anciennes pages).
-    await chargerSejours();
+    // Séjours illisibles et jamais lus : on ne facture pas un prix qui pourrait différer de la page.
+    if (!(await chargerSejours())) return json(503, { error: 'Booking is briefly unavailable. Try again in a minute.' });
     const tripKey = tripId ? String(tripId) : 'PC2026';
     const tripConfig = Object.prototype.hasOwnProperty.call(TRIP_CONFIGS, tripKey) ? TRIP_CONFIGS[tripKey] : null;
     if (!tripConfig) return json(400, { error: 'Unknown trip.' });
 
-    const roomConfig = tripConfig.rooms[roomType];
+    const roomConfig = Object.prototype.hasOwnProperty.call(tripConfig.rooms, roomType) ? tripConfig.rooms[roomType] : null;
     if (!roomConfig) {
         const valid = Object.keys(tripConfig.rooms).join(', ');
         return json(400, { error: `Invalid room type for ${tripKey}. Must be: ${valid}.` });

@@ -106,3 +106,18 @@ test('page de réservation : prix du réglage affiché (même source que le paie
   const c = schema.find(x => x.cle === 'sejour');
   assert.equal(valider([c], { sejour: 'LA2027' }).ok, true, 'un code de séjour ajouté dans l’admin est accepté');
 });
+
+test('paiement : séjours illisibles au démarrage → 503 (jamais un prix différent de la page) ; chambre « constructor » refusée', async () => {
+  env(); trips.oublierSejours(); sessions.length = 0;
+  utiliserBase(fausseBase({ trip_bookings: [], trip_booking_guests: [] }));
+  const vrai = globalThis.fetch;
+  globalThis.fetch = async () => new Response('panne', { status: 500 });
+  try {
+    const { handler } = require('../netlify/functions/trip-booking-checkout.js');
+    const r = await handler({ httpMethod: 'POST', headers: { host: 'makenaevents.com' }, body: JSON.stringify({ tripId: 'PC2026', roomType: 'single', guests: [invite] }) });
+    assert.equal(r.statusCode, 503, r.body);
+    assert.equal(sessions.length, 0);
+  } finally { globalThis.fetch = vrai; nettoyer(); }
+  const r2 = await reserver({ tripId: 'PC2026', roomType: 'constructor', guests: [invite] });
+  assert.equal(r2.statusCode, 400, r2.body);
+});

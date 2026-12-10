@@ -99,13 +99,16 @@ function appliquerSejours(reglage) {
 appliquerSejours(null);
 
 /** Charge site:sejours (cache 60 s). En cas d'échec, les derniers séjours connus restent. */
+let sejoursLus = false;
+/** Lit site:sejours ; vrai si les séjours de l'admin sont connus (lus maintenant ou déjà lus par cette instance). */
 async function chargerSejours(opts) {
     const r = await lireReglage(CLE, opts);
     if (r.neuve) appliquerSejours(r.valeur);
-    return r.ok;
+    if (r.ok) sejoursLus = true;
+    return sejoursLus;
 }
 
 function configEmail(code) { return EMAILS[code] || null; }
-function oublierSejours() { oublierReglages(CLE); appliquerSejours(null); }
+function oublierSejours() { oublierReglages(CLE); appliquerSejours(null); sejoursLus = false; }
 
 module.exports = { TRIP_CONFIGS, DEFAUTS_SEJOURS, CLE, appliquerSejours, chargerSejours, configEmail, convertir, oublierSejours };

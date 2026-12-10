@@ -86,3 +86,24 @@ test('ambassadeurs : remise 10 % par défaut ; remise hors 1–100 refusée', as
   assert.equal(r.status, 400);
   assert.ok((await r.json()).erreurs.some(e => e.champ === 'pourcentage'));
 });
+
+test('écran Réglages › Textes : groupes repliés ; un texte ouvert, modifié puis enregistré dans site:textes', async () => {
+  const { serveur, chromium } = await import('./aide.mjs');
+  const { ouvrirAdmin } = await import('./aide-admin.mjs');
+  const srv = await serveur(); const nav = await chromium.launch();
+  try {
+    const base = baseMemoire();
+    const p = await ouvrirAdmin(nav, srv, { base });
+    await p.goto(srv.url + '/admin#/reglages/textes');
+    await p.waitForSelector('[data-rg="textes"] details.ad-groupe');
+    assert.equal(await p.locator('[data-rg="textes"] details.ad-groupe[open]').count(), 0, 'tous repliés');
+    assert.equal(await p.isVisible('[data-chemin="partage.inscrire"]'), false);
+    await p.click('[data-rg="textes"] details.ad-groupe:has([data-chemin="partage.inscrire"]) > summary');
+    await p.fill('[data-chemin="partage.inscrire"]', 'Join the list');
+    await p.click('[data-ad-action="reglage"]');
+    await p.waitForFunction(() => /enregistr/i.test(document.querySelector('.ad-etat')?.textContent || ''));
+    assert.equal(JSON.parse(base.m.get('site:textes').value).partage.inscrire, 'Join the list');
+    assert.deepEqual(p.errs, []);
+    await p.context().close();
+  } finally { await nav.close(); srv.close(); }
+});

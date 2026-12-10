@@ -17,8 +17,6 @@ etendre({
   rg_ambassadeurs_aide: ['Remise des codes promo créés à l’approbation et commissions.', 'Discount of the codes created on approval, and commissions.'],
   rg_textes: ['Textes du site', 'Site texts'],
   rg_textes_aide: ['Boutons, titres de section, libellés et messages des formulaires de toutes les pages. Laissez un champ vide pour garder le texte d’origine (en titre du champ).', 'Buttons, section titles, labels and form messages of every page. Leave a field empty to keep the original text (the field title).'],
-  rg_textes: ['Textes du site', 'Site texts'],
-  rg_textes_aide: ['Boutons, libellés et messages communs à toutes les pages.', 'Buttons, labels and messages shared by every page.'],
   rg_enregistrer: ['Enregistrer les réglages', 'Save settings'],
   rg_ok: ['Réglages enregistrés. Le site les utilise d’ici une minute.', 'Settings saved. The site uses them within a minute.'],
 });
