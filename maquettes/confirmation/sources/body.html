@@ -1,0 +1,134 @@
+<header class="top" id="hdr"><a class="logo" href="#" aria-label="Makena home"></a><div class="tr"><a class="pill f" href="#tks" id="hpill">My tickets</a><button class="pill" id="mb" aria-expanded="false" aria-controls="menu">Menu</button></div></header>
+<div class="menu" id="menu"><nav aria-label="Main"><a href="#">Events</a><a href="#">Festival</a><a href="#">Trips</a><a href="#help">Help</a></nav><div class="ft"><span>admin@makenaevents.com</span><span>@makena_entertainment</span></div></div>
+<main>
+<section class="hero sh" id="top"><div class="wrap">
+ <div class="bkw"><span></span><span class="tpl" id="tpl" aria-label="Template preview"></span></div>
+ <div id="hero" aria-live="polite"></div>
+</div>SEP1</section>
+
+<section class="tk2" id="tks"><div class="wrap" id="main2"></div>SEP2</section>
+
+<section class="fw" id="xsell"><div class="wrap" id="more2"></div>SEP3</section>
+
+<section class="fq" id="help"><div class="wrap"><h2 class="h2 rv">Need <em>help?</em></h2>
+ <div class="acc" id="acc"></div>
+ <a class="btn o hlp" href="mailto:admin@makenaevents.com">Email admin@makenaevents.com</a>
+</div>SEP4</section>
+</main>
+<footer><div class="wrap">
+ <div class="f1"><a class="logo" href="#" aria-label="Makena home"></a><a class="tp2" href="#top">Back to top ↑</a></div>
+ <div class="fc"><div><h4>Explore</h4><a href="#">Events</a><a href="#">Festival</a><a href="#">Trips</a><a href="#help">Help</a></div><div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Eventbrite</a><a href="#">WhatsApp</a><a href="mailto:admin@makenaevents.com">Email</a></div></div>
+ <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>All sales final · Tickets and deposits are non-refundable and can't be resold on Makena.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Ticket policy</a></span></div>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+document.documentElement.classList.add('js');
+/*QR*/
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
+/* Funnel tracking: each key action pushes one event. Wire to real analytics later. */
+const track=(event,d={})=>{(window.dataLayer=window.dataLayer||[]).push({event,...d})};
+const mask=m=>{const[u,d]=String(m).split('@');return u.slice(0,1)+'•••@'+d};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Sample order, shaped like get-checkout-session (order + tickets). */
+const EV={name:'All White Boat Party',kick:'AfroPlusFest D.C.',day:'Mon, Sep 6, 2027',time:'Boarding 11:30 AM · Sails 12 PM',venue:'The Wharf, Pier 4',addr:'950 Wharf St SW, Washington D.C.',img:'white',start:'20270906T113000',end:'20270906T180000',href:'../evenement/index.html?city=dc&e=7'};
+const ORD={name:'Keisha',email:'keisha@mail.com',paid:'$245',ref:'MKN-4F7Q2K9D',card:'Visa •• 4242',refCode:'KEISHA10',tickets:[{tier:'VIP',holder:'Keisha M.',code:'MKN-4F7Q2K9D-01'},{tier:'General admission',holder:'Guest 2',code:'MKN-4F7Q2K9D-02'},{tier:'General admission',holder:'Guest 3',code:'MKN-4F7Q2K9D-03'}]};
+const TRIP={name:'Afriskii Snow Weekend',pkg:'Stay Slay × 2',add:'Ski & snowboard day × 2',paid:'$950',bal:'$1,300',due:'Jan 1, 2027',start:'Feb 4, 2027',place:'Camelback Resort, Tannersville',ref:'MKN-TRIP-8K2D51QA',ics:['20270204','20270209'],href:'../voyage/index.html?trip=afriskii'};
+const ST=new URLSearchParams(location.search).get('state'),MODE=['trip','loading'].includes(ST)?ST:'tickets';
+$('#tpl').innerHTML='<span class="mono">Preview</span>'+[['tickets','Tickets'],['trip','Trip'],['loading','Loading']].map(([k,l])=>`<a href="?state=${k}"${k===MODE?' aria-current="page"':''}>${l}</a>`).join('');
+const check=`<svg class="ok" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M19 33l9 9 17-19"/></svg>`;
+function ics(title,s,e,loc,all){const z=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Makena//Tickets//EN','BEGIN:VEVENT','UID:'+Date.now()+'@makenaevents.com',all?'DTSTART;VALUE=DATE:'+s:'DTSTART:'+s,all?'DTEND;VALUE=DATE:'+e:'DTEND:'+e,'SUMMARY:'+title,'LOCATION:'+loc,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([z],{type:'text/calendar'}));a.download='makena.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Calendar file downloaded')}
+const WA=`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/></svg>`;
+/* One post-purchase offer, paid with the card already used. Two taps: offer, then confirm. */
+const UP={pass:{k:'Only for this order',t:'Upgrade to the Full Fest Pass',d:'Every party of AfroPlusFest week, Sep 2–6. Your boat ticket is already counted.',p:'+$120',v:120,ok:'Upgraded. Your Full Fest Pass is in your email.'},
+ trip:{k:'Add before it sells out',t:'Snow tubing + après-ski × 2',d:'Saturday 3 PM, gear and first drink included. 12 spots left.',p:'+$180',v:180,ok:'Added. Snow tubing is on your booking.'}};
+function upsell(k){const u=UP[k];return `<div class="upg" id="upg" data-k="${k}"><span class="mono">${u.k}</span><b>${u.t}</b><p>${u.d}</p>
+  <div class="upr"><button class="btn r" type="button" id="upb">Add for ${u.p.slice(1)}</button><button class="lnk" type="button" id="upx" hidden>Cancel</button></div><p class="upn" id="upn">Charged to ${ORD.card}. No new checkout.</p></div>`}
+function wireUpsell(){const w=$('#upg'),u=UP[w.dataset.k],bt=$('#upb'),x=$('#upx');track('upsell_view',{offer:w.dataset.k});
+ bt.onclick=()=>{if(!w.dataset.c){w.dataset.c=1;bt.textContent='Confirm '+u.p.slice(1)+' · '+ORD.card;x.hidden=false;track('upsell_click',{offer:w.dataset.k});return}
+  track('upsell_confirm',{offer:w.dataset.k,value:u.v});w.innerHTML=`${check}<b>${u.ok}</b>`;w.classList.add('dn2');toast('Paid '+u.p.slice(1)+' (mockup)')};
+ x.onclick=()=>{delete w.dataset.c;bt.textContent='Add for '+u.p.slice(1);x.hidden=true}}
+/* Referral: personal link, friends get $10 off, buyer gets $10 back (capped at $50). */
+function refer(k){const link='makenaevents.com/r/'+ORD.refCode;
+ return `<h2 class="h2 rv">${k==='trip'?'Bring <em>your crew.</em>':'Bring <em>your friends.</em>'}</h2>
+  <p class="lead">They get <b>$10 off</b> with your link. You get <b>$10 back</b> on your card for each friend who books, up to $50.</p>
+  <div class="rf"><span class="mono" id="rfk">Your link</span><div class="rfr"><span class="rfv" id="rfl" aria-labelledby="rfk">${link.replace('/r/','/r/<wbr>')}</span><button class="btn w" type="button" id="rfc" aria-label="Copy your link">Copy</button></div>
+   <div class="rfb"><a class="btn r" href="#" id="rfw">${WA}Share on WhatsApp</a><button class="btn o" type="button" id="rfs">More ways to share</button></div>
+   <p class="rfn" id="rfn"><b>0 friends</b> joined so far · $0 back</p></div>`}
+function wireRefer(){const url='https://'+$('#rfl').textContent;
+ $('#rfc').onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch(e){}toast('Link copied');track('referral_copy')};
+ $('#rfw').onclick=e=>{e.preventDefault();track('referral_whatsapp');toast('Opens WhatsApp with your link (mockup)')};
+ $('#rfs').onclick=async()=>{track('referral_share');try{if(navigator.share)await navigator.share({title:'Makena',text:'$10 off with my link',url});else{await navigator.clipboard.writeText(url);toast('Link copied')}}catch(e){toast('Link ready to share')}};
+ const wc=$('[data-wc]');if(wc)wc.onclick=e=>{e.preventDefault();track('whatsapp_community');toast('Opens the WhatsApp community (mockup)')}}
+function wireTickets(){wireUpsell();
+ }
+/* ---------- tickets ---------- */
+function tickets(){const n=ORD.tickets.length;
+ $('#hero').innerHTML=`${check}<p class="mono k">Payment confirmed</p><h1>You're in, ${esc(ORD.name)}.</h1>
+  <p class="mt"><b>${n} tickets</b> · ${EV.name} · ${ORD.paid} paid</p>
+  <p class="sent">Tickets sent to <b>${esc(mask(ORD.email))}</b> · <button class="rsd" type="button" id="rsd">Resend</button><br>Order <span class="nw">${ORD.ref}</span></p>
+  <div class="hb"><a class="btn r" href="#tks">Show my tickets ↓</a></div>`;
+ $('#main2').innerHTML=`<div class="tkh"><h2 class="h2 rv">Your <em>tickets.</em></h2><p class="lead">One QR per person. Turn your brightness up at the door.</p></div>
+  <div class="tkr" id="tkr" tabindex="0" aria-label="Tickets, swipe to see all">${ORD.tickets.map((t,i)=>`<article class="tkt" aria-label="Ticket ${i+1} of ${n}">
+   <div class="tt1"><span class="tim" style="background-image:var(--p-${EV.img})"></span><div><span class="mono">${EV.kick} · ${i+1}/${n}</span><h3>${EV.name}</h3></div></div>
+   <dl class="tin"><div><dt>Date</dt><dd>${EV.day}</dd></div><div><dt>Time</dt><dd>${EV.time}</dd></div><div><dt>Where</dt><dd>${EV.venue}</dd></div><div><dt>Ticket</dt><dd>${t.tier}</dd></div></dl>
+   <div class="prf" aria-hidden="true"></div>
+   <div class="qrw"><div class="qr">${QR[t.code]}</div><p class="cd">${t.code}</p><p class="hd"><span class="vl"><span class="dt"></span>Valid</span><span class="hn">${esc(t.holder)}</span></p></div>
+  </article>`).join('')}</div>
+  <div class="dots" id="dots" aria-hidden="true">${ORD.tickets.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>
+  <div class="acts"><button class="btn" type="button" id="wal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14h2"/></svg>Add to Wallet</button>
+   <button class="btn o" type="button" id="cal">Add to calendar</button><button class="btn o" type="button" id="pdf">Download PDF</button></div>
+  ${upsell('pass')}
+  <ol class="nxt2"><li><b>Save your tickets</b><span>Wallet or screenshot. The email has them too.</span></li><li><b>Bring a photo ID</b><span>21+ only, checked at boarding.</span></li><li><b>Be at ${EV.venue} by 11:30 AM</b><span>The boat leaves on time. <a href="${EV.href}">Event details →</a></span></li></ol>`;
+ const r=$('#tkr');r.addEventListener('scroll',()=>{const i=Math.round(r.scrollLeft/(r.firstElementChild.offsetWidth+12));$$('#dots i').forEach((d,j)=>d.classList.toggle('on',j===i))},{passive:true});
+ $('#wal').onclick=()=>toast('Wallet pass ready (mockup)');$('#pdf').onclick=()=>toast('PDF ready (mockup)');
+ $('#cal').onclick=()=>ics(EV.name,EV.start,EV.end,EV.addr);
+ wireTickets();
+ $('#more2').innerHTML=refer('event')+`<a class="cc wa" href="#" data-wc><span class="ci" aria-hidden="true">${WA}</span><span class="cx"><b>Join the WhatsApp community</b><small>Boarding-time alerts on the day + first access to Afriskii 2028</small></span><span class="ca" aria-hidden="true">→</span></a>`;
+ wireRefer()}
+/* ---------- trip deposit ---------- */
+function trip(){
+ $('#hpill').textContent='My booking';$('#hpill').href='#tks';
+ $('#hero').innerHTML=`${check}<p class="mono k">Deposit confirmed</p><h1>Your spot is locked, ${esc(ORD.name)}.</h1>
+  <p class="mt"><b>${TRIP.name}</b> · ${TRIP.start}</p><p class="sent">Confirmation sent to <b>${esc(mask(ORD.email))}</b> · <button class="rsd" type="button" id="rsd">Resend</button><br> Booking <span class="nw">${TRIP.ref}</span></p>
+  <div class="hb"><a class="btn r" href="#" data-wa>Join the trip WhatsApp group →</a></div>`;
+ $('#main2').innerHTML=`<h2 class="h2 rv">Your <em>booking.</em></h2>
+  <div class="sum bkx"><ul><li><span>${TRIP.pkg}</span><span>$1,700</span></li><li><span>${TRIP.add}</span><span>$550</span></li></ul>
+   <div class="sto"><span>Paid today</span><b>${TRIP.paid}</b></div><div class="sto bl"><span>Balance</span><b>${TRIP.bal}</b></div><p class="sn">Due by ${TRIP.due}. We email you a payment link.</p></div>
+  ${upsell('trip')}
+  <h3 class="h3b">What happens next</h3>
+  <ol class="stp3"><li class="dn"><span class="nb">✓</span><div><b>Reserved</b><p>Your deposit is in. The spot is yours.</p></div></li>
+   <li class="cur"><span class="nb">2</span><div><b>Join the trip group</b><p>Rooms, roommates and plans are sorted there.</p><a class="btn r" href="#" data-wa>Join the WhatsApp group →</a></div></li>
+   <li><span class="nb">3</span><div><b>Pay the balance</b><p>${TRIP.bal} by ${TRIP.due}. Your trip pass with QR arrives right after.</p>
+   <div class="pnw" id="pnw"><p><b>Pay now, pick your room first.</b> Paid-in-full guests choose rooms before everyone else.</p><button class="btn o" type="button" id="pay">Pay ${TRIP.bal} now</button></div></div></li>
+   <li><span class="nb">4</span><div><b>Show up</b><p>${TRIP.start} at ${TRIP.place}.</p></div></li></ol>
+  <div class="acts"><button class="btn o" type="button" id="cal">Add the trip to my calendar</button><a class="btn o" href="${TRIP.href}">Trip details</a></div>`;
+ $('#cal').onclick=()=>ics(TRIP.name,TRIP.ics[0],TRIP.ics[1],TRIP.place,1);
+ wireUpsell();
+ $('#pay').onclick=()=>{const p=$('#pnw');if(p.dataset.c){track('balance_pay_now',{amount:1300});p.innerHTML='<p class="okl">Paid in full. Room pick opens Jan 5: we email you first.</p>';toast('Balance paid (mockup)');return}
+  p.dataset.c=1;$('#pay').textContent='Confirm '+TRIP.bal+' · '+ORD.card;track('balance_pay_click')};
+ $('#more2').innerHTML=refer('trip');wireRefer()}
+/* ---------- loading (webhook not processed yet) ---------- */
+function loading(){
+ $('#hero').innerHTML=`<span class="spn" aria-hidden="true"></span><p class="mono k">One moment</p><h1>Confirming your payment…</h1><p class="mt">Your tickets appear here in a few seconds. Don't close this page.</p><p class="slow" id="slow" hidden>Taking longer than usual. Your payment is safe: the tickets also arrive by email.</p>`;
+ $('#main2').innerHTML=`<div class="tkr"><article class="tkt sk" aria-hidden="true"><span></span><span></span><span></span><span class="sq"></span></article></div>`;
+ $('#xsell').hidden=true;
+ setTimeout(()=>{const s=$('#slow');if(s)s.hidden=false},6000);
+ setTimeout(()=>{$('#xsell').hidden=false;tickets();after()},2600)}
+const FQ=[['I did not get the email','Check spam and promotions. Still nothing after 10 minutes? Email admin@makenaevents.com with your order number.'],
+ ['Can I give a ticket to someone in my group?','Each QR works once. Send the ticket screenshot to the friend coming with you. Makena has no resale or transfer.'],
+ ['Can I get a refund?','No. Tickets and deposits are final sale and non-refundable, whatever the reason.'],
+ ['My phone died at the door','Give your name and order number at the entrance. We find your tickets.']];
+$('#acc').innerHTML=FQ.map((q,i)=>`<button type="button" aria-expanded="false" aria-controls="a${i}" id="q${i}">${q[0]}</button><div class="a" id="a${i}" role="region" aria-labelledby="q${i}"><div><p>${q[1]}</p></div></div>`).join('');
+$('#acc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);b.nextElementSibling.classList.toggle('on',o)});
+function after(){const rs=$('#rsd');if(rs)rs.onclick=()=>{rs.disabled=true;rs.textContent='Sent again';track('resend_email');toast('Email sent again')};
+ $$('[data-wa]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();toast('Opens the trip WhatsApp group (mockup)')}));
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});$$('.rv:not(.in)').forEach(r=>io.observe(r))}
+({tickets,trip,loading})[MODE]();after();
+let ly=0;const hdr=$('#hdr');
+addEventListener('scroll',()=>{const y=scrollY;hdr.classList.toggle('sc',y>30);hdr.classList.toggle('hid',y>ly&&y>300&&!$('#menu').classList.contains('on'));ly=y},{passive:true});
+$('#mb').addEventListener('click',()=>{const mn=$('#menu'),o=!mn.classList.contains('on');mn.classList.toggle('on',o);$('#mb').setAttribute('aria-expanded',o);$('#mb').textContent=o?'Close':'Menu'});
+$$('#menu a').forEach(a=>a.addEventListener('click',()=>{$('#menu').classList.remove('on');$('#mb').textContent='Menu';$('#mb').setAttribute('aria-expanded',false)}));
+</script>
+</body></html>
