@@ -43,7 +43,7 @@ function haut(d) {
 }
 
 const carte = k => {
-  const corps = `${k.photo && imageSure(k.photo) ? `<img src="${img(k.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">` : ''}<span class="gd-cb"><span class="mk-mono">${TYPE[k.type] ? th(TYPE[k.type]) : ''} · ${e(k.quand)}</span><b>${e(k.nom)}</b>${k.texte ? `<span>${e(k.texte)}</span>` : ''}${k.lien ? '<span class="vs-go">See the party →</span>' : ''}</span>`;
+  const corps = `${k.photo && imageSure(k.photo) ? `<img src="${img(k.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">` : ''}<span class="gd-cb"><span class="mk-mono">${TYPE[k.type] ? th(TYPE[k.type]) : ''} · ${e(k.quand)}</span><b>${e(k.nom)}</b>${k.texte ? `<span>${e(k.texte)}</span>` : ''}${k.lien ? `<span class="vs-go">${th('pages.voir_soiree')}</span>` : ''}</span>`;
   return `<li>${k.lien ? `<a class="gd-c" href="${href(k.lien)}">${corps}</a>` : `<div class="gd-c">${corps}</div>`}</li>`;
 };
 

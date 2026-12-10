@@ -50,7 +50,7 @@ const lienMenu = (m, i) => Array.isArray(m.sous) && m.sous.length
 
 export const menu = c => `<div class="mk-menu" id="mk-menu">
  <div class="mk-menu-hd"><span class="mk-menu-t">${th('commun.menu')}</span><a class="mk-menu-x" href="#main" role="button"><span class="mk-vh">${th('commun.fermer')}</span><span aria-hidden="true">×</span></a></div>
- <nav aria-label="Main">
+ <nav aria-label="${e(tt('commun.nav_principale'))}">
 ${c.menu.map((m, i) => lienMenu(m, i)).join('\n')}
  </nav>
  <a class="mk-menu-cta" href="${href(c.entete_bouton.href)}" data-mk-ev="menu_tickets">${e(c.entete_bouton.texte)}<span aria-hidden="true">→</span></a>
@@ -70,8 +70,8 @@ export function pied(c, sansListe = false) {
   return `<footer class="vy${sansListe ? ' vy-nogl' : ''}" id="vyrc"><div class="mk-wrap vy-rcw">
  <div class="vy-np" aria-live="off"><p class="vy-k">${th('commun.en_lecture')}</p><b id="vynpt">${e(a[0]?.titre || '')}</b><small id="vynps">${a[0] ? e(sub(0, a[0])) : ''}</small></div>
  <div class="vy-deck" aria-hidden="true"><div class="vy-disc">${PIED_DISQUE}</div><div class="vy-arm" id="vyarm">${PIED_BRAS}</div></div>
- <nav class="vy-sa" aria-label="Footer"><p class="vy-sh"><span>${th('commun.face_a')}</span><span>${e(c.marque.nom.split(' ')[0])}</span></p><ol class="vy-tkr" id="vytrk">${pistes}</ol></nav>
- <nav class="vy-sb2" aria-label="Help"><span>${th('commun.face_b')}</span>${b}</nav>
+ <nav class="vy-sa" aria-label="${e(tt('commun.nav_pied'))}"><p class="vy-sh"><span>${th('commun.face_a')}</span><span>${e(c.marque.nom.split(' ')[0])}</span></p><ol class="vy-tkr" id="vytrk">${pistes}</ol></nav>
+ <nav class="vy-sb2" aria-label="${e(tt('commun.nav_aide'))}"><span>${th('commun.face_b')}</span>${b}</nav>
 ${sansListe ? '' : ` <section class="vy-gl3" aria-labelledby="vyglt"><h3 id="vyglt">${e(l.titre)}${l.accent ? ` <em>${e(l.accent)}</em>` : ''}${l.fin ? ' ' + e(l.fin) : ''}</h3>
   <form id="vyglform" action="/sign-up" method="get" novalidate><label class="vy-vh" for="vyglm">${th('commun.email')}</label><div class="vy-glf" id="vyglf"><input id="vyglm" type="email" placeholder="${e(tt('commun.email_exemple'))}" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" aria-describedby="vygle"><button type="submit">${e(l.bouton)}</button></div><p class="vy-gle" id="vygle" aria-live="polite"></p></form>
  </section>

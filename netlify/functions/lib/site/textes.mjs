@@ -11,7 +11,7 @@ export const GROUPES = [
     ['evitement', 'Skip to content'], ['logo', '{name} home'], ['menu', 'Menu', 1], ['en_lecture', 'Now playing'],
     ['face_a', 'Side A'], ['face_b', 'Side B'], ['email', 'Your email'], ['email_exemple', 'your@email.com'],
     ['haut', 'Back to top ↑'], ['nouvel_onglet', '{name} (opens a new tab)'], ['whatsapp', 'WhatsApp community'],
-    ['fermer', 'Close', 1], ['liste_vide', 'Enter your email to get the code.', 1], ['liste_invalide', 'Check the email: it looks incomplete.', 1],
+    ['nav_principale', 'Main'], ['nav_pied', 'Footer'], ['nav_aide', 'Help'], ['fermer', 'Close', 1], ['liste_vide', 'Enter your email to get the code.', 1], ['liste_invalide', 'Check the email: it looks incomplete.', 1],
   ] },
   { cle: 'partage', fr: 'Repris sur plusieurs pages', en: 'Used on several pages', champs: [
     ['inscrire', 'Get notified'], ['reponses', 'Quick *answers.*'], ['prochain', 'Next: {title}'],
@@ -82,11 +82,11 @@ export const GROUPES = [
   ] },
   { cle: 'accueil', fr: 'Page d’accueil', en: 'Home page', champs: [
     ['villes', 'Choose a city'], ['a_la_une', 'Featured'], ['afficher', 'Show'], ['tous', 'All'], ['a_venir', 'Upcoming events, scroll'],
-    ['par_jour', 'Events per day'], ['passes', 'Past events, scroll'], ['rejouer', '{label}, {value}. Tap to replay'],
+    ['par_jour', 'Events per day'], ['evenements', 'events'], ['prochain_aria', '{label}: {title} in {city}, {dates}'], ['passes', 'Past events, scroll'], ['rejouer', '{label}, {value}. Tap to replay'],
     ['liste_vide', 'Enter your email to get on the list.', 1],
   ] },
   { cle: 'pages', fr: 'Guides et pages de texte', en: 'Guides and text pages', champs: [
-    ['guide', 'Makena guide'], ['prochaine', 'Next edition'], ['lire', 'Read *next.*'], ['sommaire', 'On this page'], ['maj', 'Last updated {date}'],
+    ['guide', 'Makena guide'], ['prochaine', 'Next edition'], ['lire', 'Read *next.*'], ['sommaire', 'On this page'], ['maj', 'Last updated {date}'], ['voir_soiree', 'See the party →'],
   ] },
   { cle: 'commande', fr: 'Paiement réussi et page billet', en: 'Payment success and ticket page', champs: [
     ['aide', 'If you do not receive the QR code, email {contact}.', 1], ['billet', 'Makena ticket', 1], ['palier', 'Tier', 1],

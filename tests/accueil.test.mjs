@@ -181,6 +181,19 @@ test('liste : aucun e-mail envoyé à Plausible', async () => {
   assert.ok(appels.every(a => !a.includes('@')), appels.join(' | '));
 });
 
+test('liste : les choix cochés sont suivis quel que soit leur libellé (modifiable dans l’admin)', async () => {
+  const p = await page();
+  const appels = [];
+  await p.exposeFunction('__pl', a => appels.push(a));
+  await p.addInitScript(() => { window.plausible = (...a) => window.__pl(JSON.stringify(a)); Object.defineProperty(window, 'plausible', { writable: false, value: window.plausible }); });
+  await ouvrir(p); await auFormulaire(p);
+  await p.click('#ac-chips button:nth-child(3)');
+  await p.fill('#ac-je', 'keisha@mail.com');
+  await Promise.all([p.waitForURL(/\/sign-up$/, { waitUntil: 'commit' }), p.click('#ac-jf button[type="submit"]')]);
+  const ev = appels.find(a => a.includes('home_signup'));
+  assert.ok(ev && ev.includes('Destinations'), appels.join(' | '));
+});
+
 for (const width of [375, 1280]) test(`accueil : textes ≥ 12 px et cibles ≥ 44 px à ${width} px`, async () => {
   const p = await page({ viewport: { width, height: 800 }, hasTouch: width < 500 });
   await ouvrir(p); await p.waitForTimeout(400);

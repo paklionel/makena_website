@@ -204,7 +204,7 @@
   je.addEventListener('input', () => { if (je.getAttribute('aria-invalid')) show(''); });
   jf.addEventListener('submit', e => { e.preventDefault(); const msg = bad(je.value); show(msg); if (msg) { je.focus(); return; }
    try { sessionStorage.setItem('mk-gl-email', je.value.trim()); } catch (err) { /* stockage refusé : sign-up redemandera l'e-mail */ }
-   const s = $$('#ac-chips button[aria-pressed="true"]').map(b => b.textContent.trim()).filter(t => ['Events', 'Group trips', 'Festivals'].includes(t)).join(', ');
+   const s = $$('#ac-chips button[aria-pressed="true"]').map(b => b.textContent.trim().slice(0, 40)).filter(Boolean).join(', '); /* libellés des puces écrits dans l'admin, jamais une saisie du visiteur */
    track('home_signup', s ? { s } : undefined); location.assign('/sign-up'); });
  }
 
