@@ -32,3 +32,27 @@ test('ville finissant par un point : pas de double point', () => {
   const html = rendrePage({ id: 'dc', modele: 'festival', chemin: '/x' }, d, { commun: commun() });
   assert.ok(!/D\.C\.(<[^>]+>)*\./.test(html.replace(/\s+/g, ' ').match(/fs-h2[^<]*>[\s\S]*?<\/h2>/)[0]));
 });
+
+test('image de partage par page (champ Google) : utilisée et déclarée 1200×630', () => {
+  const html = rendrePage({ id: 's', modele: 'simple', chemin: '/press' }, completer(MODELES.simple.schema, { titre: 'Press', seo_image: '/images/partage-portimao.jpg' }), { commun: commun() });
+  assert.match(html, /property="og:image" content="https:\/\/makenaevents\.com\/images\/partage-portimao\.jpg"/);
+  assert.match(html, /og:image:width" content="1200"/);
+});
+
+test('photo d’une soirée en image de partage : pas de taille 1200×630 annoncée à tort', () => {
+  const html = soiree({ photo: '/images/accueil/boat.webp' });
+  assert.match(html, /property="og:image" content="https:\/\/makenaevents\.com\/images\/accueil\/boat\.webp"/);
+  assert.doesNotMatch(html, /og:image:width/);
+});
+
+test('le champ « Image de partage » est proposé dans les champs Google de chaque page', () => {
+  for (const m of ['simple', 'evenement', 'festival', 'voyage', 'guide']) assert.ok(MODELES[m].schema.some(c => c.cle === 'seo_image' && c.type === 'image'), m);
+});
+
+test('soirée : ville et région Google modifiables (ex. Beltsville, MD) sans changer la ville affichée', () => {
+  const ev = ld(soiree({ ville_google: 'Beltsville', region: 'MD' })).find(o => o['@type'] === 'Event');
+  assert.equal(ev.location.address.addressLocality, 'Beltsville');
+  assert.equal(ev.location.address.addressRegion, 'MD');
+  const defaut = ld(soiree({})).find(o => o['@type'] === 'Event');
+  assert.equal(defaut.location.address.addressLocality, DEFAUTS['dc-welcome-party'].ville);
+});

@@ -143,7 +143,7 @@ export function rendre(d, ctx) {
   return {
     titre: `${d.titre} · ${quand} | ${ctx.marque.nom}`,
     description: `${d.accroche} ${quand}.`,
-    image: imageSure(d.image_partage) || imageSure(d.photo_haut),
+    image: imageSure(d.image_partage) || imageSure(d.photo_haut), image_partage: Boolean(imageSure(d.image_partage)),
     image_alt: tt('festival.photo', { city: d.ville }),
     ld: {
       '@context': 'https://schema.org', '@type': 'Event', name: d.titre, description: d.accroche,

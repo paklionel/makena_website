@@ -24,6 +24,8 @@ export const schema = [
   T('ville', 'Ville', 'City', { requis: true }),
   T('pays', 'Pays', 'Country', { requis: true }),
   T('code_pays', 'Code pays (PT, US…)', 'Country code (PT, US…)', { max: 2 }),
+  T('ville_google', 'Ville pour Google (si différente)', 'City for Google (if different)', { aide: L('Ex. Beltsville quand la page affiche Washington DC.', 'E.g. Beltsville when the page shows Washington DC.') }),
+  T('region', 'Région ou État (MD, VA…)', 'Region or state (MD, VA…)', { max: 40 }),
   T('tenue', 'Tenue', 'Dress code'),
   { cle: 'age_min', type: 'nombre', libelle: L('Âge minimum', 'Minimum age'), requis: true },
   { cle: 'photo', type: 'image', libelle: L('Affiche ou photo', 'Flyer or photo'), requis: true },
@@ -103,7 +105,7 @@ export function rendre(d, ctx) {
     '@context': 'https://schema.org', '@type': 'Event', name: d.nom, description: d.accroche, startDate: debut, url: ctx.url,
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     image: absolue(ctx.base, imageSure(d.photo) || ''),
-    location: { '@type': 'Place', name: d.lieu || d.ville, address: { '@type': 'PostalAddress', streetAddress: d.adresse || '', addressLocality: d.ville, addressCountry: d.code_pays || '' } },
+    location: { '@type': 'Place', name: d.lieu || d.ville, address: { '@type': 'PostalAddress', streetAddress: d.adresse || '', addressLocality: d.ville_google || d.ville, ...(d.region ? { addressRegion: d.region } : {}), addressCountry: d.code_pays || '' } },
     organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
   };
   if (d.fin) ld.endDate = `${d.fin < d.debut ? lendemain(d.date) : d.date}T${d.fin}`;

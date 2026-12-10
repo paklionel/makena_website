@@ -15,6 +15,7 @@ const L = (fr, en) => ({ fr, en });
 export const SEO = [
   { cle: 'seo_titre', type: 'texte', max: 70, libelle: L('Titre Google (facultatif)', 'Google title (optional)'), aide: L('60 caractères environ. Vide : titre automatique.', 'About 60 characters. Empty: automatic title.') },
   { cle: 'seo_description', type: 'texte', max: 170, libelle: L('Description Google (facultatif)', 'Google description (optional)'), aide: L('150 caractères environ. Vide : description automatique.', 'About 150 characters. Empty: automatic description.') },
+  { cle: 'seo_image', type: 'image', libelle: L('Image de partage (facultatif)', 'Share image (optional)'), aide: L('1200×630, affichée quand le lien est partagé (WhatsApp, Instagram…). Vide : photo de la page.', '1200×630, shown when the link is shared (WhatsApp, Instagram…). Empty: the page photo.') },
 ];
 const avecSeo = m => ({ ...m, schema: [...m.schema, ...SEO] });
 

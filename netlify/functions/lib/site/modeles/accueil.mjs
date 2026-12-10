@@ -186,7 +186,7 @@ export function rendre(d, ctx) {
   return {
     titre: 'Makena Entertainment | Afrobeats Events & Group Trips',
     description: 'Afrobeats & Caribbean events, group trips and festival weekends.',
-    image: imageSure(d.image_partage), image_alt: d.image_partage_alt,
+    image: imageSure(d.image_partage), image_partage: true, image_alt: d.image_partage_alt,
     ld: [...(graphe.length ? [{ '@context': 'https://schema.org', '@graph': graphe }] : [])],
     organisation: true,
     tete: (hm ? `<link rel="preload" as="image" href="${e(hm)}" media="(max-width: 767.98px)" fetchpriority="high">\n<link rel="preload" as="image" href="${e(h)}" media="(min-width: 768px)" fetchpriority="high">`

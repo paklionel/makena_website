@@ -60,7 +60,7 @@ test('villes : puces dans le haut, dans l\'ordre, assez grandes, sans débordeme
   await ouvrir(p); await p.waitForTimeout(300);
   const r = await p.evaluate(() => { const n = document.querySelector('.hero nav.cities[aria-label="Choose a city"]');
     return { l: [...n.querySelectorAll('a')].map(a => [a.textContent.trim(), a.getAttribute('href'), a.classList.contains('alt')]), h: Math.min(...[...n.querySelectorAll('a')].map(a => a.getBoundingClientRect().height)), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
-  assert.deepEqual(r.l, [['Portimão', '#ev-portimao', false], ['Paris', '#ev-paris', false], ['D.C.', '#ev-dc', false], ['Berlin', '#ev-berlin', false], ['London', '#ev-london', false], ['Albania', '#ev-albania', false], ['Group trips', '#trips', true]]);
+  assert.deepEqual(r.l, [['Portimão', '#ev-portimao', false], ['Paris', '#ev-paris', false], ['D.C.', '#ev-dc', false], ['Berlin', '#ev-berlin', false], ['London', '#ev-london', false], ['Albania', '#ev-albania', false]]); /* pas de pastille « Group trips » : le bouton du héros y mène déjà */
   assert.ok(r.h >= 44, 'hauteur ' + r.h);
   assert.equal(r.ov, 0);
 });

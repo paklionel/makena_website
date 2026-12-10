@@ -1,5 +1,5 @@
 // Assemble le document complet : <head> SEO, socle (en-tête, menu, pied), contenu rendu par le modèle.
-import { echappe as e, absolue } from './echappe.mjs';
+import { echappe as e, absolue, imageSure } from './echappe.mjs';
 import { DEFAUTS } from './defauts.gen.mjs';
 import { completer } from './champs.mjs';
 import { entete, menu, pied, organisation } from './modeles/commun.mjs';
@@ -21,7 +21,10 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
   const r = MODELES[page.modele].rendre(contenu, { base: BASE, url, page, marque: c.marque });
   const titre = contenu.seo_titre || r.titre;
   const desc = contenu.seo_description || r.description || '';
-  const image = r.image ? absolue(BASE, r.image) : BASE + '/images/partage-accueil.jpg';
+  /* image de partage : champ Google de la page, sinon celle du modèle, sinon l'image du site ; la taille n'est annoncée que pour une vraie image de partage 1200×630 */
+  const imagePartage = imageSure(contenu.seo_image);
+  const image = imagePartage ? absolue(BASE, imagePartage) : r.image ? absolue(BASE, r.image) : BASE + '/images/partage-accueil.jpg';
+  const grande = Boolean(imagePartage || !r.image || r.image_partage);
   const robots = r.noindex || apercu ? '\n    <meta name="robots" content="noindex">' : '';
   return `<!DOCTYPE html>
 <html lang="en" class="mk">
@@ -37,9 +40,7 @@ ${r.noindex ? '' : `    <link rel="canonical" href="${e(url)}">\n`}    <meta pro
     <meta property="og:description" content="${e(desc)}">
     <meta property="og:type" content="website">
 ${r.noindex ? '' : `    <meta property="og:url" content="${e(url)}">\n`}    <meta property="og:image" content="${e(image)}">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="${e(r.image_alt || titre)}">
+${grande ? '    <meta property="og:image:width" content="1200">\n    <meta property="og:image:height" content="630">\n' : ''}    <meta property="og:image:alt" content="${e(r.image_alt || titre)}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${e(titre)}">
     <meta name="twitter:description" content="${e(desc)}">
