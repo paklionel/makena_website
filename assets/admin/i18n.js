@@ -26,7 +26,7 @@ const T = {
   sur: ['sur', 'of'],
   publie: ['En ligne', 'Live'], brouillon: ['Brouillon', 'Draft'], archive: ['Archivée', 'Archived'],
   modeles: {
-    accueil: ['Accueil', 'Home'], festival: ['Festival', 'Festival'], evenement: ['Soirée', 'Party'], voyage: ['Voyage', 'Trip'], voyages: ['Liste des voyages', 'Trips list'],
+    accueil: ['Accueil', 'Home'], festival: ['Festival', 'Festival'], evenement: ['Soirée', 'Party'], voyage: ['Voyage', 'Trip'], reservation: ['Réservation de voyage', 'Trip booking'], voyages: ['Liste des voyages', 'Trips list'],
     guide: ['Guide', 'Guide'], simple: ['Page simple', 'Simple page'], formulaire: ['Formulaire', 'Form'], commande: ['Billetterie', 'Ticketing'], commun: ['Commun', 'Shared'],
   },
   commun_titre: ['En-tête, menu et pied de page', 'Header, menu and footer'],

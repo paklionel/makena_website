@@ -48,7 +48,7 @@ test('liste : recherche, filtre par type, lien vers chaque page', async () => {
   await p.keyboard.press('/');
   assert.equal(await p.evaluate(() => document.activeElement.id), 'ad-cherche');
   await p.keyboard.type('afriskii');
-  assert.equal(await p.$$eval('[data-ad-ligne]', l => l.length), 1);
+  assert.deepEqual((await p.$$eval('[data-ad-ligne]', l => l.map(x => x.dataset.adLigne))).sort(), ['afriskii', 'afriskii-snow-escape']);
   await p.fill('#ad-cherche', '');
   await p.selectOption('#ad-type', 'voyage');
   const ids = await p.$$eval('[data-ad-ligne]', l => l.map(x => x.dataset.adLigne));

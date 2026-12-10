@@ -224,3 +224,15 @@ kbd{font:500 var(--t-meta) ui-monospace,monospace;border:1px solid var(--ligne2)
 .ad-main--billets .ad-section>.ad-aide{margin-bottom:16px}
 .ad-table--paliers input{padding:0 12px;border:1px solid var(--ligne2);border-radius:10px;background:#fff;color:inherit;font:inherit}
 .ad-table--paliers input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* Écrans de données (partenaire, gestion) : chiffres clés et tableaux */
+.ad-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ad-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 24px}
+.ad-stat{background:var(--papier);border:1px solid var(--ligne);border-radius:var(--r);box-shadow:var(--ombre);padding:16px}
+.ad-stat p{margin:0}
+.ad-stat-l{font-size:var(--t-sec);color:var(--mut);font-weight:500}
+.ad-stat-v{font-size:1.75rem;font-weight:600;line-height:1.2;margin:4px 0!important;font-variant-numeric:tabular-nums}
+.ad-stat-s{font-size:var(--t-meta);color:var(--mut)}
+.ad-section>h2{margin-bottom:12px}
+.ad-table--donnees td{font-size:var(--t-sec)}
+.ad-section>.ad-cadre{margin-bottom:16px}

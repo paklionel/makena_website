@@ -296,6 +296,13 @@
   ]
  },
  {
+  "id": "afriskii-snow-escape",
+  "modele": "reservation",
+  "chemin": "/afriskii-snow-escape",
+  "titre": "Afriskii · Snow Escape booking",
+  "statut": "publie"
+ },
+ {
   "id": "jamaica",
   "modele": "voyage",
   "chemin": "/jamaica",

@@ -9,10 +9,12 @@ import { fileURLToPath } from 'node:url';
 import { MODELES } from '../../netlify/functions/lib/site/modeles/index.mjs';
 import { valider } from '../../netlify/functions/lib/site/champs.mjs';
 import { imageSure } from '../../netlify/functions/lib/site/echappe.mjs';
+import { rendrePage } from '../../netlify/functions/lib/site/rendu.mjs';
 
 const RACINE = fileURLToPath(new URL('../..', import.meta.url));
 const CIBLE = join(RACINE, 'netlify/functions/lib/site/defauts.gen.mjs');
 const CIBLE_IMAGES = join(RACINE, 'assets/admin/images-site.json');
+const CIBLE_404 = join(RACINE, '404.html');
 
 /** Images du dépôt proposées dans l'admin (images/…, WebP, JPEG, PNG), triées. */
 export function imagesDuSite() {
@@ -38,6 +40,12 @@ export function adressesStatiques() {
   return readdirSync(RACINE, { recursive: true }).map(x => String(x).split('\\').join('/'))
     .filter(x => x.endsWith('.html') && !HORS_SITE.test(x))
     .map(x => '/' + x.replace(/\.html$/, '').replace(/(^|\/)index$/, '')).map(x => (x.length > 1 ? x.replace(/\/$/, '') : x)).sort();
+}
+
+/** 404.html : la page 404 par défaut, pour les adresses que Netlify sert sans le moteur (/assets, /admin…). */
+export function page404() {
+  const page = JSON.parse(lire('donnees/pages/index.json')).find(p => p.id === '404');
+  return rendrePage(page, JSON.parse(lire('donnees/pages/404.json')), { commun: JSON.parse(lire('donnees/pages/commun.json')) });
 }
 
 export function construire() {
@@ -71,11 +79,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const actuel = existsSync(CIBLE) ? readFileSync(CIBLE, 'utf8') : null;
   const images = imagesDuSite();
   const imagesActuelles = existsSync(CIBLE_IMAGES) ? readFileSync(CIBLE_IMAGES, 'utf8') : null;
+  const p404 = page404(), p404Actuelle = existsSync(CIBLE_404) ? readFileSync(CIBLE_404, 'utf8') : null;
   if (process.argv.includes('--verifier')) {
-    if (actuel !== texte || imagesActuelles !== images) { console.error('fichiers générés pas à jour : lancer node outils/site/genere.mjs'); process.exit(1); }
+    if (actuel !== texte || imagesActuelles !== images || p404Actuelle !== p404) { console.error('fichiers générés pas à jour : lancer node outils/site/genere.mjs'); process.exit(1); }
   } else {
     if (actuel !== texte) writeFileSync(CIBLE, texte);
     if (imagesActuelles !== images) writeFileSync(CIBLE_IMAGES, images);
+    if (p404Actuelle !== p404) writeFileSync(CIBLE_404, p404);
   }
   console.log('ok');
 }

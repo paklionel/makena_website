@@ -55,7 +55,7 @@ test('archiver : la page répond 404 ; republier la remet en ligne', async () =>
 test('adresse refusée : format, réservée, fichier existant, déjà prise ou ancienne adresse', async () => {
   const base = baseMemoire();
   const cas = { '/Mon Event': 'format', 'events/x': 'format', '/a//b': 'format', '/admin/x': 'reserve', '/assets/x': 'reserve', '/.netlify/functions/x': 'format',
-    '/afriskii-snow-escape': 'reserve', '/check-in': 'reserve', '/afronation': 'pris', '/afriskii.html': 'format', '/get-discount': 'pris', '/': 'pris' };
+    '/afriskii-snow-escape': 'pris', '/check-in': 'reserve', '/afronation': 'pris', '/afriskii.html': 'format', '/get-discount': 'pris', '/': 'pris' };
   for (const [chemin, raison] of Object.entries(cas)) {
     const r = await lire(await appel(base, { action: 'creer', modele: 'simple', titre: 'X', chemin, versionIndex: null }));
     assert.equal(r.statut, 400, chemin);
