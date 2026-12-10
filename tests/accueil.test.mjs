@@ -65,3 +65,67 @@ test('accueil : head conservé', async () => {
   assert.equal(await p.locator('script[src*="plausible.io"]').count(), 1);
   assert.equal(await p.locator('link[href*="styles.css"]').count(), 0, 'ancien CSS retiré');
 });
+
+const fixeNow = (p, iso) => p.addInitScript(t => { window.__acNow = new Date(t).getTime(); }, iso);
+
+test('compte à rebours : jours avant Afriskii', async () => {
+  const p = await page();
+  await fixeNow(p, '2026-12-10T00:00:00');
+  await ouvrir(p); await p.waitForTimeout(300);
+  assert.equal((await p.textContent('#ac-cd [data-u="d"]')).trim(), '56');
+  assert.equal((await p.textContent('#ac-cd2 [data-u="d"]')).trim(), '56');
+});
+
+test('compte à rebours : date passée → 0, jamais négatif', async () => {
+  const p = await page();
+  await fixeNow(p, '2027-03-01T00:00:00');
+  await ouvrir(p); await p.waitForTimeout(300);
+  const v = await p.$$eval('#ac-cd [data-u], #ac-cd2 [data-u]', l => l.map(e => e.textContent.trim()));
+  assert.ok(v.every(x => /^0+$/.test(x)), v.join(','));
+});
+
+test('Coming up : Featured ne garde que Paris et D.C.', async () => {
+  const p = await page();
+  await ouvrir(p); await p.waitForTimeout(300);
+  await p.locator('#ac-cfl [data-f="feat"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
+  await p.click('#ac-cfl [data-f="feat"]');
+  const villes = await p.$$eval('#ac-board .rowb', l => l.filter(e => e.offsetParent).map(e => e.querySelector('.tiles').getAttribute('aria-label')));
+  assert.deepEqual(villes, ['Paris', 'Washington D.C.']);
+  assert.equal(await p.getAttribute('#ac-cfl [data-f="feat"]', 'aria-pressed'), 'true');
+  await p.click('#ac-cfl [data-f="all"]');
+  assert.equal(await p.$$eval('#ac-board .rowb', l => l.filter(e => e.offsetParent).length), 5);
+  assert.deepEqual(p.errs, []);
+});
+
+test('FAQ : une question affiche sa réponse', async () => {
+  const p = await page();
+  await ouvrir(p); await p.waitForTimeout(300);
+  await p.locator('#ac-qs button').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
+  await p.locator('#ac-qs button').first().click();
+  await p.waitForFunction(() => /A premier event company/.test(document.getElementById('ac-msgs').textContent), null, { timeout: 3000 });
+  assert.ok(!(await p.isVisible('#ac-faq .qa')), 'liste sans JS cachée');
+  assert.deepEqual(p.errs, []);
+});
+
+test('reduced-motion : rien ne bouge', async () => {
+  const p = await page({ reducedMotion: 'reduce' });
+  await ouvrir(p); await p.waitForTimeout(400);
+  for (const y of [800, 2000, 3200, 4400]) { await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(250); }
+  await p.waitForTimeout(800);
+  const n = await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && !a.effect.target.closest('footer')).map(a => a.effect.target.className + ':' + (a.animationName || a.transitionProperty)));
+  assert.deepEqual(n, []);
+  const tr = await p.evaluate(() => document.querySelector('.ac .bt2').style.transform);
+  assert.ok(!tr || /translate3d\(-?\d+(\.\d+)?px, 0px, 0px\)/.test(tr));
+  assert.deepEqual(p.errs, []);
+});
+
+test('Tear to reserve : glisser le talon mène à /afriskii', async () => {
+  const p = await page();
+  await ouvrir(p); await p.waitForTimeout(300);
+  const ps = p.locator('#ac-tks a.ps').first();
+  await ps.scrollIntoViewIfNeeded(); await p.waitForTimeout(500);
+  const bb = await ps.boundingBox();
+  await p.mouse.move(bb.x + 30, bb.y + bb.height / 2); await p.mouse.down();
+  for (let i = 1; i <= 10; i++) await p.mouse.move(bb.x + 30 + i * 22, bb.y + bb.height / 2);
+  await Promise.all([p.waitForURL(/\/afriskii$/, { waitUntil: 'commit' }), p.mouse.up()]);
+});

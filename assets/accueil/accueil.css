@@ -677,3 +677,4 @@ html.ac-js .ac .rv:not(.in){opacity:0;transform:translateY(34px)}
 .ac .qa details p{padding:0 16px 14px;line-height:1.5}
 html.ac-chat .ac .qa{display:none}
 .ac .qs[hidden]{display:none}
+.ac a.ps{-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
