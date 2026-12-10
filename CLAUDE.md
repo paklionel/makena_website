@@ -17,6 +17,7 @@ Site d'événements et de voyages Makena : soirées, festivals, voyages de group
 
 - **Le cœur de Makena, ce sont les événements** : soirées et séries d'événements dans une ville, par exemple Portimão (autour d'Afronation : pool parties, boat parties, after parties) et Paris (Fête de la Musique), Washington D.C. (Afro Plus DC).
 - **Les voyages de groupe (Afriskii, Jamaica…) ne font que commencer** : ils sont secondaires. Ne jamais les mettre devant les événements dans la hiérarchie d'une page, d'un menu ou d'un parcours.
+- **Tout doit pouvoir se gérer depuis l'admin (phase suivante)** : créer des pages festival, ajouter, modifier, supprimer leurs événements avec tous leurs détails, puis vendre avec Stripe. Les pages festival sont donc générées depuis des données (`donnees/festivals/*.json`, même schéma que la future base). Voir `docs/superpowers/specs/2026-12-10-festival-portimao-design.md`.
 
 ## Design (maquettes validées dans `maquettes/`)
 
