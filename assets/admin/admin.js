@@ -195,7 +195,7 @@ async function afficherListe() {
       el('th', { scope: 'row' }, el('a', { href: '#/page/' + encodeURIComponent(p.id), class: 'ad-lien-ligne' }, el('span', {}, el('span', { texte: p.titre }), el('span', { class: 'ad-ligne-sous ad-mono', texte: p.chemin || t('modeles.' + p.modele) })), el('span', { class: 'ad-chevron', 'aria-hidden': 'true', texte: '›' }))),
       el('td', { class: 'ad-mono', texte: p.chemin || '—' }),
       el('td', { texte: t('modeles.' + p.modele) }),
-      el('td', {}, el('span', { class: 'ad-statut ad-statut--' + p.statut, texte: t(p.statut) })),
+      el('td', { class: 'ad-statuts' }, el('span', { class: 'ad-statut ad-statut--' + p.statut, texte: t(p.statut) }), p.brouillon && p.statut !== 'brouillon' ? el('span', { class: 'ad-statut ad-statut--brouillon', 'data-ad-attente': true, texte: t('modifs_attente') }) : null),
       el('td', { class: 'ad-meta', texte: p.maj ? `${heure(p.maj)}${p.par ? ' · ' + p.par : ''}` : t('jamais') }),
     )) : [el('tr', {}, el('td', { colspan: 5, class: 'ad-vide', texte: t('aucune') }))]));
     const debut = vus.length ? filtre.page * PAR_PAGE + 1 : 0;

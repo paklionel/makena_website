@@ -150,3 +150,24 @@ test('créer une page : adresse prise expliquée sous le champ, titre obligatoir
   assert.equal(await p.isHidden('#ad-creer'), true);
   assert.equal(await p.evaluate(() => document.activeElement.hasAttribute('data-ad-creer')), true);
 });
+
+test('créer depuis une page : titre/description Google vidés, code statistiques propre à la nouvelle page', async () => {
+  const base = baseMemoire();
+  await appel(base, { action: 'brouillon', id: 'dc-brunch-day-party', contenu: { ...JSON.parse(JSON.stringify((await lire(await appel(base, null, '?action=page&id=dc-brunch-day-party'))).corps.contenu)), seo_titre: 'Brunch DC | Makena', seo_description: 'Le brunch.' }, version: null });
+  const r = await lire(await appel(base, { action: 'creer', modele: 'evenement', titre: 'Sunset Brunch', chemin: '/events/dc-sunset-brunch', depuis: 'dc-brunch-day-party', versionIndex: null }));
+  assert.equal(r.statut, 200);
+  const b = JSON.parse(base.m.get('site:brouillon:en:dc-sunset-brunch').value);
+  assert.equal(b.seo_titre, '');
+  assert.equal(b.seo_description, '');
+  assert.equal(b.slug, 'dc-sunset-brunch');
+});
+
+test('liste : une page publiée avec un brouillon en attente est signalée', async () => {
+  const base = baseMemoire();
+  const avant = await lire(await appel(base, null, '?action=liste'));
+  assert.equal(avant.corps.pages.find(p => p.id === 'privacy').brouillon, false);
+  const p = await lire(await appel(base, null, '?action=page&id=privacy'));
+  await appel(base, { action: 'brouillon', id: 'privacy', contenu: { ...p.corps.contenu, titre: 'Privacy 2' }, version: null });
+  const apres = await lire(await appel(base, null, '?action=liste'));
+  assert.equal(apres.corps.pages.find(x => x.id === 'privacy').brouillon, true);
+});

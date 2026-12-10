@@ -60,6 +60,7 @@ const T = {
     inscription: ['Inscription', 'Sign-up'], ambassadeur: ['Ambassadeur', 'Ambassador'],
   },
   quitter: ['Des modifications ne sont pas enregistrées. Quitter quand même ?', 'Some changes are not saved. Leave anyway?'],
+  modifs_attente: ['Modifications non publiées', 'Unpublished changes'],
   reprise_dispo: ['Votre session avait expiré : des modifications non enregistrées ont été gardées sur cet appareil.', 'Your session had expired: unsaved changes were kept on this device.'],
   reprise_restaurer: ['Restaurer mes modifications', 'Restore my changes'],
   reprise_ok: ['Modifications restaurées. Pensez à enregistrer ou publier.', 'Changes restored. Remember to save or publish.'],

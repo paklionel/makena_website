@@ -72,3 +72,18 @@ test('listes de choix : libellés lisibles en FR et en EN (plus de codes interne
     assert.deepEqual(types, langue === 'fr' ? ['Jour', 'Nuit', 'Bateau'] : ['Day', 'Night', 'Boat']);
   }
 });
+
+test('liste des pages : « non publié » sur une page en ligne dont un brouillon attend', async () => {
+  const p = await ouvrirAdmin(b, srv);
+  await p.goto(srv.url + '/admin#/page/privacy');
+  await p.waitForSelector('[data-chemin="titre"]');
+  await p.fill('[data-chemin="titre"]', 'Privacy 2');
+  await p.click('[data-ad-action="brouillon"]');
+  await p.waitForSelector('[data-ad-etat]:not(:empty)');
+  await p.click('[data-ad-retour]');
+  await p.waitForSelector('#ad-cherche');
+  await p.fill('#ad-cherche', 'privacy');
+  assert.match(await p.textContent('[data-ad-ligne="privacy"]'), /non publiées/);
+  await p.fill('#ad-cherche', 'terms');
+  assert.doesNotMatch(await p.textContent('[data-ad-ligne="terms"]'), /non publiées/);
+});

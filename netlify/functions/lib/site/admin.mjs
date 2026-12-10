@@ -52,11 +52,13 @@ async function trouver(base, id) {
 }
 
 async function liste(base) {
-  const [index, publiees, ligneIndex] = await Promise.all([
-    lireIndex(async k => (await base.lire(k))?.value ?? null), base.lister('site:page:en:'), base.lire(cle.index),
+  const [index, publiees, brouillons, ligneIndex] = await Promise.all([
+    lireIndex(async k => (await base.lire(k))?.value ?? null), base.lister('site:page:en:'), base.lister('site:brouillon:en:'), base.lire(cle.index),
   ]);
   const maj = new Map(publiees.map(l => [l.key.slice('site:page:en:'.length), l]));
-  const pages = [...index, COMMUN].map(p => ({ id: p.id, modele: p.modele, chemin: p.chemin, titre: p.titre, statut: p.statut, maj: maj.get(p.id)?.updated_at ?? null, par: maj.get(p.id)?.updated_by ?? null }));
+  /* brouillon enregistré mais pas publié : signalé dans la liste pour ne pas l'oublier */
+  const enAttente = new Set(brouillons.filter(l => valeur(l)).map(l => l.key.slice('site:brouillon:en:'.length)));
+  const pages = [...index, COMMUN].map(p => ({ id: p.id, modele: p.modele, chemin: p.chemin, titre: p.titre, statut: p.statut, brouillon: enAttente.has(p.id), maj: maj.get(p.id)?.updated_at ?? null, par: maj.get(p.id)?.updated_by ?? null }));
   return json(200, { pages, versionIndex: ligneIndex?.updated_at ?? null });
 }
 
@@ -143,11 +145,14 @@ async function creer(base, qui, { modele, titre, chemin, depuis, versionIndex },
     if (!source || source.modele !== modele) return json(400, { erreur: 'depuis' });
     const [b, pub] = await Promise.all([base.lire(cle.brouillon(langue, depuis)), base.lire(cle.page(langue, depuis))]);
     contenu = valeur(b) || valeur(pub) || DEFAUTS[depuis] || {};
+    /* la copie ne reprend ni le référencement de l'original ni son code statistiques */
+    contenu = { ...contenu, seo_titre: '', seo_description: '' };
   }
   const racine = chemin.slice(1).replace(/^events\//, '').replace(/\//g, '-').slice(0, 60);
   const ids = new Set([...index.map(p => p.id), 'commun']);
   let id = racine, n = 2;
   while (ids.has(id)) id = `${racine}-${n++}`;
+  if (depuis && 'slug' in contenu) contenu.slug = id.slice(0, 40);
   const entree = { id, modele, chemin, titre: nom, statut: 'brouillon' };
   const r = await base.ecrire(garde(cle.index), JSON.stringify([...index, entree]), { version: versionIndex ?? null, qui });
   if (r.conflit) return conflit(r.conflit);
