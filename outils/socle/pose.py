@@ -3,7 +3,7 @@
 Usage : python3 outils/socle/pose.py [--sans-liste] page.html [page.html ...]
 
 Chaque page porte des marqueurs vides ou déjà remplis :
-  <!--SOCLE:HEAD--> ... <!--/SOCLE:HEAD-->      polices, socle.css, socle.js
+  <!--SOCLE:HEAD--> ... <!--/SOCLE:HEAD-->      polices (servies par le site), socle.css, socle.js
   <!--SOCLE:ENTETE--> ... <!--/SOCLE:ENTETE-->  en-tête
   <!--SOCLE:MENU--> ... <!--/SOCLE:MENU-->      menu plein écran
   <!--SOCLE:PIED--> ... <!--/SOCLE:PIED-->      pied de page « le vinyle »
@@ -14,9 +14,8 @@ import os, re, sys
 
 RACINE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BLOCS = os.path.join(RACINE, 'assets', 'socle', 'blocs')
-HEAD = '''<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Unbounded:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+HEAD = '''<link rel="preload" as="font" type="font/woff2" href="/assets/socle/polices/bricolage-grotesque-400-700-latin.woff2" crossorigin>
+<link rel="stylesheet" href="/assets/socle/polices.css">
 <link rel="stylesheet" href="/assets/socle/socle.css">
 <script src="/assets/socle/socle.js" defer></script>
 '''

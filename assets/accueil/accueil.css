@@ -25,7 +25,6 @@
 @media(hover:hover) and (pointer:fine){.ac .btn:hover{transform:translateY(-3px)}}
 .ac section{position:relative;padding-block:clamp(26px,5vw,60px)}
 .ac .dk{background:var(--ink);color:var(--sand)}
-.ac::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:300;opacity:.08;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 /* thread (background) */
 /* header */
 .ac .top{position:fixed;inset:0 0 auto 0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:8px var(--pad);transition:background .4s,transform .5s var(--e)}
@@ -454,7 +453,7 @@ html.ac-js .ac .rv:not(.in){opacity:0;transform:translateY(34px)}
 .ac .pb{--bh:600px;position:relative;height:min(80svh,700px);min-height:540px;margin-top:14px;border:1.5px solid rgba(244,237,226,.3);border-radius:28px;overflow:hidden;background:transparent}
 .ac .rail{position:absolute;left:21px;top:24px;bottom:24px;width:2px;z-index:3}
 .ac .rail .rl{position:absolute;inset:0;background:rgba(244,237,226,.22);border-radius:1px}
-.ac .rail .rl u{position:absolute;left:0;top:0;width:100%;height:0;background:var(--org);display:block;border-radius:1px}
+.ac .rail .rl u{position:absolute;left:0;top:0;width:100%;height:100%;transform:scaleY(0);transform-origin:top;background:var(--org);display:block;border-radius:1px}
 .ac .rail .nd{position:absolute;left:-6px;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 2px rgba(244,237,226,.5);transition:background .3s,box-shadow .3s}
 .ac .rail .nd.on{background:var(--org);box-shadow:none}
 .ac .rail .cab{position:absolute;left:-10px;width:22px;height:17px;margin-top:-8px;border-radius:5px;background:var(--org);box-shadow:0 0 0 3px var(--ink);transition:background .4s}
@@ -683,3 +682,11 @@ html.ac-chat .ac .qa{display:none}
 /* audit : contraste des petits textes (≥ 4,5:1) */
 .ac .pm .bd .mono{color:#6B5B4E}
 .ac .nmb .cap{color:#5C4C40}
+
+/* vitesse : image du haut allégée sur mobile */
+@media (max-width:767.98px){.ac{--p-hero:url(/images/accueil/hero-800.webp)}}
+/* lisibilité : éditions passées lisibles sans JavaScript */
+html:not(.ac-js) .ac .dt,html:not(.ac-js) .ac .stg2 .ph,html:not(.ac-js) .ac .stk i{opacity:1;transform:none}
+/* lisibilité : grands mots en couleur ≥ 3:1 */
+.ac .cmg .gt{color:#C93F0A}
+.ac .stm .it{color:#D11A72}

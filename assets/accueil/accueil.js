@@ -96,12 +96,12 @@
   let tk = 0;
   const size = () => { const bh = ps2.clientHeight; pb.style.setProperty('--bh', bh + 'px'); const gh = bh * 1.9, mx = Math.max(1, secs.length * gh - bh); nds.forEach((n, i) => { n.style.top = (i * gh / mx * 100) + '%'; }); };
   const upd = () => { tk = 0; if (RM) return; const s = ps2.scrollTop, bh = ps2.clientHeight, gh = bh * 1.9, mx = Math.max(1, ps2.scrollHeight - bh), p = clamp(s / mx, 0, 1);
-   secs.forEach((sc, g) => { const t = clamp((s - g * gh) / (gh - bh), 0, 1), dd = ez(clamp((t - .08) / .2, 0, 1)), dys = $$('.dy', sc), n = dys.length;
+   secs.forEach((sc, g) => { const t = g ? clamp((s - g * gh) / (gh - bh), 0, 1) : 1, dd = ez(clamp((t - .08) / .2, 0, 1)), dys = $$('.dy', sc), n = dys.length;
     const dt = $('.dt', sc); if (dt) dt.style.setProperty('--d', dd.toFixed(3));
     dys.forEach((y, j) => y.style.setProperty('--v', clamp(dd * (n + 1) - j, 0, 1).toFixed(3)));
     $$('.cnt b', sc).forEach(b => { b.textContent = Math.round(+b.dataset.v * dd); });
     $$('.ph', sc).forEach((q, m) => q.style.setProperty('--q', ez(clamp((t - (.38 + .14 * m)) / .12, 0, 1)).toFixed(3))); });
-   if (rf) rf.style.height = (p * 100) + '%';
+   if (rf) rf.style.transform = 'scaleY(' + p.toFixed(3) + ')';
    if (cab) { cab.style.top = (p * 100) + '%'; cab.style.background = cols[clamp(Math.floor((s + bh * .5) / gh), 0, secs.length - 1)] || ''; }
    nds.forEach((n, i) => n.classList.toggle('on', s >= i * gh - 4)); };
   ps2.addEventListener('scroll', () => { if (!tk) tk = requestAnimationFrame(upd); }, { passive: true });
