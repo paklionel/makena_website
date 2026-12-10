@@ -19,7 +19,7 @@ Un pass peut viser une seule soirée plusieurs fois, plusieurs soirées, ou un m
 
 ## Règles reprises
 
-Non remboursable et pas de revente sur Makena : dans la FAQ et dans le pied de page (plus de petite ligne sur les cartes).
+Non remboursable et pas de revente sur Makena : dans la FAQ et la politique de remboursement (plus de petite ligne sur les cartes).
 
 ## Données simulées
 

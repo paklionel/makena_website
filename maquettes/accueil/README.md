@@ -7,7 +7,7 @@ Aucun fichier existant du site n'est modifié.
 - `sources/src.html` : gabarit avec le marqueur `/*ASSETS*/` ; `sources/assets.py` génère `assets.css` (images en variables CSS) à partir de `images/`.
 - `qa/` : scripts Playwright de contrôle (captures 390 et 1440 px, débordement, erreurs de page).
 
-v24 : la règle de remboursement (billets remboursés seulement si Makena annule ou reporte, acompte de voyage non remboursable, pas de revente sur Makena) est dite dans le chat FAQ et le pied de page, selon `refunds.html`. Âge minimum : 18 ans.
+v24 : la règle de remboursement (billets remboursés seulement si Makena annule ou reporte, acompte de voyage non remboursable, pas de revente sur Makena) est dite dans le chat FAQ et la politique de remboursement (plus dans le pied de page v3), selon `refunds.html`. Âge minimum : 18 ans.
 Les anciennes versions et leurs scripts de modification ont été retirés ; ils restent dans l'historique git.
 
 Reconstruire : `python3 assets.py` puis remplacer `/*ASSETS*/` dans `src.html` par le contenu de `assets.css`.
