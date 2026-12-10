@@ -24,9 +24,9 @@
 6. **C6 Passe finale** (fait) — suite 385/385, captures 375/1280, revue sécurité (rien de critique ni d'élevé ; corrigé : code promo ambassadeur déjà pris → 409, clés héritées ignorées dans les e-mails, réservation de séjour refusée en 503 si les séjours n'ont jamais pu être lus), groupes de Réglages › Textes repliables, PR mise à jour.
 7. **Menu « carte »** (fait, demande du 10/12) — la page devient une carte arrondie qui rétrécit et glisse à gauche ; le menu est un panneau sombre à droite (jamais plein écran) ; fermeture par la carte, Échap, × ou un lien ; mouvement réduit sans déplacement ; sans JS, menu plein écran. Test : `tests/menu-carte.test.mjs`.
 
-## Reste à faire (facultatif, faible)
-- Plafonner le pourcentage de remise ambassadeur et désactiver l'ancien code promo quand on en change.
-- Plafonner la suggestion de remboursement d'une commande partielle (`admin-event-orders`).
+8. **Destinations** (fait) — « Festival » renommé « Destinations » dans le menu et l'admin ; groupe dépliable rempli tout seul depuis les pages destination publiées (ville, dates, photo), « All events » dessous. Test : `tests/menu-destinations.test.mjs`.
+9. **Ambassadeurs** (fait) — remise plafonnée à 50 % ; nouveau code ou refus → ancien code Stripe désactivé ; bouton « Remplacer le code ».
+10. **Remboursement partiel** (vérifié) — l'écran Ventes plafonne déjà la suggestion au montant restant ; test ajouté.
 
 ## Points de vigilance (Review Focus)
 - Réglage illisible ou base en panne : le site et le paiement continuent avec les valeurs du code.
