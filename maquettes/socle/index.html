@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" class="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4EDE2">
+<meta name="robots" content="noindex">
+<title>Makena — socle visuel (démo)</title>
+<!--SOCLE:HEAD-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Unbounded:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/socle/socle.css">
+<!--/SOCLE:HEAD-->
+<style>
+.demo{padding:110px 0 60px}.demo h1{font:700 clamp(40px,11vw,96px)/.92 var(--dsp);letter-spacing:-.05em}.demo h1 span{color:var(--pink)}
+.demo h2{margin:34px 0 12px;font:700 26px/1.1 var(--dsp);letter-spacing:-.03em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.sw div{padding:44px 10px 8px;border-radius:16px;background:var(--c);box-shadow:inset 0 0 0 1px var(--line);font:500 12px var(--mono)}
+.sepdemo{position:relative;height:120px;margin-top:12px;background:var(--sand2);border-radius:20px;overflow:hidden}
+.sepdemo .mk-sep{height:60px}
+.long{height:900px}
+</style>
+</head>
+<body>
+<a class="mk-skip" href="#top">Skip to content</a>
+<!--SOCLE:ENTETE--><!--/SOCLE:ENTETE-->
+<!--SOCLE:MENU--><!--/SOCLE:MENU-->
+<main id="top">
+<section class="demo"><div class="mk-wrap">
+ <p class="mk-mono" style="color:var(--sun)">Makena · socle visuel</p>
+ <h1>Every page, <span>one system.</span></h1>
+ <h2>Colours</h2>
+ <div class="sw">
+  <div style="--c:#F4EDE2">sand #F4EDE2</div><div style="--c:#EADFCF">sand2 #EADFCF</div><div style="--c:#FBF7EF">paper #FBF7EF</div>
+  <div style="--c:#FF2E93">pink #FF2E93</div><div style="--c:#FF8A1F">orange #FF8A1F</div><div style="--c:#C93F0A;color:#FBF7EF">sun #C93F0A</div>
+  <div style="--c:#10B5B0">teal #10B5B0</div><div style="--c:#07788A;color:#FBF7EF">tide #07788A</div><div style="--c:#1A1410;color:#FBF7EF">ink #1A1410</div>
+ </div>
+ <h2>Buttons</h2>
+ <div class="row"><a class="mk-btn" href="#top">Get tickets</a><a class="mk-btn mk-btn--org" href="#top">Reserve my spot</a><a class="mk-btn mk-btn--line" href="#top">See the line-up</a><a class="mk-btn mk-btn--paper" href="#top">Share with your crew</a></div>
+ <h2>Chips</h2>
+ <div class="row"><span class="mk-chip"><i></i>On sale · 18+</span><span class="mk-chip" style="--c:var(--pink)"><i></i>Few left</span></div>
+ <h2>Toast</h2>
+ <div class="row"><button class="mk-btn mk-btn--line" type="button" id="dtoast">Show a toast</button></div>
+ <h2>Curved separator</h2>
+ <div class="sepdemo"><svg class="mk-sep" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true" style="--f:#F4EDE2;--l:#FF8A1F"><path d="M0 20V10C28 2 58 17 100 4V20Z"/><path class="ln" d="M0 10C28 2 58 17 100 4"/></svg></div>
+ <div class="long" aria-hidden="true"></div>
+</div></section>
+</main>
+<!--SOCLE:PIED--><!--/SOCLE:PIED-->
+<div class="mk-toast" id="mk-toast" role="status" aria-live="polite"></div>
+<script>document.getElementById('dtoast').addEventListener('click',()=>{const t=document.getElementById('mk-toast');t.textContent='Saved. See you on the dance floor.';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)})</script>
+</body>
+</html>
