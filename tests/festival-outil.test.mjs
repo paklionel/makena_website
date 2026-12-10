@@ -57,3 +57,32 @@ test('données : 14 événements 2026 réels, sans billets ni page', () => {
   assert.ok(ev.every(e => e.billets === null && e.page === null));
   assert.equal(ev.find(e => e.id === 'makena-boat-party').type, 'bateau');
 });
+
+test('génération : deux passages donnent le même fichier', () => {
+  const { f, page } = essai(() => {});
+  assert.equal(outil(f).status, 0);
+  const un = readFileSync(page, 'utf8');
+  assert.equal(outil(f).status, 0);
+  assert.equal(readFileSync(page, 'utf8'), un);
+  assert.equal(outil(f, '--verifier').status, 0);
+});
+
+test('génération : --verifier échoue si la page n\'est pas à jour', () => {
+  const { f, page } = essai(() => {});
+  assert.equal(outil(f).status, 0);
+  writeFileSync(page, readFileSync(page, 'utf8').replace('Makena returns in Portimão', 'Ancien titre'));
+  const r = outil(f, '--verifier');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /pas à jour/);
+});
+
+test('génération : textes échappés dans le HTML et le JSON-LD', () => {
+  const { f, page } = essai(d => { d.titre = 'Makena & co </script>'; d.edition_passee.evenements[0].nom = 'A & B <x> "q"'; });
+  assert.equal(outil(f).status, 0);
+  const s = readFileSync(page, 'utf8');
+  assert.ok(s.includes('A &amp; B &lt;x&gt; &quot;q&quot;'));
+  assert.ok(!s.includes('<x>'));
+  const ld = s.match(/<!--FESTIVAL:LD-->\s*<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ld, 'JSON-LD présent');
+  assert.equal(JSON.parse(ld[1]).name, 'Makena & co </script>');
+});

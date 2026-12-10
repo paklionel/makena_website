@@ -114,7 +114,25 @@ def main(args):
         for e in err:
             print('%s : %s' % (src, e), file=sys.stderr)
         return 1
-    print('ok', src)
+    import rendu
+    page = chemin(d['page'])
+    texte = rendu.generer(d, os.path.relpath(os.path.abspath(src), RACINE))
+    try:
+        with open(page, encoding='utf-8') as f:
+            actuel = f.read()
+    except OSError:
+        actuel = None
+    if verifier:
+        if actuel != texte:
+            print("%s : pas à jour avec %s (relancer l'outil)" % (d['page'], src), file=sys.stderr)
+            return 1
+        print('ok', d['page'])
+        return 0
+    rendu.image_partage(d)
+    if actuel != texte:
+        with open(page, 'w', encoding='utf-8') as f:
+            f.write(texte)
+    print('ok', d['page'])
     return 0
 
 

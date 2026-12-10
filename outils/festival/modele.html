@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" class="mk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#F4EDE2">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <title>$titre_page</title>
+    <meta name="description" content="$description">
+    <link rel="canonical" href="$url">
+    <meta property="og:title" content="$titre_page">
+    <meta property="og:description" content="$description">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="$url">
+    <meta property="og:image" content="$image_partage">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="$image_alt">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="$titre_page">
+    <meta name="twitter:description" content="$description">
+    <meta name="twitter:image" content="$image_partage">
+<!--FESTIVAL:LD-->
+<script type="application/ld+json">$json_ld</script>
+<!--/FESTIVAL:LD-->
+    <script src="/theme-init.js"></script>
+    <script defer data-domain="makenaevents.com" src="https://plausible.io/js/script.js"></script>
+<!--SOCLE:HEAD--><!--/SOCLE:HEAD-->
+<link rel="preload" as="image" href="$photo_haut" fetchpriority="high">
+<link rel="stylesheet" href="/assets/festival/festival.css">
+<script src="/assets/festival/festival.js" defer></script>
+</head>
+<body>
+<!-- Page générée par outils/festival/genere.py depuis $source : modifier les données, pas cette page. -->
+<a class="mk-skip" href="#main">Skip to content</a>
+<!--SOCLE:ENTETE--><!--/SOCLE:ENTETE-->
+<!--SOCLE:MENU--><!--/SOCLE:MENU-->
+<main id="main" class="fs">
+$contenu
+</main>
+<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">$quand_court</span><b>$ville</b></span><a class="mk-btn mk-btn--org" href="$inscription" data-mk-ev="fest_notify" data-s="$slug">Get notified</a></div>
+<!--SOCLE:PIED--><!--/SOCLE:PIED-->
+</body>
+</html>
