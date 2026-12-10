@@ -177,3 +177,20 @@ test('liste : aucun e-mail envoyé à Plausible', async () => {
   assert.ok(appels.some(a => a.includes('home_signup')), 'événement envoyé : ' + appels.join(' | '));
   assert.ok(appels.every(a => !a.includes('@')), appels.join(' | '));
 });
+
+for (const width of [375, 1280]) test(`accueil : textes ≥ 12 px et cibles ≥ 44 px à ${width} px`, async () => {
+  const p = await page({ viewport: { width, height: 800 }, hasTouch: width < 500 });
+  await ouvrir(p); await p.waitForTimeout(400);
+  const h = await p.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < h; y += 700) { await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(120); }
+  await p.waitForTimeout(600);
+  const r = await p.evaluate(() => {
+    const vu = e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+    return {
+      petits: [...document.querySelectorAll('main *')].filter(e => vu(e) && !e.closest('[aria-hidden="true"]') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map(e => e.className + ':' + e.textContent.trim().slice(0, 20)),
+      cibles: [...document.querySelectorAll('main a, main button, main input, main summary')].filter(e => { if (!vu(e)) return false; const b = e.getBoundingClientRect(); return b.height < 44 || b.width < 44; }).map(e => e.className + ':' + (e.textContent.trim().slice(0, 20) || e.id) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)),
+    };
+  });
+  assert.deepEqual(r.petits, [], 'texte sous 12 px');
+  assert.deepEqual(r.cibles, [], 'cible sous 44 px');
+});

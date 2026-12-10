@@ -678,3 +678,4 @@ html.ac-js .ac .rv:not(.in){opacity:0;transform:translateY(34px)}
 html.ac-chat .ac .qa{display:none}
 .ac .qs[hidden]{display:none}
 .ac a.ps{-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.ac .pm .adm{font-size:12px}
