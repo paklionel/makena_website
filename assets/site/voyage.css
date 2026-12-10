@@ -1,0 +1,84 @@
+/* Voyages : une page voyage (vo) et la page /trips (vs). S'appuie sur la page festival et la page soirée. */
+.vo .vo-intro,.vs .vo-intro{font-size:17px;line-height:1.6;max-width:62ch;margin:12px 0 0}
+.vo .vo-tf,.vo .vo-pg,.vo .vo-in,.vo .vo-it{padding:52px 0 8px}
+
+/* prix */
+.vo .vo-pxs{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.vo .vo-px{position:relative;padding:22px 20px;border-radius:22px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08)}
+.vo .vo-px.is-top{border:2px solid var(--org,#ff8a1f)}
+.vo .vo-px h3{font-size:18px;font-weight:600;margin:0}
+.vo .vo-px p{margin:8px 0 0;font-size:15px;line-height:1.5}
+.vo .vo-prix b{font:700 clamp(34px,4vw,48px)/1 var(--dsp);letter-spacing:-.03em}
+.vo .vo-prix small{font-size:14px;opacity:.7;margin-left:6px}
+.vo .vo-top{position:absolute;top:-11px;left:18px;padding:3px 10px;border-radius:99px;background:var(--org,#ff8a1f);color:#1a1410;font-size:12px}
+.vo .is-fini .vo-prix b{text-decoration:line-through;text-decoration-thickness:2px;opacity:.6}
+.vo .vo-note{font-size:14px;line-height:1.5;opacity:.75;margin:14px 0 0;max-width:70ch}
+
+/* programme */
+.vo .vo-jours{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
+.vo .vo-jours li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;padding:18px;border-radius:20px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.07)}
+.vo .vo-n{display:grid;place-items:center;align-self:start;height:56px;border-radius:14px;background:#1a1410;color:#f4ede2;font-size:13px;text-align:center}
+.vo .vo-q{font-size:12px;opacity:.7;margin:0}
+.vo .vo-jours h3{font-size:18px;font-weight:600;margin:4px 0 0;line-height:1.3}
+.vo .vo-jours p:last-child{margin:6px 0 0;font-size:15px;line-height:1.5}
+
+/* inclus */
+.vo .vo-ok{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.vo .vo-ok li{position:relative;padding:14px 16px 14px 44px;border-radius:16px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.07);font-size:16px;line-height:1.4}
+.vo .vo-ok li::before{content:"✓";position:absolute;left:16px;top:13px;font-weight:700;color:var(--org,#c2410c)}
+.vo .vo-nk-t{font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin:22px 0 8px;opacity:.7}
+.vo .vo-nk{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.vo .vo-nk li{padding:8px 14px;border-radius:99px;border:1px dashed rgba(0,0,0,.25);font-size:14px}
+
+/* liste d'intérêt */
+.vo .vo-it-g{display:grid;gap:22px}
+.vo .vo-carte{padding:22px 18px;border-radius:24px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08)}
+.vo .vo-2{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.vo .vo-ch{display:flex;flex-direction:column;gap:6px;margin:0 0 6px;min-width:0;border:0;padding:0}
+.vo .vo-ch label,.vo .vo-ch legend{font-size:14px;font-weight:600}
+.vo .vo-ch input:not([type=radio]),.vo .vo-ch select{font:inherit;font-size:16px;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid rgba(0,0,0,.2);background:#fff;color:#1a1410;width:100%}
+.vo .vo-ch [aria-invalid=true]{border-color:#b42318;box-shadow:0 0 0 1px #b42318}
+.vo .vo-ch :focus-visible{outline:2px solid var(--org,#ff8a1f);outline-offset:2px}
+.vo .vo-err{min-height:20px;margin:0;font-size:14px;line-height:1.4;color:#b42318}
+.vo .vo-rm{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin:8px 0 14px}
+.vo .vo-rm legend{margin-bottom:8px}
+.vo .vo-rm label{position:relative;cursor:pointer}
+.vo .vo-rm input{position:absolute;opacity:0;inset:0}
+.vo .vo-rm span{display:flex;flex-direction:column;gap:2px;padding:12px 14px;min-height:48px;border-radius:14px;border:1px solid rgba(0,0,0,.2)}
+.vo .vo-rm input:checked + span{border:2px solid var(--org,#ff8a1f);background:rgba(255,138,31,.08)}
+.vo .vo-rm input:focus-visible + span{outline:2px solid var(--org,#ff8a1f);outline-offset:2px}
+.vo .vo-rm small{font-size:14px;opacity:.75}
+.vo .vo-envoi{width:100%;margin-top:6px}
+.vo .vo-ok-box h3{font-size:22px;margin:0}
+.vo .vo-ok-box p{font-size:16px;line-height:1.5}
+.vo #faq{padding-bottom:110px}
+
+/* page /trips */
+.vs .vs-top{padding:96px 0 24px;background:var(--sand)}
+.vs .vs-ev{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08);margin:0 0 26px;font-size:15px;line-height:1.4}
+.vs .vs-h1{font:700 clamp(48px,10vw,132px)/.9 var(--dsp);letter-spacing:-.05em;margin:0}
+.vs .vs-h1 em{font-style:normal;color:var(--org,#c2410c)}
+.vs .vs-grille{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.vs .vs-c{display:flex;flex-direction:column;height:100%;border-radius:24px;overflow:hidden;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08);color:inherit;text-decoration:none;transition:transform .2s ease-out,border-color .2s}
+.vs .vs-c.is-passe{opacity:.8}
+.vs .vs-ph{position:relative;display:block;aspect-ratio:16/10;background:var(--sand2) center/cover}
+.vs .vs-ph .fs-chip{position:absolute;top:12px;left:12px}
+.vs .vs-b{display:flex;flex-direction:column;gap:6px;padding:18px;flex:1}
+.vs .vs-b .mk-mono{font-size:12px;opacity:.75}
+.vs .vs-b > b{font:700 clamp(26px,3vw,36px)/1.05 var(--dsp);letter-spacing:-.03em}
+.vs .vs-t{font-size:15px;line-height:1.5}
+.vs .vs-f{margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
+.vs .vs-go{font-weight:600;color:var(--org,#c2410c)}
+.vs .vs-pa{padding:40px 0 110px}
+@media (hover:hover) and (pointer:fine){.vs .vs-c:hover{transform:translateY(-3px);border-color:rgba(0,0,0,.2)}}
+@media (prefers-reduced-motion:reduce){.vs .vs-c{transition:none}}
+
+@media (min-width:1100px){
+ .vo .vo-it-g{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:start}
+ .vo .vo-jours{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vo .vo-carte{padding:30px}
+ .vs .vs-top{padding-top:120px}
+ .vs .vs-pa .vs-c{flex-direction:row}
+ .vs .vs-pa .vs-ph{flex:0 0 42%;aspect-ratio:auto;min-height:300px}
+ .vs .vs-pa .vs-b{justify-content:center;padding:28px 32px}
+}

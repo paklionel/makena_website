@@ -128,6 +128,31 @@
   ]
  },
  {
+  "id": "trips",
+  "modele": "voyages",
+  "chemin": "/trips",
+  "titre": "Group trips",
+  "statut": "publie"
+ },
+ {
+  "id": "jamaica",
+  "modele": "voyage",
+  "chemin": "/jamaica",
+  "titre": "Jamaica 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "punta-cana",
+  "modele": "voyage",
+  "chemin": "/punta-cana",
+  "titre": "Punta Cana 2026",
+  "statut": "publie",
+  "anciens": [
+   "/punta-cana-deck",
+   "/punta-cana-flyer"
+  ]
+ },
+ {
   "id": "404",
   "modele": "simple",
   "chemin": "/404",

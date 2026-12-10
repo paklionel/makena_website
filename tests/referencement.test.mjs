@@ -32,7 +32,7 @@ test('référencement : données structurées Organization et 3 événements, sa
   const ev = t.filter(x => x['@type'] === 'Event');
   assert.deepEqual(ev.map(e => [e.name, e.startDate, e.endDate, e.url]), [
     ['Afriskii Ski Trip', '2027-02-04', '2027-02-07', 'https://makenaevents.com/afriskii'],
-    ['Jamaica Group Trip', '2027-04-14', '2027-04-19', 'https://makenaevents.com/jamaica'],
+    ['Jamaica Group Trip', '2027-04-21', '2027-04-27', 'https://makenaevents.com/jamaica'],
     ['Afronation Portugal with Makena', '2027-06-05', '2027-06-13', 'https://makenaevents.com/afronation'],
   ]);
   for (const e of ev) {

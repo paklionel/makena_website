@@ -52,6 +52,11 @@
 /dc-all-white-closing-party /events/dc-all-white-closing-party 301
 /dc-all-white-closing-party.html /events/dc-all-white-closing-party 301
 
+/punta-cana-deck /punta-cana 301
+/punta-cana-deck.html /punta-cana 301
+/punta-cana-flyer /punta-cana 301
+/punta-cana-flyer.html /punta-cana 301
+
 # Clean URL rewrites to static HTML files
 /sign-up /sign-up.html 200
 /checkout-test /checkout-test.html 200
@@ -77,8 +82,6 @@
 /pool-parties-portimao /pool-parties-portimao.html 200
 /boat-parties-portimao /boat-parties-portimao.html 200
 /afronation-portimao-faq /afronation-portimao-faq.html 200
-/jamaica /jamaica.html 200
-/trips /trips.html 200
 
 /privacy /privacy.html 200
 /terms /terms.html 200
