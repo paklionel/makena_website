@@ -41,6 +41,12 @@
   });
  }
 
+ /* barre du bas : reprend l'événement ouvert dans « Coming up » */
+ const barre = row => { const sb = d.querySelector('.mk-sb[data-mk-manual]'), a = row && $('.dtl a', row); if (!sb || !a) return;
+  const m = $('.mk-mono', sb), t = $('b', sb), k = $('a', sb), ville = $('.tiles', row).getAttribute('aria-label').replace('Washington D.C.', 'D.C.');
+  if (m) m.textContent = $('.tp b', row).textContent; if (t) t.textContent = ville + ' · ' + $('.ev2', row).textContent.trim();
+  if (k) { k.setAttribute('href', a.getAttribute('href')); k.textContent = a.textContent.replace('→', '').trim(); } };
+
  /* Coming up : filtre, hauteur de la liste, lettres qui défilent, détails */
  const board = $('#ac-board'), cscr = $('#ac-cscr'), cfl = $('#ac-cfl');
  if (board && cscr && cfl) {
@@ -52,7 +58,7 @@
    setTimeout(step, i * 45); });
   if (!RM) { const fo = new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); flip(e.target); } }), { threshold: .5 }); rows.forEach(r => fo.observe(r)); }
   $$('.dtl', board).forEach(x => { x.inert = !x.classList.contains('open'); }); /* lien « Get notified » hors du parcours clavier tant que la ligne est fermée */
-  board.addEventListener('click', e => { const b = e.target.closest('.bk2'); if (!b) return; const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o); b.nextElementSibling.inert = !o; });
+  board.addEventListener('click', e => { const b = e.target.closest('.bk2'); if (!b) return; const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o); b.nextElementSibling.inert = !o; if (o) barre(b.closest('.rowb')); });
   cfl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const feat = b.dataset.f === 'feat';
    $$('button', cfl).forEach(x => x.setAttribute('aria-pressed', x === b)); cfl.dataset.v = feat ? 1 : 0; rows.forEach(r => { r.hidden = feat && !r.hasAttribute('data-ft'); }); cscr.scrollTop = 0; size(); });
   cscr.addEventListener('scroll', () => cscr.classList.toggle('end', cscr.scrollTop + cscr.clientHeight >= cscr.scrollHeight - 4), { passive: true });

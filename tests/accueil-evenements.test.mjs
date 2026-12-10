@@ -130,3 +130,20 @@ test('fondu : immobile avec reduced-motion et hors de l\'écran', async () => {
   const a = await actif(q); await q.waitForTimeout(1000);
   assert.equal(await actif(q), a, 'en pause hors écran');
 });
+
+const barre = p => p.evaluate(() => { const s = document.querySelector('.mk-sb'), a = s.querySelector('a'); return [s.querySelector('.mk-sb-l').textContent.replace(/\s+/g, ' ').trim(), a.getAttribute('href'), a.textContent.trim()]; });
+
+test('barre du bas : « See events » par défaut, puis l\'événement ouvert', async () => {
+  const p = await page();
+  await ouvrir(p); await p.waitForTimeout(300);
+  const [t0, h0, b0] = await barre(p);
+  assert.match(t0, /Upcoming events/); assert.equal(h0, '#events'); assert.equal(b0, 'See events');
+  await p.click('.cities a[href="#ev-paris"]'); await p.waitForTimeout(900);
+  const [t1, h1, b1] = await barre(p);
+  assert.match(t1, /Jun 18–22/); assert.match(t1, /Paris · Fête de la Musique/); assert.equal(h1, '/sign-up'); assert.equal(b1, 'Get notified');
+  await p.evaluate(() => scrollTo(0, 0));
+  await p.click('.cities a[href="#ev-portimao"]'); await p.waitForTimeout(900);
+  const [t2, h2, b2] = await barre(p);
+  assert.match(t2, /Portimão · Afronation week/); assert.equal(h2, '/afronation'); assert.equal(b2, 'See the events');
+  assert.equal(await p.locator('.mk-sb [data-ac-reserve]').count(), 0);
+});
