@@ -1,5 +1,6 @@
 // Écran « Billets et prix » : prix et places par palier (fonction existante admin-ticket-config, table ticket_config_overrides)
 // puis billets ajoutés dans l'admin (site:billets), édités avec le formulaire généré par le schéma.
+import { remplir } from './dom.js';
 import { t } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
 
@@ -36,9 +37,9 @@ function lignePalier(ticket, tier, envoyer, annoncer) {
     el('td', {}, bouton, err));
 }
 
-export async function afficherBillets(main, { api, annoncer, signaler, surChangement }) {
+export async function afficherBillets(main, { api, annoncer, signaler, surChangement, actif = () => true }) {
   main.className = 'ad-main ad-main--billets';
-  main.replaceChildren(el('h1', { texte: t('bi_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('bi_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
   const jeton = () => { try { return localStorage.getItem('makena_admin_token'); } catch { return null; } };
   const config = async corps => {
     const r = await fetch('/.netlify/functions/admin-ticket-config', { method: corps ? 'POST' : 'GET', headers: { Authorization: `Bearer ${jeton()}`, 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined });
@@ -51,6 +52,7 @@ export async function afficherBillets(main, { api, annoncer, signaler, surChange
     return r.json();
   };
   const [cfg, site, regl, contenus] = await Promise.all([config().catch(() => null), api('?action=billets').catch(e => { signaler(e); return null; }), reglages().catch(() => null), fetch('/.netlify/functions/admin-event-content', { headers: { Authorization: `Bearer ${jeton()}` } }).then(r => (r.ok ? r.json() : null)).catch(() => null)]);
+  if (!actif()) return;
 
   /* 1. Prix et places des billets en vente */
   const cherche = el('input', { id: 'bi-cherche', type: 'search', autocomplete: 'off', placeholder: t('bi_cherche_aide') });
@@ -88,7 +90,7 @@ export async function afficherBillets(main, { api, annoncer, signaler, surChange
     bouton = el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-action': 'billets', texte: t('bi_enregistrer_tout'), onclick: async () => {
       if (!f.verifier()) { annoncer(t('err_champs'), { ton: 'erreur' }); return; }
       bouton.disabled = true;
-      try { await api('', { action: 'billets', contenu: f.valeurs(), version }); surChangement(false); await afficherBillets(main, { api, annoncer, signaler, surChangement }); annoncer(t('bi_ok_site'), { ton: 'ok' }); } catch (e) { if (e.statut === 400 && e.corps?.erreurs) f.erreursServeur(e.corps.erreurs); signaler(e, () => afficherBillets(main, { api, annoncer, signaler, surChangement })); } finally { bouton.disabled = false; }
+      try { await api('', { action: 'billets', contenu: f.valeurs(), version }); surChangement(false); await afficherBillets(main, { api, annoncer, signaler, surChangement, actif }); annoncer(t('bi_ok_site'), { ton: 'ok' }); } catch (e) { if (e.statut === 400 && e.corps?.erreurs) f.erreursServeur(e.corps.erreurs); signaler(e, () => afficherBillets(main, { api, annoncer, signaler, surChangement, actif })); } finally { bouton.disabled = false; }
     } });
     section2 = el('div', { id: 'sec-2' }, f.element);
   }
@@ -96,17 +98,17 @@ export async function afficherBillets(main, { api, annoncer, signaler, surChange
   let section3 = null;
   if (regl) {
     const actuel = (regl.settings || []).find(x => x.key === 'sold_out_delay_hours')?.value ?? '24';
-    const champ = el('input', { id: 'bi-delai', type: 'number', min: 0, step: 1, inputmode: 'numeric', value: actuel, 'aria-describedby': 'bi-delai-err' });
+    const champ = el('input', { id: 'bi-delai', type: 'number', min: 1, step: 1, inputmode: 'numeric', value: actuel, 'aria-describedby': 'bi-delai-err' });
     const err = el('p', { class: 'ad-err', id: 'bi-delai-err', role: 'alert' });
     champ.addEventListener('input', () => { err.textContent = ''; champ.removeAttribute('aria-invalid'); });
     const enr = el('button', { type: 'button', class: 'ad-bt', 'data-bi-delai': true, texte: t('bi_delai_enr'), onclick: async () => {
       const v = champ.value.trim();
-      if (!/^\d+$/.test(v)) { err.textContent = t('bi_delai_err'); champ.setAttribute('aria-invalid', 'true'); champ.focus(); return; }
+      if (!/^[1-9]\d*$/.test(v)) { err.textContent = t('bi_delai_err'); champ.setAttribute('aria-invalid', 'true'); champ.focus(); return; }
       enr.disabled = true;
       try { await reglages({ key: 'sold_out_delay_hours', value: String(Number(v)) }); annoncer(t('bi_delai_ok', { n: Number(v) }), { ton: 'ok' }); } catch { err.textContent = t('err_reseau'); } finally { enr.disabled = false; }
     } });
     section3 = el('section', { class: 'ad-section', id: 'sec-3' }, el('h2', { texte: t('bi_delai_titre') }), el('p', { class: 'ad-aide', texte: t('bi_delai_aide') }),
       el('div', { class: 'ad-actions ad-actions--bas' }, el('div', { class: 'ad-champ ad-champ--court' }, el('label', { for: 'bi-delai', texte: t('bi_delai') }), champ), enr), err);
   }
-  main.replaceChildren(el('h1', { texte: t('bi_titre') }), el('p', { class: 'ad-sous', texte: t('bi_intro') }), section1, section3, section2, bouton ? el('div', { class: 'ad-barre' }, bouton) : null);
+  remplir(main, el('h1', { texte: t('bi_titre') }), el('p', { class: 'ad-sous', texte: t('bi_intro') }), section1, section3, section2, bouton ? el('div', { class: 'ad-barre' }, bouton) : null);
 }

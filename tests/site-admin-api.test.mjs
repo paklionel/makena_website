@@ -228,3 +228,10 @@ test('purge : appelle l’API Netlify avec les étiquettes ; faux sans jeton', a
   assert.deepEqual(JSON.parse(appels[0].corps), { site_id: 's', cache_tags: ['page-terms'] });
   assert.equal(await purgeurNetlify({}, f)(['site']), false);
 });
+
+test('corps JSON qui n’est pas un objet (null, tableau, nombre) : 400, pas une panne de base', async () => {
+  for (const texte of ['null', '[]', '3']) {
+    const r = await traiter(new Request('https://x/a', { method: 'POST', headers: { authorization: 'Bearer ' + JETON }, body: texte }), { base: baseMemoire(), purger: async () => true });
+    assert.equal(r.status, 400, texte);
+  }
+});

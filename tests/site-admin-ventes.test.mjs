@@ -33,6 +33,8 @@ test('remboursement : montant prévu, confirmation qui nomme l’acheteur, requ�
     await p.selectOption('#ve-soiree', 'dc_all_white_boat_party');
     await p.waitForSelector('[data-commande="o1"]');
     assert.match(await p.textContent('[data-commande="o1"]'), /<i>Ama<\/i>/);
+    assert.doesNotMatch(await p.textContent('main'), /\bnull\b|undefined/, 'aucun « null » affiché');
+    assert.match(await p.textContent('main'), /\{name\}/, 'l’aide garde {name}');
     assert.match(await p.textContent('[data-commande="o2"]'), /Remboursé|Refunded/);
     assert.equal(await p.inputValue('[data-commande="o1"] input'), '80.00');
     await p.fill('[data-commande="o1"] input', '200');

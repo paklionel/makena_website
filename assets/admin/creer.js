@@ -1,4 +1,5 @@
 // Panneau « Créer une page » : type, page de départ (copie), titre, adresse. Rend l'id créé, ou null si fermé.
+import { remplir } from './dom.js';
 import { t } from './i18n.js';
 
 const CREABLES = ['evenement', 'festival', 'voyage', 'guide', 'simple', 'formulaire'];
@@ -43,7 +44,7 @@ export function ouvrirCreation({ pages, versionIndex, api }) {
     const proposer = () => { if (!cheminTouche) chemin.value = prefixe(modele.value) + vers(titre.value); };
     const remplirDeparts = () => {
       const memes = pages.filter(p => p.modele === modele.value && p.id !== 'commun');
-      depuis.replaceChildren(el('option', { value: '', texte: t('cr_vide') }), ...memes.map(p => el('option', { value: p.id, texte: p.titre })));
+      remplir(depuis, el('option', { value: '', texte: t('cr_vide') }), ...memes.map(p => el('option', { value: p.id, texte: p.titre })));
       if (memes.length) depuis.value = memes[0].id;
       proposer();
     };
@@ -75,7 +76,7 @@ export function ouvrirCreation({ pages, versionIndex, api }) {
       } finally { if (!fini) creer.disabled = false; }
     });
 
-    panneau.replaceChildren(
+    remplir(panneau, 
       el('div', { class: 'ad-panneau-tete' }, el('h2', { id: 'ad-creer-t', texte: t('cr_titre_panneau') }), el('button', { type: 'button', class: 'ad-bt', texte: t('fermer_panneau'), onclick: () => fermer(null) })),
       el('div', { class: 'ad-panneau-corps ad-panneau-corps--etroit' }, el('p', { class: 'ad-sous', texte: t('cr_intro') }), form));
     remplirDeparts();

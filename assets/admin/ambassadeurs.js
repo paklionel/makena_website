@@ -1,7 +1,7 @@
 // Écran « Ambassadeurs » (propriétaire) : candidatures, approbation avec code promo, refus, ventes, vente manuelle, notes.
 // Appelle sans la changer la fonction admin-ambassadors (GET ?status, POST {id, action, …}).
 import { t, etendre } from './i18n.js';
-import { el, dollars } from './dom.js';
+import { el, dollars, remplir } from './dom.js';
 
 etendre({
   ambassadeurs: ['Ambassadeurs', 'Ambassadors'],
@@ -10,7 +10,7 @@ etendre({
   am_statut: ['Statut', 'Status'], am_tous: ['Tous', 'All'],
   am_pending: ['En attente', 'Pending'], am_approved: ['Approuvé', 'Approved'], am_rejected: ['Refusé', 'Rejected'],
   am_aucun: ['Aucun ambassadeur pour ce filtre.', 'No ambassador for this filter.'],
-  am_billets: ['{n} billets', '{n} tickets'], am_commission: ['Commission {m}', 'Commission {m}'],
+  am_billets: ['Billets : {n}', 'Tickets: {n}'], am_commission: ['Commission {m}', 'Commission {m}'],
   am_insta: ['Instagram', 'Instagram'], am_ville: ['Ville', 'City'], am_pourquoi: ['Pourquoi', 'Why'],
   am_connu: ['Nous a connus par', 'Heard about us via'], am_parrain: ['Code de parrainage', 'Referral code'], am_le: ['Candidature du', 'Applied on'],
   am_niveau: ['Niveau', 'Tier'], am_ca: ['Ventes', 'Sales'],
@@ -30,14 +30,17 @@ etendre({
 const jour = iso => (iso ? new Date(iso).toLocaleDateString('en-CA') : '—');
 const nomDe = a => [a.first_name, a.last_name].filter(Boolean).join(' ') || a.email || '—';
 
+let demande = 0;
 export async function afficherAmbassadeurs(main, ctx, filtre = '') {
+  const n = ++demande;
   const { fonction, annoncer, signaler } = ctx;
   const recharger = () => afficherAmbassadeurs(main, ctx, filtre);
   main.className = 'ad-main ad-main--large';
   main.setAttribute('aria-busy', 'true');
-  if (!main.querySelector('[data-am-liste]')) main.replaceChildren(el('h1', { texte: t('am_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  if (!main.querySelector('[data-am-liste]')) remplir(main, el('h1', { texte: t('am_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
   let res;
-  try { res = await fonction('admin-ambassadors', { query: filtre ? '?status=' + encodeURIComponent(filtre) : '' }); } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, recharger); }
+  try { res = await fonction('admin-ambassadors', { query: filtre ? '?status=' + encodeURIComponent(filtre) : '' }); } catch (e) { if (n !== demande) return; main.removeAttribute('aria-busy'); return signaler(e, recharger); }
+  if (n !== demande || (ctx.actif && !ctx.actif())) return;
   main.removeAttribute('aria-busy');
   const liste = res.ambassadors || [];
 
@@ -102,7 +105,7 @@ export async function afficherAmbassadeurs(main, ctx, filtre = '') {
         el('h3', { texte: t('am_ventes') }), tableVentes, vente));
   }
 
-  main.replaceChildren(el('h1', { texte: t('am_titre') }), el('p', { class: 'ad-sous', texte: t('am_intro') }),
+  remplir(main, el('h1', { texte: t('am_titre') }), el('p', { class: 'ad-sous', texte: t('am_intro') }),
     el('div', { class: 'ad-filtres ad-filtres--seul' }, el('div', { class: 'ad-champ' }, el('label', { for: 'am-statut', texte: t('am_statut') }), fStatut)),
     el('div', { class: 'ad-cadre ad-resas', 'data-am-liste': true }, ...(liste.length ? liste.map(carte) : [el('p', { class: 'ad-vide', texte: t('am_aucun') })])));
 }

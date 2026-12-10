@@ -1,4 +1,5 @@
 // Admin du site : connexion, liste des pages (#/), éditeur d'une page (#/page/<id>), aperçu du brouillon.
+import { remplir } from './dom.js';
 import { t, lib, langue, changerLangue } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
 import { ouvrirCreation } from './creer.js';
@@ -40,12 +41,16 @@ function el(tag, attrs = {}, ...enfants) {
 /** Message d'état (zone annoncée aux lecteurs d'écran) ; `action` ajoute un bouton. */
 function annoncer(texte, { ton = 'info', action } = {}) {
   etat.className = 'ad-etat ad-etat--' + ton;
-  etat.replaceChildren(...(texte ? [el('span', { texte }), action ? el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: action.texte, onclick: action.faire }) : null] : []));
+  remplir(etat, ...(texte ? [el('span', { texte }), action ? el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: action.texte, onclick: action.faire }) : null] : []));
 }
 
 class Erreur extends Error { constructor(statut, corps) { super(corps?.erreur || String(statut)); this.statut = statut; this.corps = corps; } }
 
 async function api(query, corps) {
+  const actif = gardien();
+  try { const r = await apiBrut(query, corps); return actif() ? r : JAMAIS(); } catch (e) { if (!actif()) return JAMAIS(); throw e; }
+}
+async function apiBrut(query, corps) {
   let r;
   try {
     r = await fetch(API + (query || ''), { method: corps ? 'POST' : 'GET', headers: { Authorization: `Bearer ${jeton()}`, 'Content-Type': 'application/json' }, body: corps ? JSON.stringify({ langue: 'en', ...corps }) : undefined });
@@ -57,7 +62,11 @@ async function api(query, corps) {
 }
 
 /** Appel d'une fonction de gestion existante (contrat inchangé). Erreur : statut + corps ({ error } ou { status, message }). */
-async function fonction(nom, { methode = 'GET', query = '', corps } = {}) {
+async function fonction(nom, o = {}) {
+  const actif = gardien();
+  try { const r = await fonctionBrute(nom, o); return actif() ? r : JAMAIS(); } catch (e) { if (!actif()) return JAMAIS(); throw e; }
+}
+async function fonctionBrute(nom, { methode = 'GET', query = '', corps } = {}) {
   let r;
   try {
     r = await fetch('/.netlify/functions/' + nom + query, { method: methode, headers: { Authorization: `Bearer ${jeton()}`, ...(corps ? { 'Content-Type': 'application/json' } : {}) }, body: corps ? JSON.stringify(corps) : undefined });
@@ -96,7 +105,7 @@ function coque() {
   $('.ad-saut').textContent = t('saut');
   const tete = $('.ad-tete');
   tete.hidden = false;
-  tete.replaceChildren(
+  remplir(tete, 
     el('a', { class: 'ad-logo', href: '#/' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') })),
     el('nav', { class: 'ad-nav', 'aria-label': t('admin') },
       peut('pages') ? el('a', { href: '#/', 'aria-current': ecranCourant() === 'pages' ? 'page' : null, texte: t('pages') }) : null,
@@ -140,7 +149,7 @@ function afficherConnexion() {
     } catch { err.textContent = t('connexion_reseau'); } finally { bt.disabled = false; }
   });
   main.className = 'ad-main ad-main--centre';
-  main.replaceChildren(form);
+  remplir(main, form);
   form.username.focus();
 }
 
@@ -149,7 +158,7 @@ async function afficherListe() {
   coque();
   main.className = 'ad-main';
   main.setAttribute('aria-busy', 'true');
-  main.replaceChildren(el('h1', { texte: t('pages') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('pages') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
   let d;
   try { d = await api('?action=liste'); } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, afficherListe); } finally { main.removeAttribute('aria-busy'); }
   annoncer('');
@@ -167,7 +176,7 @@ async function afficherListe() {
     const n = Math.max(1, Math.ceil(vus.length / PAR_PAGE));
     filtre.page = Math.min(filtre.page, n - 1);
     const tranche = vus.slice(filtre.page * PAR_PAGE, (filtre.page + 1) * PAR_PAGE);
-    corps.replaceChildren(...(tranche.length ? tranche.map(p => el('tr', { 'data-ad-ligne': p.id },
+    remplir(corps, ...(tranche.length ? tranche.map(p => el('tr', { 'data-ad-ligne': p.id },
       el('th', { scope: 'row' }, el('a', { href: '#/page/' + encodeURIComponent(p.id), class: 'ad-lien-ligne' }, el('span', {}, el('span', { texte: p.titre }), el('span', { class: 'ad-ligne-sous ad-mono', texte: p.chemin || t('modeles.' + p.modele) })), el('span', { class: 'ad-chevron', 'aria-hidden': 'true', texte: '›' }))),
       el('td', { class: 'ad-mono', texte: p.chemin || '—' }),
       el('td', { texte: t('modeles.' + p.modele) }),
@@ -175,7 +184,7 @@ async function afficherListe() {
       el('td', { class: 'ad-meta', texte: p.maj ? `${heure(p.maj)}${p.par ? ' · ' + p.par : ''}` : t('jamais') }),
     )) : [el('tr', {}, el('td', { colspan: 5, class: 'ad-vide', texte: t('aucune') }))]));
     const debut = vus.length ? filtre.page * PAR_PAGE + 1 : 0;
-    pied.replaceChildren(
+    remplir(pied, 
       el('p', { class: 'ad-meta', texte: `${debut}–${filtre.page * PAR_PAGE + tranche.length} ${t('sur')} ${vus.length}` }),
       el('div', { class: 'ad-pag-bts' },
         el('button', { type: 'button', class: 'ad-bt ad-bt--petit', disabled: filtre.page === 0, texte: t('precedent'), onclick: () => { filtre.page--; dessiner(); } }),
@@ -185,7 +194,7 @@ async function afficherListe() {
   cherche.addEventListener('input', () => { filtre.q = cherche.value; filtre.page = 0; dessiner(); });
   type.addEventListener('change', () => { filtre.type = type.value; filtre.page = 0; dessiner(); });
   dessiner();
-  main.replaceChildren(
+  remplir(main, 
     el('div', { class: 'ad-titre ad-titre--actions' }, el('h1', { texte: t('pages') }),
       el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-creer': true, texte: t('cr_bouton'), onclick: async () => {
         const id = await ouvrirCreation({ pages, versionIndex: d.versionIndex, api });
@@ -207,9 +216,9 @@ async function afficherPage(id) {
   coque();
   main.className = 'ad-main ad-main--form';
   main.setAttribute('aria-busy', 'true');
-  main.replaceChildren(el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('p', { class: 'ad-sous', texte: t('chargement') }));
   let d;
-  try { d = await api('?action=page&id=' + encodeURIComponent(id)); } catch (e) { main.removeAttribute('aria-busy'); main.replaceChildren(el('a', { href: '#/', class: 'ad-retour', 'data-ad-retour': true, texte: '‹ ' + t('retour') })); return signaler(e, () => afficherPage(id)); } finally { main.removeAttribute('aria-busy'); }
+  try { d = await api('?action=page&id=' + encodeURIComponent(id)); } catch (e) { main.removeAttribute('aria-busy'); remplir(main, el('a', { href: '#/', class: 'ad-retour', 'data-ad-retour': true, texte: '‹ ' + t('retour') })); return signaler(e, () => afficherPage(id)); } finally { main.removeAttribute('aria-busy'); }
   annoncer('');
   sale = false;
   const versions = { ...d.versions };
@@ -257,7 +266,7 @@ async function afficherPage(id) {
       try { const r = await api('', { action: 'archiver', id, versionIndex }); versionIndex = r.version; sale = false; location.hash = '#/'; annoncer(t('ok_archive'), { ton: 'ok' }); } catch (e) { signaler(e, () => afficherPage(id)); }
     } }));
 
-  main.replaceChildren(
+  remplir(main, 
     el('a', { href: '#/', class: 'ad-retour', 'data-ad-retour': true, texte: '‹ ' + t('retour') }),
     el('div', { class: 'ad-titre' }, el('h1', { texte: nom })),
     el('p', { class: 'ad-meta-ligne' }, source, el('span', { class: 'ad-meta', texte: t('modeles.' + d.page.modele) }),
@@ -294,7 +303,7 @@ async function ouvrirApercu(chemin) {
     cadre.classList.toggle('ad-apercu-cadre--mobile', l === 'mobile');
     ev.currentTarget.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === ev.currentTarget)));
   } });
-  p.replaceChildren(el('div', { class: 'ad-apercu-tete' },
+  remplir(p, el('div', { class: 'ad-apercu-tete' },
     el('h2', { id: 'ad-apercu-t', texte: t('apercu_titre') }),
     el('div', { class: 'ad-apercu-taille', role: 'group' }, choix('mobile'), choix('ordinateur')),
     el('button', { type: 'button', class: 'ad-bt', 'data-ad-fermer': true, texte: t('fermer'), onclick: fermerApercu })), cadre);
@@ -321,7 +330,12 @@ function ecranCourant() {
   if (location.hash.startsWith('#/ambassadeurs')) return 'ambassadeurs';
   return 'pages';
 }
+let navigation = 0;
+/** Vrai tant que l'écran ouvert à l'appel est toujours l'écran affiché. */
+const gardien = () => { const n = navigation; return () => n === navigation; };
+const JAMAIS = () => new Promise(() => {});
 function route() {
+  navigation++;
   fermerApercu();
   quitterScan();
   if (!jeton()) return afficherConnexion();
@@ -332,19 +346,19 @@ function route() {
     if (ecran === 'pages' && !location.hash.replace(/^#\/?/, '')) { location.replace(ACCUEIL[moi().role] || '#/'); return; }
     coque(); annoncer('');
     main.className = 'ad-main';
-    return main.replaceChildren(el('h1', { texte: t('admin') }), el('p', { class: 'ad-sous', 'data-ad-refus': true, texte: t('pas_acces') }));
+    return remplir(main, el('h1', { texte: t('admin') }), el('p', { class: 'ad-sous', 'data-ad-refus': true, texte: t('pas_acces') }));
   }
   const m = location.hash.match(/^#\/page\/(.+)$/);
   if (m) return afficherPage(decodeURIComponent(m[1]));
-  if (ecran === 'billets') { coque(); return afficherBillets(main, { api, annoncer, signaler, surChangement: v => { sale = v !== false; } }); }
+  if (ecran === 'billets') { coque(); return afficherBillets(main, { api, actif: gardien(), annoncer, signaler, surChangement: v => { sale = v !== false; } }); }
   if (ecran === 'scan') return afficherScanAvec('');
   if (ecran === 'ventes') { coque(); annoncer(''); return afficherVentes(main, { fonction, annoncer, signaler }); }
   if (ecran === 'voyages') { coque(); annoncer(''); return afficherVoyages(main, { fonction, annoncer, signaler }); }
-  if (ecran === 'ambassadeurs') { coque(); annoncer(''); return afficherAmbassadeurs(main, { fonction, annoncer, signaler }); }
+  if (ecran === 'ambassadeurs') { coque(); annoncer(''); return afficherAmbassadeurs(main, { fonction, annoncer, signaler, actif: gardien() }); }
   if (ecran === 'comptes') { coque(); annoncer(''); return afficherComptes(main, { api, annoncer, signaler, moi: moi().nom }); }
   return afficherListe();
 }
-function afficherScanAvec(code) { coque(); annoncer(''); return afficherScan(main, { fonction, signaler, heure }, { codeInitial: code }); }
+function afficherScanAvec(code) { coque(); annoncer(''); return afficherScan(main, { fonction, signaler, heure, actif: gardien() }, { codeInitial: code }); }
 window.addEventListener('hashchange', () => {
   if (sale && !window.confirm(t('quitter'))) { history.replaceState(null, '', hashPrecedent); return; }
   sale = false; hashPrecedent = location.hash; route(); window.scrollTo(0, 0);

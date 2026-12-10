@@ -1,6 +1,6 @@
 // Tableau des ventes du partenaire Afriskii (/afriskii-partner) : code d'accès envoyé en en-tête à la fonction existante
 // admin-afriskii-orders, chiffres clés, ventes par billet, commandes, réservations Snow Escape, export CSV.
-import { el, dollars, tableau, telechargerCsv } from './dom.js';
+import { el, dollars, tableau, telechargerCsv, remplir } from './dom.js';
 
 const CLE = 'makena_partner_code';
 const main = document.getElementById('ad-main');
@@ -32,7 +32,7 @@ function connexion(message = '') {
     try { await entrer(champ.value.trim()); } finally { bt.disabled = false; }
   });
   main.className = 'ad-main ad-main--centre';
-  main.replaceChildren(form);
+  remplir(main, form);
   champ.focus();
 }
 
@@ -56,7 +56,7 @@ function tableauDeBord() {
   const net = (parseFloat(s.totalEventRevenueUsd || 0) * 0.971 - (s.totalEventOrders || 0) * 0.3).toFixed(2);
   const commandes = d.eventOrders || [], sejours = d.snowEscapeBookings || [], types = d.byTicketType || [];
   main.className = 'ad-main';
-  main.replaceChildren(
+  remplir(main, 
     el('div', { class: 'ad-titre ad-titre--actions' }, el('h1', { texte: 'Afriskii x Makena · Sales' }),
       el('div', { class: 'ad-actions' },
         el('button', { type: 'button', class: 'ad-bt', texte: 'Refresh', onclick: async ev => { ev.currentTarget.disabled = true; await entrer(code); } }),

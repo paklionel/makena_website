@@ -2,7 +2,7 @@
 // colocations, e-mail à la liste d'intérêt, export CSV. Appelle sans les changer admin-trip-bookings, admin-send-reminder,
 // admin-trip-blast, admin-resend-confirmation, admin-resend-balance-confirmation, admin-trip-balance-request, admin-delete-trip-booking.
 import { t, etendre } from './i18n.js';
-import { el, dollars, telechargerCsv } from './dom.js';
+import { el, dollars, telechargerCsv, remplir } from './dom.js';
 
 etendre({
   voyages: ['Voyages', 'Trips'],
@@ -37,10 +37,10 @@ etendre({
   vo_relancer_tout: ['Envoyer les relances ({n})', 'Send the reminders ({n})'], vo_confirmer_relances: ['Envoyer un e-mail de relance à chaque réservation non payée ({n}) ?', 'Send a reminder email to each unpaid booking ({n})?'],
   vo_ok_relances: ['Relances envoyées : {s} sur {t}.', 'Reminders sent: {s} of {t}.'],
   vo_colocs: ['Colocations à organiser', 'Roommates to match'], vo_colocs_vide: ['Personne ne cherche de colocataire.', 'Nobody is looking for a roommate.'],
-  vo_interet: ['Liste d’intérêt', 'Interest list'], vo_interet_aide: ['{n} personnes ont demandé à être prévenues. L’e-mail « We’re live » est fixe (Punta Cana 2026).', '{n} people asked to be told. The “We’re live” email is fixed (Punta Cana 2026).'],
-  vo_interet_envoyer: ['Envoyer l’e-mail à {n} personnes', 'Send the email to {n} people'],
-  vo_confirmer_interet: ['Envoyer l’e-mail « We’re live » à {n} personnes ? Chacune le recevra, même si elle l’a déjà reçu.', 'Send the “We’re live” email to {n} people? Everyone gets it, even if they already did.'],
-  vo_reessayer: ['Réessayer les {n} échecs', 'Retry the {n} failures'], vo_voir_contacts: ['Voir les contacts', 'See contacts'],
+  vo_interet: ['Liste d’intérêt', 'Interest list'], vo_interet_aide: ['Personnes qui ont demandé à être prévenues : {n}. L’e-mail « We’re live » est fixe (Punta Cana 2026).', 'People who asked to be told: {n}. The “We’re live” email is fixed (Punta Cana 2026).'],
+  vo_interet_envoyer: ['Envoyer l’e-mail ({n})', 'Send the email ({n})'],
+  vo_confirmer_interet: ['Envoyer l’e-mail « We’re live » à la liste ({n}) ? Chacune le recevra, même si elle l’a déjà reçu.', 'Send the “We’re live” email to the list ({n})? Everyone gets it, even if they already did.'],
+  vo_reessayer: ['Réessayer les échecs ({n})', 'Retry the failures ({n})'], vo_voir_contacts: ['Voir les contacts', 'See contacts'],
 });
 
 const SEJOURS = { PC2026: 'Punta Cana 2026', AS2027: 'Afriskii 2027' };
@@ -50,7 +50,8 @@ const jour = iso => (iso ? new Date(iso).toLocaleDateString('en-CA') : '—');
 /** Montants d'une réservation (centimes). */
 export function comptes(b) {
   const total = (b.price_per_person || 0) * (b.guest_count || 0);
-  const acompte = b.payment_status === 'paid' ? b.deposit_total || 0 : 0;
+  // Paiement complet : balance_paid_total contient déjà tout (acompte compris), pas d'acompte séparé.
+  const acompte = b.payment_status === 'paid' && b.payment_type !== 'full' ? b.deposit_total || 0 : 0;
   const solde = b.balance_payment_status === 'paid' ? b.balance_paid_total || b.balance_total || 0 : b.balance_paid_total || 0;
   return { total, acompte, solde, paye: acompte + solde, reste: Math.max(0, total - acompte - solde) };
 }
@@ -60,7 +61,7 @@ export async function afficherVoyages(main, ctx) {
   const recharger = () => afficherVoyages(main, ctx);
   main.className = 'ad-main ad-main--large';
   main.setAttribute('aria-busy', 'true');
-  main.replaceChildren(el('h1', { texte: t('vo_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('vo_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
   let res, attente, interet;
   try {
     [res, attente, interet] = await Promise.all([fonction('admin-trip-bookings'), fonction('admin-send-reminder'), fonction('admin-trip-blast').catch(() => ({ contacts: [] }))]);
@@ -74,7 +75,7 @@ export async function afficherVoyages(main, ctx) {
   const payees = resas.filter(b => b.payment_status === 'paid');
   const stat = (l, v) => el('div', { class: 'ad-stat' }, el('p', { class: 'ad-stat-l', texte: l }), el('p', { class: 'ad-stat-v', texte: v }));
   const stats = el('div', { class: 'ad-stats' }, stat(t('vo_s_total'), String(resas.length)), stat(t('vo_s_payees'), String(payees.length)), stat(t('vo_s_attente'), String(resas.length - payees.length)),
-    stat(t('vo_s_acomptes'), dollars(payees.reduce((s, b) => s + (b.deposit_total || 0), 0))), stat(t('vo_s_encaisse'), dollars(resas.reduce((s, b) => s + comptes(b).paye, 0))));
+    stat(t('vo_s_acomptes'), dollars(resas.reduce((s, b) => s + comptes(b).acompte, 0))), stat(t('vo_s_encaisse'), dollars(resas.reduce((s, b) => s + comptes(b).paye, 0))));
 
   /* Filtres */
   const sejours = [...new Set(resas.map(b => b.trip_id).filter(Boolean))].sort();
@@ -91,7 +92,7 @@ export async function afficherVoyages(main, ctx) {
     const q = fCherche.value.trim().toLowerCase();
     const l = resas.filter(b => (!fSejour.value || b.trip_id === fSejour.value) && (!fStatut.value || statut(b) === fStatut.value)
       && (!q || [b.booking_ref, b.primary_first_name, b.primary_last_name, b.primary_email, b.primary_phone, ...(b.guests || []).flatMap(g => [g.first_name, g.last_name, g.email])].some(v => String(v || '').toLowerCase().includes(q))));
-    liste.replaceChildren(...(l.length ? l.map(carte) : [el('p', { class: 'ad-vide', texte: t('vo_aucune') })]));
+    remplir(liste, ...(l.length ? l.map(carte) : [el('p', { class: 'ad-vide', texte: t('vo_aucune') })]));
   }
   for (const x of [fSejour, fStatut]) x.addEventListener('change', filtrer);
   fCherche.addEventListener('input', filtrer);
@@ -133,7 +134,7 @@ export async function afficherVoyages(main, ctx) {
             try {
               const r = await fonction('admin-trip-balance-request', { methode: 'POST', corps: { bookingRef: b.booking_ref, customAmount: v } });
               const champ = el('input', { readonly: true, value: r.checkoutUrl, 'aria-label': t('vo_lien'), class: 'ad-mono' });
-              sortie.replaceChildren(el('p', { class: 'ad-meta', texte: `${r.balanceTotalFormatted} · ${r.email}` }), el('div', { class: 'ad-actions' }, champ,
+              remplir(sortie, el('p', { class: 'ad-meta', texte: `${r.balanceTotalFormatted} · ${r.email}` }), el('div', { class: 'ad-actions' }, champ,
                 el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('vo_copier'), onclick: async () => { try { await navigator.clipboard.writeText(r.checkoutUrl); annoncer(t('vo_copie'), { ton: 'ok' }); } catch { champ.select(); } } })));
             } catch (e) { err.textContent = e.corps?.error || t('err_reseau'); }
           })), sortie);
@@ -184,7 +185,7 @@ export async function afficherVoyages(main, ctx) {
     try {
       const r = await fonction('admin-trip-blast', { methode: 'POST', corps: emails ? { emails } : {} });
       const echecs = (r.failed || []).map(f => f.email);
-      resInteret.replaceChildren(el('p', { class: 'ad-note', texte: r.message || t('ve_envoye', { s: r.sent, t: r.total }) }),
+      remplir(resInteret, el('p', { class: 'ad-note', texte: r.message || t('ve_envoye', { s: r.sent, t: r.total }) }),
         echecs.length ? action(t('vo_reessayer', { n: echecs.length }), () => envoyerInteret(echecs)) : null);
     } catch (e) { signaler(e); }
   }
@@ -198,7 +199,7 @@ export async function afficherVoyages(main, ctx) {
       return g.map(x => [b.booking_ref, b.trip_id, b.room_type, b.payment_status, b.balance_payment_status, x.guest_number, x.first_name, x.last_name, x.email, x.phone, x.country, c.total / 100, c.paye / 100, c.reste / 100, b.created_at]); }),
   ]) });
 
-  main.replaceChildren(el('h1', { texte: t('vo_titre') }), el('p', { class: 'ad-sous', texte: t('vo_intro') }), stats,
+  remplir(main, el('h1', { texte: t('vo_titre') }), el('p', { class: 'ad-sous', texte: t('vo_intro') }), stats,
     el('div', { class: 'ad-filtres' },
       el('div', { class: 'ad-champ' }, el('label', { for: 'vo-cherche', texte: t('vo_cherche') }), fCherche),
       sejours.length > 1 ? el('div', { class: 'ad-champ' }, el('label', { for: 'vo-sejour', texte: t('vo_sejour') }), fSejour) : null,

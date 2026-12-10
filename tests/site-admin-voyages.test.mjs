@@ -90,11 +90,11 @@ test('réservations : filtres, lien de solde, relance, suppression confirmée, l
 
     // Liste d'intérêt : envoi confirmé puis nouvel essai des seuls échecs.
     p.once('dialog', d => { assert.match(d.message(), /2/); d.accept(); });
-    await p.click('text=/Send the email to 2|Envoyer l’e-mail à 2/');
-    await p.waitForSelector('text=/Retry the 1|Réessayer les 1/');
+    await p.getByRole('button', { name: /Send the email \(2\)|Envoyer l’e-mail \(2\)/ }).click();
+    await p.getByRole('button', { name: /Retry the failures \(1\)|Réessayer les échecs \(1\)/ }).waitFor();
     p.once('dialog', d => d.accept());
-    await p.click('text=/Retry the 1|Réessayer les 1/');
-    await p.waitForFunction(() => !/Retry the 1|Réessayer les 1/.test(document.body.textContent));
+    await p.getByRole('button', { name: /Retry the failures \(1\)|Réessayer les échecs \(1\)/ }).click();
+    await p.waitForFunction(() => !/Retry the failures \(1\)|Réessayer les échecs \(1\)/.test(document.body.textContent));
     assert.deepEqual(envois.blast, [{}, { emails: ['abena@x.com'] }]);
 
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de débordement à ' + largeur);

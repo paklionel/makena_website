@@ -1,7 +1,7 @@
 // Écran « Scan » (accueil et propriétaire) : choisir la soirée, faire entrer un billet (caméra ou code), voir les entrées.
 // Appelle sans les changer admin-events, validate-ticket et check-in-ticket. Tout texte reçu est inséré comme texte.
 import { t, etendre } from './i18n.js';
-import { el } from './dom.js';
+import { el, remplir } from './dom.js';
 
 etendre({
   scan: ['Scan', 'Scan'],
@@ -65,11 +65,11 @@ function chargerBibliotheque() {
   });
 }
 
-export async function afficherScan(main, { fonction, signaler, heure }, { codeInitial = '' } = {}) {
+export async function afficherScan(main, { fonction, signaler, heure, actif = () => true }, { codeInitial = '' } = {}) {
   quitterScan();
   main.className = 'ad-main ad-main--scan';
   main.setAttribute('aria-busy', 'true');
-  main.replaceChildren(el('h1', { texte: t('sc_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('sc_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
   let donnees = { events: [], attendees: [], recentScans: [] };
   let choisi = null;
   try { choisi = sessionStorage.getItem(CLE); } catch { /* rien */ }
@@ -91,23 +91,23 @@ export async function afficherScan(main, { fonction, signaler, heure }, { codeIn
   function montrer(ton, titre, lignes = []) {
     resultat.hidden = false;
     resultat.className = 'ad-sc-res ad-sc-res--' + ton;
-    resultat.replaceChildren(el('p', { class: 'ad-sc-res-t', texte: titre }), ...lignes.filter(Boolean).map(l => el('p', { texte: l })));
+    remplir(resultat, el('p', { class: 'ad-sc-res-t', texte: titre }), ...lignes.filter(Boolean).map(l => el('p', { texte: l })));
   }
   const billet = b => (b ? [b.holder_name || null, b.holder_email || null, b.ticket_code || null] : []);
 
   function dessiner() {
     const e = soiree();
-    choix.replaceChildren(el('option', { value: '', texte: t('sc_choisir') }), ...donnees.events.map(x => el('option', { value: x.name, selected: x.name === choisi, texte: [x.name, x.date].filter(Boolean).join(' · ') })));
+    remplir(choix, el('option', { value: '', texte: t('sc_choisir') }), ...donnees.events.map(x => el('option', { value: x.name, selected: x.name === choisi, texte: [x.name, x.date].filter(Boolean).join(' · ') })));
     compteur.textContent = e ? t('sc_entres', { n: e.checkedInTickets, t: e.totalTickets }) : '';
     barre.style.width = e && e.totalTickets ? Math.min(100, Math.round((e.checkedInTickets / e.totalTickets) * 100)) + '%' : '0%';
     const r = donnees.recentScans.filter(x => memeSoiree(x.event_name));
-    recents.replaceChildren(...(r.length ? r.slice(0, 10).map(x => el('li', {}, el('span', { texte: x.holder_name || x.ticket_code }), el('span', { class: 'ad-meta', texte: heure(x.checked_in_at) }))) : [el('li', { class: 'ad-meta', texte: t('sc_aucun_recent') })]));
+    remplir(recents, ...(r.length ? r.slice(0, 10).map(x => el('li', {}, el('span', { texte: x.holder_name || x.ticket_code }), el('span', { class: 'ad-meta', texte: heure(x.checked_in_at) }))) : [el('li', { class: 'ad-meta', texte: t('sc_aucun_recent') })]));
     filtrer();
   }
   function filtrer() {
     const q = cherche.value.trim().toLowerCase();
     const l = donnees.attendees.filter(a => memeSoiree(a.eventName) && (!q || [a.holderName, a.holderEmail, a.ticketCode].some(v => String(v || '').toLowerCase().includes(q))));
-    acheteurs.replaceChildren(...(l.length ? l.slice(0, 200).map(a => el('li', {},
+    remplir(acheteurs, ...(l.length ? l.slice(0, 200).map(a => el('li', {},
       el('span', {}, el('span', { texte: a.holderName || a.holderEmail || '—' }), el('span', { class: 'ad-meta', texte: [a.holderEmail, a.ticketCode].filter(Boolean).join(' · ') })),
       el('span', { class: 'ad-statut ad-statut--' + (a.source === 'eventbrite' ? 'brouillon' : a.checkedIn ? 'publie' : 'archive'), texte: a.source === 'eventbrite' ? t('sc_eventbrite') : a.checkedIn ? t('sc_entre') : t('sc_pas_entre') }))) : [el('li', { class: 'ad-meta', texte: t('sc_aucun') })]));
   }
@@ -165,12 +165,14 @@ export async function afficherScan(main, { fonction, signaler, heure }, { codeIn
     try {
       const Html5Qrcode = await chargerBibliotheque();
       camera = new Html5Qrcode('sc-camera');
-      await camera.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 240 }, aspectRatio: 1 }, lu => {
+      const cam = camera;
+      await cam.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 240 }, aspectRatio: 1 }, lu => {
         const v = extraireCode(lu), maintenant = Date.now();
         if (enCours || (v === dernier.code && maintenant - dernier.a < MEME_CODE_MS)) return;
         dernier = { code: v, a: maintenant };
         code.value = v; entrer();
       }, () => {});
+      if (!actif()) { try { await cam.stop(); } catch { /* déjà arrêtée */ } }
     } catch {
       camera = null; zoneCamera.hidden = true; btCamera.textContent = t('sc_camera'); btCamera.setAttribute('aria-pressed', 'false');
       montrer('erreur', t('sc_camera_err'));
@@ -186,8 +188,9 @@ export async function afficherScan(main, { fonction, signaler, heure }, { codeIn
   form.addEventListener('submit', ev => { ev.preventDefault(); entrer(); });
 
   await charger(false);
+  if (!actif()) return;
   main.removeAttribute('aria-busy');
-  main.replaceChildren(
+  remplir(main, 
     el('h1', { texte: t('sc_titre') }), el('p', { class: 'ad-sous', texte: t('sc_intro') }),
     el('div', { class: 'ad-sc' },
       el('section', { class: 'ad-carte ad-sc-poste' },

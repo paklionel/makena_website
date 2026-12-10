@@ -1,7 +1,7 @@
 // Écran « Comptes » (propriétaire) : liste des personnes qui se connectent à l'admin, leur rôle, ajout, retrait.
 // Les mots de passe sont hachés côté serveur (site:comptes) et ne reviennent jamais au navigateur.
 import { t } from './i18n.js';
-import { el } from './dom.js';
+import { el, remplir } from './dom.js';
 
 const ROLES = ['proprietaire', 'editeur', 'accueil'];
 const ERREURS = { nom: 'co_err_nom', role: 'co_err_role', mdp: 'co_err_mdp', pris: 'co_err_pris', soi: 'co_err_soi' };
@@ -10,7 +10,7 @@ export async function afficherComptes(main, { api, annoncer, signaler, moi }) {
   const recharger = () => afficherComptes(main, { api, annoncer, signaler, moi });
   main.className = 'ad-main';
   main.setAttribute('aria-busy', 'true');
-  main.replaceChildren(el('h1', { texte: t('co_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('co_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
   let d;
   try { d = await api('?action=comptes'); } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, recharger); }
   main.removeAttribute('aria-busy');
@@ -84,5 +84,5 @@ export async function afficherComptes(main, { api, annoncer, signaler, moi }) {
   });
 
   const roles = el('dl', { class: 'ad-roles' }, ...ROLES.flatMap(r => [el('dt', { texte: t('role_' + r) }), el('dd', { texte: t('role_' + r + '_aide') })]));
-  main.replaceChildren(el('h1', { texte: t('co_titre') }), el('p', { class: 'ad-sous', texte: t('co_intro') }), roles, tableau, form);
+  remplir(main, el('h1', { texte: t('co_titre') }), el('p', { class: 'ad-sous', texte: t('co_intro') }), roles, tableau, form);
 }

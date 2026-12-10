@@ -67,7 +67,7 @@ const T = {
   bi_delai_titre: ['Délai avant « complet »', 'Delay before “sold out”'],
   bi_delai_aide: ['Nombre d’heures après la fin d’une soirée avant que ses billets s’affichent comme complets. Par défaut : 24.', 'Hours after an event ends before its tickets show as sold out. Default: 24.'],
   bi_delai: ['Heures après la soirée', 'Hours after the event'], bi_delai_ok: ['Délai enregistré : {n} h.', 'Delay saved: {n} h.'],
-  bi_delai_err: ['Entrez un nombre entier d’heures, 0 ou plus.', 'Enter a whole number of hours, 0 or more.'], bi_delai_enr: ['Enregistrer le délai', 'Save delay'],
+  bi_delai_err: ['Entrez un nombre entier d’heures, 1 ou plus.', 'Enter a whole number of hours, 1 or more.'], bi_delai_enr: ['Enregistrer le délai', 'Save delay'],
   bi_lieu: ['Lieu imprimé sur le billet et l’e-mail', 'Venue printed on the ticket and email'],
   bi_lieu_aide: ['Vide : le lieu par défaut est utilisé.', 'Empty: the default venue is used.'], bi_lieu_enr: ['Enregistrer le lieu', 'Save venue'],
   bi_lieu_ok: ['Lieu enregistré : {l}.', 'Venue saved: {l}.'], bi_lieu_defaut: ['Lieu par défaut rétabli.', 'Default venue restored.'],
@@ -178,7 +178,7 @@ const i = () => (langue === 'en' ? 1 : 0);
 export function t(cle, v = {}) {
   const e = cle.split('.').reduce((o, k) => o?.[k], T);
   const s = Array.isArray(e) ? e[i()] : cle;
-  return s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+  return s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] ?? '' : m));
 }
 /** Ajoute les textes d'un écran (mêmes règles : [fr, en]). */
 export function etendre(textes) { Object.assign(T, textes); }

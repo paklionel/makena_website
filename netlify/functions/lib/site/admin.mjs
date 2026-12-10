@@ -291,6 +291,7 @@ export async function traiter(req, { base, purger }) {
     if (texte.length > TAILLE_MAX) return json(413, { erreur: 'taille' });
     let corps;
     try { corps = JSON.parse(texte); } catch { return json(400, { erreur: 'json' }); }
+    if (!corps || typeof corps !== 'object' || Array.isArray(corps)) return json(400, { erreur: 'json' });
     const langue = corps.langue || 'en';
     if (!peut(corps.action)) return json(403, { erreur: 'droits' });
     if (corps.action === 'compte') return await ecrireCompte(base, admin, corps);

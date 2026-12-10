@@ -186,3 +186,18 @@ for (const largeur of [375, 1280]) test(`sélecteur d’images sans débordement
   await p.waitForSelector('#ad-images:not([hidden]) [data-image]');
   assert.equal(await p.evaluate(() => { const e = document.querySelector('#ad-images'); return e.scrollWidth > e.clientWidth || document.documentElement.scrollWidth > document.documentElement.clientWidth; }), false);
 });
+
+test('taille annoncée trop grande : 413 sans lire le corps', async () => {
+  const s = stockage();
+  const req = new Request('https://x/.netlify/functions/admin-images', { method: 'POST', body: WEBP,
+    headers: { authorization: 'Bearer ' + JETON, 'content-type': 'image/webp', 'content-length': String(9 * 1024 * 1024) } });
+  let lu = false;
+  const espion = new Proxy(req, { get: (o, k) => { if (k === 'arrayBuffer') lu = true; const v = Reflect.get(o, k, o); return typeof v === 'function' ? v.bind(o) : v; } });
+  assert.equal((await traiterImages(espion, { env: ENV, f: s.f })).status, 413);
+  assert.equal(lu, false);
+});
+
+test('plafond serveur sous la limite Netlify (~4,5 Mo de binaire) : 5 Mo refusés', async () => {
+  const s = stockage();
+  assert.equal((await traiterImages(envoi(Buffer.concat([WEBP, Buffer.alloc(5 * 1024 * 1024)])), { env: ENV, f: s.f })).status, 413);
+});

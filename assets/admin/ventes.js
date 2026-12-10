@@ -1,7 +1,7 @@
 // Écran « Ventes » (propriétaire) : par soirée, commandes payées, remboursements Stripe, e-mail aux acheteurs, export CSV.
 // Appelle sans les changer admin-event-content (liste des soirées), admin-event-orders, admin-issue-refund, admin-event-blast.
 import { t, etendre } from './i18n.js';
-import { el, dollars, telechargerCsv } from './dom.js';
+import { el, dollars, telechargerCsv, remplir } from './dom.js';
 
 etendre({
   ventes: ['Ventes', 'Sales'],
@@ -18,10 +18,10 @@ etendre({
   ve_rembourse_tout: ['Remboursé', 'Refunded'], ve_sans_paiement: ['Pas de paiement Stripe', 'No Stripe payment'],
   ve_err_montant: ['Montant refusé : entre 0,01 et {m}.', 'Amount refused: between 0.01 and {m}.'],
   ve_ok_remb: ['{m} remboursés à {n}.', '{m} refunded to {n}.'],
-  ve_resume: ['{n} commandes · {p} encaissés · {r} remboursés', '{n} orders · {p} collected · {r} refunded'],
+  ve_resume: ['Commandes : {n} · encaissé : {p} · remboursé : {r}', 'Orders: {n} · collected: {p} · refunded: {r}'],
   ve_csv: ['Exporter en CSV', 'Export CSV'],
   ve_email: ['E-mail aux acheteurs', 'Email the buyers'],
-  ve_dest: ['{n} destinataires (un e-mail par adresse)', '{n} recipients (one email per address)'], ve_voir: ['Voir les destinataires', 'See recipients'],
+  ve_dest: ['Destinataires : {n} (un e-mail par adresse)', 'Recipients: {n} (one email per address)'], ve_voir: ['Voir les destinataires', 'See recipients'],
   ve_copier: ['Copier les adresses', 'Copy addresses'], ve_copie: ['Adresses copiées.', 'Addresses copied.'],
   ve_objet: ['Objet', 'Subject'], ve_message: ['Message', 'Message'],
   ve_message_aide: ['Texte simple. {name} est remplacé par le prénom de chaque acheteur.', 'Plain text. {name} is replaced by each buyer’s first name.'],
@@ -39,23 +39,23 @@ const jour = iso => (iso ? new Date(iso).toLocaleDateString('en-CA') : '');
 export async function afficherVentes(main, { fonction, annoncer, signaler }) {
   main.className = 'ad-main ad-main--large';
   main.setAttribute('aria-busy', 'true');
-  main.replaceChildren(el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
   let soirees;
   try { soirees = (await fonction('admin-event-content')).events; } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, () => afficherVentes(main, { fonction, annoncer, signaler })); }
   main.removeAttribute('aria-busy');
   const choix = el('select', { id: 've-soiree' }, el('option', { value: '', texte: t('ve_choisir') }), ...soirees.map(s => el('option', { value: s.id, texte: [s.name, s.date].filter(Boolean).join(' · ') })));
   const zone = el('div', { 'data-ve-zone': true });
   choix.addEventListener('change', () => { if (choix.value) charger(choix.value); else zone.replaceChildren(); });
-  main.replaceChildren(el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('ve_intro') }),
+  remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('ve_intro') }),
     el('div', { class: 'ad-champ ad-champ--court' }, el('label', { for: 've-soiree', texte: t('ve_soiree') }), choix), zone);
 
   async function charger(id) {
     zone.setAttribute('aria-busy', 'true');
-    zone.replaceChildren(el('p', { class: 'ad-sous', texte: t('ve_chargement') }));
+    remplir(zone, el('p', { class: 'ad-sous', texte: t('ve_chargement') }));
     let commandes, acheteurs;
     try {
       [commandes, acheteurs] = await Promise.all([fonction('admin-event-orders', { query: '?eventId=' + encodeURIComponent(id) }), fonction('admin-event-blast', { query: '?eventId=' + encodeURIComponent(id) })]);
-    } catch (e) { zone.removeAttribute('aria-busy'); zone.replaceChildren(); return signaler(e, () => charger(id)); }
+    } catch (e) { if (choix.value !== id) return; zone.removeAttribute('aria-busy'); zone.replaceChildren(); return signaler(e, () => charger(id)); }
     zone.removeAttribute('aria-busy');
     if (choix.value !== id) return;
     const toutes = [...commandes.fullRefundOrders, ...commandes.partialRefundOrders];
@@ -66,7 +66,7 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
       ['order', 'name', 'email', 'tickets', 'quantity', 'paid', 'refunded', 'purchased_at', 'type'],
       ...toutes.map(o => [o.id, o.customer_name, o.customer_email, o.ticket_tier_summary || o.packageName || '', o.quantity, (o.amount_total || 0) / 100, (o.amountRefunded || 0) / 100, o.purchased_at, o.refundType]),
     ]) });
-    zone.replaceChildren(
+    remplir(zone, 
       el('div', { class: 'ad-entete-section' }, resume, csv),
       section(t('ve_commandes'), null, commandes.fullRefundOrders, majResume),
       commandes.partialRefundOrders.length ? section(t('ve_partielles'), t('ve_partielles_aide'), commandes.partialRefundOrders, majResume) : null,
@@ -88,8 +88,8 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
     const err = el('p', { class: 'ad-err', id: id + '-err', role: 'alert' });
     function dessiner() {
       rembourse.textContent = o.amountRefunded ? dollars(o.amountRefunded) : '—';
-      if (!o.stripe_payment_intent_id) return action.replaceChildren(el('span', { class: 'ad-meta', texte: t('ve_sans_paiement') }));
-      if (!remboursable(o)) return action.replaceChildren(el('span', { class: 'ad-statut ad-statut--publie', texte: t('ve_rembourse_tout') }));
+      if (!o.stripe_payment_intent_id) return remplir(action, el('span', { class: 'ad-meta', texte: t('ve_sans_paiement') }));
+      if (!remboursable(o)) return remplir(action, el('span', { class: 'ad-statut ad-statut--publie', texte: t('ve_rembourse_tout') }));
       const montant = el('input', { id: id + '-m', type: 'number', min: 0.01, step: '0.01', inputmode: 'decimal', max: (remboursable(o) / 100).toFixed(2), value: (prevu(o) / 100).toFixed(2), 'aria-describedby': id + '-err' });
       montant.addEventListener('input', () => { err.textContent = ''; });
       const bt = el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--danger', 'data-ve-rembourser': o.id, texte: t('ve_rembourser'), onclick: async () => {
@@ -105,7 +105,7 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
           dessiner(); majResume();
         } catch (e) { bt.disabled = false; err.textContent = e.corps?.error || t('err_reseau'); }
       } });
-      action.replaceChildren(el('div', { class: 'ad-actions' }, el('label', { class: 'ad-cache', for: id + '-m', texte: t('ve_montant') }), montant, bt), err);
+      remplir(action, el('div', { class: 'ad-actions' }, el('label', { class: 'ad-cache', for: id + '-m', texte: t('ve_montant') }), montant, bt), err);
     }
     dessiner();
     return el('tr', { 'data-commande': o.id },
@@ -132,7 +132,7 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
       envoyer.disabled = true;
       try {
         const r = await fonction('admin-event-blast', { methode: 'POST', query: '?eventId=' + encodeURIComponent(id), corps: { eventId: id, subject: objet.value.trim(), body: message.value } });
-        res.replaceChildren(el('p', { class: 'ad-note', texte: r.message || t('ve_envoye', { s: r.sent, t: r.total }) }), r.failed?.length ? el('p', { class: 'ad-err', texte: t('ve_echecs', { l: r.failed.map(f => f.email).join(', ') }) }) : null);
+        remplir(res, el('p', { class: 'ad-note', texte: r.message || t('ve_envoye', { s: r.sent, t: r.total }) }), r.failed?.length ? el('p', { class: 'ad-err', texte: t('ve_echecs', { l: r.failed.map(f => f.email).join(', ') }) }) : null);
         annoncer(t('ve_envoye', { s: r.sent ?? 0, t: r.total ?? 0 }), { ton: r.failed?.length ? 'erreur' : 'ok' });
       } catch (e) { err.textContent = e.corps?.error || t('err_reseau'); } finally { envoyer.disabled = !acheteurs.length; }
     } });

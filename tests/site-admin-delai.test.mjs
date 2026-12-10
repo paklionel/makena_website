@@ -9,7 +9,7 @@ before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 const json = (status, corps) => ({ status, contentType: 'application/json', body: JSON.stringify(corps) });
 
-test('délai après la soirée : valeur lue, nombre entier ≥ 0 exigé, enregistrement par admin-settings', async () => {
+test('délai après la soirée : valeur lue, nombre entier ≥ 1 exigé, enregistrement par admin-settings', async () => {
   const posts = [];
   const p = await ouvrirAdmin(b, srv, { routes: {
     '**/.netlify/functions/admin-ticket-config': r => r.fulfill(json(200, { tickets: [] })),
@@ -23,7 +23,7 @@ test('délai après la soirée : valeur lue, nombre entier ≥ 0 exigé, enregis
   assert.equal(await p.inputValue('#bi-delai'), '12');
   await p.fill('#bi-delai', '-3');
   await p.click('[data-bi-delai]');
-  assert.match(await p.textContent('#bi-delai-err'), /0/);
+  assert.match(await p.textContent('#bi-delai-err'), /1/);
   assert.equal(posts.length, 0);
   await p.fill('#bi-delai', '48');
   await p.click('[data-bi-delai]');

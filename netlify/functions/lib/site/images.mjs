@@ -4,7 +4,8 @@ import { randomBytes } from 'node:crypto';
 import auth from '../admin-auth.js';
 import comptes from '../comptes.js';
 
-export const TAILLE_MAX = 8 * 1024 * 1024;
+// Fichier déjà réduit et converti en WebP par le navigateur ; Netlify refuse au-delà d’environ 4,5 Mo de binaire.
+export const TAILLE_MAX = 4 * 1024 * 1024;
 const TYPES = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
 const DOSSIER = 'envois';
 const DELAI_MS = 15000;
@@ -52,6 +53,7 @@ export async function traiterImages(req, { env = process.env, f = fetch } = {}) 
     if (req.method !== 'POST') return json(405, { erreur: 'methode' });
     const type = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
     if (!TYPES[type]) return json(415, { erreur: 'type' });
+    if (Number(req.headers.get('content-length') || 0) > TAILLE_MAX) return json(413, { erreur: 'taille' });
     const octets = new Uint8Array(await req.arrayBuffer());
     if (octets.length > TAILLE_MAX) return json(413, { erreur: 'taille' });
     if (!signatureOk(type, octets)) return json(415, { erreur: 'type' });

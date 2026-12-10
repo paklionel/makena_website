@@ -74,14 +74,24 @@ async function lireComptes(lire = k => lireSupabase(k)) {
 async function authentifier(nom, mdp, { env = process.env, lire } = {}) {
     nom = propre(nom); mdp = propre(mdp);
     if (!nom || !mdp || mdp.length > MDP_MAX) return null;
-    const e = comptesEnv(env).find(c => memeNom(c.nom, nom) && c.mdp === mdp);
+    const e = comptesEnv(env).find(c => memeNom(c.nom, nom) && egal(c.mdp, mdp));
     if (e) return { username: e.nom, role: 'proprietaire', src: 'env' };
     let stockes;
     try { stockes = await lireComptes(lire); } catch (err) { console.error('comptes :', err.message); return null; }
     const c = stockes.find(x => memeNom(x.nom, nom));
-    if (!c || c.actif === false || !verifierMdp(mdp, c.hash)) return null;
+    // Même coût (scrypt) que le compte existe ou non : le temps de réponse ne révèle pas les noms.
+    const bon = verifierMdp(mdp, c && c.hash ? c.hash : HASH_LEURRE_());
+    if (!c || c.actif === false || !bon) return null;
     return { username: c.nom, role: c.role, src: 'compte' };
 }
+
+/** Comparaison à temps constant (empreintes de même longueur). */
+function egal(a, b) {
+    const h = x => crypto.createHash('sha256').update(String(x)).digest();
+    return crypto.timingSafeEqual(h(a), h(b));
+}
+let leurre;
+const HASH_LEURRE_ = () => leurre || (leurre = hacher('leurre-sans-compte-' + crypto.randomBytes(8).toString('hex')));
 
 let cache = { t: 0, v: null };
 function viderCache() { cache = { t: 0, v: null }; }

@@ -1,5 +1,6 @@
 // Sélecteur d'images de l'admin : images du site et images envoyées, recherche, envoi converti en WebP 1600 px.
 // choisirImage() ouvre le panneau et rend { url, description } ou null si on ferme sans choisir.
+import { remplir } from './dom.js';
 import { t } from './i18n.js';
 
 const API = '/.netlify/functions/admin-images';
@@ -94,7 +95,7 @@ export function choisirImage() {
 
     const cherche = el('input', { id: 'ad-img-cherche', type: 'search', autocomplete: 'off', placeholder: t('img_cherche_aide') });
     const grilles = el('div', { class: 'ad-img-grilles', 'aria-busy': 'true' }, el('p', { class: 'ad-sous', texte: t('chargement') }));
-    panneau.replaceChildren(
+    remplir(panneau, 
       el('div', { class: 'ad-panneau-tete' }, el('h2', { id: 'ad-images-t', texte: t('img_titre') }), el('button', { type: 'button', class: 'ad-bt', 'data-images-fermer': true, texte: t('fermer_panneau'), onclick: () => fermer(null) })),
       el('div', { class: 'ad-panneau-corps' }, formEnvoi,
         el('div', { class: 'ad-img-choix' }, el('div', { class: 'ad-champ' }, el('label', { for: 'ad-img-cherche', texte: t('img_cherche') }), cherche), grilles)));
@@ -111,7 +112,7 @@ export function choisirImage() {
       const groupe = (titre, liste) => (liste.length ? el('section', {}, el('h3', { texte: `${titre} (${liste.length})` }), el('ul', { class: 'ad-img-grille' }, liste)) : null);
       const envoyees = (envois.images || []).map(i => tuile(i.url, i.nom));
       const duSite = site.map(u => tuile(u, u.replace(/^images\//, '')));
-      grilles.replaceChildren(...[groupe(t('img_envoyees'), envoyees), groupe(t('img_site'), duSite)].filter(Boolean));
+      remplir(grilles, ...[groupe(t('img_envoyees'), envoyees), groupe(t('img_site'), duSite)].filter(Boolean));
       grilles.removeAttribute('aria-busy');
       cherche.addEventListener('input', () => {
         const q = cherche.value.trim().toLowerCase();
