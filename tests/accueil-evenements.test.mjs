@@ -33,3 +33,21 @@ test('événements : le tableau passe avant les voyages, Portimão dedans', asyn
   assert.match(r.titre, /Group trips/);
   assert.equal(r.points, 2);
 });
+
+test('haut de page : événements d\'abord, voyages en second, rien vers Afriskii', async () => {
+  const p = await page();
+  await p.addInitScript(() => { window.__acNow = new Date('2026-12-10T00:00:00').getTime(); });
+  await ouvrir(p); await p.waitForTimeout(300);
+  const r = await p.evaluate(() => {
+    const h = document.querySelector('.hero'), bt = [...h.querySelectorAll('.bt a')].map(a => [a.className, a.getAttribute('href'), a.textContent.trim()]);
+    const nx = h.querySelector('.nx');
+    const k = document.querySelector('#abx a.btn'), cd2 = document.querySelector('#ac-cd2 .mono').textContent;
+    return { bt, afr: h.querySelectorAll('a[href="/afriskii"]').length, nx: [nx.getAttribute('href'), nx.textContent.replace(/\s+/g, ' ')], jours: document.querySelector('#ac-cd [data-u="d"]').textContent, jours2: document.querySelector('#ac-cd2 [data-u="d"]').textContent, k: [k.getAttribute('href'), k.textContent.replace(/\s+/g, ' ').trim()], cd2 };
+  });
+  assert.deepEqual(r.bt, [['btn r', '#events', 'See upcoming events →'], ['btn o', '#trips', 'Group trips']]);
+  assert.equal(r.afr, 0);
+  assert.equal(r.nx[0], '#ev-portimao'); assert.match(r.nx[1], /Portimão/); assert.match(r.nx[1], /Jun 5–13/);
+  assert.equal(r.jours, '177'); assert.equal(r.jours2, '177');
+  assert.deepEqual(r.k, ['/afronation', 'Get your spot · Portimão →']);
+  assert.match(r.cd2, /Jun 5–13 · starts in/);
+});

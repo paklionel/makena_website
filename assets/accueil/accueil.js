@@ -9,8 +9,8 @@
  const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); } catch (e) { /* analytics never breaks the page */ } };
  if (!RM) root.classList.add('ac-js');
 
- /* comptes à rebours vers Afriskii */
- const T = new Date('2027-02-04T00:00:00').getTime(), p2 = n => String(n).padStart(2, '0');
+ /* comptes à rebours vers la semaine Afronation à Portimão */
+ const T = new Date('2027-06-05T00:00:00').getTime(), p2 = n => String(n).padStart(2, '0');
  const tick = () => {
   let q = Math.max(0, Math.floor((T - now()) / 1000));
   const v = { d: Math.floor(q / 86400) }; q -= v.d * 86400; v.h = Math.floor(q / 3600); q -= v.h * 3600; v.m = Math.floor(q / 60); v.s = q - v.m * 60;

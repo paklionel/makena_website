@@ -32,7 +32,7 @@ test('accueil : liens réels, Reserve vers /afriskii, aucune donnée d\'exemple'
   await ouvrir(p);
   assert.equal(await p.locator('a[href="#"]').count(), 0);
   const res = await p.$$eval('[data-ac-reserve]', l => l.map(a => a.getAttribute('href')));
-  assert.ok(res.length >= 2, 'au moins deux boutons Reserve');
+  assert.ok(res.length >= 1, 'au moins le talon de la carte Afriskii');
   assert.ok(res.every(h => h === '/afriskii'), res.join(','));
   assert.ok(!/SAMPLE/.test(await p.textContent('main')));
 });
@@ -68,17 +68,17 @@ test('accueil : head conservé', async () => {
 
 const fixeNow = (p, iso) => p.addInitScript(t => { window.__acNow = new Date(t).getTime(); }, iso);
 
-test('compte à rebours : jours avant Afriskii', async () => {
+test('compte à rebours : jours avant Portimão', async () => {
   const p = await page();
   await fixeNow(p, '2026-12-10T00:00:00');
   await ouvrir(p); await p.waitForTimeout(300);
-  assert.equal((await p.textContent('#ac-cd [data-u="d"]')).trim(), '56');
-  assert.equal((await p.textContent('#ac-cd2 [data-u="d"]')).trim(), '56');
+  assert.equal((await p.textContent('#ac-cd [data-u="d"]')).trim(), '177');
+  assert.equal((await p.textContent('#ac-cd2 [data-u="d"]')).trim(), '177');
 });
 
 test('compte à rebours : date passée → 0, jamais négatif', async () => {
   const p = await page();
-  await fixeNow(p, '2027-03-01T00:00:00');
+  await fixeNow(p, '2027-07-01T00:00:00');
   await ouvrir(p); await p.waitForTimeout(300);
   const v = await p.$$eval('#ac-cd [data-u], #ac-cd2 [data-u]', l => l.map(e => e.textContent.trim()));
   assert.ok(v.every(x => /^0+$/.test(x)), v.join(','));
