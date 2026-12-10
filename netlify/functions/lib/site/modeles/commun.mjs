@@ -1,5 +1,5 @@
 // Modèle « commun » : ce qui est partagé par toutes les pages (marque, en-tête, menu, pied de page, réseaux).
-import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
 import { PIED_DISQUE, PIED_BRAS, ICONES_RESEAUX } from './deco.mjs';
 import { tt, th } from '../textes.mjs';
 
@@ -85,7 +85,7 @@ ${sansListe ? '' : ` <section class="vy-gl3" aria-labelledby="vyglt"><h3 id="vyg
 
 export const organisation = (c, base) => ({
   '@context': 'https://schema.org', '@type': 'Organization', name: c.marque.nom, alternateName: c.marque.nom_long,
-  url: base + '/', logo: base + (imageSure(c.marque.logo) || ''), email: c.marque.email,
+  url: base + '/', logo: absolue(base, imageSure(c.marque.logo) || ''), email: c.marque.email,
   sameAs: [c.reseaux.instagram, c.reseaux.eventbrite].filter(x => lienSur(x)),
 });
 

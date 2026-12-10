@@ -26,7 +26,7 @@
 .fo .fo-n ul{margin:10px 0 0;padding-left:1.2em;display:grid;gap:6px;font-size:16px;line-height:1.45}
 .fo .fo-et{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 .fo .fo-et li{padding:18px;border-radius:20px;border:1px solid rgba(0,0,0,.1)}
-.fo .fo-et .mk-mono{font-size:12px;color:var(--org,#c2410c)}
+.fo .fo-et .mk-mono{font-size:12px;color:#a8350a}
 .fo .fo-et b{display:block;margin-top:6px;font-size:19px;font-weight:600}
 .fo .fo-et p{margin:6px 0 0;font-size:15px;line-height:1.5}
 .fo .vo-ok-box:not([hidden]){display:grid;gap:12px;justify-items:start}

@@ -1,5 +1,5 @@
 // Modèle « accueil » : la page d'accueil, chaque texte, image, date, ville et chiffre venant du contenu.
-import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
 import { tt, th } from '../textes.mjs';
 import { periode, periodeCourte, jour, MOIS_LONG } from '../format.mjs';
 import { SEP_ACCUEIL as SEP, ICONES_AMBIANCE } from './deco.mjs';
@@ -169,7 +169,7 @@ function ldEvenement(ctx, nom, x, debut, fin, lien, photo) {
   const s = x.seo;
   const adresse = Object.fromEntries(Object.entries({ '@type': 'PostalAddress', addressLocality: s.ville, addressRegion: s.region, addressCountry: s.pays }).filter(([, v]) => v));
   const l = lienSur(lien);
-  return { '@type': 'Event', name: s.nom || nom, startDate: debut, endDate: fin || debut, url: l && l.startsWith('/') ? base + l : l, image: [base + img(photo)],
+  return { '@type': 'Event', name: s.nom || nom, startDate: debut, endDate: fin || debut, url: l && l.startsWith('/') ? base + l : l, image: [absolue(base, img(photo))],
     ...(s.description ? { description: s.description } : {}),
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location: { '@type': 'Place', name: s.lieu, address: adresse }, organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: base + '/' },

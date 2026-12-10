@@ -40,11 +40,11 @@
   }
  ],
  "cible": {
-  "titre": "AfroPlusFest D.C. 2027",
-  "debut": "2027-09-02",
-  "fin": "2027-09-06",
-  "lien": "/afro-plus-dc",
-  "bouton": "See the festival"
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation",
+  "bouton": "See the week"
  },
  "form": {
   "titre": "Apply to be an ambassador",

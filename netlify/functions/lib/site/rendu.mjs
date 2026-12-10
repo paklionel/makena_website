@@ -1,5 +1,5 @@
 // Assemble le document complet : <head> SEO, socle (en-tête, menu, pied), contenu rendu par le modèle.
-import { echappe as e } from './echappe.mjs';
+import { echappe as e, absolue } from './echappe.mjs';
 import { DEFAUTS } from './defauts.gen.mjs';
 import { completer } from './champs.mjs';
 import { entete, menu, pied, organisation } from './modeles/commun.mjs';
@@ -21,7 +21,7 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
   const r = MODELES[page.modele].rendre(contenu, { base: BASE, url, page, marque: c.marque });
   const titre = contenu.seo_titre || r.titre;
   const desc = contenu.seo_description || r.description || '';
-  const image = r.image ? BASE + r.image : BASE + '/images/partage-accueil.jpg';
+  const image = r.image ? absolue(BASE, r.image) : BASE + '/images/partage-accueil.jpg';
   const robots = r.noindex || apercu ? '\n    <meta name="robots" content="noindex">' : '';
   return `<!DOCTYPE html>
 <html lang="en" class="mk">
@@ -33,12 +33,10 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <title>${e(titre)}</title>
     <meta name="description" content="${e(desc)}">${robots}
-    <link rel="canonical" href="${e(url)}">
-    <meta property="og:title" content="${e(titre)}">
+${r.noindex ? '' : `    <link rel="canonical" href="${e(url)}">\n`}    <meta property="og:title" content="${e(titre)}">
     <meta property="og:description" content="${e(desc)}">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="${e(url)}">
-    <meta property="og:image" content="${e(image)}">
+${r.noindex ? '' : `    <meta property="og:url" content="${e(url)}">\n`}    <meta property="og:image" content="${e(image)}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="${e(r.image_alt || titre)}">

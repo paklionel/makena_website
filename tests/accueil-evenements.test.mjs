@@ -143,7 +143,7 @@ test('barre du bas : « See events » par défaut, puis l\'événement ouvert', 
   assert.match(t0, /Upcoming events/); assert.equal(h0, '#events'); assert.equal(b0, 'See events');
   await p.click('.cities a[href="#ev-paris"]'); await p.waitForTimeout(900);
   const [t1, h1, b1] = await barre(p);
-  assert.match(t1, /Jun 18–22/); assert.match(t1, /Paris · Fête de la Musique/); assert.equal(h1, '/sign-up'); assert.equal(b1, 'Get notified');
+  assert.match(t1, /Jun 18–22/); assert.match(t1, /Paris · Fête de la Musique/); assert.equal(h1, '/fete-de-la-musique'); assert.equal(b1, 'See the week');
   await p.evaluate(() => scrollTo(0, 0));
   await p.click('.cities a[href="#ev-portimao"]'); await p.waitForTimeout(900);
   const [t2, h2, b2] = await barre(p);

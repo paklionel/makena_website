@@ -31,7 +31,7 @@ test('référencement : données structurées Organization et 3 événements, sa
   assert.equal(org.logo, 'https://makenaevents.com/images/logo-makena-2026.png');
   const ev = t.filter(x => x['@type'] === 'Event');
   assert.deepEqual(ev.map(e => [e.name, e.startDate, e.endDate, e.url]), [
-    ['Afriskii Ski Trip', '2027-02-04', '2027-02-07', 'https://makenaevents.com/afriskii'],
+    ['Afriskii Ski Trip', '2027-02-04', '2027-02-08', 'https://makenaevents.com/afriskii'],
     ['Jamaica Group Trip', '2027-04-21', '2027-04-27', 'https://makenaevents.com/jamaica'],
     ['Afronation Portugal with Makena', '2027-06-05', '2027-06-13', 'https://makenaevents.com/afronation'],
   ]);

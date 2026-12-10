@@ -13,6 +13,9 @@ export function lienSur(u) {
 }
 
 /** Image sûre ou null : fichier du site (images/, assets/) ou espace public « site » du stockage Supabase. */
+/** Adresse absolue d'une image : une adresse complète (Supabase) reste telle quelle, un chemin local reçoit le domaine. */
+export const absolue = (base, u) => (/^https?:\/\//.test(u || '') ? u : base + (u || ''));
+
 export function imageSure(u, supabaseUrl = process.env.SUPABASE_URL) {
   const s = String(u ?? '').trim();
   if (!s || /[\s<>"'`\\()]/.test(s) || s.includes('..')) return null; /* ni guillemets ni parenthèses : sûr dans url() */

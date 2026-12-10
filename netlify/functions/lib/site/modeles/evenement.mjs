@@ -1,6 +1,6 @@
 // Modèle « soirée » : une seule fête (/events/<slug>) — date, heures, lieu, ce qui attend, billets, festival parent.
 // Les billets restent ceux qui existent (lien d'achat, paliers lus en direct par ticket-availability) : rien n'est vendu ici.
-import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { periode, horaire, dateLongue } from '../format.mjs';
 
@@ -93,16 +93,20 @@ const regles = d => (d.regles ? `<p class="mk-wrap ev-rg">${e(d.regles)}</p>` : 
 /* paliers en direct (lecture seule, montants en centimes) : prix du palier actif, places restantes si peu, prix suivant, complet — uniquement ce que renvoie ticket-availability */
 const SCRIPT_PALIERS = '<script src="/assets/site/paliers.js" defer></script>';
 
+/** Jour suivant (AAAA-MM-JJ) : une soirée qui finit après minuit. */
+const lendemain = j => { const t = new Date(j + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); };
+
 export function rendre(d, ctx) {
   const a = action(d), quand = dateLongue(d.date);
   const debut = `${d.date}T${d.debut}`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'Event', name: d.nom, description: d.accroche, startDate: debut, url: ctx.url,
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    image: ctx.base + (imageSure(d.photo) || ''),
+    image: absolue(ctx.base, imageSure(d.photo) || ''),
     location: { '@type': 'Place', name: d.lieu || d.ville, address: { '@type': 'PostalAddress', streetAddress: d.adresse || '', addressLocality: d.ville, addressCountry: d.code_pays || '' } },
     organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
   };
+  if (d.fin) ld.endDate = `${d.fin < d.debut ? lendemain(d.date) : d.date}T${d.fin}`;
   if (d.festival && d.festival.lien) ld.superEvent = { '@type': 'Event', name: d.festival.nom, url: ctx.base + (lienSur(d.festival.lien) || '') };
   if (d.statut === 'en_vente' && d.billets) ld.offers = { '@type': 'Offer', url: /^https?:/.test(d.billets) ? d.billets : ctx.base + d.billets, availability: 'https://schema.org/InStock' };
   return {

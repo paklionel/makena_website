@@ -1,5 +1,5 @@
 // Modèle « festival » : une ville, une semaine d'événements (Portimão, D.C., Paris…).
-import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS } from '../format.mjs';
 
@@ -110,7 +110,7 @@ function recap(d) {
     grp.push(`<div class="fs-jour" data-j="${e(j)}"><h3><span>${JOURS[t.js]} · ${MOIS[t.m - 1]} ${t.j}</span><span>${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</span></h3>${liste.map(carte).join('')}</div>`);
   }
   return `<section class="fs-rc" id="recap"><div class="mk-wrap">
- <h2 class="fs-h2 fs-rv">${th('festival.derniere', { city: d.ville })}</h2>
+ <h2 class="fs-h2 fs-rv">${th('festival.derniere', { city: String(d.ville).replace(/\.$/, '') })}</h2>
  <p class="mk-mono fs-sub">${e(periode(ed.debut, ed.fin))} · ${th(evs.length === 1 ? 'festival.un' : 'festival.plusieurs', { n: evs.length })}</p>
  <div class="fs-seg" role="group" aria-label="${e(tt('festival.filtre', { year: ed.annee }))}" hidden><span class="fs-bb" aria-hidden="true"></span>${seg.join('')}</div>
  <div class="fs-vue">${grp.join('')}</div>
@@ -149,7 +149,7 @@ export function rendre(d, ctx) {
       '@context': 'https://schema.org', '@type': 'Event', name: d.titre, description: d.accroche,
       startDate: d.debut, endDate: d.fin, url: ctx.url,
       eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-      image: ctx.base + (imageSure(d.photo_haut) || ''),
+      image: absolue(ctx.base, imageSure(d.photo_haut) || ''),
       location: { '@type': 'Place', name: `${d.ville}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.ville, addressRegion: d.region || '', addressCountry: d.code_pays || '' } },
       organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
     },

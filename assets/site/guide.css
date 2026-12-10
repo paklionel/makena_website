@@ -15,7 +15,7 @@
 .gd .gd-cb .mk-mono{font-size:12px;opacity:.75}
 .gd .gd-cb b{font-size:19px;font-weight:600;line-height:1.25}
 .gd .gd-cb span:not(.mk-mono){font-size:15px;line-height:1.5}
-.gd .gd-cb .vs-go{font-weight:600;color:var(--org,#c2410c)}
+.gd .gd-cb .vs-go{font-weight:600;color:var(--sun,#c93f0a)}
 .gd .fs-gu{padding-bottom:110px}
 @media (hover:hover) and (pointer:fine){.gd a.gd-c{transition:transform .2s ease-out}.gd a.gd-c:hover{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.gd a.gd-c{transition:none}}

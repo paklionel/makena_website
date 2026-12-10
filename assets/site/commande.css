@@ -1,7 +1,7 @@
 /* Retour de paiement et billet : message et résumé, puis billets lisibles à la porte (QR sur fond blanc). */
 .cmd .cmd-c{padding:calc(96px + env(safe-area-inset-top,0px)) 0 120px;min-height:70svh}
 .cmd .cmd-c .mk-wrap{display:grid;gap:0;align-content:start}
-.cmd .cmd-k{color:var(--org,#c2410c);margin:0 0 10px}
+.cmd .cmd-k{color:var(--sun,#c93f0a);margin:0 0 10px}
 .cmd h1{font:700 clamp(40px,10vw,88px)/.95 var(--dsp);letter-spacing:-.05em;margin:0;text-wrap:balance}
 .cmd .cmd-st{margin:14px 0 0;font-size:clamp(17px,2.2vw,20px);line-height:1.5;max-width:52ch}
 .cmd .cmd-st:empty,.cmd .cmd-msg:empty{display:none}
@@ -13,7 +13,7 @@
 .cmd .cmd-g:empty{display:none}
 .cmd .cmd-b{display:grid;gap:12px;justify-items:center;padding:22px 18px;border-radius:24px;background:#fff;color:#1a1410;border:1px solid rgba(0,0,0,.1);text-align:center}
 .cmd .cmd-bt{display:grid;gap:6px;justify-items:center;width:100%}
-.cmd .cmd-bt>.mk-mono{font-size:12px;color:var(--org,#c2410c)}
+.cmd .cmd-bt>.mk-mono{font-size:12px;color:var(--sun,#c93f0a)}
 .cmd .cmd-bt h2{margin:0;font:700 26px/1.1 var(--dsp);letter-spacing:-.02em}
 .cmd .cmd-nom{font-weight:600}
 .cmd .cmd-bt p{justify-content:center}

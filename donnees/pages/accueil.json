@@ -1,6 +1,6 @@
 {
  "seo_titre": "Makena Entertainment | Afrobeats Events & Group Trips",
- "seo_description": "Afrobeats & Caribbean events, group trips and festival weekends. Book the Afriskii ski trip, Feb 4–7, 2027, or join the list for Jamaica and Afronation Portugal.",
+ "seo_description": "Afrobeats & Caribbean events, group trips and festival weekends. Book the Afriskii ski trip, Feb 4–8, 2027, or join the list for Jamaica and Afronation Portugal.",
  "image_partage": "images/partage-accueil.jpg",
  "image_partage_alt": "Makena Entertainment logo next to a group photo from a Makena beach trip",
  "hero": {
@@ -96,8 +96,8 @@
    "couleur": "orange",
    "vedette": true,
    "bouton": {
-    "texte": "Get notified →",
-    "href": "/sign-up"
+    "texte": "See the week →",
+    "href": "/fete-de-la-musique"
    },
    "puce": 2
   },
@@ -137,13 +137,13 @@
    "court": "D.C.",
    "debut": "2027-09-02",
    "fin": "2027-09-06",
-   "sous_titre": "AfroFest",
+   "sous_titre": "AfroPlusFest DC",
    "photo": "images/accueil/white.webp",
    "couleur": "turquoise",
    "vedette": true,
    "bouton": {
-    "texte": "Get notified →",
-    "href": "/sign-up"
+    "texte": "See the week →",
+    "href": "/afro-plus-dc"
    },
    "puce": 3
   }
@@ -157,12 +157,12 @@
    "titre": "Afriskii ski trip",
    "lieu": "Camelback Resort, Pennsylvania",
    "debut": "2027-02-04",
-   "fin": "2027-02-07",
-   "accroche": "Skiing · dinners · nights out",
+   "fin": "2027-02-08",
+   "accroche": "Pool party · bonfire · après parties",
    "badge": "ON SALE · 21+",
    "photo": "images/accueil/ski.webp",
    "bouton": {
-    "texte": "Tear to reserve",
+    "texte": "Book now →",
     "href": "/afriskii"
    },
    "reserver": true,
@@ -264,7 +264,7 @@
      "texte": "Jamaica"
     },
     {
-     "texte": "Portugal"
+     "texte": "Dominican Republic"
     }
    ]
   }
