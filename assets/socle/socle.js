@@ -9,8 +9,9 @@
  const top = d.getElementById('mk-top'), menu = d.getElementById('mk-menu'), mb = d.getElementById('mk-mb');
  if (top) {
   let ly = scrollY, tk = 0;
-  const onScroll = () => { tk = 0; const y = scrollY; top.classList.toggle('sc', y > 30); top.classList.toggle('hid', y > ly && y > 300 && !(menu && menu.classList.contains('on'))); ly = y; };
+  const onScroll = () => { tk = 0; const y = scrollY; top.classList.toggle('sc', y > 30); top.classList.toggle('hid', y > ly && y > 300 && !(menu && menu.classList.contains('on')) && !top.contains(d.activeElement)); ly = y; };
   addEventListener('scroll', () => { if (!tk) { tk = 1; requestAnimationFrame(onScroll); } }, { passive: true });
+  top.addEventListener('focusin', () => top.classList.remove('hid')); /* clavier : l'en-tête revient dès qu'un de ses liens a le focus */
   onScroll();
  }
  /* menu plein écran : bouton, Échap, focus rendu */
@@ -41,8 +42,8 @@
   let tk = 0; addEventListener('scroll', () => { if (!tk) { tk = 1; requestAnimationFrame(() => { tk = 0; pad(); }); } }, { passive: true }); addEventListener('resize', pad);
   /* le bras suit le morceau pointé ; le disque tourne seulement à l'écran */
   const arm = q('#vyarm'), npt = q('#vynpt'), nps = q('#vynps'), REST = -26; let cur = null;
-  const play = a => { arm.style.transform = 'rotate(' + (a ? +a.dataset.a : REST) + 'deg)'; qa('.vy-cur').forEach(x => x.classList.remove('vy-cur'));
-   if (a) { a.classList.add('vy-cur'); npt.textContent = (a.querySelector('b') || a).textContent; nps.textContent = a.dataset.sub || ''; } };
+  const play = a => { if (arm) arm.style.transform = 'rotate(' + (a ? +a.dataset.a : REST) + 'deg)'; qa('.vy-cur').forEach(x => x.classList.remove('vy-cur'));
+   if (a) { a.classList.add('vy-cur'); if (npt) npt.textContent = (a.querySelector('b') || a).textContent; if (nps) nps.textContent = a.dataset.sub || ''; } };
   const home = () => play(cur);
   qa('#vytrk a,.vy-sb2 a').forEach(a => { a.addEventListener('pointerenter', () => play(a)); a.addEventListener('focus', () => play(a)); a.addEventListener('pointerleave', home); a.addEventListener('blur', home);
    a.addEventListener('click', () => track('footer_track', { k: a.dataset.k || (a.querySelector('b') || a).textContent.trim() })); });

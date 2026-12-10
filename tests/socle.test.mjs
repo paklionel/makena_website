@@ -81,7 +81,18 @@ test('liste d\'invités : vide, incomplet, puis envoi vers sign-up avec l\'e-mai
   await p.fill('#vyglm', 'keisha@mail.com');
   assert.equal((await p.textContent('#vygle')).trim(), '', 'message effacé pendant la saisie');
   await Promise.all([p.waitForURL(/\/sign-up$/), p.click('#vyglform button')]);
-  assert.equal(await p.evaluate(() => sessionStorage.getItem('mk-gl-email')), 'keisha@mail.com');
+  assert.equal(await p.inputValue('#email'), 'keisha@mail.com', 'e-mail repris sur sign-up');
+  assert.equal(await p.evaluate(() => sessionStorage.getItem('mk-gl-email')), null, 'e-mail effacé du stockage une fois repris');
+});
+
+test('sign-up sans e-mail en mémoire ou stockage interdit : champ vide, aucune erreur', async () => {
+  const p = await page();
+  await p.goto(srv.url + '/sign-up');
+  assert.equal(await p.inputValue('#email'), '');
+  await p.addInitScript(() => Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('denied'); } }));
+  await p.reload();
+  assert.equal(await p.inputValue('#email'), '');
+  assert.deepEqual(p.errs.filter(e => !/plausible|fetch|network/i.test(e)), []);
 });
 
 test('liste d\'invités : sessionStorage interdit, la navigation a lieu sans erreur', async () => {
@@ -151,4 +162,28 @@ test('liste d\'invités sans JavaScript : mène à sign-up sans e-mail dans l\'a
   const u = new URL(p.url());
   assert.equal(u.pathname, '/sign-up');
   assert.ok(!decodeURIComponent(u.href).includes('@'));
+});
+
+test('en-tête : reste visible quand un de ses liens a le focus clavier', async () => {
+  const p = await page();
+  await p.goto(srv.url + DEMO);
+  const cls = () => p.evaluate(() => document.getElementById('mk-top').className);
+  await p.evaluate(() => scrollTo(0, 700)); await p.waitForTimeout(120);
+  assert.match(await cls(), /\bhid\b/);
+  await p.focus('#mk-top .mk-pill--ink'); await p.waitForTimeout(50);
+  assert.doesNotMatch(await cls(), /\bhid\b/, 'le focus fait revenir l\'en-tête');
+  await p.evaluate(() => scrollTo(0, 1400)); await p.waitForTimeout(120);
+  assert.doesNotMatch(await cls(), /\bhid\b/, 'pas caché tant que le focus est dedans');
+  assert.deepEqual(p.errs, []);
+});
+
+test('pied de page sans bras de vinyle : aucune erreur, le titre suit quand même', async () => {
+  const p = await page();
+  await p.route('**' + DEMO, async r => { const res = await r.fetch(); const html = (await res.text()).replace('id="vyarm"', 'id="vyarm-absent"'); await r.fulfill({ response: res, body: html }); });
+  await p.goto(srv.url + DEMO);
+  assert.equal(await p.locator('#vyarm').count(), 0, 'bras bien retiré pour le test');
+  await enBas(p);
+  await p.focus('#vytrk a[href="/trips"]'); await p.waitForTimeout(50);
+  assert.equal((await p.textContent('#vynpt')).trim(), 'Trips');
+  assert.deepEqual(p.errs, []);
 });
