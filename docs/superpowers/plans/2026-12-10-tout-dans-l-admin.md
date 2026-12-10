@@ -27,6 +27,10 @@
 8. **Destinations** (fait) — « Festival » renommé « Destinations » dans le menu et l'admin ; groupe dépliable rempli tout seul depuis les pages destination publiées (ville, dates, photo), « All events » dessous. Test : `tests/menu-destinations.test.mjs`.
 9. **Ambassadeurs** (fait) — remise plafonnée à 50 % ; nouveau code ou refus → ancien code Stripe désactivé ; bouton « Remplacer le code ».
 10. **Remboursement partiel** (vérifié) — l'écran Ventes plafonne déjà la suggestion au montant restant ; test ajouté.
+11. **Paiements robustes** (fait, issu d'un audit « échecs silencieux ») — le webhook ne répond plus 200 pour un paiement non enregistré (base absente, écriture en échec, billets non stockés, places non passées à « payé ») ; solde de séjour idempotent ; e-mails de billets réservés de façon atomique (pas de doublon) ; réservation introuvable → journal « PAID BUT UNMATCHED ». E-mails de séjour : non configuré = erreur, destinataires indépendants ; relance non partie non marquée ; demande de solde plafonnée au reste à payer ; pass au choix jamais coupé. Tests : `webhook-robustesse`, `emails-robustesse`, `sejours-robustesse`, `packs-metadonnees`.
+12. **Site public (audit)** (fait) — og:image/JSON-LD valides avec une photo Supabase ; endDate des soirées ; 404 sans canonical ; contenu à jour (pied « Destinations », cartes Paris/D.C., bandeau ambassadeur, Afriskii 4–8 fév.) ; contrastes AA. Tests : `image-partage`, `seo-details`, `contrastes`.
+13. **Admin (audit)** (fait) — confirmation avant langue/déconnexion ; saisie gardée si la session expire et restaurable ; libellés FR/EN des listes de choix ; cibles 44 px ; onglet courant visible sur mobile. Test : `admin-modifications`.
+14. **À suivre** — éléments de liste repliés + dupliquer ; brouillons visibles dans la liste ; textes anglais figés restants ; compteurs « 0 EVENTS » de l'accueil ; une seule saisie par soirée/voyage (l'accueil et les listes lisent la page liée) ; aperçu de l'en-tête/menu et des textes ; historique des Réglages.
 
 ## Points de vigilance (Review Focus)
 - Réglage illisible ou base en panne : le site et le paiement continuent avec les valeurs du code.
