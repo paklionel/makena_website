@@ -19,6 +19,11 @@ etendre({
   am_approuver: ['Approuver', 'Approve'], am_refuser: ['Refuser', 'Reject'], am_enr_notes: ['Enregistrer les notes', 'Save notes'],
   am_err_code: ['Code refusé : 3 à 30 lettres, chiffres, « - » ou « _ ».', 'Code refused: 3 to 30 letters, digits, “-” or “_”.'],
   am_confirmer_refus: ['Refuser la candidature de {n} ?', 'Reject {n}’s application?'],
+  am_changer_code: ['Remplacer le code', 'Replace the code'],
+  am_err_nouveau_code: ['Saisissez un nouveau code : 3 à 30 lettres, chiffres, - ou _, différent de l’actuel.', 'Enter a new code: 3 to 30 letters, digits, - or _, different from the current one.'],
+  am_ok_code: ['Nouveau code {c} pour {n} ; l’ancien code {a} est désactivé.', 'New code {c} for {n}; the old code {a} is disabled.'],
+  am_ok_code_sans: ['Nouveau code {c} pour {n}. L’ancien code {a} n’a pas pu être désactivé : désactivez-le dans Stripe.', 'New code {c} for {n}. The old code {a} could not be disabled: disable it in Stripe.'],
+  am_ok_refuse_sans: ['{n} refusé·e. Son code {a} n’a pas pu être désactivé : désactivez-le dans Stripe.', '{n} rejected. Their code {a} could not be disabled: disable it in Stripe.'],
   am_ok_approuve: ['{n} approuvé·e : code {c} créé dans Stripe, e-mail de bienvenue envoyé.', '{n} approved: code {c} created in Stripe, welcome email sent.'], am_ok_approuve_sans: ['{n} approuvé·e : code {c} créé dans Stripe. L’e-mail de bienvenue n’est pas parti : prévenez la personne.', '{n} approved: code {c} created in Stripe. The welcome email was not sent: tell the person.'], am_ok_refuse: ['Candidature de {n} refusée.', '{n}’s application rejected.'], am_ok_notes: ['Notes enregistrées.', 'Notes saved.'],
   am_ventes: ['Ventes', 'Sales'], am_ventes_vide: ['Aucune vente pour l’instant.', 'No sales yet.'],
   am_col_soiree: ['Soirée', 'Event'], am_col_client: ['Client', 'Customer'], am_col_billets: ['Billets', 'Tickets'], am_col_montant: ['Payé', 'Paid'], am_col_date: ['Date', 'Date'],
@@ -68,9 +73,15 @@ export async function afficherAmbassadeurs(main, ctx, filtre = '') {
       if (valeur('code') && !/^[A-Z0-9_-]{3,30}$/i.test(valeur('code'))) { err.textContent = t('am_err_code'); main.querySelector('#' + idc('code')).focus(); return; }
       await poster({ action: 'approve', discountCode: valeur('code'), notes: valeur('notes') }, r => t(r.emailSent ? 'am_ok_approuve' : 'am_ok_approuve_sans', { n: nom, c: r.discountCode || '' }));
     }, 'ad-bt--principal'));
+    /* ambassadeur approuvé : nouveau code ; la fonction désactive l'ancien chez Stripe */
+    if (a.status === 'approved') boutons.push(action(t('am_changer_code'), 'data-am-code', async () => {
+      const v = valeur('code').toUpperCase();
+      if (!/^[A-Z0-9_-]{3,30}$/.test(v) || v === String(a.discount_code || '').toUpperCase()) { err.textContent = t('am_err_nouveau_code'); main.querySelector('#' + idc('code')).focus(); return; }
+      await poster({ action: 'approve', discountCode: valeur('code'), notes: valeur('notes') }, r => t(r.oldCodeDisabled === false ? 'am_ok_code_sans' : 'am_ok_code', { n: nom, c: r.discountCode || v, a: a.discount_code || '' }));
+    }));
     if (a.status !== 'rejected') boutons.push(action(t('am_refuser'), 'data-am-refuser', async () => {
       if (!window.confirm(t('am_confirmer_refus', { n: nom }))) return;
-      await poster({ action: 'reject', notes: valeur('notes') }, t('am_ok_refuse', { n: nom }));
+      await poster({ action: 'reject', notes: valeur('notes') }, r => t(r.codeDisabled === false ? 'am_ok_refuse_sans' : 'am_ok_refuse', { n: nom, a: a.discount_code || '' }));
     }, 'ad-bt--danger'));
     boutons.push(action(t('am_enr_notes'), 'data-am-notes', () => poster({ action: 'update_notes', notes: valeur('notes') }, t('am_ok_notes'))));
 

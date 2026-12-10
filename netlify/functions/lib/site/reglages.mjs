@@ -82,7 +82,7 @@ const SCHEMA_EMAILS = [
 ];
 
 const SCHEMA_AMBASSADEURS = [
-  N('pourcentage', 'Remise des codes promo (%)', 'Discount of the codes (%)', { requis: true, aide: L('Utilisée pour les codes créés à l’approbation (coupon Stripe « makena-ambassador-<remise> », créé s’il manque).', 'Used for the codes created on approval (Stripe coupon “makena-ambassador-<discount>”, created if missing).') }),
+  N('pourcentage', 'Remise des codes promo (%)', 'Discount of the codes (%)', { requis: true, aide: L('Entre 1 et 50 %. Utilisée pour les codes créés à l’approbation (coupon Stripe « makena-ambassador-<remise> », créé s’il manque).', 'Between 1 and 50%. Used for the codes created on approval (Stripe coupon “makena-ambassador-<discount>”, created if missing).') }),
   T('coupon', 'Coupon Stripe existant (facultatif)', 'Existing Stripe coupon (optional)', { max: 80, motif: '^[A-Za-z0-9_-]{1,80}$', aide: L('Identifiant d’un coupon déjà créé dans Stripe : il remplace la remise ci-dessus.', 'Id of a coupon already created in Stripe: it replaces the discount above.') }),
   N('commission_scout', 'Commission Scout (% des ventes)', 'Scout commission (% of sales)', { requis: true }),
   N('commission_elite', 'Commission Elite (% des ventes)', 'Elite commission (% of sales)', { requis: true }),
@@ -101,6 +101,6 @@ export const REGLAGES = {
   sejours: { cle: trips.CLE, schema: SCHEMA_SEJOURS, defauts: () => ({ sejours: structuredClone(trips.DEFAUTS_SEJOURS) }), erreurs: erreursSejours, purge: ['site'] },
   emails: { cle: mails.CLE, schema: SCHEMA_EMAILS, defauts: () => structuredClone(mails.DEFAUTS_EMAILS) },
   ambassadeurs: { cle: amb.CLE, schema: SCHEMA_AMBASSADEURS, defauts: () => ({ ...amb.DEFAUTS_AMBASSADEURS }),
-    erreurs: c => bornes(c, [['pourcentage', 1, 100], ['commission_scout', 0, 100], ['commission_elite', 0, 100], ['seuil_elite', 1, 100000]]) },
+    erreurs: c => bornes(c, [['pourcentage', 1, amb.REMISE_MAX], ['commission_scout', 0, 100], ['commission_elite', 0, 100], ['seuil_elite', 1, 100000]]) },
   textes: { cle: textes.CLE, schema: textes.SCHEMA_TEXTES, defauts: () => structuredClone(textes.DEFAUTS_TEXTES), purge: ['site'] },
 };

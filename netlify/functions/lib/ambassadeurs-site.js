@@ -6,6 +6,8 @@ const mails = require('./emails-site');
 const CLE = 'site:ambassadeurs';
 const DEFAUTS_AMBASSADEURS = { pourcentage: 10, coupon: '', commission_scout: 5, commission_elite: 8, seuil_elite: 25 };
 const FORMAT_CODE = /^[A-Z0-9_-]{3,30}$/;
+/** Remise maximale d'un code ambassadeur : au-delà, une erreur de saisie offrirait presque les billets. */
+const REMISE_MAX = 50;
 
 let actuel = DEFAUTS_AMBASSADEURS;
 const nombre = (v, d, min, max) => (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : d);
@@ -14,7 +16,7 @@ function appliquerAmbassadeurs(r) {
     const v = r && typeof r === 'object' ? r : {};
     const d = DEFAUTS_AMBASSADEURS;
     actuel = {
-        pourcentage: nombre(v.pourcentage, d.pourcentage, 1, 100),
+        pourcentage: nombre(v.pourcentage, d.pourcentage, 1, REMISE_MAX),
         coupon: typeof v.coupon === 'string' ? v.coupon.trim() : '',
         commission_scout: nombre(v.commission_scout, d.commission_scout, 0, 100),
         commission_elite: nombre(v.commission_elite, d.commission_elite, 0, 100),
@@ -65,6 +67,15 @@ async function codePromoStripe(stripe, code, ambassadeurId) {
     return stripe.promotionCodes.create({ coupon, code, metadata: { ambassador_id: String(ambassadeurId) } });
 }
 
+/** Désactive chez Stripe les codes actifs `code` de cet ambassadeur (jamais ceux d'un autre). Rend le nombre désactivé. */
+async function desactiverCode(stripe, code, ambassadeurId) {
+    if (!code) return 0;
+    const existants = await stripe.promotionCodes.list({ code, limit: 10 });
+    const siens = (existants.data || []).filter(c => c.code === code && c.active && String(c.metadata?.ambassador_id) === String(ambassadeurId));
+    for (const c of siens) await stripe.promotionCodes.update(c.id, { active: false });
+    return siens.length;
+}
+
 /** E-mail de bienvenue (Réglages › E-mails › Ambassadeur approuvé). Lève si Resend refuse. */
 async function envoyerBienvenue({ email, prenom, code }) {
     if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) return false;
@@ -93,4 +104,4 @@ async function envoyerBienvenue({ email, prenom, code }) {
 
 function oublierAmbassadeurs() { oublierReglages(CLE); appliquerAmbassadeurs(null); }
 
-module.exports = { CLE, DEFAUTS_AMBASSADEURS, FORMAT_CODE, appliquerAmbassadeurs, chargerAmbassadeurs, reglageAmbassadeurs, codePropose, codePromoStripe, envoyerBienvenue, oublierAmbassadeurs };
+module.exports = { CLE, DEFAUTS_AMBASSADEURS, FORMAT_CODE, REMISE_MAX, desactiverCode, appliquerAmbassadeurs, chargerAmbassadeurs, reglageAmbassadeurs, codePropose, codePromoStripe, envoyerBienvenue, oublierAmbassadeurs };

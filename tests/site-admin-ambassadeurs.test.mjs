@@ -22,7 +22,7 @@ test('ambassadeurs : filtre, approbation, refus confirmé, vente manuelle, notes
     const p = await ouvrirAdmin(b, srv, { largeur, routes: {
       '**/.netlify/functions/admin-ambassadors*': r => {
         if (r.request().method() === 'GET') { gets.push(r.request().url()); const st = new URL(r.request().url()).searchParams.get('status'); return r.fulfill(json(200, { ambassadors: st ? AMB.filter(a => a.status === st) : AMB })); }
-        const c = JSON.parse(r.request().postData()); posts.push(c); return r.fulfill(json(200, c.action === 'approve' ? { ok: true, discountCode: String(c.discountCode).toUpperCase(), emailSent: true } : { ok: true }));
+        const c = JSON.parse(r.request().postData()); posts.push(c); return r.fulfill(json(200, c.action === 'approve' ? { ok: true, discountCode: String(c.discountCode).toUpperCase(), emailSent: true, ...(c.id === 'a2' ? { oldCodeDisabled: true } : {}) } : { ok: true }));
       },
     } });
     await p.goto(srv.url + '/admin#/ambassadeurs');
@@ -63,6 +63,17 @@ test('ambassadeurs : filtre, approbation, refus confirmé, vente manuelle, notes
     await p.click('[data-amb="a2"] [data-am-vente]');
     await p.waitForFunction(() => /Paris Night/.test(document.querySelector('.ad-etat')?.textContent || ''));
     assert.deepEqual(posts.find(x => x.action === 'add_manual_sale'), { id: 'a2', action: 'add_manual_sale', eventName: 'Paris Night', ticketsCount: 2, amountPaidCents: 9050, discountCode: 'KOFI10' });
+
+    // Ambassadeur approuvé : remplacer son code (l'ancien est désactivé chez Stripe par la fonction).
+    if (!(await p.evaluate(() => document.querySelector('[data-amb="a2"]').open))) await p.click('[data-amb="a2"] summary');
+    await p.fill('[data-amb="a2"] input[name=code]', 'kofi10');
+    await p.click('[data-amb="a2"] [data-am-code]');
+    assert.equal(posts.length, posts.filter(x => x.action !== 'approve' || x.id !== 'a2').length, 'code identique à l’actuel : rien envoyé');
+    await p.fill('[data-amb="a2"] input[name=code]', 'kofivip');
+    await p.click('[data-amb="a2"] [data-am-code]');
+    await p.waitForFunction(() => /KOFIVIP/.test(document.querySelector('.ad-etat')?.textContent || ''));
+    assert.deepEqual(posts.at(-1), { id: 'a2', action: 'approve', discountCode: 'kofivip', notes: 'Top' });
+    assert.match(await p.textContent('.ad-etat'), /KOFI10/);
 
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de débordement à ' + largeur);
     assert.deepEqual(p.errs, []);

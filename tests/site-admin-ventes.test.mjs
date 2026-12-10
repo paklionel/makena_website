@@ -13,7 +13,8 @@ const json = (status, corps) => ({ status, contentType: 'application/json', body
 const COMMANDES = { eventName: 'DC - Boat Party', fullRefundOrders: [
   { id: 'o1', stripe_payment_intent_id: 'pi_1', customer_name: '<i>Ama</i>', customer_email: 'ama@x.com', amount_total: 8000, quantity: 2, ticket_tier_summary: 'GA', purchased_at: '2026-08-01T10:00:00Z', refundType: 'full', refundAmount: 8000, amountRefunded: 0 },
   { id: 'o2', stripe_payment_intent_id: 'pi_2', customer_name: 'Kojo', customer_email: 'k@x.com', amount_total: 4000, quantity: 1, purchased_at: '2026-08-02T10:00:00Z', refundType: 'full', refundAmount: 4000, amountRefunded: 4000 }],
-  partialRefundOrders: [] };
+  partialRefundOrders: [
+    { id: 'o3', stripe_payment_intent_id: 'pi_3', customer_name: 'Efua', customer_email: 'e@x.com', amount_total: 6000, quantity: 1, purchased_at: '2026-08-03T10:00:00Z', refundType: 'partial', refundAmount: 7500, amountRefunded: 0, packageName: 'Full Fest Pass' }] };
 
 test('remboursement : montant prévu, confirmation qui nomme l’acheteur, requête inchangée ; e-mail confirmé', async () => {
   for (const largeur of [375, 1280]) {
@@ -37,6 +38,7 @@ test('remboursement : montant prévu, confirmation qui nomme l’acheteur, requ�
     assert.match(await p.textContent('main'), /\{name\}/, 'l’aide garde {name}');
     assert.match(await p.textContent('[data-commande="o2"]'), /Remboursé|Refunded/);
     assert.equal(await p.inputValue('[data-commande="o1"] input'), '80.00');
+    assert.equal(await p.inputValue('[data-commande="o3"] input'), '60.00', 'part fixée (75) plafonnée au montant payé (60)');
     await p.fill('[data-commande="o1"] input', '200');
     await p.click('[data-ve-rembourser="o1"]');
     assert.match(await p.textContent('[data-commande="o1"] .ad-err'), /80/);

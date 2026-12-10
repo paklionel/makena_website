@@ -109,6 +109,8 @@ exports.handler = async function(event) {
             const code = String(discountCode || candidat.discount_code || amb.codePropose(candidat.first_name)).trim().toUpperCase();
             if (!amb.FORMAT_CODE.test(code)) return json(400, { error: 'Discount code: 3 to 30 letters, digits, - or _.' });
             const deja = candidat.status === 'approved' && candidat.discount_code === code;
+            /* code changé pour un ambassadeur déjà approuvé : l'ancien sera désactivé chez Stripe */
+            const ancien = candidat.status === 'approved' && candidat.discount_code && candidat.discount_code !== code ? candidat.discount_code : null;
 
             // 1. Code promo chez Stripe (réutilisé s'il existe). En cas d'échec, rien n'est approuvé.
             if (!deja) {
@@ -137,16 +139,30 @@ exports.handler = async function(event) {
                 return json(500, { error: 'Failed to approve application.' });
             }
 
+            // Code changé pour un ambassadeur déjà approuvé : l'ancien code Stripe ne doit plus servir.
+            let oldCodeDisabled;
+            if (ancien) {
+                try { oldCodeDisabled = (await amb.desactiverCode(new Stripe(process.env.STRIPE_SECRET_KEY), ancien, id)) > 0; }
+                catch (err) { oldCodeDisabled = false; console.error('ambassador old code disable error:', err.message); }
+            }
+
             // 2. E-mail de bienvenue, une seule fois ; un échec d'envoi n'annule pas l'approbation.
             let emailSent = false;
             if (!deja && candidat.email) {
                 try { emailSent = await amb.envoyerBienvenue({ email: candidat.email, prenom: candidat.first_name, code }); }
                 catch (err) { console.error('ambassador welcome email error:', err.message); }
             }
-            return json(200, { ok: true, discountCode: code, emailSent });
+            return json(200, { ok: true, discountCode: code, emailSent, ...(ancien ? { oldCodeDisabled } : {}) });
         }
 
         if (action === 'reject') {
+            const { data: avant } = await supabase.from('ambassador_applications').select('status, discount_code').eq('id', id).maybeSingle();
+            // Ambassadeur approuvé puis rejeté : son code promo ne doit plus donner de remise.
+            let codeDisabled;
+            if (avant?.status === 'approved' && avant.discount_code && process.env.STRIPE_SECRET_KEY) {
+                try { codeDisabled = (await amb.desactiverCode(new Stripe(process.env.STRIPE_SECRET_KEY), avant.discount_code, id)) > 0; }
+                catch (err) { codeDisabled = false; console.error('ambassador code disable error:', err.message); }
+            }
             const { error } = await supabase
                 .from('ambassador_applications')
                 .update({
@@ -160,7 +176,7 @@ exports.handler = async function(event) {
                 console.error('ambassador reject error:', error);
                 return json(500, { error: 'Failed to reject application.' });
             }
-            return json(200, { ok: true });
+            return json(200, { ok: true, ...(codeDisabled === undefined ? {} : { codeDisabled }) });
         }
 
         // Manually add an offline sale (e.g. cash-at-door tracked manually)

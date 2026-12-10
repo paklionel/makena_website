@@ -24,7 +24,8 @@ fauxModule('stripe', function Stripe() {
     },
     promotionCodes: {
       list: async a => { note('promotionCodes.list', a); return { data: s.codes.filter(c => c.code === a.code) }; },
-      create: async a => { note('promotionCodes.create', a); const c = { id: 'promo_1', ...a, active: true }; s.codes.push(c); return c; },
+      create: async a => { note('promotionCodes.create', a); const c = { id: 'promo_' + (s.codes.length + 1), ...a, active: true }; s.codes.push(c); return c; },
+      update: async (id, a) => { note('promotionCodes.update', [id, a]); const c = s.codes.find(x => x.id === id); Object.assign(c, a); return c; },
     },
   };
 });
@@ -139,4 +140,39 @@ test('code promo déjà pris (autre coupon, autre ambassadeur ou inactif) : 409,
     assert.equal(c.envois.length, 0);
     assert.ok(!stripe.appels.some(([n]) => n === 'promotionCodes.create'));
   }
+});
+
+const rejeter = async () => {
+  const { handler } = require('../netlify/functions/admin-ambassadors.js');
+  return handler({ httpMethod: 'POST', headers: { authorization: 'Bearer ' + createAdminToken('lea') }, body: JSON.stringify({ id: 'a1', action: 'reject' }) });
+};
+
+test('nouveau code pour un ambassadeur déjà approuvé : l’ancien code Stripe à lui est désactivé, pas celui d’un autre', async () => {
+  nouveauStripe({ coupons: { 'makena-ambassador-10': { id: 'makena-ambassador-10' } }, codes: [
+    { id: 'promo_old', code: 'ADA10', coupon: 'makena-ambassador-10', active: true, metadata: { ambassador_id: 'a1' } },
+    { id: 'promo_x', code: 'ADA10', coupon: 'makena-ambassador-10', active: true, metadata: { ambassador_id: 'b2' } }] });
+  const c = contexte({}, [{ ...ADA(), status: 'approved', discount_code: 'ADA10' }]);
+  let corps;
+  try { const r = await approuver({ discountCode: 'ADAVIP' }); assert.equal(r.statusCode, 200, r.body); corps = JSON.parse(r.body); } finally { c.fin(); }
+  assert.equal(stripe.codes.find(x => x.id === 'promo_old').active, false, JSON.stringify([corps, stripe.appels.map(a => a[0])]));
+  assert.equal(stripe.codes.find(x => x.id === 'promo_x').active, true);
+  assert.equal(corps.oldCodeDisabled, true);
+  assert.equal(c.base.tables.ambassador_applications[0].discount_code, 'ADAVIP');
+});
+
+test('rejet d’un ambassadeur approuvé : son code promo Stripe est désactivé', async () => {
+  nouveauStripe({ codes: [{ id: 'promo_old', code: 'ADA10', coupon: 'c', active: true, metadata: { ambassador_id: 'a1' } }] });
+  const c = contexte({}, [{ ...ADA(), status: 'approved', discount_code: 'ADA10' }]);
+  try { const r = await rejeter(); assert.equal(r.statusCode, 200, r.body); } finally { c.fin(); }
+  assert.equal(stripe.codes[0].active, false);
+  assert.equal(c.base.tables.ambassador_applications[0].status, 'rejected');
+});
+
+test('remise au-delà de 50 % : refusée dans l’admin et ignorée par le code (10 % par défaut)', async () => {
+  const { REGLAGES } = await import('../netlify/functions/lib/site/reglages.mjs');
+  assert.ok(REGLAGES.ambassadeurs.erreurs({ pourcentage: 80, commission_scout: 5, commission_elite: 8, seuil_elite: 25 }).some(e => e.champ === 'pourcentage'));
+  const amb = require('../netlify/functions/lib/ambassadeurs-site.js');
+  amb.appliquerAmbassadeurs({ pourcentage: 80 });
+  assert.equal(amb.reglageAmbassadeurs().pourcentage, 10);
+  amb.oublierAmbassadeurs();
 });
