@@ -5,6 +5,8 @@ import { ouvrirCreation } from './creer.js';
 import { afficherBillets } from './billets.js';
 import { afficherComptes } from './comptes.js';
 import { blocHistorique } from './historique.js';
+import { afficherScan, quitterScan, extraireCode } from './scan.js';
+import { afficherVentes } from './ventes.js';
 
 const JETON = 'makena_admin_token';
 const API = '/.netlify/functions/admin-site';
@@ -20,7 +22,8 @@ const jeton = () => { try { return localStorage.getItem(JETON); } catch { return
 function moi() {
   try { const p = JSON.parse(atob(jeton().split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); return { nom: p.username, role: p.role || 'proprietaire' }; } catch { return { nom: '', role: '' }; }
 }
-const PEUT = { proprietaire: ['pages', 'billets', 'outils', 'comptes'], editeur: ['pages'], accueil: ['outils'] };
+const PEUT = { proprietaire: ['pages', 'billets', 'scan', 'ventes', 'outils', 'comptes'], editeur: ['pages'], accueil: ['scan'] };
+const ACCUEIL = { proprietaire: '#/', editeur: '#/', accueil: '#/scan' };
 const peut = ecran => (PEUT[moi().role] || []).includes(ecran);
 function el(tag, attrs = {}, ...enfants) {
   const e = document.createElement(tag);
@@ -44,6 +47,18 @@ async function api(query, corps) {
   let r;
   try {
     r = await fetch(API + (query || ''), { method: corps ? 'POST' : 'GET', headers: { Authorization: `Bearer ${jeton()}`, 'Content-Type': 'application/json' }, body: corps ? JSON.stringify({ langue: 'en', ...corps }) : undefined });
+  } catch { throw new Erreur(0, { erreur: 'reseau' }); }
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; afficherConnexion(); throw new Erreur(401, d); }
+  if (!r.ok) throw new Erreur(r.status, d);
+  return d;
+}
+
+/** Appel d'une fonction de gestion existante (contrat inchangé). Erreur : statut + corps ({ error } ou { status, message }). */
+async function fonction(nom, { methode = 'GET', query = '', corps } = {}) {
+  let r;
+  try {
+    r = await fetch('/.netlify/functions/' + nom + query, { method: methode, headers: { Authorization: `Bearer ${jeton()}`, ...(corps ? { 'Content-Type': 'application/json' } : {}) }, body: corps ? JSON.stringify(corps) : undefined });
   } catch { throw new Erreur(0, { erreur: 'reseau' }); }
   const d = await r.json().catch(() => ({}));
   if (r.status === 401) { try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; afficherConnexion(); throw new Erreur(401, d); }
@@ -84,6 +99,8 @@ function coque() {
     el('nav', { class: 'ad-nav', 'aria-label': t('admin') },
       peut('pages') ? el('a', { href: '#/', 'aria-current': ecranCourant() === 'pages' ? 'page' : null, texte: t('pages') }) : null,
       peut('billets') ? el('a', { href: '#/billets', 'aria-current': ecranCourant() === 'billets' ? 'page' : null, texte: t('bi_nav') }) : null,
+      peut('scan') ? el('a', { href: '#/scan', 'aria-current': ecranCourant() === 'scan' ? 'page' : null, texte: t('scan') }) : null,
+      peut('ventes') ? el('a', { href: '#/ventes', 'aria-current': ecranCourant() === 'ventes' ? 'page' : null, texte: t('ventes') }) : null,
       peut('comptes') ? el('a', { href: '#/comptes', 'aria-current': ecranCourant() === 'comptes' ? 'page' : null, texte: t('comptes') }) : null,
       peut('outils') ? el('a', { href: '/admin/outils', texte: t('outils') }) : null),
     boutonsLangue(),
@@ -295,14 +312,19 @@ let hashPrecedent = location.hash;
 function ecranCourant() {
   if (location.hash.startsWith('#/billets')) return 'billets';
   if (location.hash.startsWith('#/comptes')) return 'comptes';
+  if (location.hash.startsWith('#/scan')) return 'scan';
+  if (location.hash.startsWith('#/ventes')) return 'ventes';
   return 'pages';
 }
 function route() {
   fermerApercu();
+  quitterScan();
   if (!jeton()) return afficherConnexion();
+  const billetLu = new URLSearchParams(location.search).get('ticket');
+  if (billetLu && peut('scan')) { history.replaceState(null, '', location.pathname + '#/scan'); return afficherScanAvec(extraireCode(billetLu)); }
   const ecran = ecranCourant();
   if (!peut(ecran)) {
-    if (ecran === 'pages' && !location.hash.replace(/^#\/?/, '') && moi().role === 'accueil') { location.replace('/admin/outils'); return; }
+    if (ecran === 'pages' && !location.hash.replace(/^#\/?/, '')) { location.replace(ACCUEIL[moi().role] || '#/'); return; }
     coque(); annoncer('');
     main.className = 'ad-main';
     return main.replaceChildren(el('h1', { texte: t('admin') }), el('p', { class: 'ad-sous', 'data-ad-refus': true, texte: t('pas_acces') }));
@@ -310,9 +332,12 @@ function route() {
   const m = location.hash.match(/^#\/page\/(.+)$/);
   if (m) return afficherPage(decodeURIComponent(m[1]));
   if (ecran === 'billets') { coque(); return afficherBillets(main, { api, annoncer, signaler, surChangement: v => { sale = v !== false; } }); }
+  if (ecran === 'scan') return afficherScanAvec('');
+  if (ecran === 'ventes') { coque(); annoncer(''); return afficherVentes(main, { fonction, annoncer, signaler }); }
   if (ecran === 'comptes') { coque(); annoncer(''); return afficherComptes(main, { api, annoncer, signaler, moi: moi().nom }); }
   return afficherListe();
 }
+function afficherScanAvec(code) { coque(); annoncer(''); return afficherScan(main, { fonction, signaler, heure }, { codeInitial: code }); }
 window.addEventListener('hashchange', () => {
   if (sale && !window.confirm(t('quitter'))) { history.replaceState(null, '', hashPrecedent); return; }
   sale = false; hashPrecedent = location.hash; route(); window.scrollTo(0, 0);

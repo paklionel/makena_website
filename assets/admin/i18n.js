@@ -174,6 +174,9 @@ export function t(cle, v = {}) {
   const s = Array.isArray(e) ? e[i()] : cle;
   return s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 }
+/** Ajoute les textes d'un écran (mêmes règles : [fr, en]). */
+export function etendre(textes) { Object.assign(T, textes); }
+
 /** Libellé d'un schéma { fr, en }. */
 export const lib = o => (o ? o[langue] || o.fr || o.en || '' : '');
 
