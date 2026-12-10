@@ -45,7 +45,12 @@ export async function afficherBillets(main, { api, annoncer, signaler, surChange
     if (!r.ok) throw new Error(String(r.status));
     return r.json();
   };
-  const [cfg, site] = await Promise.all([config().catch(() => null), api('?action=billets').catch(e => { signaler(e); return null; })]);
+  const reglages = async corps => {
+    const r = await fetch('/.netlify/functions/admin-settings', { method: corps ? 'POST' : 'GET', headers: { Authorization: `Bearer ${jeton()}`, 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined });
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  };
+  const [cfg, site, regl] = await Promise.all([config().catch(() => null), api('?action=billets').catch(e => { signaler(e); return null; }), reglages().catch(() => null)]);
 
   /* 1. Prix et places des billets en vente */
   const cherche = el('input', { id: 'bi-cherche', type: 'search', autocomplete: 'off', placeholder: t('bi_cherche_aide') });
@@ -70,5 +75,21 @@ export async function afficherBillets(main, { api, annoncer, signaler, surChange
     } });
     section2 = el('div', { id: 'sec-2' }, f.element);
   }
-  main.replaceChildren(el('h1', { texte: t('bi_titre') }), el('p', { class: 'ad-sous', texte: t('bi_intro') }), section1, section2, bouton ? el('div', { class: 'ad-barre' }, bouton) : null);
+  /* 3. Délai avant « complet » (réglage global, clé sold_out_delay_hours) */
+  let section3 = null;
+  if (regl) {
+    const actuel = (regl.settings || []).find(x => x.key === 'sold_out_delay_hours')?.value ?? '24';
+    const champ = el('input', { id: 'bi-delai', type: 'number', min: 0, step: 1, inputmode: 'numeric', value: actuel, 'aria-describedby': 'bi-delai-err' });
+    const err = el('p', { class: 'ad-err', id: 'bi-delai-err', role: 'alert' });
+    champ.addEventListener('input', () => { err.textContent = ''; champ.removeAttribute('aria-invalid'); });
+    const enr = el('button', { type: 'button', class: 'ad-bt', 'data-bi-delai': true, texte: t('bi_delai_enr'), onclick: async () => {
+      const v = champ.value.trim();
+      if (!/^\d+$/.test(v)) { err.textContent = t('bi_delai_err'); champ.setAttribute('aria-invalid', 'true'); champ.focus(); return; }
+      enr.disabled = true;
+      try { await reglages({ key: 'sold_out_delay_hours', value: String(Number(v)) }); annoncer(t('bi_delai_ok', { n: Number(v) }), { ton: 'ok' }); } catch { err.textContent = t('err_reseau'); } finally { enr.disabled = false; }
+    } });
+    section3 = el('section', { class: 'ad-section', id: 'sec-3' }, el('h2', { texte: t('bi_delai_titre') }), el('p', { class: 'ad-aide', texte: t('bi_delai_aide') }),
+      el('div', { class: 'ad-actions ad-actions--bas' }, el('div', { class: 'ad-champ ad-champ--court' }, el('label', { for: 'bi-delai', texte: t('bi_delai') }), champ), enr), err);
+  }
+  main.replaceChildren(el('h1', { texte: t('bi_titre') }), el('p', { class: 'ad-sous', texte: t('bi_intro') }), section1, section3, section2, bouton ? el('div', { class: 'ad-barre' }, bouton) : null);
 }
