@@ -1,7 +1,7 @@
 // Rend toutes les pages du site depuis leur contenu (admin → app_settings, sinon donnees/pages du dépôt).
 // Un fichier statique existant passe toujours avant (preferStatic). Cache CDN durable, purgé à chaque publication.
 import auth from './lib/admin-auth.js';
-import { chargerPage, normaliser } from './lib/site/contenu.mjs';
+import { chargerPage, chargerCommun, normaliser } from './lib/site/contenu.mjs';
 import { rendrePage } from './lib/site/rendu.mjs';
 
 const DELAI_BASE_MS = 2500;
@@ -33,12 +33,12 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
   if (apercu && !auth.requireAdmin({ headers: Object.fromEntries(req.headers) })) {
     return new Response('Unauthorized', { status: 401, headers: { 'content-type': 'text/plain', 'netlify-cdn-cache-control': 'no-store' } });
   }
-  const trouve = await chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage });
+  const [trouve, commun] = await Promise.all([chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage }), chargerCommun(lireReglage)]);
   if (trouve) {
-    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, !apercu) });
+    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, !apercu) });
   }
   const p404 = await chargerPage({ id: '404', lireReglage });
-  return new Response(rendrePage(p404.page, p404.contenu), { status: 404, headers: enTetes('site,page-404', true) });
+  return new Response(rendrePage(p404.page, p404.contenu, { commun }), { status: 404, headers: enTetes('site,page-404', true) });
 }
 
 export const config = {

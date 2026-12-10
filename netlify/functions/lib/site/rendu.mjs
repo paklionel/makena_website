@@ -1,6 +1,8 @@
 // Assemble le document complet : <head> SEO, socle (en-tête, menu, pied), contenu rendu par le modèle.
 import { echappe as e } from './echappe.mjs';
-import { BLOCS } from './defauts.gen.mjs';
+import { DEFAUTS } from './defauts.gen.mjs';
+import { completer } from './champs.mjs';
+import { entete, menu, pied, organisation } from './modeles/commun.mjs';
 import { MODELES } from './modeles/index.mjs';
 import { BASE } from './contenu.mjs';
 
@@ -11,7 +13,8 @@ const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/asset
 
 const ld = o => JSON.stringify(o, null, 1).replace(/</g, '\\u003c');
 
-export function rendrePage(page, contenu, { apercu = false } = {}) {
+export function rendrePage(page, contenu, { apercu = false, commun } = {}) {
+  const c = commun || completer(MODELES.commun.schema, DEFAUTS.commun);
   const url = BASE + (page.chemin === '/' ? '/' : page.chemin);
   const r = MODELES[page.modele].rendre(contenu, { base: BASE, url, page });
   const titre = contenu.seo_titre || r.titre;
@@ -41,7 +44,7 @@ export function rendrePage(page, contenu, { apercu = false } = {}) {
     <meta name="twitter:title" content="${e(titre)}">
     <meta name="twitter:description" content="${e(desc)}">
     <meta name="twitter:image" content="${e(image)}">
-${[].concat(r.ld || []).map(o => `<script type="application/ld+json">${ld(o)}</script>`).join('\n')}
+${[...(r.organisation ? [organisation(c, BASE)] : []), ...[].concat(r.ld || [])].map(o => `<script type="application/ld+json">${ld(o)}</script>`).join('\n')}
     <script src="/theme-init.js"></script>
     <script defer data-domain="makenaevents.com" src="https://plausible.io/js/script.js"></script>
 ${SOCLE_HEAD}
@@ -49,13 +52,13 @@ ${r.tete || ''}
 </head>
 <body>
 <a class="mk-skip" href="#main">Skip to content</a>
-${BLOCS.entete}
-${BLOCS.menu}
+${entete(c)}
+${menu(c)}
 <main id="main" class="${e(r.classe || '')}">
 ${r.corps}
 </main>
 ${r.barre || ''}
-${r.sans_liste ? BLOCS.pied_sans_liste : BLOCS.pied}
+${pied(c, r.sans_liste)}
 </body>
 </html>
 `;

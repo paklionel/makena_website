@@ -139,7 +139,7 @@ test('fonction : aperçu refusé sans jeton admin', async () => {
   assert.equal(r.status, 401);
 });
 
-test('défauts générés à jour avec donnees/pages et les blocs du socle', async () => {
+test('défauts générés à jour avec donnees/pages', async () => {
   const { execFileSync } = await import('node:child_process');
   execFileSync('node', ['outils/site/genere.mjs', '--verifier'], { cwd: new URL('..', import.meta.url) });
 });

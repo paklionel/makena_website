@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { RACINE } from './aide.mjs';
+import { RACINE, rendu } from './aide.mjs';
 
-const html = readFileSync(join(RACINE, 'index.html'), 'utf8');
+const html = await rendu('/');
 const taille = f => { const b = readFileSync(join(RACINE, f)); if (b[0] === 0x89) return [b.readUInt32BE(16), b.readUInt32BE(20)];
   for (let i = 2; i < b.length;) { const m = b[i + 1], l = b.readUInt16BE(i + 2); if (m >= 0xC0 && m <= 0xC2) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + l; } };
 const ld = () => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => { const j = JSON.parse(m[1]); return j['@graph'] || [j]; });

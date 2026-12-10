@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Prépare ce que la fonction de rendu emporte : contenus par défaut (donnees/pages) et blocs du socle (assets/socle/blocs).
+// Prépare ce que la fonction de rendu emporte : les contenus par défaut (donnees/pages), vérifiés.
 // Usage : node outils/site/genere.mjs [--verifier]
 // Écrit netlify/functions/lib/site/defauts.gen.mjs. --verifier : n'écrit rien, échoue si le fichier n'est pas à jour.
 // Vérifie aussi chaque contenu avec le schéma de son modèle et l'existence des images du dépôt.
@@ -37,17 +37,13 @@ export function construire() {
     images(m.schema, c, '', err);
     defauts[p.id] = c;
   }
-  const pied = lire('assets/socle/blocs/pied.html');
-  const blocs = {
-    entete: lire('assets/socle/blocs/entete.html'),
-    menu: lire('assets/socle/blocs/menu.html'),
-    pied,
-    pied_sans_liste: pied.replace(/\s*<section class="vy-gl3"[\s\S]*?<\/section>/, '').replace('<footer class="vy" id="vyrc">', '<footer class="vy vy-nogl" id="vyrc">'),
-  };
-  const texte = '// Fichier généré par outils/site/genere.mjs : modifier donnees/pages ou assets/socle/blocs, puis relancer l\'outil.\n'
+  const commun = JSON.parse(lire('donnees/pages/commun.json'));
+  for (const x of valider(MODELES.commun.schema, commun).erreurs) err.push(`commun : ${x.champ} : ${x.message.fr}`);
+  images(MODELES.commun.schema, commun, '', err);
+  defauts.commun = commun;
+  const texte = '// Fichier généré par outils/site/genere.mjs : modifier donnees/pages, puis relancer l\'outil.\n'
     + `export const INDEX = ${JSON.stringify(index, null, 1)};\n`
-    + `export const DEFAUTS = ${JSON.stringify(defauts)};\n`
-    + `export const BLOCS = ${JSON.stringify(blocs)};\n`;
+    + `export const DEFAUTS = ${JSON.stringify(defauts)};\n`;
   return { texte, err };
 }
 

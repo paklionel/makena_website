@@ -1,0 +1,197 @@
+// Modèle « accueil » : la page d'accueil, chaque texte, image, date, ville et chiffre venant du contenu.
+import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { periode, periodeCourte, jour, MOIS_LONG } from '../format.mjs';
+import { SEP_ACCUEIL as SEP, ICONES_AMBIANCE } from './deco.mjs';
+
+const L = (fr, en) => ({ fr, en });
+const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
+const TL = (cle, fr, en, o = {}) => ({ cle, type: 'texte_long', libelle: L(fr, en), ...o });
+const IMG = (cle, fr, en, o = {}) => ({ cle, type: 'image', libelle: L(fr, en), ...o });
+const DATE = (cle, fr, en, o = {}) => ({ cle, type: 'date', libelle: L(fr, en), ...o });
+const N = (cle, fr, en, o = {}) => ({ cle, type: 'nombre', libelle: L(fr, en), ...o });
+const BOUTON = (cle, fr, en, o = {}) => ({ cle, type: 'groupe', libelle: L(fr, en), ...o, champs: [T('texte', 'Texte', 'Text', { requis: true }), { cle: 'href', type: 'lien', libelle: L('Lien', 'Link'), requis: true }] });
+const TITRE = (cle, fr, en) => ({ cle, type: 'groupe', requis: true, libelle: L(fr, en), champs: [T('debut', 'Début', 'Start', { requis: true }), T('accent', 'Mot en couleur', 'Coloured word')] });
+const COULEUR = { cle: 'couleur', type: 'choix', libelle: L('Couleur', 'Colour'), requis: true, valeurs: ['rose', 'orange', 'turquoise'] };
+const SEO_LIEU = { cle: 'seo', type: 'groupe', libelle: L('Google : fiche événement', 'Google: event listing'), aide: L('Rempli : l\'événement apparaît dans Google avec ses dates.', 'Filled: the event shows in Google with its dates.'), champs: [
+  T('nom', 'Nom complet', 'Full name', { requis: true }), T('description', 'Description', 'Description'), T('lieu', 'Lieu', 'Venue', { requis: true }),
+  T('ville', 'Ville', 'City'), T('region', 'Région', 'Region'), T('pays', 'Code pays (PT, US…)', 'Country code (PT, US…)', { requis: true, max: 2 }), T('age', 'Âge (ex. 21-)', 'Age (e.g. 21-)')] };
+
+export const schema = [
+  IMG('image_partage', 'Image de partage 1200×630', 'Share image 1200×630', { requis: true }),
+  T('image_partage_alt', 'Description de l\'image de partage', 'Share image description', { requis: true }),
+  { cle: 'hero', type: 'groupe', requis: true, libelle: L('Haut de page', 'Top of page'), champs: [
+    { cle: 'lignes', type: 'liste', requis: true, libelle: L('Titre animé (une ligne par phrase)', 'Animated title (one line per phrase)'), champs: [T('debut', 'Début', 'Start', { requis: true }), T('accent', 'Mot en couleur', 'Coloured word')] },
+    IMG('photo', 'Photo principale', 'Main photo', { requis: true }), IMG('photo_mobile', 'Photo principale, version mobile', 'Main photo, mobile version'),
+    { cle: 'photos', type: 'liste', libelle: L('Photos suivantes du diaporama', 'Next slideshow photos'), champs: [IMG('photo', 'Photo', 'Photo', { requis: true })] },
+    BOUTON('bouton', 'Bouton principal', 'Main button', { requis: true }), BOUTON('bouton2', 'Second bouton', 'Second button'),
+    T('lien_voyages', 'Dernier lien des villes', 'Last city link')] },
+  { cle: 'prochain', type: 'groupe', requis: true, libelle: L('Pastille « prochain événement »', '“Next event” pill'), champs: [
+    T('evenement', 'Identifiant de l\'événement (liste ci-dessous)', 'Event id (list below)', { requis: true }), T('libelle', 'Étiquette', 'Tag', { requis: true }), IMG('photo', 'Photo', 'Photo')] },
+  TITRE('evenements_titre', 'Titre : événements à venir', 'Title: upcoming events'),
+  { cle: 'evenements', type: 'liste', unique: 'id', requis: true, libelle: L('Événements à venir', 'Upcoming events'), champs: [
+    T('id', 'Identifiant (lettres, tirets)', 'Id (letters, dashes)', { requis: true, max: 40 }), T('ville', 'Ville', 'City', { requis: true }), T('court', 'Nom court de la ville', 'Short city name'), N('puce', 'Place dans les villes du haut (1 = première)', 'Position in the top city chips (1 = first)'),
+    DATE('debut', 'Premier jour', 'First day', { requis: true }), DATE('fin', 'Dernier jour', 'Last day'), T('sous_titre', 'Sous-titre', 'Subtitle', { requis: true }),
+    IMG('photo', 'Photo', 'Photo', { requis: true }), COULEUR, { cle: 'vedette', type: 'booleen', libelle: L('À la une', 'Featured') },
+    T('etiquette', 'Étiquette (vide : automatique)', 'Tag (empty: automatic)'), BOUTON('bouton', 'Bouton', 'Button', { requis: true }), SEO_LIEU] },
+  TITRE('voyages_titre', 'Titre : voyages', 'Title: trips'),
+  { cle: 'voyages', type: 'liste', libelle: L('Voyages de groupe', 'Group trips'), champs: [
+    T('titre', 'Titre', 'Title', { requis: true }), T('lieu', 'Lieu', 'Place', { requis: true }), DATE('debut', 'Premier jour', 'First day', { requis: true }), DATE('fin', 'Dernier jour', 'Last day'),
+    T('accroche', 'Accroche', 'Tagline'), T('badge', 'Badge', 'Badge'), IMG('photo', 'Photo', 'Photo', { requis: true }), BOUTON('bouton', 'Bouton', 'Button', { requis: true }),
+    { cle: 'reserver', type: 'booleen', libelle: L('Animation « déchirer pour réserver »', '“Tear to reserve” animation') }, SEO_LIEU] },
+  { cle: 'genres', type: 'liste', libelle: L('Bandeau des styles', 'Music styles band'), champs: [T('texte', 'Style', 'Style', { requis: true })] },
+  { cle: 'records', type: 'groupe', requis: true, libelle: L('Chiffres', 'Numbers'), champs: [
+    T('titre', 'Titre', 'Title', { requis: true }), T('accent', 'Fin en couleur', 'Coloured end'),
+    ...['invites', 'evenements', 'destinations', 'voyages'].map(k => ({ cle: k, type: 'groupe', requis: true, libelle: L({ invites: 'Invités', evenements: 'Événements', destinations: 'Destinations', voyages: 'Voyages' }[k], k), champs: [
+      T('libelle', 'Libellé', 'Label', { requis: true }), { cle: 'nombre', type: 'nombre', libelle: L('Nombre', 'Number'), requis: true }, T('suffixe', 'Suffixe (K+, +)', 'Suffix (K+, +)'),
+      ...(k === 'destinations' || k === 'voyages' ? [{ cle: 'lieux', type: 'liste', libelle: L('Lieux', 'Places'), champs: [T('texte', 'Lieu', 'Place', { requis: true })] }] : [])] }))] },
+  TITRE('passes_titre', 'Titre : événements passés', 'Title: past events'),
+  { cle: 'passes', type: 'liste', libelle: L('Événements passés', 'Past events'), champs: [
+    T('nom', 'Nom', 'Name', { requis: true }), T('edition', 'Édition', 'Edition'), T('lieu', 'Lieu', 'Place'), DATE('debut', 'Premier jour', 'First day', { requis: true }), DATE('fin', 'Dernier jour', 'Last day'), COULEUR,
+    { cle: 'jours', type: 'liste', libelle: L('Événements par jour', 'Events per day'), champs: [T('jour', 'Jour', 'Day', { requis: true }), { cle: 'n', type: 'nombre', libelle: L('Nombre d\'événements', 'Number of events'), requis: true }] },
+    { cle: 'photos', type: 'liste', libelle: L('Photos (4)', 'Photos (4)'), champs: [IMG('photo', 'Photo', 'Photo', { requis: true })] }] },
+  { cle: 'manifeste', type: 'groupe', requis: true, libelle: L('Phrase', 'Statement'), champs: [T('texte', 'Texte', 'Text', { requis: true }), T('accent', 'Fin en couleur', 'Coloured end')] },
+  { cle: 'histoire', type: 'groupe', requis: true, libelle: L('Section rose', 'Pink section'), champs: [
+    T('titre', 'Titre', 'Title', { requis: true }), T('accent', 'Suite du titre', 'Title continued'), TL('texte', 'Texte', 'Text'),
+    { cle: 'ambiances', type: 'liste', libelle: L('Ambiances', 'Moods'), champs: [T('texte', 'Texte', 'Text', { requis: true }), T('accent', 'Suite', 'Continued'), IMG('photo', 'Photo', 'Photo', { requis: true }), COULEUR,
+      { cle: 'icone', type: 'choix', libelle: L('Icône', 'Icon'), requis: true, valeurs: ['soleil', 'etoiles', 'flocon'] }] },
+    { cle: 'compteur', type: 'groupe', requis: true, libelle: L('Compteur', 'Counter'), champs: [{ cle: 'nombre', type: 'nombre', libelle: L('Nombre', 'Number'), requis: true }, T('suffixe', 'Suffixe', 'Suffix'), T('fort', 'Texte en gras', 'Bold text'), T('texte', 'Texte', 'Text')] },
+    { cle: 'visages', type: 'liste', libelle: L('Photos rondes', 'Round photos'), champs: [IMG('photo', 'Photo', 'Photo', { requis: true })] },
+    BOUTON('bouton', 'Bouton', 'Button', { requis: true }), T('rebours', 'Texte avant le compte à rebours', 'Text before the countdown')] },
+  { cle: 'faq', type: 'groupe', requis: true, libelle: L('Questions', 'Questions'), champs: [T('titre', 'Titre', 'Title', { requis: true }), T('accueil', 'Premier message', 'First message'),
+    { cle: 'questions', type: 'liste', libelle: L('Questions', 'Questions'), champs: [T('q', 'Question', 'Question', { requis: true }), TL('r', 'Réponse', 'Answer', { requis: true })] }] },
+  { cle: 'liste', type: 'groupe', requis: true, libelle: L('Inscription', 'Sign-up'), champs: [T('titre', 'Titre', 'Title', { requis: true }), T('texte', 'Texte', 'Text'), T('question', 'Question', 'Question'),
+    { cle: 'choix', type: 'liste', libelle: L('Choix', 'Choices'), champs: [T('texte', 'Choix', 'Choice', { requis: true })] }, T('bouton', 'Bouton', 'Button', { requis: true })] },
+  { cle: 'barre', type: 'groupe', requis: true, libelle: L('Barre du bas', 'Bottom bar'), champs: [T('etiquette', 'Petit texte', 'Small text'), T('titre', 'Titre', 'Title', { requis: true }), BOUTON('bouton', 'Bouton', 'Button', { requis: true })] },
+];
+
+const RGBA = { rose: 'rgba(255,46,147,.55)', orange: 'rgba(255,138,31,.55)', turquoise: 'rgba(16,181,176,.55)' };
+const HEX = { rose: '#FF2E93', orange: '#FF8A1F', turquoise: '#10B5B0' };
+const img = p => imageSure(p) || '/images/accueil/hero.webp';
+/* la photo du haut passe par sa variable : version légère sur mobile, une seule image chargée */
+let photoHaut = '';
+const bg = p => img(p) === photoHaut ? 'background-image:var(--p-hero)' : `background-image:url(${e(img(p))})`;
+const href = l => e(lienSur(l) || '#');
+const titre2 = (t, cls = 'gt it', style = '') => `${e(t.debut)}${t.accent ? ` <span class="${cls}"${style}>${e(t.accent)}</span>` : ''}`;
+const lisible = (n, s = '') => `${n}${s.replace(/^K\+$/, 'K plus').replace(/^\+$/, ' plus')}`;
+const longue = (a, b) => { const x = jour(a), y = jour(b || a); return x.m === y.m ? `${MOIS_LONG[x.m - 1]} ${x.j}${y.j !== x.j ? ` to ${y.j}` : ''}` : `${MOIS_LONG[x.m - 1]} ${x.j} to ${MOIS_LONG[y.m - 1]} ${y.j}`; };
+
+/* nom court d'une photo du fondu (sa variable CSS --p-<nom>) : lettres, chiffres, tirets */
+const cleFondu = p => { const n = String(p).split('/').pop().replace(/\.[a-z0-9]+$/i, '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'photo'; return n === 'hero' ? 'hero-2' : n; };
+
+function hero(d, prochain) {
+  const h = d.hero;
+  const label = h.lignes.map(l => `${l.debut}${l.accent ? ' ' + l.accent : ''}`).join(' ');
+  const lignes = h.lignes.map((l, i) => `<span class="ln${i ? '' : ' on'}" aria-hidden="true">${e(l.debut)}${l.accent ? ` <i>${e(l.accent)}</i>` : ''}</span>`).join('');
+  const slides = h.photos.map(p => `<span class="hs" data-p="${cleFondu(p.photo)}"><i class="l0"></i><i class="l1"></i></span>`).join('');
+  const nx = prochain ? `<a class="nx" href="#ev-${e(prochain.id)}" aria-label="${e(`${d.prochain.libelle}: ${prochain.sous_titre} in ${prochain.ville}, ${longue(prochain.debut, prochain.fin)}`)}"><span class="nth" aria-hidden="true" style="${bg(d.prochain.photo || prochain.photo)}"></span><span class="tag" aria-hidden="true">${e(d.prochain.libelle)}</span><span class="nm"><b>${e(prochain.court || prochain.ville)}</b><span class="mono">${e(periodeCourte(prochain.debut, prochain.fin))}</span></span><span class="cd" id="ac-cd" data-cible="${e(prochain.debut)}T00:00:00" aria-hidden="true"><span><b data-u="d">00</b>d</span><span><b data-u="h">00</b>h</span><span><b data-u="m">00</b>m</span></span><span class="ar" aria-hidden="true">→</span></a>` : '';
+  const rang = v => (v.puce > 0 ? v.puce : 999);
+  const villes = [...d.evenements].sort((a, b) => rang(a) - rang(b) || (a.debut < b.debut ? -1 : a.debut > b.debut ? 1 : 0)).map(v => `<a href="#ev-${e(v.id)}" data-city="${e(v.id)}">${e(v.court || v.ville)}</a>`).join('') + (h.lien_voyages && d.voyages.length ? `<a class="alt" href="#trips">${e(h.lien_voyages)}</a>` : '');
+  return `<div class="hero" id="hero"><div class="hb" id="hb" aria-hidden="true"><span class="hs on"><i class="l0"></i><i class="l1"></i></span>${slides}<i class="l2"></i><i class="l3"></i></div>
+ ${nx}
+ <div class="hm"><h1 class="trl" aria-label="${e(label)}">${lignes}</h1>
+ <div class="bt"><a class="btn r" href="${href(h.bouton.href)}">${e(h.bouton.texte)}</a>${h.bouton2 && h.bouton2.href ? `<a class="btn o" href="${href(h.bouton2.href)}">${e(h.bouton2.texte)}</a>` : ''}</div><nav class="cities" aria-label="Choose a city">${villes}</nav></div>${SEP.hero}</div>`;
+}
+
+function ligne(v, i) {
+  const mots = v.ville.toUpperCase().split(/\s+/).map(m => `<span class="wdg" aria-hidden="true">${[...m].map(c => `<span class="tl" data-c="${e(c)}">${e(c)}</span>`).join('')}</span>`).join('');
+  const et = v.etiquette || (v.vedette ? 'Featured' : 'Get notified');
+  return `<div id="ev-${e(v.id)}" class="rowb${v.vedette ? ' ft" data-ft' : '"'} style="--bgi:url(${e(img(v.photo))});--tc:${RGBA[v.couleur]}"><button type="button" class="bk2" aria-expanded="false" aria-controls="ac-dt${i}"><span class="tp"><b>${e(periodeCourte(v.debut, v.fin))}</b><span class="st2${v.vedette ? ' soon' : ''}">${e(et)}</span></span><span class="tiles" role="img" aria-label="${e(v.ville)}">${mots}</span><span class="ev2"><span>${e(v.sous_titre)}</span></span></button><div class="dtl" id="ac-dt${i}"><div><a class="btn r" href="${href(v.bouton.href)}">${e(v.bouton.texte)}</a></div></div></div>`;
+}
+
+const evenements = d => `<section class="cmg dk" id="events"><div class="wrap">
+ <h2 class="d h2 rv" style="margin:6px 0 14px">${titre2(d.evenements_titre)}</h2>
+ <div class="cup rv" id="ac-cup"><div class="cfl" id="ac-cfl" data-v="0" role="group" aria-label="Show"><i class="bb"></i><button type="button" aria-pressed="true" data-f="all">All</button><button type="button" aria-pressed="false" data-f="feat">Featured</button></div><div class="cscr" id="ac-cscr" tabindex="0" role="region" aria-label="Upcoming events, scroll"><div id="ac-board">${d.evenements.map(ligne).join('')}</div></div></div></div>${SEP.events}</section>`;
+
+function voyages(d) {
+  if (!d.voyages.length) return '';
+  const cartes = d.voyages.map(v => `<div class="pass"><i class="nb"></i><i class="nb r2"></i><div class="pm"><div class="im" style="${bg(v.photo)}" role="img" aria-label="${e(v.titre)}"></div>${v.badge ? `<span class="adm">${e(v.badge)}</span>` : ''}<div class="bd"><h3>${e(v.titre)}</h3><p class="mono">${e(v.lieu)}</p><div class="row"><span>${e(periode(v.debut, v.fin))}</span>${v.accroche ? `<span>${e(v.accroche)}</span>` : ''}</div></div></div><a class="ps" href="${href(v.bouton.href)}"${v.reserver ? ' data-ac-reserve' : ''} aria-label="${e(`${v.bouton.texte}: ${v.titre}`)}"><div><b>${e(v.bouton.texte)}</b></div><span class="ar" aria-hidden="true">→</span></a></div>`).join('');
+  return `<section class="cal" id="trips"><div class="wrap">
+ <h2 class="d h2 rv sh2" style="margin-top:12px">${titre2(d.voyages_titre)}</h2>
+ <div class="tks rv" id="ac-tks">${cartes}</div><div class="dts" id="dts" aria-hidden="true">${d.voyages.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div></div>${SEP.trips}</section>`;
+}
+
+const bande = d => (d.genres.length ? `<div class="bandw"><div class="band" id="band" aria-hidden="true"><div class="bt2" data-s="1">${Array(4).fill(d.genres.map(g => `<span>${e(g.texte)}</span>`).join('')).join('')}</div></div></div>` : '');
+
+function records(d) {
+  const r = d.records;
+  const carte = (k, cls, viz, extra = '') => { const x = r[k]; return `<button class="rc ${cls}" type="button" aria-label="${e(`${x.libelle}, ${lisible(x.nombre, x.suffixe)}. Tap to replay`)}"><span class="lb mono"><span>${e(x.libelle)}</span></span><b class="num" data-n="${e(x.nombre)}" data-s="${e(x.suffixe)}">${e(x.nombre)}${e(x.suffixe)}</b>${viz}${extra}</button>`; };
+  const lieux = (k, cls) => `<span class="${cls}">${r[k].lieux.map(l => `<span>${e(l.texte)}</span>`).join('')}</span>`;
+  return `<section class="arc" id="arc"><div class="wrap"><h2 class="d h2 rv" style="margin-top:12px">${e(r.titre)}${r.accent ? `<br><span class="it" style="color:#FFC285">${e(r.accent)}</span>` : ''}</h2>
+ <div class="rg" id="rg">
+  ${carte('invites', 'c1', '<span class="viz crowd"></span>')}
+  ${carte('evenements', 'c2', '<span class="eq"></span>')}
+  ${carte('destinations', 'c3', '<span class="viz pins"></span>', lieux('destinations', 'cl2'))}
+  ${carte('voyages', 'c4', '<span class="viz flt"></span>', lieux('voyages', 'tl2'))}</div>
+</div>
+ ${SEP.arc}</section>`;
+}
+
+function passes(d) {
+  if (!d.passes.length) return '';
+  const n = d.passes.length, deux = i => String(i).padStart(2, '0');
+  const eds = d.passes.map((p, i) => { const total = p.jours.reduce((s, j) => s + j.n, 0);
+    return `<div class="pg2" style="--ac:${HEX[p.couleur]}"><div class="stg2" data-n="${deux(i + 1)}"><span class="mono kk">${deux(i + 1)} / ${deux(n)}${p.edition ? ' · ' + e(p.edition) : ''}</span><h3>${e(p.nom)}</h3>${p.lieu ? `<p class="mono">${e(p.lieu)}</p>` : ''}<p class="mono">${e(periode(p.debut, p.fin))}</p><div class="dt"><div class="nmb"><div class="cnt"><div><b data-v="${total}">${total}</b><span class="mono">events</span></div><div><b data-v="${p.jours.length}">${p.jours.length}</b><span class="mono">days</span></div></div><span class="mono cap">Events per day</span><div class="prg" style="--n:${p.jours.length}">${p.jours.map(j => `<div class="dy"><span class="stk">${'<i></i>'.repeat(Math.max(0, Math.min(12, j.n)))}</span><b class="dnum">${e(j.jour)}</b></div>`).join('')}</div></div></div><div class="gp">${p.photos.map(f => `<div class="sl"><div class="ph" style="${bg(f.photo)}"></div></div>`).join('')}</div></div></div>`; }).join('');
+  return `<section class="pst" id="pst"><div class="wrap"><h2 class="d h2 rv" style="margin-top:8px">${titre2(d.passes_titre, 'it', ' style="color:#C93F0A"')}</h2>
+ <div class="pb" id="pb"><div class="rail" id="rail" aria-hidden="true"><i class="rl"><u id="rlf"></u></i>${'<b class="nd"></b>'.repeat(n)}<span class="cab" id="cab"></span></div>
+ <div class="ps2" id="ps2" tabindex="0" role="region" aria-label="Past events, scroll"><div id="pl">${eds}</div></div></div></div>${SEP.pst}</section>`;
+}
+
+function manifeste(d) {
+  const m = d.manifeste;
+  /* data-t est posé en innerHTML par le script : le texte est échappé deux fois, la balise <i> une seule. */
+  const t = e(e(m.texte)) + (m.accent ? ` ${e('<i>')}${e(e(m.accent))}${e('</i>')}` : '');
+  return `<section class="ab"><div class="wrap"><p class="stm" id="stm" data-t="${t}">${e(m.texte)}${m.accent ? ` <i>${e(m.accent)}</i>` : ''}</p></div>${SEP.ab}</section>`;
+}
+
+function histoire(d, prochain) {
+  const h = d.histoire, c = h.compteur;
+  const amb = h.ambiances.map(a => `<li style="--c:${HEX[a.couleur]}"><span class="mp" style="${bg(a.photo)}"><i>${ICONES_AMBIANCE[a.icone]}</i></span><span class="ml">${e(a.texte)}${a.accent ? ` <em>${e(a.accent)}</em>` : ''}</span></li>`).join('');
+  const rebours = prochain ? `<p class="ab-cd" id="ac-cd2" aria-live="off"><span class="mono">${e(periodeCourte(prochain.debut, prochain.fin))}${h.rebours ? ' · ' + e(h.rebours) : ''}</span> <b data-u="d">00</b>d <b data-u="h">00</b>h <b data-u="m">00</b>m</p>` : '';
+  return `<section class="abx" id="abx"><div class="wrap">
+ <h2 class="ab-h rv">${e(h.titre)}${h.accent ? ` <span>${e(h.accent)}</span>` : ''}</h2>
+ ${h.texte ? `<p class="ab-s rv">${e(h.texte)}</p>` : ''}
+ ${amb ? `<ul class="mood" id="mo">${amb}</ul>` : ''}
+ <div class="ab-f rv"><b class="k20" id="k20" data-n="${e(c.nombre)}" data-s="${e(c.suffixe)}" aria-label="${e(c.nombre)}${e(c.suffixe)}">${e(c.nombre)}${e(c.suffixe)}</b><div class="afc"><span class="faces" aria-hidden="true">${h.visages.map(v => `<i style="${bg(v.photo)}"></i>`).join('')}</span><p>${c.fort ? `<strong>${e(c.fort)}</strong> ` : ''}${e(c.texte)}</p></div></div>
+ <a class="btn w kick" href="${href(h.bouton.href)}"><span>${e(h.bouton.texte)}</span> <span aria-hidden="true">→</span></a>
+ ${rebours}
+</div>${SEP.abx}</section>`;
+}
+
+const faq = d => `<section class="faq" id="faq"><div class="wrap"><h2 class="d h2 rv" style="margin:12px 0 26px">${e(d.faq.titre)}</h2>
+ <div class="chat rv" id="ac-faq"><div class="cmsgs" id="ac-msgs" role="log" aria-live="polite">${d.faq.accueil ? `<div class="bub b">${e(d.faq.accueil)}</div>` : ''}</div><div class="qa">${d.faq.questions.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div><div class="qs" id="ac-qs" hidden></div></div></div>${SEP.faq}</section>`;
+
+const liste = d => { const l = d.liste; return `<section class="join" id="join"><div class="wrap"><div><h2 class="d h2">${e(l.titre)}</h2>${l.texte ? `<p class="t">${e(l.texte)}</p>` : ''}</div>
+ <form class="wb" id="ac-jf" action="/sign-up" method="get" novalidate><div class="fm2"><fieldset><legend class="mono">${e(l.question)}</legend><div class="chips" id="ac-chips">${l.choix.map((c, i) => `<button type="button" aria-pressed="${i === 0}">${e(c.texte)}</button>`).join('')}</div></fieldset><label class="mono" for="ac-je">Email</label><input id="ac-je" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" placeholder="you@email.com" aria-describedby="ac-jm"><button class="btn" type="submit">${e(l.bouton)}</button><p class="msg" id="ac-jm" aria-live="polite"></p></div><div class="bar" aria-hidden="true"></div></form></div></section>`; };
+
+function ldEvenement(base, nom, x, debut, fin, lien, photo) {
+  const s = x.seo;
+  const adresse = Object.fromEntries(Object.entries({ '@type': 'PostalAddress', addressLocality: s.ville, addressRegion: s.region, addressCountry: s.pays }).filter(([, v]) => v));
+  const l = lienSur(lien);
+  return { '@type': 'Event', name: s.nom || nom, startDate: debut, endDate: fin || debut, url: l && l.startsWith('/') ? base + l : l, image: [base + img(photo)],
+    ...(s.description ? { description: s.description } : {}),
+    eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: { '@type': 'Place', name: s.lieu, address: adresse }, organizer: { '@type': 'Organization', name: 'Makena Entertainment', url: base + '/' },
+    ...(s.age ? { typicalAgeRange: s.age } : {}) };
+}
+
+export function rendre(d, ctx) {
+  photoHaut = img(d.hero.photo);
+  const prochain = d.evenements.find(v => v.id === d.prochain.evenement) || d.evenements[0];
+  const graphe = [...d.voyages.filter(v => v.seo && v.seo.nom).map(v => ldEvenement(ctx.base, v.titre, v, v.debut, v.fin, v.bouton.href, v.photo)),
+    ...d.evenements.filter(v => v.seo && v.seo.nom).map(v => ldEvenement(ctx.base, v.ville, v, v.debut, v.fin, v.bouton.href, v.photo))];
+  const h = img(d.hero.photo), hm = imageSure(d.hero.photo_mobile);
+  const fondu = d.hero.photos.length ? `.ac{${d.hero.photos.map(p => `--p-${cleFondu(p.photo)}:url(${e(img(p.photo))})`).join(';')}}` : '';
+  return {
+    titre: 'Makena Entertainment | Afrobeats Events & Group Trips',
+    description: 'Afrobeats & Caribbean events, group trips and festival weekends.',
+    image: imageSure(d.image_partage), image_alt: d.image_partage_alt,
+    ld: [...(graphe.length ? [{ '@context': 'https://schema.org', '@graph': graphe }] : [])],
+    organisation: true,
+    tete: (hm ? `<link rel="preload" as="image" href="${e(hm)}" media="(max-width: 767.98px)" fetchpriority="high">\n<link rel="preload" as="image" href="${e(h)}" media="(min-width: 768px)" fetchpriority="high">`
+      : `<link rel="preload" as="image" href="${e(h)}" fetchpriority="high">`)
+      + `\n<link rel="stylesheet" href="/assets/accueil/accueil.css">\n<style>${fondu}${hm ? `@media (min-width:768px){.ac{--p-hero:url(${e(h)})}}@media (max-width:767.98px){.ac{--p-hero:url(${e(hm)})}}` : `.ac{--p-hero:url(${e(h)})}`}</style>\n<script src="/assets/accueil/accueil.js" defer></script>`,
+    classe: 'ac', sans_liste: true,
+    corps: [hero(d, prochain), evenements(d), voyages(d), bande(d), records(d), passes(d), manifeste(d), histoire(d, prochain), faq(d), liste(d)].filter(Boolean).join('\n'),
+    barre: `<div class="mk-sb" data-mk-manual><span class="mk-sb-l">${d.barre.etiquette ? `<span class="mk-mono">${e(d.barre.etiquette)}</span>` : ''}<b>${e(d.barre.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.barre.bouton.href)}" data-mk-ev="sticky_bar">${e(d.barre.bouton.texte)}</a></div>`,
+  };
+}

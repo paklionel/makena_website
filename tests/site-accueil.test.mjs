@@ -1,0 +1,98 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chargerPage, chargerCommun } from '../netlify/functions/lib/site/contenu.mjs';
+import { rendrePage } from '../netlify/functions/lib/site/rendu.mjs';
+import { MODELES } from '../netlify/functions/lib/site/modeles/index.mjs';
+import { valider } from '../netlify/functions/lib/site/champs.mjs';
+import { DEFAUTS } from '../netlify/functions/lib/site/defauts.gen.mjs';
+import { imageSure } from '../netlify/functions/lib/site/echappe.mjs';
+import { periodeCourte } from '../netlify/functions/lib/site/format.mjs';
+
+const avec = obj => async cle => (cle in obj ? JSON.stringify(obj[cle]) : null);
+const sans = async () => null;
+async function accueil(publie = {}) {
+  const lire = avec(publie);
+  const { page, contenu } = await chargerPage({ chemin: '/', lireReglage: lire });
+  return rendrePage(page, contenu, { commun: await chargerCommun(lire) });
+}
+const ld = html => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => { const j = JSON.parse(m[1]); return j['@graph'] || [j]; });
+
+test('commun : contenu par défaut valide', () => {
+  const r = valider(MODELES.commun.schema, DEFAUTS.commun);
+  assert.ok(r.ok, JSON.stringify(r.erreurs));
+});
+
+test('dates courtes : même mois, deux mois', () => {
+  assert.equal(periodeCourte('2027-05-14', '2027-05-17'), 'May 14–17');
+  assert.equal(periodeCourte('2027-07-29', '2027-08-02'), 'Jul 29 – Aug 2');
+  assert.equal(periodeCourte('2027-06-05', '2027-06-05'), 'Jun 5');
+});
+
+test('images : parenthèses refusées (pas d\'injection CSS dans url())', () => {
+  assert.equal(imageSure('images/a).webp'), null);
+  assert.equal(imageSure('https://abc.supabase.co/storage/v1/object/public/site/a).webp', 'https://abc.supabase.co'), null);
+});
+
+test('accueil : titre animé, 6 villes, compte à rebours vers le prochain événement', async () => {
+  const html = await accueil();
+  assert.match(html, /<h1 class="trl" aria-label="One life\. Good vibe\. Party hard\.">/);
+  assert.equal(html.match(/class="rowb/g).length, 6);
+  for (const id of ['berlin', 'portimao', 'paris', 'albania', 'london', 'dc']) assert.match(html, new RegExp(`id="ev-${id}"`));
+  assert.match(html, /<b>Jul 29 – Aug 2<\/b>/);
+  assert.match(html, /data-cible="2027-06-05T00:00:00"/);
+  assert.match(html, /<a href="#ev-dc" data-city="dc">D\.C\.<\/a>/);
+});
+
+test('accueil : JSON-LD Organization et 3 événements (voyages puis festival avec page)', async () => {
+  const t = ld(await accueil());
+  const org = t.find(x => x['@type'] === 'Organization');
+  assert.equal(org.email, 'admin@makenaevents.com');
+  assert.deepEqual(org.sameAs, ['https://www.instagram.com/makena_entertainment', 'https://www.eventbrite.com/o/makena-entertainment-110594774951']);
+  const ev = t.filter(x => x['@type'] === 'Event');
+  assert.deepEqual(ev.map(e => [e.name, e.startDate, e.endDate, e.url]), [
+    ['Afriskii Ski Trip', '2027-02-04', '2027-02-07', 'https://makenaevents.com/afriskii'],
+    ['Jamaica Group Trip', '2027-04-14', '2027-04-19', 'https://makenaevents.com/jamaica'],
+    ['Afronation Portugal with Makena', '2027-06-05', '2027-06-13', 'https://makenaevents.com/afronation'],
+  ]);
+});
+
+test('accueil : contenu publié modifié dans l\'admin → page modifiée', async () => {
+  const c = structuredClone(DEFAUTS.accueil);
+  c.hero.lignes[0] = { debut: 'Big', accent: 'nights.' };
+  c.evenements = c.evenements.slice(0, 2);
+  const html = await accueil({ 'site:page:en:accueil': c });
+  assert.match(html, /aria-label="Big nights\. Good vibe\. Party hard\."/);
+  assert.equal(html.match(/class="rowb/g).length, 2);
+});
+
+test('accueil : texte du manifeste échappé deux fois dans data-t (le script le pose en innerHTML)', async () => {
+  const c = structuredClone(DEFAUTS.accueil);
+  c.manifeste = { texte: '<img src=x onerror=alert(1)>', accent: 'A "crew".' };
+  const html = await accueil({ 'site:page:en:accueil': c });
+  const t = html.match(/data-t="([^"]*)"/)[1];
+  assert.ok(!t.includes('&lt;img'), 'une seule fois échappé : dangereux');
+  assert.ok(t.includes('&amp;lt;img'), t);
+  assert.ok(t.includes('&lt;i&gt;'), 'balise <i> voulue');
+});
+
+test('commun : menu, e-mail et réseaux viennent du contenu commun', async () => {
+  const c = structuredClone(DEFAUTS.commun);
+  c.menu = [{ texte: 'Parties', href: '/#events' }];
+  c.marque.email = 'hello@makenaevents.com';
+  const html = await accueil({ 'site:page:en:commun': c });
+  assert.match(html, /<nav aria-label="Main">\s*<a href="\/#events">Parties<\/a>\s*<\/nav>/);
+  assert.match(html, /href="mailto:hello@makenaevents\.com"/);
+  assert.ok(!/admin@makenaevents\.com/.test(html.split('<main')[0].split('</head>')[1] || ''));
+});
+
+test('commun : base en panne → commun du dépôt', async () => {
+  const c = await chargerCommun(async () => { throw new Error('down'); });
+  assert.equal(c.marque.email, DEFAUTS.commun.marque.email);
+});
+
+test('fonction : / rendu par la fonction', async () => {
+  const { default: page } = await import('../netlify/functions/page.mjs');
+  const r = await page(new Request('https://makenaevents.com/'), {}, sans);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('netlify-cache-tag'), 'site,page-accueil');
+});

@@ -1,0 +1,103 @@
+{
+ "marque": {
+  "nom": "Makena Events",
+  "nom_long": "Makena Entertainment",
+  "email": "admin@makenaevents.com",
+  "logo": "images/logo-makena-2026.png"
+ },
+ "reseaux": {
+  "instagram": "https://www.instagram.com/makena_entertainment",
+  "instagram_nom": "@makena_entertainment",
+  "whatsapp": "https://chat.whatsapp.com/BiAHKgTKzhQ3KXasjOwDRs",
+  "eventbrite": "https://www.eventbrite.com/o/makena-entertainment-110594774951"
+ },
+ "entete_bouton": {
+  "texte": "Tickets",
+  "href": "/#events"
+ },
+ "menu": [
+  {
+   "texte": "Events",
+   "href": "/#events"
+  },
+  {
+   "texte": "Festival",
+   "href": "/afro-plus-dc"
+  },
+  {
+   "texte": "Trips",
+   "href": "/trips"
+  },
+  {
+   "texte": "My tickets",
+   "href": "/ticket"
+  },
+  {
+   "texte": "Ambassadors",
+   "href": "/ambassador"
+  },
+  {
+   "texte": "FAQ",
+   "href": "/#faq"
+  }
+ ],
+ "face_a": [
+  {
+   "titre": "Events",
+   "sous": "D.C. · Portimão",
+   "href": "/#events"
+  },
+  {
+   "titre": "Festival",
+   "sous": "Afro Nation week",
+   "href": "/afro-plus-dc"
+  },
+  {
+   "titre": "Trips",
+   "sous": "Ski · Jamaica",
+   "href": "/trips"
+  },
+  {
+   "titre": "My tickets",
+   "sous": "Your QR codes",
+   "href": "/ticket"
+  }
+ ],
+ "face_b": [
+  {
+   "texte": "FAQ",
+   "href": "/#faq"
+  },
+  {
+   "texte": "Contact us",
+   "href": "mailto:admin@makenaevents.com"
+  },
+  {
+   "texte": "Ambassadors",
+   "href": "/ambassador"
+  }
+ ],
+ "liste": {
+  "titre": "Get on the guest list:",
+  "accent": "10% off",
+  "fin": "your first party.",
+  "bouton": "Get my code"
+ },
+ "mentions": {
+  "copyright": "© 2026 Makena Entertainment",
+  "liens": [
+   {
+    "texte": "Privacy",
+    "href": "/privacy"
+   },
+   {
+    "texte": "Terms",
+    "href": "/terms"
+   },
+   {
+    "texte": "Refund policy",
+    "href": "/refunds"
+   }
+  ]
+ }
+}

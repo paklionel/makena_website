@@ -1,5 +1,12 @@
 [
  {
+  "id": "accueil",
+  "modele": "accueil",
+  "chemin": "/",
+  "titre": "Home",
+  "statut": "publie"
+ },
+ {
   "id": "portimao",
   "modele": "festival",
   "chemin": "/afronation",

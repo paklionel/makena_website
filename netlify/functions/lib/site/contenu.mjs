@@ -45,3 +45,10 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   if (!contenu || typeof contenu !== 'object') return null;
   return { page, contenu: completer(MODELES[page.modele].schema, contenu) };
 }
+
+/** Contenu commun (en-tête, menu, pied) : publié, sinon celui du dépôt ; toujours complété. */
+export async function chargerCommun(lireReglage, langue = 'en') {
+  let c = null;
+  for (const l of langue === 'en' ? ['en'] : [langue, 'en']) { c = await lireJson(lireReglage, cle.page(l, 'commun')); if (c) break; }
+  return completer(MODELES.commun.schema, c && typeof c === 'object' ? c : DEFAUTS.commun);
+}

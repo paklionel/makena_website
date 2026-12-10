@@ -9,8 +9,8 @@
  const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); } catch (e) { /* analytics never breaks the page */ } };
  if (!RM) root.classList.add('ac-js');
 
- /* comptes à rebours vers la semaine Afronation à Portimão */
- const T = new Date('2027-06-05T00:00:00').getTime(), p2 = n => String(n).padStart(2, '0');
+ /* comptes à rebours vers le prochain événement (date posée par la page : data-cible) */
+ const cible = $('#ac-cd'), T = cible ? new Date(cible.dataset.cible).getTime() : 0, p2 = n => String(n).padStart(2, '0');
  const tick = () => {
   let q = Math.max(0, Math.floor((T - now()) / 1000));
   const v = { d: Math.floor(q / 86400) }; q -= v.d * 86400; v.h = Math.floor(q / 3600); q -= v.h * 3600; v.m = Math.floor(q / 60); v.s = q - v.m * 60;
@@ -136,9 +136,9 @@
  const mo = $('#mo');
  const specs = () => { if (!mo) return; const r = mo.getBoundingClientRect(), p = clamp((innerHeight * .88 - r.top) / (innerHeight * .5), 0, 1); [...mo.children].forEach((li, k) => li.classList.toggle('on', RM || p > k / 3 + .04)); };
  const k20 = $('#k20');
- if (k20 && !RM) { const set = v => { k20.textContent = v + 'K+'; }; set(0);
+ if (k20 && !RM) { const N = +k20.dataset.n || 0, S = k20.dataset.s || ''; const set = v => { k20.textContent = v + S; }; set(0);
   new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); const t0 = performance.now();
-   (function f(t) { const q = Math.min(1, (t - t0) / 1600); set(Math.round(20 * (1 - Math.pow(1 - q, 3)))); if (q < 1) requestAnimationFrame(f); })(t0); }, { threshold: .6 }).observe(k20); }
+   (function f(t) { const q = Math.min(1, (t - t0) / 1600); set(Math.round(N * (1 - Math.pow(1 - q, 3)))); if (q < 1) requestAnimationFrame(f); })(t0); }, { threshold: .6 }).observe(k20); }
 
  /* titre de l'accueil : une ligne à la fois, la lumière suit */
  const hero = $('#hero'), hb = $('#hb');

@@ -23,3 +23,10 @@ export function heure(h) {
 }
 
 export const horaire = ev => (ev.debut ? heure(ev.debut) + (ev.fin ? ' – ' + heure(ev.fin) : '') : '');
+
+/** Sans l'année : « May 14–17 », « Jul 29 – Aug 2 », « Jun 5 ». */
+export function periodeCourte(debut, fin) {
+  const a = jour(debut), b = jour(fin || debut);
+  if (a.m === b.m && a.a === b.a) return a.j === b.j ? `${MOIS[a.m - 1]} ${a.j}` : `${MOIS[a.m - 1]} ${a.j}–${b.j}`;
+  return `${MOIS[a.m - 1]} ${a.j} – ${MOIS[b.m - 1]} ${b.j}`;
+}

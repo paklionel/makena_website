@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { chromium, serveur, RACINE } from './aide.mjs';
+import { chromium, serveur, RACINE, rendu } from './aide.mjs';
 
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
@@ -10,7 +10,8 @@ after(async () => { await b.close(); srv.close(); });
 const lire = f => readFileSync(join(RACINE, f), 'utf8');
 
 test('vitesse : polices servies par le site, aucune requête à Google Fonts', async () => {
-  for (const f of ['index.html', 'maquettes/socle/index.html']) assert.ok(!/fonts\.(googleapis|gstatic)\.com/.test(lire(f)), f);
+  assert.ok(!/fonts\.(googleapis|gstatic)\.com/.test(await rendu('/')), 'accueil');
+  assert.ok(!/fonts\.(googleapis|gstatic)\.com/.test(lire('maquettes/socle/index.html')), 'maquette du socle');
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const hotes = [];
   p.on('request', r => hotes.push(new URL(r.url()).host));
@@ -24,7 +25,7 @@ test('vitesse : polices servies par le site, aucune requête à Google Fonts', a
 });
 
 test('vitesse : image du haut préchargée en priorité, version légère sur mobile', async () => {
-  const h = lire('index.html');
+  const h = await rendu('/');
   assert.match(h, /<link rel="preload" as="image" href="\/images\/accueil\/hero-800\.webp" media="\(max-width: 767\.98px\)" fetchpriority="high">/);
   assert.match(h, /<link rel="preload" as="image" href="\/images\/accueil\/hero\.webp" media="\(min-width: 768px\)" fetchpriority="high">/);
   assert.ok(statSync(join(RACINE, 'images/accueil/hero-800.webp')).size < 70000);

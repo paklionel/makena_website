@@ -31,3 +31,8 @@ export const DEMO = '/maquettes/socle/index.html';
 /* Les tests tournent hors ligne : toute requête externe (Plausible, polices, API) est coupée tout de suite,
    sinon l'événement load peut attendre le réseau du bac à sable et dépasser les délais des tests. */
 export const horsLigne = ctx => ctx.route(u => u.hostname !== '127.0.0.1', r => r.abort());
+/** HTML d'une page tel que la fonction de rendu le sert (contenu du dépôt, base absente). */
+export async function rendu(chemin) {
+  const { default: page } = await import('../netlify/functions/page.mjs');
+  return (await page(new Request('https://makenaevents.com' + chemin), {}, async () => null)).text();
+}
