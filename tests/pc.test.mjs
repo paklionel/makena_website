@@ -7,7 +7,7 @@ let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
-export const PAGES_PC = ['/', '/afronation'];
+export const PAGES_PC = ['/', '/afronation', '/afro-plus-dc', '/fete-de-la-musique'];
 const LARGEURS = [[1440, 900], [1920, 1080]];
 
 /** Pour chaque section de premier niveau : bords du contenu visible et part de la largeur utile vraiment couverte. */

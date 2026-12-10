@@ -335,12 +335,12 @@
   {
    "ville": "Paris",
    "dates": "Jun 18–22",
-   "lien": "/#ev-paris"
+   "lien": "/fete-de-la-musique"
   },
   {
    "ville": "Washington D.C.",
-   "dates": "Sep 02–06",
-   "lien": "/#ev-dc"
+   "dates": "Sep 2–6",
+   "lien": "/afro-plus-dc"
   }
  ]
 }

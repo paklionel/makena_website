@@ -14,6 +14,20 @@
   "statut": "publie"
  },
  {
+  "id": "dc",
+  "modele": "festival",
+  "chemin": "/afro-plus-dc",
+  "titre": "AfroPlusFest DC",
+  "statut": "publie"
+ },
+ {
+  "id": "paris",
+  "modele": "festival",
+  "chemin": "/fete-de-la-musique",
+  "titre": "Fête de la Musique Paris",
+  "statut": "publie"
+ },
+ {
   "id": "404",
   "modele": "simple",
   "chemin": "/404",
