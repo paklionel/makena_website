@@ -31,6 +31,15 @@ for (const vw of [375, 1280]) test(`à ${vw} px : la page glisse à gauche en ca
   assert.ok(s.nav.l >= s.pg.r - 2, 'les liens ne passent pas sous la carte');
   assert.ok(s.inert, 'la page est inerte tant que le menu est ouvert');
   assert.equal(s.ov, 0, 'aucun débordement horizontal');
+  const m = await p.evaluate(() => { const r = document.getElementById('mk-menu').getBoundingClientRect(), a = [...document.querySelectorAll('#mk-menu nav a')];
+    return { w: r.width, fs: Math.max(...a.map(x => parseFloat(getComputedStyle(x).fontSize))), cur: a.filter(x => x.getAttribute('aria-current') === 'page').map(x => x.getAttribute('href')),
+      cta: document.querySelector('#mk-menu .mk-menu-cta')?.getBoundingClientRect().height || 0, num: document.querySelectorAll('#mk-menu nav a .mk-menu-n').length === a.length };
+  });
+  assert.ok(m.w > vw * 0.45 && m.w < vw * 0.55, `panneau ≈ 50 % (${m.w})`);
+  assert.ok(m.fs <= (vw < 768 ? 20 : 30), `liens pas trop gros (${m.fs})`);
+  assert.deepEqual(m.cur, ['/afro-plus-dc'], 'page en cours signalée');
+  assert.ok(m.cta >= 44, 'bouton billets dans le panneau');
+  assert.ok(m.num, 'liens numérotés');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(900);
   const f = await etat(p);

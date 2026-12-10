@@ -21,6 +21,7 @@
  if (menu && mb) {
   const pg = d.getElementById('mk-page'), carte = pg && !RM;
   let y = 0, tm = 0;
+  menu.querySelectorAll('nav a').forEach(a => { const u = new URL(a.href, location.href); if (u.origin === location.origin && !u.hash && u.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '')) a.setAttribute('aria-current', 'page'); });
   if (!pg) menu.classList.add('mk-menu--seul'); /* page sans enveloppe : le panneau passe au-dessus */
   const liberer = () => { root.classList.remove('mk-menu-fix'); pg.scrollTop = 0; scrollTo({ top: y, behavior: 'instant' }); };
   const set = open => {

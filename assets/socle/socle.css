@@ -57,34 +57,49 @@ html.mk :focus-visible{outline:2.5px solid var(--ink);outline-offset:3px;border-
 .mk-pill{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:99px;background:var(--sand);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);font-weight:700;text-decoration:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .mk-pill--ink{background:var(--ink);color:var(--sand);box-shadow:none}
 /* ---------- menu ----------
-   Sans JS : panneau plein écran (:target). Avec JS : la page devient une carte arrondie qui rétrécit et glisse
-   à gauche ; le menu est un panneau sombre à droite (--mk-pw). La page est figée (position fixe, scrollTop = y). */
-html.mk{--mk-pw:min(68vw,380px)}
-.mk-menu{position:fixed;inset:0;z-index:90;background:var(--ink);color:var(--sand);padding:max(16px,env(safe-area-inset-top)) var(--pad) max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px;overflow-y:auto;overscroll-behavior:contain;visibility:hidden}
+   Sans JS : panneau plein écran (:target). Avec JS : la page devient une carte qui recule en perspective et glisse
+   à gauche ; le menu occupe la moitié droite (--mk-pw). La page est figée (position fixe, scrollTop = y). */
+html.mk{--mk-pw:50vw}
+.mk-menu{position:fixed;inset:0;z-index:90;background:var(--ink);color:var(--sand);padding:max(14px,env(safe-area-inset-top)) clamp(14px,3.2vw,48px) max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:clamp(16px,2.4vh,28px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;isolation:isolate}
 html:not(.mk-js) .mk-menu:target{visibility:visible}
-.mk-menu-x{align-self:flex-end;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:99px;box-shadow:inset 0 0 0 2px var(--sand);color:var(--sand);font-weight:700;text-decoration:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.mk-menu-x span{font-size:22px;line-height:1}
-.mk-menu nav{margin-block:auto}
-.mk-menu nav a{display:block;font:700 clamp(30px,8.5vw,46px)/1.05 var(--dsp);letter-spacing:-.05em;text-decoration:none;border-bottom:1px solid rgba(244,237,226,.16);padding:8px 0;color:var(--sand)}
-.mk-menu nav a:nth-child(4n+1){color:var(--pink)}.mk-menu nav a:nth-child(4n+2){color:var(--org)}.mk-menu nav a:nth-child(4n+3){color:var(--teal)}
-html.mk-js .mk-menu{inset:0 0 0 auto;width:var(--mk-pw);z-index:1;padding-inline:24px;transition:visibility 0s .55s}
+.mk-menu-hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mk-menu-t{font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(244,237,226,.6)}
+.mk-menu-x{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(244,237,226,.35);color:var(--sand);font-size:24px;line-height:1;text-decoration:none;touch-action:manipulation;transition:background .25s,color .25s,transform .4s var(--e)}
+.mk-menu nav{margin-block:auto;display:flex;flex-direction:column;counter-reset:mk}
+.mk-menu nav a{position:relative;display:flex;align-items:baseline;gap:clamp(6px,1.2vw,18px);min-height:48px;padding:10px 0;border-bottom:1px solid rgba(244,237,226,.12);color:var(--sand);text-decoration:none;touch-action:manipulation}
+.mk-menu nav a:first-child{border-top:1px solid rgba(244,237,226,.12)}
+.mk-menu-n{flex:none;width:1.9em;font:500 12px/1 var(--mono);letter-spacing:.06em;color:var(--pink)}
+.mk-menu nav a:nth-child(4n+2) .mk-menu-n{color:var(--org)}.mk-menu nav a:nth-child(4n+3) .mk-menu-n{color:var(--teal)}.mk-menu nav a:nth-child(4n) .mk-menu-n{color:var(--sun)}
+.mk-menu-l{font:600 clamp(17px,2.35vw,30px)/1.15 var(--dsp);letter-spacing:-.035em;min-width:0;transition:transform .35s var(--e),color .25s}
+.mk-menu nav a::after{content:'↗';margin-left:auto;align-self:center;font-size:clamp(14px,1.4vw,18px);color:var(--org);opacity:0;transform:translate(-8px,6px);transition:opacity .25s,transform .35s var(--e)}
+.mk-menu nav a[aria-current=page] .mk-menu-l{color:var(--org)}
+.mk-menu nav a[aria-current=page]::after{content:'●';opacity:1;transform:none;font-size:10px}
+.mk-menu-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 20px;border-radius:99px;background:var(--org);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;touch-action:manipulation;transition:background .25s}
+.mk-menu-cta span{transition:transform .35s var(--e)}
+.mk-menu-ft{display:flex;flex-direction:column;font-size:clamp(12px,1.1vw,14px);color:rgba(244,237,226,.6)}
+.mk-menu-ft a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;overflow-wrap:anywhere}
+/* vinyle en coin, même motif que le pied de page */
+.mk-menu-disc{position:absolute;z-index:-1;right:calc(var(--mk-pw) * -.4);bottom:calc(var(--mk-pw) * -.42);width:calc(var(--mk-pw) * .85);aspect-ratio:1;border-radius:50%;pointer-events:none;opacity:.55;
+ background:radial-gradient(circle,var(--ink) 0 2.5%,#8a1f52 3% 15%,var(--ink) 15.5% 17%,transparent 17.5%),repeating-radial-gradient(circle,#2a221c 0 2px,#1f1915 2px 5px);box-shadow:inset 0 0 0 1px rgba(244,237,226,.08)}
+html.mk-js .mk-menu{inset:0 0 0 auto;width:var(--mk-pw);z-index:1;transition:visibility 0s .55s}
 html.mk-js .mk-menu.on{visibility:visible;transition:none}html.mk-js .mk-menu.mk-menu--seul{z-index:110;box-shadow:-20px 0 60px rgba(0,0,0,.35)}
-html.mk-js .mk-menu>*{opacity:0;transform:translateX(28px);transition:opacity .3s,transform .3s var(--e)}
-html.mk-js .mk-menu.on>*,html.mk-js .mk-menu.on nav a{opacity:1;transform:none;transition:opacity .45s .12s,transform .55s .12s var(--e)}
-html.mk-js .mk-menu nav a{opacity:0;transform:translateX(36px)}
-html.mk-js .mk-menu.on nav a:nth-child(2){transition-delay:.16s}html.mk-js .mk-menu.on nav a:nth-child(3){transition-delay:.2s}html.mk-js .mk-menu.on nav a:nth-child(4){transition-delay:.24s}
-html.mk-js .mk-menu.on nav a:nth-child(5){transition-delay:.28s}html.mk-js .mk-menu.on nav a:nth-child(n+6){transition-delay:.32s}
-.mk-page{transition:transform .55s var(--e),border-radius .55s var(--e),box-shadow .55s}
+html.mk-js .mk-menu>:not(.mk-menu-disc),html.mk-js .mk-menu nav a{opacity:0;transform:translateX(24px);transition:opacity .2s,transform .3s var(--e)}
+html.mk-js .mk-menu-disc{transform:scale(.6) rotate(-90deg);opacity:0;transition:transform .8s var(--e),opacity .4s}
+html.mk-js .mk-menu.on>:not(.mk-menu-disc),html.mk-js .mk-menu.on nav a{opacity:1;transform:none;transition:opacity .45s .1s,transform .6s .1s var(--e)}
+html.mk-js .mk-menu.on .mk-menu-disc{opacity:.55;transform:none;transition:transform 1s .15s var(--e),opacity .6s .15s}
+html.mk-js .mk-menu.on nav a:nth-child(1){transition-delay:.14s}html.mk-js .mk-menu.on nav a:nth-child(2){transition-delay:.18s}html.mk-js .mk-menu.on nav a:nth-child(3){transition-delay:.22s}
+html.mk-js .mk-menu.on nav a:nth-child(4){transition-delay:.26s}html.mk-js .mk-menu.on nav a:nth-child(5){transition-delay:.3s}html.mk-js .mk-menu.on nav a:nth-child(n+6){transition-delay:.34s}
+html.mk-js .mk-menu.on .mk-menu-cta{transition-delay:.36s}html.mk-js .mk-menu.on .mk-menu-ft{transition-delay:.4s}
+.mk-page{transition:transform .6s var(--e),border-radius .6s var(--e),box-shadow .6s}
 html.mk-menu-on{overflow:hidden}html.mk.mk-menu-fix{background:var(--ink);overflow:hidden}
 .mk-menu-fix .mk-page{position:fixed;inset:0;z-index:2;overflow:hidden;background:var(--sand);transform:translateZ(0)}
 .mk-menu-fix .mk-top{top:var(--mk-y,0px)}
 .mk-menu-fix .mk-sb{bottom:calc(max(10px,env(safe-area-inset-bottom)) - var(--mk-y,0px))}
-.mk-menu-on .mk-page{transform:translateX(calc(-1 * var(--mk-pw))) scale(.86);border-radius:28px;box-shadow:0 30px 80px -24px rgba(0,0,0,.7);cursor:pointer}
-@media(min-width:768px){.mk-menu-on .mk-page{transform:translateX(calc(-1 * var(--mk-pw))) scale(.9)}}
-.mk-menu-ft{display:flex;flex-direction:column;color:rgba(244,237,226,.72);font-size:14px}
-.mk-menu-ft a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
-@media(hover:hover) and (pointer:fine){.mk-menu nav a:hover{padding-left:10px;transition:padding .3s var(--e)}.mk-pill:hover{transform:translateY(-1px)}}
-@media(prefers-reduced-motion:reduce){.mk-top{transition:background .2s}html.mk-js .mk-menu,html.mk-js .mk-menu>*,html.mk-js .mk-menu nav a,.mk-page{transition:none!important;transform:none!important}html.mk-js .mk-menu{z-index:110;box-shadow:-20px 0 60px rgba(0,0,0,.35)}html.mk-js .mk-menu>*,html.mk-js .mk-menu nav a{opacity:1}.mk-menu-on .mk-page{border-radius:0;box-shadow:none}}
+.mk-menu-on .mk-page{transform:perspective(1600px) translateX(calc(-1 * var(--mk-pw) + 4vw)) scale(.8) rotateY(10deg);border-radius:26px;box-shadow:0 40px 90px -30px rgba(0,0,0,.8);cursor:pointer}
+@media(hover:hover) and (pointer:fine){.mk-menu nav a:hover .mk-menu-l{transform:translateX(8px);color:var(--org)}.mk-menu nav a:hover::after{opacity:1;transform:none}
+ .mk-menu-x:hover{background:var(--sand);color:var(--ink);transform:rotate(90deg)}.mk-menu-cta:hover{background:var(--sand)}.mk-menu-cta:hover span{transform:translateX(4px)}.mk-menu-ft a:hover{color:var(--sand)}.mk-pill:hover{transform:translateY(-1px)}}
+@media(prefers-reduced-motion:no-preference){html.mk-js .mk-menu.on .mk-menu-disc{animation:vyspin 9s linear infinite 1.2s}}
+@media(prefers-reduced-motion:reduce){.mk-top{transition:background .2s}html.mk-js .mk-menu,html.mk-js .mk-menu>*,html.mk-js .mk-menu nav a,.mk-page{transition:none!important;transform:none!important}html.mk-js .mk-menu{z-index:110;box-shadow:-20px 0 60px rgba(0,0,0,.35)}html.mk-js .mk-menu>:not(.mk-menu-disc),html.mk-js .mk-menu nav a{opacity:1}html.mk-js .mk-menu-disc{opacity:.55}.mk-menu-on .mk-page{border-radius:0;box-shadow:none}}
 
 /* ---------- pied de page « le vinyle » (source : maquettes/_pied) ---------- */
 footer.vy{--vy-sand2:#EADFCF;--vy-paper:#FBF7EF;--vy-pink:#FF2E93;--vy-org:#FF8A1F;--vy-sun:#C93F0A;--vy-teal:#10B5B0;--vy-ink:#1A1410;--vy-mut:#6B5B4E;--vy-line:rgba(26,20,16,.14);--vy-e:cubic-bezier(.22,1,.36,1);--vy-dsp:"Bricolage Grotesque",system-ui,sans-serif;--vy-body:"Instrument Sans",system-ui,sans-serif;--vy-mono:"DM Mono",ui-monospace,monospace;

@@ -80,7 +80,7 @@ test('commun : menu, e-mail et réseaux viennent du contenu commun', async () =>
   c.menu = [{ texte: 'Parties', href: '/#events' }];
   c.marque.email = 'hello@makenaevents.com';
   const html = await accueil({ 'site:page:en:commun': c });
-  assert.match(html, /<nav aria-label="Main">\s*<a href="\/#events">Parties<\/a>\s*<\/nav>/);
+  assert.match(html, /<nav aria-label="Main">\s*<a href="\/#events"><span class="mk-menu-n" aria-hidden="true">01<\/span><span class="mk-menu-l">Parties<\/span><\/a>\s*<\/nav>/);
   assert.match(html, /href="mailto:hello@makenaevents\.com"/);
   assert.ok(!/admin@makenaevents\.com/.test(html.split('<main')[0].split('</head>')[1] || ''));
 });

@@ -39,11 +39,13 @@ export const entete = c => `<header class="mk-top" id="mk-top">
 </header>`;
 
 export const menu = c => `<div class="mk-menu" id="mk-menu">
- <a class="mk-menu-x" href="#main" role="button">${th('commun.fermer')}<span aria-hidden="true">×</span></a>
+ <div class="mk-menu-hd"><span class="mk-menu-t">${th('commun.menu')}</span><a class="mk-menu-x" href="#main" role="button"><span class="mk-vh">${th('commun.fermer')}</span><span aria-hidden="true">×</span></a></div>
  <nav aria-label="Main">
-${c.menu.map(m => `  <a href="${href(m.href)}">${e(m.texte)}</a>`).join('\n')}
+${c.menu.map((m, i) => `  <a href="${href(m.href)}"><span class="mk-menu-n" aria-hidden="true">${num(i)}</span><span class="mk-menu-l">${e(m.texte)}</span></a>`).join('\n')}
  </nav>
+ <a class="mk-menu-cta" href="${href(c.entete_bouton.href)}" data-mk-ev="menu_tickets">${e(c.entete_bouton.texte)}<span aria-hidden="true">→</span></a>
  <div class="mk-menu-ft"><a href="mailto:${e(c.marque.email)}">${e(c.marque.email)}</a>${c.reseaux.instagram ? `<a href="${href(c.reseaux.instagram)}" target="_blank" rel="noopener">${e(c.reseaux.instagram_nom || 'Instagram')}</a>` : ''}</div>
+ <span class="mk-menu-disc" aria-hidden="true"></span>
 </div>`;
 
 const RESEAUX = [['instagram', () => 'Instagram'], ['whatsapp', () => tt('commun.whatsapp')], ['eventbrite', () => 'Eventbrite']];
