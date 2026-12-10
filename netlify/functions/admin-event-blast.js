@@ -1,4 +1,5 @@
 const { requireRole } = require('./lib/admin-auth');
+const { chargerBilletsSite } = require('./lib/site-tickets');
 const { getSupabase } = require('./lib/supabase');
 const { listTicketDefinitions } = require('./lib/ticket-catalog');
 
@@ -68,6 +69,7 @@ async function getBuyers(supabase, ticketId) {
 }
 
 exports.handler = async function(event) {
+    await chargerBilletsSite(); // billets ajoutés dans l'admin (site:billets), sans erreur si la base est en panne
     const admin = await requireRole(event, 'gestion');
     if (!admin) return json(401, { error: 'Unauthorized' });
 

@@ -1,4 +1,5 @@
 const { getSupabase } = require('./lib/supabase');
+const { chargerBilletsSite } = require('./lib/site-tickets');
 const { requireRole } = require('./lib/admin-auth');
 const { listTicketDefinitions } = require('./lib/ticket-catalog');
 
@@ -17,6 +18,7 @@ function normalizeEventName(name) {
 }
 
 exports.handler = async function(event) {
+    await chargerBilletsSite(); // billets ajoutés dans l'admin (site:billets), sans erreur si la base est en panne
     if (event.httpMethod !== 'GET') {
         return json(405, { error: 'Method not allowed' });
     }
@@ -92,7 +94,7 @@ exports.handler = async function(event) {
         ebCounts.set(row.event_id, current + qty);
     });
 
-    const events = listTicketDefinitions().filter(ticket => ticket.id.startsWith('dc_') && !ticket.id.endsWith('_pass')).map(ticket => {
+    const events = listTicketDefinitions().filter(ticket => (ticket.id.startsWith('dc_') && !ticket.id.endsWith('_pass')) || ticket.id.startsWith('site_')).map(ticket => {
         const eventCounts = counts.get(normalizeEventName(ticket.name)) || {
             totalTickets: 0,
             validTickets: 0,

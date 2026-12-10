@@ -5,12 +5,14 @@
 const { setSiteTickets } = require('./ticket-catalog');
 
 const CACHE_MS = 60 * 1000;
+const ECHEC_MS = 10 * 1000; // base en panne : pas de nouvel essai avant 10 s (pas d'attente à chaque requête)
 const DELAI_MS = 2500;
 const MOIS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const ID = /^site_[a-z0-9_]{1,60}$/;
 const ID_PALIER = /^tier_[0-9]{1,6}$/;
 
 let chargeA = -Infinity;
+let echecA = -Infinity;
 
 function dateOk(v) {
     if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
@@ -59,6 +61,7 @@ function appliquer(liste) {
 /** Lit site:billets (cache 60 s). Ne lève jamais : en cas d'échec, la dernière liste connue reste. */
 async function chargerBilletsSite({ env = process.env, f = fetch, maintenant = Date.now() } = {}) {
     if (maintenant - chargeA < CACHE_MS) return true;
+    if (maintenant - echecA < ECHEC_MS) return false;
     const url = env.SUPABASE_URL, cle = env.SUPABASE_SERVICE_ROLE_KEY;
     if (!url || !cle) return false;
     try {
@@ -72,10 +75,11 @@ async function chargerBilletsSite({ env = process.env, f = fetch, maintenant = D
         return true;
     } catch (error) {
         console.error('site:billets non chargé :', error.message);
+        echecA = maintenant;
         return false;
     }
 }
 
-function oublierCache() { chargeA = -Infinity; }
+function oublierCache() { chargeA = -Infinity; echecA = -Infinity; }
 
 module.exports = { appliquer, chargerBilletsSite, oublierCache, versCatalogue };

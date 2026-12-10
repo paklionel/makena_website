@@ -1,4 +1,5 @@
 const Stripe = require('stripe');
+const { chargerBilletsSite } = require('./lib/site-tickets');
 const QRCode = require('qrcode');
 const { summarizePurchasedItems } = require('./lib/ticket-catalog');
 const {
@@ -32,6 +33,7 @@ function getBaseUrl(event) {
 }
 
 exports.handler = async function(event) {
+    await chargerBilletsSite(); // billets ajoutés dans l'admin (site:billets), sans erreur si la base est en panne
     if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
     if (!process.env.STRIPE_SECRET_KEY) return json(500, { error: 'Stripe is not configured.' });
 

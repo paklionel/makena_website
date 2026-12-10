@@ -1,4 +1,5 @@
 const Stripe = require('stripe');
+const { chargerBilletsSite } = require('./lib/site-tickets');
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const { listTicketDefinitions } = require('./lib/ticket-catalog');
@@ -29,6 +30,7 @@ async function enrichWithRefundStatus(orders, stripe) {
 }
 
 exports.handler = async function(event) {
+    await chargerBilletsSite(); // billets ajoutés dans l'admin (site:billets), sans erreur si la base est en panne
     if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
 
     const admin = await requireRole(event, 'gestion');
