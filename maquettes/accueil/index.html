@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MAKENA — Accueil v22</title>
+<title>MAKENA — Accueil v23</title>
 <meta name="claude:search" content="Maquette mobile de l'accueil MAKENA v12 : barre Next live, trois piliers, billets à déchirer, calendrier, chiffres clés animés, paquet de photos, manifeste.">
 <meta name="theme-color" content="#1A1410">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -513,7 +513,7 @@ window.specs=function(){const m=document.getElementById('mo');if(!m)return;const
 (function(){const T=new Date('2027-02-04T00:00:00'),p=n=>String(n).padStart(2,'0'),g=id=>document.getElementById(id);const f=()=>{let q=Math.max(0,Math.floor((T-new Date())/1000));const d=Math.floor(q/86400);q-=d*86400;const h=Math.floor(q/3600);q-=h*3600;if(g('c2D')){g('c2D').textContent=d;g('c2H').textContent=p(h);g('c2M').textContent=p(Math.floor(q/60))}};f();setInterval(f,30000)})();
 (function(){const k=document.getElementById('k20');if(!k)return;const set=v=>k.textContent=v+'K+';if(RM){set(20);return}set(0);new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();const t0=performance.now();(function f(t){const q=Math.min(1,(t-t0)/1600);set(Math.round(20*(1-Math.pow(1-q,3))));if(q<1)requestAnimationFrame(f)})(t0)},{threshold:.6}).observe(k)})();
 (function(){
-const G=[{n:'AfroPlusFest DC',a:'Washington D.C. · United States',d:'Sep 3–7, 2026',days:['3','4','5','6','7'],ev:[1,2,2,2,1],col:'#FF2E93',ph:['white','orange','red','tall']},
+const G=[{n:'AfroPlusFest DC',a:'Washington D.C. · United States',d:'Sep 3–7, 2026',days:['3','4','5','6','7'],ev:[1,2,2,2,2],col:'#FF2E93',ph:['white','orange','red','tall']},
 {n:'Afronation Portimão',a:'Algarve · Portugal',d:'Jun 30 – Jul 6, 2026',days:['30','1','2','3','4','5','6'],ev:[1,2,3,2,2,2,2],col:'#FF8A1F',ph:['roof','boat','wet','villa']},
 {n:'Fête de la Musique',a:'Paris · France',d:'Jun 19–21, 2026',days:['19','20','21'],ev:[1,2,2],col:'#10B5B0',ph:['allacc','night','hero','kamer']}];
 const pb=$('#pb'),ps=$('#ps2'),pl=$('#pl'),ez=x=>x*x*(3-2*x);
