@@ -12,6 +12,7 @@ export function serveur() {
   const s = http.createServer(async (req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
+    else if (!extname(p)) p += '.html'; /* adresses propres, comme _redirects sur Netlify */
     const f = normalize(join(RACINE, p));
     if (!f.startsWith(RACINE)) { res.writeHead(403).end(); return; }
     let body;

@@ -56,8 +56,8 @@
    m.addEventListener('blur', () => { if (m.value) show(bad(m.value)); });
    m.addEventListener('input', () => { if (m.getAttribute('aria-invalid')) show(''); });
    f.addEventListener('submit', e => { e.preventDefault(); const msg = bad(m.value); show(msg); if (msg) { m.focus(); return; }
-    try { sessionStorage.setItem('mk-gl-email', m.value.trim()); } catch (err) { /* stockage refusé : sign-up.html redemandera l'e-mail */ }
-    track('footer_signup'); location.assign('/sign-up.html'); });
+    try { sessionStorage.setItem('mk-gl-email', m.value.trim()); } catch (err) { /* stockage refusé : sign-up redemandera l'e-mail */ }
+    track('footer_signup'); location.assign('/sign-up'); });
   }
  }
 })();

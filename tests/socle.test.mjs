@@ -50,7 +50,7 @@ test('menu accessible sans JavaScript', async () => {
   await p.goto(srv.url + DEMO);
   await p.click('#mk-mb');
   await p.waitForTimeout(800);
-  assert.ok(await p.isVisible('#mk-menu nav a[href="/trips.html"]'));
+  assert.ok(await p.isVisible('#mk-menu nav a[href="/trips"]'));
 });
 
 test('boutons lisibles : texte d\'une autre couleur que le fond, rembourrage conservé sur <button>', async () => {
@@ -65,7 +65,7 @@ const enBas = async p => { await p.evaluate(() => scrollTo(0, document.body.scro
 test('bras du vinyle suit le lien survolé', async () => {
   const p = await page();
   await p.goto(srv.url + DEMO); await enBas(p);
-  await p.focus('#vytrk a[href="/trips.html"]'); await p.waitForTimeout(50);
+  await p.focus('#vytrk a[href="/trips"]'); await p.waitForTimeout(50);
   assert.equal(await p.evaluate(() => document.getElementById('vyarm').style.transform), 'rotate(11.6deg)');
   assert.equal((await p.textContent('#vynpt')).trim(), 'Trips');
   assert.deepEqual(p.errs, []);
@@ -80,7 +80,7 @@ test('liste d\'invités : vide, incomplet, puis envoi vers sign-up avec l\'e-mai
   assert.equal((await p.textContent('#vygle')).trim(), 'Check the email: it looks incomplete.');
   await p.fill('#vyglm', 'keisha@mail.com');
   assert.equal((await p.textContent('#vygle')).trim(), '', 'message effacé pendant la saisie');
-  await Promise.all([p.waitForURL(/\/sign-up\.html$/), p.click('#vyglform button')]);
+  await Promise.all([p.waitForURL(/\/sign-up$/), p.click('#vyglform button')]);
   assert.equal(await p.evaluate(() => sessionStorage.getItem('mk-gl-email')), 'keisha@mail.com');
 });
 
@@ -89,7 +89,7 @@ test('liste d\'invités : sessionStorage interdit, la navigation a lieu sans err
   await p.addInitScript(() => Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('denied'); } }));
   await p.goto(srv.url + DEMO); await enBas(p);
   await p.fill('#vyglm', 'keisha@mail.com');
-  await Promise.all([p.waitForURL(/\/sign-up\.html$/), p.click('#vyglform button')]);
+  await Promise.all([p.waitForURL(/\/sign-up$/), p.click('#vyglform button')]);
   assert.deepEqual(p.errs, []);
 });
 
@@ -98,10 +98,10 @@ test('aucun e-mail envoyé à Plausible', async () => {
   await p.exposeFunction('__pl', a => appels.push(a));
   await p.addInitScript(() => { window.plausible = (...a) => window.__pl(JSON.stringify(a)); });
   await p.goto(srv.url + DEMO); await enBas(p);
-  await p.click('#vytrk a[href="/trips.html"]', { noWaitAfter: true }).catch(() => {});
+  await p.click('#vytrk a[href="/trips"]', { noWaitAfter: true }).catch(() => {});
   await p.goto(srv.url + DEMO); await enBas(p);
   await p.fill('#vyglm', 'keisha@mail.com');
-  await Promise.all([p.waitForURL(/\/sign-up\.html$/), p.click('#vyglform button')]);
+  await Promise.all([p.waitForURL(/\/sign-up$/), p.click('#vyglform button')]);
   assert.ok(appels.length >= 2, 'des événements sont envoyés');
   for (const a of appels) assert.ok(!a.includes('@'), `e-mail dans ${a}`);
 });
@@ -128,4 +128,15 @@ test('pied de page : marges latérales comme le reste de la page', async () => {
   await p.goto(srv.url + DEMO); await enBas(p);
   const x = await p.evaluate(() => document.querySelector('#vynpt').getBoundingClientRect().left);
   assert.ok(x >= 16, `titre collé au bord (${x}px)`);
+});
+
+for (const width of [375, 1280]) test(`lisibilité et zones cliquables à ${width} px`, async () => {
+  const p = await page({ viewport: { width, height: 800 }, hasTouch: width < 500 });
+  await p.goto(srv.url + DEMO); await enBas(p);
+  const r = await p.evaluate(() => ({
+    petits: [...document.querySelectorAll('header *,#mk-menu *,footer *,.mk-sb *')].filter(e => !e.closest('[aria-hidden="true"]') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map(e => e.textContent.trim().slice(0, 20)),
+    cibles: [...document.querySelectorAll('header a,footer a,footer button,footer input,.mk-sb a')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.height < 44 || b.width < 44); }).map(e => e.textContent.trim() || e.id),
+  }));
+  assert.deepEqual(r.petits, [], 'texte sous 12 px');
+  assert.deepEqual(r.cibles, [], 'cible sous 44 px');
 });
