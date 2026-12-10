@@ -220,11 +220,13 @@ test('clavier : Tab ne s\'arrête jamais sur un élément invisible', async () =
   const p = await page({ viewport: { width: 1280, height: 800 }, hasTouch: false });
   await ouvrir(p); await p.waitForTimeout(300);
   const invisibles = [];
+  const visible = () => { const e = document.activeElement; const b = e.getBoundingClientRect(); let x = e, vis = b.width > 0 && b.height > 0;
+    while (x && vis) { const s = getComputedStyle(x); if (s.visibility === 'hidden' || +s.opacity < .5 || s.display === 'none') vis = false; x = x.parentElement; }
+    const d = e.closest('.dtl'); if (d && !d.classList.contains('open')) vis = false; return vis; };
   for (let i = 0; i < 45; i++) {
-    await p.keyboard.press('Tab'); await p.waitForTimeout(300);
-    const v = await p.evaluate(() => { const e = document.activeElement; const b = e.getBoundingClientRect(); let x = e, vis = b.width > 0 && b.height > 0; while (x && vis) { const s = getComputedStyle(x); if (s.visibility === 'hidden' || +s.opacity === 0 || s.display === 'none') vis = false; x = x.parentElement; }
-      const d = e.closest('.dtl'); if (d && !d.classList.contains('open')) vis = false; return vis ? '' : (e.textContent.trim().slice(0, 20) || e.tagName); });
-    if (v) invisibles.push(v);
+    await p.keyboard.press('Tab');
+    const ok = await p.waitForFunction(visible, null, { timeout: 1500 }).then(() => true, () => false);
+    if (!ok) invisibles.push(await p.evaluate(() => document.activeElement.textContent.trim().slice(0, 20) || document.activeElement.tagName));
   }
   assert.deepEqual(invisibles, []);
 });
