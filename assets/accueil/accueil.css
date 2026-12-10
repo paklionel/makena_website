@@ -725,3 +725,15 @@ html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
 .ac .hero .bt .btn{flex:1 1 auto;min-width:0;padding:0 16px;font-size:15px;white-space:nowrap}
 .ac .hero .bt .btn.o{flex:0 0 auto}}
 @media (max-width:359.98px){.ac .hero .bt .btn{padding:0 12px;font-size:14px}}
+/* carte Portimão mise en avant : fond clair sur la photo, halo orange, étiquette Next */
+.ac .hero .nx{gap:8px;padding:5px 16px 5px 5px;background:var(--sand);color:var(--ink);box-shadow:0 0 0 4px rgba(255,138,31,.35),0 10px 34px rgba(255,138,31,.45)}
+.ac .hero .nx .tag{flex:none;padding:5px 8px;border-radius:99px;background:var(--org);color:var(--ink);font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.ac .hero .nx .nm b{font-weight:700}
+.ac .hero .nx .nm .mono,.ac .hero .nx .cd span{color:var(--mut)}
+.ac .hero .nx .cd{box-shadow:inset 1px 0 0 rgba(26,20,16,.18)}
+.ac .hero .nx .cd b{color:#B8380A;font-weight:600}
+.ac .hero .nx .ar{flex:none;font:600 15px/1 var(--body);color:var(--ink);transition:transform .3s var(--e)}
+@media (hover:hover) and (pointer:fine){.ac .hero .nx:hover .ar{transform:translateX(3px)}}
+@media (max-width:767.98px){.ac .hero .nx{align-self:center;margin-inline:auto}
+.ac .hero .nx .nm .mono{display:none}}
+@media (max-width:359.98px){.ac .hero .nx .nth{display:none}.ac .hero .nx{padding-left:6px;gap:6px}.ac .hero .nx .cd{gap:4px;padding-left:6px}}

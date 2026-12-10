@@ -178,3 +178,20 @@ test('haut de page sobre : carte « Next » discrète, titre réduit, boutons su
     assert.equal(m.ov, 0);
   }
 });
+
+test('carte Portimão : mise en avant (fond clair, halo orange, étiquette Next, flèche), centrée sur mobile', async () => {
+  for (const [w, h, centre] of [[320, 640, true], [390, 844, true], [1280, 800, false]]) {
+    const p = await page({ viewport: { width: w, height: h }, hasTouch: w < 768 });
+    await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
+    const r = await p.evaluate(() => { const nx = document.querySelector('.hero .nx'), q = nx.getBoundingClientRect(), s = getComputedStyle(nx);
+      return { g: q.left, d: document.documentElement.clientWidth - q.right, h: q.height, bg: s.backgroundColor, sh: s.boxShadow, tag: (nx.querySelector('.tag') || {}).textContent, fl: !!nx.querySelector('.ar'), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+    const [R, G, B] = r.bg.match(/[\d.]+/g).map(Number);
+    assert.ok(R > 200 && G > 200 && B > 190, `${w} : fond clair (${r.bg})`);
+    assert.match(r.sh, /rgba\(255, 138, 31/, `${w} : halo orange`);
+    assert.equal(r.tag, 'Next'); assert.ok(r.fl, 'flèche');
+    assert.ok(r.h >= 44 && r.h <= 52, `${w} : hauteur ${r.h}`);
+    if (centre) assert.ok(Math.abs(r.g - r.d) <= 2, `${w} : centrée (${r.g} / ${r.d})`);
+    else assert.ok(r.g < r.d, `${w} : alignée à gauche sur ordinateur`);
+    assert.equal(r.ov, 0);
+  }
+});
