@@ -13,6 +13,11 @@ Site d'événements et de voyages Makena : soirées, festivals, voyages de group
 - Aucun secret dans le code : clés dans les variables d'environnement Netlify uniquement.
 - Âge minimum 18 ans partout. Remboursements selon `refunds.html` : billets remboursés seulement si Makena annule ou reporte ; acompte de voyage non remboursable ; pas de revente sur Makena.
 
+## Priorité métier (à respecter dans tout développement)
+
+- **Le cœur de Makena, ce sont les événements** : soirées et séries d'événements dans une ville, par exemple Portimão (autour d'Afronation : pool parties, boat parties, after parties) et Paris (Fête de la Musique), Washington D.C. (Afro Plus DC).
+- **Les voyages de groupe (Afriskii, Jamaica…) ne font que commencer** : ils sont secondaires. Ne jamais les mettre devant les événements dans la hiérarchie d'une page, d'un menu ou d'un parcours.
+
 ## Design (maquettes validées dans `maquettes/`)
 
 - Thème clair. Couleurs : sable `#F4EDE2`, sable 2 `#EADFCF`, papier `#FBF7EF`, rose `#FF2E93`, orange `#FF8A1F`, soleil `#C93F0A`, turquoise `#10B5B0`, marée `#07788A`, encre `#1A1410`.
