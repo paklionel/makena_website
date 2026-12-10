@@ -1,0 +1,146 @@
+<header class="top" id="hdr"><a class="logo" href="#" aria-label="Makena home"></a><div class="tr"><a class="pill f" href="#ask" data-ev="header_contact">Contact</a><button class="pill" id="mb" aria-expanded="false" aria-controls="menu">Menu</button></div></header>
+<div class="menu" id="menu"><nav aria-label="Main"><a href="#">Events</a><a href="#">Festival</a><a href="#">Trips</a><a href="#">FAQ</a></nav><div class="ft"><span>admin@makenaevents.com</span><span>@makena_entertainment</span></div></div>
+<main>
+<section class="lgh" id="top"><div class="wrap">
+ <p class="mono k">Legal · in plain words</p>
+ <h1 id="ttl"></h1>
+ <p class="lgl" id="lead"></p>
+ <div class="seg3" id="docs" role="group" aria-label="Choose a policy"><span class="bb3" aria-hidden="true"></span>
+  <button type="button" data-d="terms" aria-pressed="false">Terms</button><button type="button" data-d="privacy" aria-pressed="false">Privacy</button><button type="button" data-d="refunds" aria-pressed="false">Refunds</button></div>
+ <p class="mono lgm" id="meta"></p>
+</div>SEP1</section>
+<nav class="tpb" aria-label="Sections"><div class="tpw"><div id="tpl"></div></div></nav>
+<section class="lgdx"><div class="wrap" id="secs" aria-live="polite"></div>SEP2</section>
+<section class="lgq" id="ask"><div class="wrap">
+ <h2 class="h2">Questions?</h2>
+ <p class="lead" id="asl"></p>
+ <a class="cc" href="mailto:admin@makenaevents.com" id="ame" data-ev="contact_email"><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg></span><span class="cx"><b>Email the team</b><small>admin@makenaevents.com</small></span><span class="ca" aria-hidden="true">→</span></a>
+ <div class="lgo"><a href="#">Read the FAQ</a></div>
+</div>SEP3</section>
+</main>
+<footer><div class="wrap">
+ <div class="f1"><a class="logo" href="#" aria-label="Makena home"></a><a class="tp2" href="#top">Back to top ↑</a></div>
+ <div class="fc"><div><h4>Explore</h4><a href="#">Events</a><a href="#">Festival</a><a href="#">Trips</a><a href="#">Ambassadors</a></div><div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Eventbrite</a><a href="#">WhatsApp</a><a href="mailto:admin@makenaevents.com">Email</a></div></div>
+ <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#refunds">Refund policy</a></span></div>
+</div></footer>
+<div class="sb" id="sb"><span class="l"><span class="mono" id="sbm"></span><b>Questions?</b></span><a class="btn r" href="#ask" data-ev="sticky_bar">Ask us</a></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+document.documentElement.classList.add('js');
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const track=(event,d={})=>{(window.dataLayer=window.dataLayer||[]).push({event,...d})};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ev]');if(a)track(a.dataset.ev,{doc:cur})});
+const MAIL='admin@makenaevents.com';
+const mailto=(sub,body='')=>`mailto:${MAIL}?subject=${encodeURIComponent(sub)}${body?'&body='+encodeURIComponent(body):''}`;
+/* Text follows terms.html, privacy.html and refunds.html (December 2026), rewritten in plain words.
+   Each section: [key, title, short line (lead), body]. Body: paragraphs, "- " lines become a list, [text](#doc-key) links, {MODULE} inserts a block. */
+const D={
+ terms:{t:'Terms',h:'Terms & <span>conditions.</span>',l:'The rules for tickets, nights out and trips.',n:['Agreeing','Ticket','The event','Trips','Brand','Liability','Changes'],r:3,ask:'About these terms, or anything else. A real person replies within 2 business days.',s:[
+  ['accept','Agreeing to these terms','Buying a ticket, booking a trip or coming to an event means you accept these terms.','If you don’t agree with part of them, please don’t buy.'],
+  ['tickets','Your ticket','Your ticket is personal, and all sales are final.','- Refunds only in the cases in our [Refund policy](#refunds-tickets).\n- Tickets can’t be transferred, unless an event page says so.'],
+  ['conduct','At the event','Follow the venue rules and the staff, and respect everyone.','- Follow the venue rules and any instruction from staff or security.\n- Where a dress code applies, it’s on the event page. No exceptions at the door.\n- Age limits apply where stated (usually 21+ at licensed venues in the US). Bring a valid government photo ID: without it, we may not let you in.\n- We can refuse entry to, or remove, anyone who is disruptive, disrespectful, too intoxicated or breaks venue rules. No refund in that case.'],
+  ['trips','Group trips','Makena organises the trip. Hotels, airlines and transport are run by others.','- Your deposit secures your spot. What happens if you cancel is in the [Refund policy](#refunds-trips).\n- The balance is due on the dates of each trip page. Miss one and your spot may go to someone else.\n- We are the organiser, not the hotel, airline or transport company. Our liability is limited to that role.\n- If a hotel becomes unavailable, we may replace it with an equal or better one, and tell you as early as we can.'],
+  ['brand','Our brand','The Makena name, logos, photos, videos and designs belong to Makena.','Share posts you’re tagged in, or posts from our official accounts. Don’t copy or use our brand for commercial purposes without written permission.'],
+  ['liability','Limits of our liability','We aren’t responsible for injury, theft or lost items at events, beyond what the law requires.','- If an event is cancelled for reasons outside our control (extreme weather, venue closure, government rules), we aren’t liable for the losses it causes. Where the law requires it, we offer a credit or a refund.\n- Nothing here limits what the law doesn’t let us exclude, such as death or injury caused by our negligence.'],
+  ['changes','Changes to these terms','When we change these terms, the date at the top changes.','Using our services after a change means you accept the new terms.']]},
+ privacy:{t:'Privacy',h:'Your <span>data.</span>',l:'What we collect, why, and how to get it deleted.',n:['Who we are','Collected','Shared','Your rights','Cookies'],r:3,ask:'About your data or this policy. We answer within 30 days, usually much faster.',s:[
+  ['who','Who we are','Makena Entertainment runs makenaevents.com.','We organise Afro-Caribbean events, group trips and parties in France, Portugal, the USA and beyond.'],
+  ['collect','What we collect','Only what we need to run events and keep you posted.','{DATA}\nNo automated profiling, and no other use than the ones above.'],
+  ['share','Who we share it with','We never sell your data. Full stop.','- Stripe, to process payments. Only what the payment needs.\n- Netlify, which hosts the site and stores form submissions for us, under data processing agreements that meet EU-equivalent standards.\nBoth act only on our instructions. No one else receives your personal data.'],
+  ['rights','Your rights','Ask, and we answer within 30 days.','If you are in the EU or UK, tap a right to email us the request.\n{RIGHTS}\nUnhappy with how we handle your data? You can complain to your national data protection authority: the CNIL in France, the CNPD in Portugal or the ICO in the UK.'],
+  ['cookies','Cookies','No tracking cookies. Nothing to accept.','{STAMP}\nThat’s why there is no consent banner. If this ever changes, we will update this policy and add a notice.']]},
+ refunds:{t:'Refunds',h:'Refund <span>policy.</span>',l:'When you get money back, and how fast.',n:['Tickets','We cancel','Postponed','Trips','Ask','Payment'],r:3,ask:'Not sure your case is covered? Ask before you plan anything.',s:[
+  ['tickets','Tickets','All ticket sales are final.','No refund for a change of mind, a new clash in your schedule, or deciding not to go. Ticket money goes straight into making the event happen, so only buy when you’re sure you can make it.'],
+  ['cancel','If we cancel an event','You get a full refund within 10 business days.','- To your original payment method, counted from the announcement.\n- Or, if you prefer, credit for a future Makena event.\nWe contact every buyer directly as soon as we decide.'],
+  ['postpone','If an event is postponed','Your ticket stays valid for the new date.','Nothing to do. If the new date doesn’t work for you, ask for a refund within 14 days of the announcement. After that, tickets can’t be refunded.'],
+  ['trips','Group trips','The $250 deposit is never refunded. For the rest, it depends on when you cancel.','Trips mean big costs paid in advance: hotels, transport, planning. Slide to see what you would get back.\n{SIM}\nIf Makena cancels a trip, for any reason, you get a full refund within 14 business days. No exceptions.\nTravel insurance covers what this policy can’t. We strongly recommend it.'],
+  ['request','How to ask for a refund','Email us your name, order number and reason. We reply within 2 business days.','{REQ}'],
+  ['payment','When the money arrives','5 to 10 business days after we process it.','Always to the card or account you paid with: we can’t send it anywhere else. Nothing after 10 business days? Tell us and we’ll look into it.']]}};
+const MOD={
+ DATA:()=>`<div class="dtb"><table><thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">Kept for</th></tr></thead><tbody>
+  <tr><td><b>Name, email, phone, country, events you like</b></td><td data-h="Why">To send the updates you asked for, confirm bookings and answer you</td><td data-h="Kept for">2 years, then deleted</td></tr>
+  <tr><td><b>Card details</b></td><td data-h="Why">Payments go through Stripe (PCI-DSS). We never see or store your card.</td><td data-h="Kept for">By Stripe, under its own privacy policy</td></tr>
+  <tr><td><b>Page visits</b></td><td data-h="Why">Plausible analytics: no cookies, IP addresses anonymised, no personal data</td><td data-h="Kept for">Nothing personal is kept</td></tr></tbody></table></div>`,
+ RIGHTS:()=>`<div class="rts">${[['del','Erasure','Delete my data','Delete my data'],['','Access','See what you hold','Access to my data'],['','Rectification','Fix something wrong','Correct my data'],['','Portability','Get a copy to download','Copy of my data'],['','Restriction','Limit how it’s used','Restrict use of my data'],['','Objection','Stop marketing emails','Stop marketing']].map(([c,b,s,sub])=>`<a class="${c}" href="${mailto(sub,'Hi Makena,\n\nPlease handle this request for the email address I’m writing from.\n\nThank you')}" data-right="${b}"><span><b>${b}</b><br><small>${s}</small></span><span class="rgo">Email request →</span></a>`).join('')}</div>`,
+ STAMP:()=>`<p class="stamp">0 cookies to accept ✓</p>`,
+ SIM:()=>`<div class="sim" id="sim"><p class="mono">Example · $1,450 trip, paid in full</p>
+  <div class="simq"><label for="dd">You cancel</label><output for="dd" id="ddo"></output></div>
+  <input class="lgr" type="range" id="dd" min="0" max="120" step="1" value="75" aria-describedby="simw">
+  <div class="zl" aria-hidden="true"><span>Under 30</span><span>30 to 60</span><span>Over 60 days</span></div>
+  <div class="simr" aria-live="polite"><p>You get back</p><p class="amt" id="amt"></p><div class="simbar" aria-hidden="true"><i id="simb"></i></div><p class="simw" id="simw"></p></div>
+  <p class="simn">Days before departure. The exact amounts follow what you paid.</p></div>`,
+ REQ:()=>`<form class="rq" id="rq" novalidate>
+  <div class="rqf"><label for="rn">Your full name</label><input id="rn" autocomplete="name" aria-describedby="er-rn"><p class="er" id="er-rn"></p></div>
+  <div class="rqf"><label for="ro">Order number</label><input id="ro" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="h-ro er-ro"><p class="hint" id="h-ro">In your confirmation email, for example MKN-4F7Q2K9D</p><p class="er" id="er-ro"></p></div>
+  <div class="rqf"><label for="rr">Reason</label><select id="rr" aria-describedby="er-rr"><option value="">Choose a reason</option><option>Makena cancelled the event</option><option>The event was postponed</option><option>I’m cancelling a trip</option><option>Something else</option></select><p class="er" id="er-rr"></p></div>
+  <button class="btn r" type="submit">Write my email</button></form>`};
+const link=s=>s.replace(/\[([^\]]+)\]\((#[a-z-]+)\)/g,'<a href="$2" data-in="1">$1</a>');
+function body(txt){let h='',ul=[];const flush=()=>{if(ul.length){h+='<ul>'+ul.map(x=>'<li>'+x+'</li>').join('')+'</ul>';ul=[]}};
+ txt.split('\n').forEach(l=>{const m=l.match(/^\{([A-Z]+)\}$/);if(m){flush();h+=MOD[m[1]]();return}if(l.startsWith('- ')){ul.push(link(esc(l.slice(2))));return}flush();h+='<p>'+link(esc(l))+'</p>'});flush();return h}
+const NUM=i=>String(i+1).padStart(2,'0');
+let cur='';
+function render(d,sec){const doc=D[d];if(!doc)return;const changed=d!==cur;cur=d;
+ $('#ttl').innerHTML=doc.h;$('#lead').textContent=doc.l;$('#meta').textContent=`Updated December 2026 · ${doc.r} min read`;$('#asl').textContent=doc.ask;$('#sbm').textContent=doc.t;
+ document.title=`${doc.t} · Makena Entertainment`;
+ $$('#docs button').forEach((b,i)=>{const on=b.dataset.d===d;b.setAttribute('aria-pressed',on);if(on)$('#docs .bb3').style.transform=`translateX(${i*100}%)`});
+ if(changed){
+  $('#secs').innerHTML=doc.s.map(([k,t,l,b],i)=>`<article class="lgs" id="${d}-${k}"><div class="lgsh"><span class="lgn" aria-hidden="true">${NUM(i)}</span><h2>${esc(t)}</h2></div>
+   <div class="lgb"><p class="lgsl">${esc(l)}</p>${body(b)}<button type="button" class="cpl" data-k="${d}-${k}">Copy link to this part</button></div></article>`).join('');
+  $('#tpl').innerHTML='<span class="tpbb" aria-hidden="true"></span>'+doc.s.map(([k,t],i)=>`<a href="#${d}-${k}" data-t="${d}-${k}"><span class="tn">${NUM(i)}</span>${esc(doc.n[i])}</a>`).join('');
+  spyId='';requestAnimationFrame(()=>bub(doc.s[0][0]&&`${d}-${doc.s[0][0]}`));
+  $$('.lgs').forEach(r=>io.observe(r));
+  if(d==='refunds')initRefunds();
+ }
+ if(sec){const el=document.getElementById(sec);if(el)setTimeout(()=>el.scrollIntoView({behavior:RM?'auto':'smooth'}),40)}
+}
+function go(hash,push){const h=(hash||'').replace('#','');const d=h.split('-')[0];
+ if(!D[d]){if(!cur)render('terms');return false}
+ render(d,h.includes('-')?h:null);
+ if(push)history.replaceState(null,'','#'+h);return true}
+$('#docs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===cur)return;go('#'+b.dataset.d,true);track('legal_doc',{doc:b.dataset.d});
+ const t=$('.tpb').getBoundingClientRect().top;if(t<0)scrollTo({top:scrollY+$('.lgd').getBoundingClientRect().top-60,behavior:RM?'auto':'smooth'})});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');if(h.length>1&&D[h.slice(1).split('-')[0]]){e.preventDefault();go(h,true);if(a.dataset.in)track('legal_crosslink',{to:h.slice(1)});if(!h.includes('-'))scrollTo({top:0,behavior:RM?'auto':'smooth'})}});
+addEventListener('hashchange',()=>go(location.hash));
+/* copy a link to one section: handy for support replies */
+$('#secs').addEventListener('click',async e=>{const b=e.target.closest('.cpl');if(!b)return;const u=location.href.split('#')[0]+'#'+b.dataset.k;
+ try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(_){toast('Copy failed. The link is in the address bar.');history.replaceState(null,'','#'+b.dataset.k)}track('legal_copy_link',{part:b.dataset.k})});
+/* section bar: sliding bubble follows the section in view */
+let spyId='';
+function bub(id){const a=$(`#tpl a[data-t="${id}"]`);if(!a)return;spyId=id;$$('#tpl a').forEach(x=>x.toggleAttribute('aria-current',x===a));
+ const b=$('.tpbb');b.style.width=a.offsetWidth+'px';b.style.transform=`translateX(${a.offsetLeft}px)`;
+ const w=$('.tpw');if(a.offsetLeft<w.scrollLeft||a.offsetLeft+a.offsetWidth>w.scrollLeft+w.clientWidth)w.scrollTo({left:a.offsetLeft-16,behavior:RM?'auto':'smooth'})}
+function spy(){const ss=$$('.lgs');if(!ss.length)return;let id=ss[0].id;for(const s of ss)if(s.getBoundingClientRect().top<170)id=s.id;if(id!==spyId)bub(id)}
+$('#tpl').addEventListener('click',e=>{const a=e.target.closest('a');if(a)track('legal_section_click',{part:a.dataset.t})});
+addEventListener('resize',()=>bub(spyId));
+/* refunds: trip simulator + request email */
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+function initRefunds(){const TOTAL=1450,DEP=250,r=$('#dd');
+ const calc=()=>{const d=+r.value;let back,why,z;
+  if(d>60){back=TOTAL-DEP;why=`You lose the ${money(DEP)} deposit only. Everything else comes back.`;z=2}
+  else if(d>=30){back=TOTAL-TOTAL*.5;why=`50% of the trip (${money(TOTAL*.5)}) is charged. The rest comes back.`;z=1}
+  else{back=0;why='Less than 30 days before: costs are fully paid out, so no refund.';z=0}
+  $('#ddo').textContent=`${d} day${d===1?'':'s'} before`;$('#amt').textContent=money(back);$('#simw').textContent=why;$('#simb').style.width=(back/TOTAL*100)+'%';
+  r.setAttribute('aria-valuetext',`${d} days before departure: ${money(back)} back`);
+  $$('.zl span').forEach((s,i)=>s.classList.toggle('on',i===z))};
+ r.addEventListener('input',calc);r.addEventListener('change',()=>track('refund_sim',{days:+r.value}));calc();
+ const f=$('#rq'),F={rn:v=>v.trim().length>1?'':'Enter your full name.',ro:v=>v.trim().length>=4?'':'Enter the order number from your confirmation email.',rr:v=>v?'':'Choose a reason.'};
+ const chk=id=>{const el=$('#'+id),m=F[id](el.value);$('#er-'+id).textContent=m;m?el.setAttribute('aria-invalid','true'):el.removeAttribute('aria-invalid');return!m};
+ Object.keys(F).forEach(id=>{const el=$('#'+id);el.addEventListener('blur',()=>{if(el.value)chk(id)});el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{if(el.getAttribute('aria-invalid')==='true'){el.removeAttribute('aria-invalid');$('#er-'+id).textContent=''}})});
+ f.addEventListener('submit',e=>{e.preventDefault();const ok=Object.keys(F).map(chk);const bad=Object.keys(F)[ok.indexOf(false)];if(bad){$('#'+bad).focus();return}
+  const o=$('#ro').value.trim().toUpperCase();
+  const u=mailto(`Refund request · ${o}`,`Hi Makena,\n\nName: ${$('#rn').value.trim()}\nOrder number: ${o}\nReason: ${$('#rr').value}\n\nDetails:\n\n\nThank you`);
+  track('refund_request_email',{reason:$('#rr').selectedIndex});f.dataset.href=u;toast('Opening your email app…');location.href=u})}
+/* rights tiles */
+$('#secs').addEventListener('click',e=>{const a=e.target.closest('[data-right]');if(a){track('privacy_right',{right:a.dataset.right})}});
+/* one animation per section: section numbers slide in */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+go(location.hash)||render('terms');
+let ly=0;const hdr=$('#hdr'),sb=$('#sb');
+addEventListener('scroll',()=>{const y=scrollY;hdr.classList.toggle('sc',y>30);hdr.classList.toggle('hid',y>ly&&y>300&&!$('#menu').classList.contains('on'));ly=y;spy();
+ const r=$('#ask').getBoundingClientRect();sb.classList.toggle('on',y>innerHeight*.8&&r.top>innerHeight)},{passive:true});
+$('#mb').addEventListener('click',()=>{const mn=$('#menu'),o=!mn.classList.contains('on');mn.classList.toggle('on',o);$('#mb').setAttribute('aria-expanded',o);$('#mb').textContent=o?'Close':'Menu'});
+$$('#menu a').forEach(a=>a.addEventListener('click',()=>{$('#menu').classList.remove('on');$('#mb').textContent='Menu';$('#mb').setAttribute('aria-expanded',false)}));
+</script>
+</body></html>
