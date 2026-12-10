@@ -1,0 +1,129 @@
+<header class="top" id="hdr"><a class="logo" href="#" aria-label="Makena home"></a><div class="tr"><a class="pill f" href="#help" data-ev="header_contact">Contact</a><button class="pill" id="mb" aria-expanded="false" aria-controls="menu">Menu</button></div></header>
+<div class="menu" id="menu"><nav aria-label="Main"><a href="#">Events</a><a href="#">Festival</a><a href="#">Trips</a><a href="#help">Contact</a></nav><div class="ft"><span>admin@makenaevents.com</span><span>@makena_entertainment</span></div></div>
+<main>
+<section class="hero cq" id="top"><div class="wrap">
+ <p class="mono k">The Makena concierge</p>
+ <h1>Ask us <span>anything.</span></h1>
+ <div class="srch" role="search"><label class="vh" for="q">Search the answers</label>
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+  <input id="q" type="search" placeholder="Type a word: refund, dress, deposit…" autocomplete="off" enterkeyhint="search" aria-controls="ans" aria-describedby="qn"><button type="button" id="qx" aria-label="Clear the search" hidden>×</button></div>
+ <p class="mono stk2l">Or tap a question people ask most</p>
+ <div class="stk2" id="stk2"></div>
+ <div class="ans" id="ans" aria-live="polite" hidden></div>
+ <p class="vh" id="qn" aria-live="polite"></p>
+</div>SEP1</section>
+
+<nav class="tpb" id="tpb" aria-label="Chapters"><div class="tpw"><div id="tpl"></div></div></nav>
+
+<section class="jr" id="list"><div class="wrap" id="stgs"></div>SEP2</section>
+
+<section class="hlp3" id="help"><div class="wrap hw3">
+ <div>
+  <h2 class="h2 rv">Still <em>stuck?</em></h2>
+  <p class="lead">Real people answer, not a bot. Send your order number and we sort it within 2 business days.</p>
+ </div>
+ <div class="chat" id="chat" aria-label="Example of a message to Makena">
+  <p class="bub me">Hi! My tickets didn't arrive. Order MKN-4F7Q2K9D</p>
+  <p class="bub us">Found them. Just sent them again to k•••@mail.com ✓</p>
+  <p class="bub me">Got them, thank you!</p>
+  <span class="mono chm">Example · Makena team</span>
+ </div>
+ <div class="cta3">
+  <a class="cc wa" href="mailto:admin@makenaevents.com" data-ev="contact_email"><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg></span><span class="cx"><b>Email the team</b><small>admin@makenaevents.com</small></span><span class="ca" aria-hidden="true">→</span></a>
+  <a class="cc ig" href="#" id="wac" data-ev="contact_whatsapp"><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/></svg></span><span class="cx"><b>WhatsApp community</b><small>Quick questions, other guests answer too</small></span><span class="ca" aria-hidden="true">→</span></a>
+ </div>
+</div>SEP3</section>
+</main>
+<footer><div class="wrap">
+ <div class="f1"><a class="logo" href="#" aria-label="Makena home"></a><a class="tp2" href="#top">Back to top ↑</a></div>
+ <div class="fc"><div><h4>Explore</h4><a href="#">Events</a><a href="#">Festival</a><a href="#">Trips</a><a href="#">Ambassadors</a></div><div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Eventbrite</a><a href="#">WhatsApp</a><a href="mailto:admin@makenaevents.com">Email</a></div></div>
+ <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>All sales final · Tickets and deposits are non-refundable and can't be resold on Makena.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Refund policy</a></span></div>
+</div></footer>
+<div class="sb" id="sb"><span class="l"><span class="mono">The Makena concierge</span><b>Can't find your answer?</b></span><a class="btn r" href="#help" data-ev="sticky_bar">Contact us</a></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+document.documentElement.classList.add('js');
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Funnel tracking: each key action pushes one event. Wire to real analytics later. */
+const track=(event,d={})=>{(window.dataLayer=window.dataLayer||[]).push({event,...d})};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ev]');if(a)track(a.dataset.ev)});
+/* The guest journey, in 5 chapters. Each answer: [key, question, short answer, details]. Refund answers follow refunds.html. Links: [text](href). */
+const G=[
+ {id:'before',n:'01',t:'Before you buy',s:'Before',q:[
+  ['buy','Where do I buy tickets?','On makenaevents.com.','From each event page. Pay by card, Apple Pay or Google Pay.'],
+  ['early','How early should I book?','As soon as you know.','Pool and boat parties sell out, and prices go up tier by tier. The cheapest tier always goes first.'],
+  ['code','Is there a discount code?','Yes, 10% off your first party.','Join the Makena list and the code arrives by email. [Get my code](../inscription/index.html)'],
+  ['amb','Can I earn by bringing friends?','Yes, as an ambassador.','You get a code, your friends save and you earn on every ticket. [Apply in 2 minutes](../ambassadeur/index.html)']]},
+ {id:'ticket',n:'02',t:'Your ticket',s:'Ticket',q:[
+  ['where','Where are my tickets?','In your email, right after payment.','Also on the confirmation page. Check spam and promotions. Nothing after 10 minutes? Email us with your order number.'],
+  ['give','Can I give a ticket to someone in my group?','Send them the screenshot.','Each QR works once, whoever shows it. Makena has no resale or transfer.']]},
+ {id:'night',n:'03',t:'The night',s:'Night',q:[
+  ['age','How old do I need to be?','21+ in D.C., 18+ in Portimão.','Bring a photo ID: it is checked at the door.'],
+  ['dress','Is there a dress code?','It’s on each event page.','All White parties mean all white, head to toe.'],
+  ['time','What time should I arrive?','At the time on your ticket.','Boats leave on time and don’t wait.'],
+  ['phone','My phone died at the door','Give your name and order number.','The door team finds your tickets.']]},
+ {id:'trips',n:'04',t:'Trips',s:'Trips',q:[
+  ['book','How do I book a trip?','Pay the deposit, your spot is locked.','Pick your package on the trip page. The balance comes later.'],
+  ['deposit','How much is the deposit?','$250 per person.','It locks your spot and is non-refundable.'],
+  ['balance','When is the balance due?','On the date in your booking email.','We send you a payment link before it.'],
+  ['solo','I’m coming solo. Can I share a room?','Yes, we match you.','Pick “Me + 1” and we pair you with a roommate from the group.'],
+  ['insure','Do I need travel insurance?','We strongly recommend it.','It covers what our policy can’t, like illness or a missed flight.']]},
+ {id:'refunds',n:'05',t:'If plans change',s:'Refunds',q:[
+  ['ticket','Can I get a refund on a ticket?','Only if we cancel.','No refund for a change of plans. If Makena cancels, you are refunded.'],
+  ['cancel','What if Makena cancels an event?','Full refund in 10 business days.','To your card, or credit for a future Makena event if you prefer. We contact every buyer.'],
+  ['postpone','What if an event is postponed?','Your ticket stays valid.','If the new date doesn’t work, ask for a refund within 14 days of the announcement.'],
+  ['trip','Can I cancel a trip?','It depends on the date.','More than 60 days before: you lose the deposit only. 30 to 60 days: 50% of the trip is charged. Less than 30 days: no refund. If Makena cancels: full refund within 14 business days.'],
+  ['how','How do I ask for a refund?','Email us with your order number.','Send your name, order number and reason to admin@makenaevents.com. We reply within 2 business days. The money reaches your card 5 to 10 business days after.']]}];
+const ALL=G.flatMap(g=>g.q.map(([k,q,s,d])=>({id:g.id+'-'+k,g,q,s,d})));
+const link=s=>s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>');
+const plain=s=>s.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1');
+const reEsc=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function hl(s,w){if(!w)return esc(s);return s.split(new RegExp('('+reEsc(w)+')','ig')).map((p,i)=>i%2?'<mark>'+esc(p)+'</mark>':esc(p)).join('')}
+/* ---------- quick questions (stickers) ---------- */
+const QK=[['night-dress','Dress code?'],['refunds-ticket','Refunds?'],['trips-deposit','Trip deposit?'],['night-age','Age limit?'],['ticket-where','Lost my tickets'],['before-code','Discount?']];
+$('#stk2').innerHTML=QK.map(([id,l],i)=>`<button type="button" class="sk${i%3}" data-id="${id}">${l}</button>`).join('');
+function show(it,src){const a=$('#ans');a.hidden=false;
+ a.innerHTML=`<p class="mono">${it.g.n} · ${it.g.t}</p><h2>${esc(it.q)}</h2><p class="ansb">${esc(it.s)}</p><p class="ansd">${link(esc(it.d))}</p>
+  <div class="ansa"><a class="btn o" href="#${it.id}" data-go="${it.id}">Read it in ${it.g.t} →</a><button type="button" class="lnk" id="ansx">Close</button></div>`;
+ $$('#stk2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===it.id));
+ $('#ansx').onclick=()=>{a.hidden=true;$$('#stk2 button').forEach(b=>b.setAttribute('aria-pressed',false))};
+ track('faq_answer',{q:it.id,src})}
+$('#stk2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#q').value='';$('#qx').hidden=true;show(ALL.find(x=>x.id===b.dataset.id),'sticker')});
+/* ---------- search: results in the answer panel ---------- */
+let st;
+function search(v){const n=v.trim().toLowerCase(),a=$('#ans');if(!n){a.hidden=true;$('#qn').textContent='';return}
+ const hits=ALL.filter(x=>(x.q+' '+x.s+' '+plain(x.d)).toLowerCase().includes(n));a.hidden=false;
+ $('#qn').textContent=hits.length?`${hits.length} answer${hits.length>1?'s':''}`:'No answer';
+ a.innerHTML=hits.length?`<p class="mono">${hits.length} answer${hits.length>1?'s':''}</p><div class="sres">${hits.slice(0,6).map(x=>`<button type="button" data-id="${x.id}"><span class="mono">${x.g.n} · ${x.g.s}</span><b>${hl(x.q,n)}</b><span>${hl(x.s,n)}</span></button>`).join('')}</div>`
+  :`<h2>No answer for “${esc(v.trim())}” yet.</h2><p class="ansd">Ask the team directly. We reply within 2 business days.</p><div class="ansa"><a class="btn r" href="mailto:admin@makenaevents.com" data-ev="contact_email_noresult">Email the team</a></div>`;
+ clearTimeout(st);if(n.length>1)st=setTimeout(()=>track(hits.length?'faq_search':'faq_no_result',{hits:hits.length}),700);return hits.length}
+$('#q').addEventListener('input',()=>{$('#qx').hidden=!$('#q').value;$$('#stk2 button').forEach(b=>b.setAttribute('aria-pressed',false));search($('#q').value)});
+$('#qx').addEventListener('click',()=>{$('#q').value='';$('#qx').hidden=true;search('');$('#q').focus()});
+$('#ans').addEventListener('click',e=>{const b=e.target.closest('.sres button');if(b){show(ALL.find(x=>x.id===b.dataset.id),'search');return}
+ const g=e.target.closest('[data-go]');if(g){e.preventDefault();openQ(g.dataset.go,true)}});
+/* ---------- chapters ---------- */
+$('#stgs').innerHTML=G.map(g=>`<article class="stg" id="${g.id}"><div class="stgh"><span class="stn" aria-hidden="true">${g.n}</span><div><p class="mono">Chapter ${g.n}</p><h2>${g.t}</h2></div></div>
+ <div class="acc">${g.q.map(([k,q,s,d])=>{const id=g.id+'-'+k;return `<button type="button" aria-expanded="false" aria-controls="a-${id}" id="${id}"><span class="qq"><span>${esc(q)}</span><span class="sa">${esc(s)}</span></span></button><div class="a" id="a-${id}" role="region" aria-labelledby="${id}"><div><p>${link(esc(d))}</p></div></div>`}).join('')}</div></article>`).join('');
+$('#stgs').addEventListener('click',e=>{const b=e.target.closest('.acc button');if(!b)return;const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);b.nextElementSibling.classList.toggle('on',o);if(o){track('faq_open',{q:b.id});history.replaceState(null,'','#'+b.id)}});
+function openQ(id,scroll){const b=document.getElementById(id);if(!b||!b.matches('.acc button'))return;b.setAttribute('aria-expanded',true);b.nextElementSibling.classList.add('on');if(scroll)setTimeout(()=>{b.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});b.focus({preventScroll:true})},30);history.replaceState(null,'','#'+id)}
+const openHash=()=>openQ(location.hash.slice(1),true);openHash();addEventListener('hashchange',openHash);
+/* chapter bar: sliding bubble follows the chapter in view */
+$('#tpl').innerHTML='<span class="tpbb" aria-hidden="true"></span>'+G.map(g=>`<a href="#${g.id}" data-t="${g.id}"><span class="tn">${g.n}</span>${g.s}</a>`).join('');
+function bub(id){const a=$(`#tpl a[data-t="${id}"]`);if(!a)return;$$('#tpl a').forEach(x=>x.toggleAttribute('aria-current',x===a));
+ const b=$('.tpbb');b.style.width=a.offsetWidth+'px';b.style.transform=`translateX(${a.offsetLeft}px)`;
+ const w=$('.tpw');if(a.offsetLeft<w.scrollLeft||a.offsetLeft+a.offsetWidth>w.scrollLeft+w.clientWidth)w.scrollTo({left:a.offsetLeft-16,behavior:RM?'auto':'smooth'})}
+$('#tpl').addEventListener('click',e=>{const a=e.target.closest('a');if(a){bub(a.dataset.t);track('chapter_click',{chapter:a.dataset.t})}});
+let cur='';function spy(){let id=G[0].id;for(const g of G){const el=$('#'+g.id);if(el.getBoundingClientRect().top<170)id=g.id}if(id!==cur){cur=id;bub(id)}}
+requestAnimationFrame(()=>bub(G[0].id));addEventListener('resize',()=>bub(cur||G[0].id));
+$('#wac').addEventListener('click',e=>{e.preventDefault();toast('Opens the WhatsApp community (mockup)')});
+/* one animation per section: chapter numbers slide in, chat bubbles appear */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.2});$$('.rv:not(.in),.stg,#chat').forEach(r=>io.observe(r));
+let ly=0;const hdr=$('#hdr'),sb=$('#sb');
+addEventListener('scroll',()=>{const y=scrollY;hdr.classList.toggle('sc',y>30);hdr.classList.toggle('hid',y>ly&&y>300&&!$('#menu').classList.contains('on'));ly=y;spy();
+ const r=$('#help').getBoundingClientRect();sb.classList.toggle('on',y>innerHeight*.8&&r.top>innerHeight)},{passive:true});
+$('#mb').addEventListener('click',()=>{const mn=$('#menu'),o=!mn.classList.contains('on');mn.classList.toggle('on',o);$('#mb').setAttribute('aria-expanded',o);$('#mb').textContent=o?'Close':'Menu'});
+$$('#menu a').forEach(a=>a.addEventListener('click',()=>{$('#menu').classList.remove('on');$('#mb').textContent='Menu';$('#mb').setAttribute('aria-expanded',false)}));
+</script>
+</body></html>
