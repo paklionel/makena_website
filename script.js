@@ -280,6 +280,7 @@ const navbar = document.getElementById('navbar');
 let lastScroll = 0;
 
 window.addEventListener('scroll', () => {
+    if (!navbar) return; // pages du nouveau gabarit : pas d'ancienne barre de navigation
     const currentScroll = window.pageYOffset;
 
     if (currentScroll > 100) {

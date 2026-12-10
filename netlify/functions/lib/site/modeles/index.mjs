@@ -8,6 +8,7 @@ import * as voyage from './voyage.mjs';
 import * as voyages from './voyages.mjs';
 import * as guide from './guide.mjs';
 import * as formulaire from './formulaire.mjs';
+import * as commande from './commande.mjs';
 
 const L = (fr, en) => ({ fr, en });
 export const SEO = [
@@ -17,4 +18,4 @@ export const SEO = [
 const avecSeo = m => ({ ...m, schema: [...m.schema, ...SEO] });
 
 /* commun n'est pas une page : il n'a pas de champs SEO et n'a pas de chemin. */
-export const MODELES = { accueil: avecSeo(accueil), festival: avecSeo(festival), simple: avecSeo(simple), evenement: avecSeo(evenement), voyage: avecSeo(voyage), voyages: avecSeo(voyages), guide: avecSeo(guide), formulaire: avecSeo(formulaire), commun };
+export const MODELES = { accueil: avecSeo(accueil), festival: avecSeo(festival), simple: avecSeo(simple), evenement: avecSeo(evenement), voyage: avecSeo(voyage), voyages: avecSeo(voyages), guide: avecSeo(guide), formulaire: avecSeo(formulaire), commande, commun };

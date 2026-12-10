@@ -11,14 +11,22 @@
   "modele": "festival",
   "chemin": "/afronation",
   "titre": "Afronation Portimão",
-  "statut": "publie"
+  "statut": "publie",
+  "anciens": [
+   "/makena-all-packages-portimao",
+   "/makena-all-packages-portimao.html"
+  ]
  },
  {
   "id": "dc",
   "modele": "festival",
   "chemin": "/afro-plus-dc",
   "titre": "AfroPlusFest DC",
-  "statut": "publie"
+  "statut": "publie",
+  "anciens": [
+   "/dc-packages",
+   "/dc-packages.html"
+  ]
  },
  {
   "id": "paris",
@@ -128,11 +136,164 @@
   ]
  },
  {
+  "id": "portimao-wet-dreams",
+  "modele": "evenement",
+  "chemin": "/events/portimao-wet-dreams",
+  "titre": "Wet Dreams Pool Party · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/wet-dreams-pool-party-portimao",
+   "/wet-dreams-pool-party-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-french-connection",
+  "modele": "evenement",
+  "chemin": "/events/portimao-french-connection",
+  "titre": "French Connection · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/french-connection-portimao",
+   "/french-connection-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-festival-kick-off",
+  "modele": "evenement",
+  "chemin": "/events/portimao-festival-kick-off",
+  "titre": "Festival Kick OFF · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/festival-kick-off-portimao",
+   "/festival-kick-off-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-makena-boat-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-makena-boat-party",
+  "titre": "Makena Boat Party · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/makena-boat-party-portimao",
+   "/makena-boat-party-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-all-white-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-all-white-party",
+  "titre": "All White Party · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/all-white-party-portimao",
+   "/all-white-party-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-sexiest-pre-game",
+  "modele": "evenement",
+  "chemin": "/events/portimao-sexiest-pre-game",
+  "titre": "SEXIEST PRE GAME · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/rep-your-flag-portimao",
+   "/rep-your-flag-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-afro-beats-vs-amapiano",
+  "modele": "evenement",
+  "chemin": "/events/portimao-afro-beats-vs-amapiano",
+  "titre": "Afro Beats vs Amapiano · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/afro-beats-vs-amapiano-portimao",
+   "/afro-beats-vs-amapiano-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-rnb-old-school",
+  "modele": "evenement",
+  "chemin": "/events/portimao-rnb-old-school",
+  "titre": "RnB & Old School Day Party · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/rnb-old-school-day-party-portimao",
+   "/rnb-old-school-day-party-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-soca-reggaeton-kompa",
+  "modele": "evenement",
+  "chemin": "/events/portimao-soca-reggaeton-kompa",
+  "titre": "Soca X Reggaeton X Kompa Caribbean Energy · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/caribbean-energy-portimao",
+   "/caribbean-energy-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-where-tall-people-meet",
+  "modele": "evenement",
+  "chemin": "/events/portimao-where-tall-people-meet",
+  "titre": "Where Tall People Meet · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/where-tall-people-meet-portimao",
+   "/where-tall-people-meet-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-red-flag-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-red-flag-party",
+  "titre": "Red Flag Party · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/red-flag-party-portimao",
+   "/red-flag-party-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-all-orange-day-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-all-orange-day-party",
+  "titre": "All Orange Day Party · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/all-orange-day-party-portimao",
+   "/all-orange-day-party-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-closing-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-closing-party",
+  "titre": "Makena Closing Party in Style · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/makena-closing-party-portimao",
+   "/makena-closing-party-portimao.html"
+  ]
+ },
+ {
   "id": "trips",
   "modele": "voyages",
   "chemin": "/trips",
   "titre": "Group trips",
   "statut": "publie"
+ },
+ {
+  "id": "afriskii",
+  "modele": "voyage",
+  "chemin": "/afriskii",
+  "titre": "Afriskii x Makena",
+  "statut": "publie",
+  "anciens": [
+   "/afriskii.html"
+  ]
  },
  {
   "id": "jamaica",
@@ -236,6 +397,23 @@
   "anciens": [
    "/ambassador.html"
   ]
+ },
+ {
+  "id": "checkout-success",
+  "modele": "commande",
+  "chemin": "/checkout-success",
+  "titre": "Order confirmed",
+  "statut": "publie",
+  "anciens": [
+   "/checkout-success.html"
+  ]
+ },
+ {
+  "id": "ticket",
+  "modele": "commande",
+  "chemin": "/ticket",
+  "titre": "Ticket",
+  "statut": "publie"
  },
  {
   "id": "404",

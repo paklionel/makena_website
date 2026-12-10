@@ -33,7 +33,12 @@ export const schema = [
     { cle: 'liste', type: 'liste', libelle: L('Chambres', 'Rooms'), champs: [
       T('valeur', 'Code envoyé (triple, double…)', 'Code sent (triple, double…)', { requis: true, max: 20, motif: '^[a-z0-9-]+$' }),
       T('nom', 'Nom', 'Name', { requis: true, max: 40 }), T('prix', 'Prix', 'Price', { requis: true, max: 20 }),
-      T('details', 'Détails', 'Details', { max: 120 }), { cle: 'vedette', type: 'booleen', libelle: L('Mise en avant', 'Highlighted') }] },
+      T('details', 'Détails', 'Details', { max: 240 }), { cle: 'vedette', type: 'booleen', libelle: L('Mise en avant', 'Highlighted') },
+      T('unite', 'Après le prix (/ person…)', 'After the price (/ person…)', { max: 30, defaut: '/ person' }),
+      TL('points', 'Ce qui est compris (un par ligne)', 'What it includes (one per line)', { max: 1200 }),
+      T('billet_id', 'Billet en ligne (code Stripe)', 'Online ticket (Stripe code)', { max: 60, motif: '^[a-z0-9_]+$', aide: L('Rempli : bouton d’achat direct, prix et places restantes en direct.', 'Filled: direct buy button, live price and remaining spots.') }),
+      T('bouton', 'Texte du bouton', 'Button text', { max: 40 }), LIEN('lien', 'Lien du bouton (sans billet en ligne)', 'Button link (no online ticket)'),
+      T('mention', 'Petite mention sous le bouton', 'Small line under the button', { max: 120 })] },
     TL('note', 'Note sous les prix', 'Note under the prices')] },
   { cle: 'programme', type: 'liste', libelle: L('Programme', 'Itinerary'), champs: [
     T('quand', 'Quand (Apr 21…)', 'When (Apr 21…)', { requis: true, max: 30 }), T('titre', 'Titre', 'Title', { requis: true, max: 80 }), TL('texte', 'Texte', 'Text', { requis: true })] },
@@ -80,11 +85,23 @@ function haut(d) {
 
 const section = (cls, id, titre, corps) => `<section class="${cls}" id="${id}"><div class="mk-wrap">\n <h2 class="fs-h2 fs-rv">${titre}</h2>\n ${corps}\n</div></section>`;
 
+const enLigne = d => d.statut === 'en_vente' && !!(d.tarifs && d.tarifs.liste.some(c => c.billet_id));
+
+function achat(d, c) {
+  if (d.statut !== 'en_vente') return '';
+  const btn = c.billet_id
+    ? `<div class="ticket-actions vo-acts"><button class="mk-btn mk-btn--org stripe-ticket-button" type="button" data-ticket-id="${e(c.billet_id)}">${e(c.bouton || 'Buy now')}</button></div>`
+    : c.lien ? `<div class="vo-acts"><a class="mk-btn mk-btn--org" href="${href(c.lien)}" data-mk-ev="trip_book" data-s="${e(d.slug)}">${e(c.bouton || 'Book now')}</a></div>` : '';
+  return btn + (c.mention ? `<p class="vo-men">${e(c.mention)}</p>` : '');
+}
+
 function tarifs(d) {
   const t = d.tarifs || {};
   if (!t.liste || !t.liste.length) return '';
-  const cartes = t.liste.map(c => `<li class="vo-px${c.vedette ? ' is-top' : ''}">${c.vedette ? '<span class="vo-top mk-mono">Most popular</span>' : ''}<h3>${e(c.nom)}</h3><p class="vo-prix"><b>${e(c.prix)}</b><small>/ person</small></p>${c.details ? `<p>${e(c.details)}</p>` : ''}</li>`).join('');
-  return section('vo-tf', 'prix', e(t.titre || 'Prices.'), `${t.intro ? `<p class="vo-intro">${e(t.intro)}</p>` : ''}<ul class="vo-pxs${fini(d) ? ' is-fini' : ''}">${cartes}</ul>${t.note ? `<p class="vo-note">${e(t.note)}</p>` : ''}`);
+  const pts = c => String(c.points || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const cartes = t.liste.map(c => `<li class="vo-px${c.vedette ? ' is-top' : ''}">${c.vedette ? '<span class="vo-top mk-mono">Most popular</span>' : ''}<h3>${e(c.nom)}</h3><p class="vo-prix"><b>${e(c.prix)}</b><small>${e(c.unite || '/ person')}</small></p>${c.details ? `<p>${e(c.details)}</p>` : ''}${pts(c).length ? `<ul class="vo-pts">${pts(c).map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${achat(d, c)}</li>`).join('');
+  const panier = enLigne(d) ? '<ul class="nav-links vo-cart" aria-label="Your cart"></ul>' : '';
+  return section('vo-tf', 'prix', e(t.titre || 'Prices.'), `${t.intro ? `<p class="vo-intro">${e(t.intro)}</p>` : ''}${panier}<ul class="vo-pxs${fini(d) ? ' is-fini' : ''}">${cartes}</ul>${t.note ? `<p class="vo-note">${e(t.note)}</p>` : ''}`);
 }
 
 const programme = d => (d.programme.length ? section('vo-pg', 'programme', 'How the <em>week looks.</em>',
@@ -131,7 +148,7 @@ export function rendre(d, ctx) {
       location: { '@type': 'Place', name: `${d.lieu}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.lieu, addressCountry: d.code_pays || '' } },
       organizer: { '@type': 'Organization', name: 'Makena Entertainment', url: ctx.base + '/' },
     },
-    tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/voyage.js" defer></script>`,
+    tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/voyage.js" defer></script>${enLigne(d) ? '\n<link rel="stylesheet" href="/assets/site/achat.css">\n<script src="/script.js" defer></script>' : ''}`,
     classe: 'fs ev vo',
     corps: [haut, tarifs, programme, inclus, interet, faq].map(f => f(d)).filter(Boolean).join('\n'),
     barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a></div>`,

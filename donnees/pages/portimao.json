@@ -45,7 +45,7 @@
     "description": "Dive into the ultimate pool party experience with summer vibes and great music.",
     "tenue": null,
     "photo": "images/festival/portimao/wet-dreams.webp",
-    "page": null,
+    "page": "/events/portimao-wet-dreams",
     "billets": null
    },
    {
@@ -60,7 +60,7 @@
     "description": "A late-night French Connection party with global sounds and Portimão energy.",
     "tenue": null,
     "photo": "images/festival/portimao/french-connection.webp",
-    "page": null,
+    "page": "/events/portimao-french-connection",
     "billets": null
    },
    {
@@ -75,7 +75,7 @@
     "description": "Start your festival journey right with this energetic day party celebration.",
     "tenue": null,
     "photo": "images/festival/portimao/festival-kick-off.webp",
-    "page": null,
+    "page": "/events/portimao-festival-kick-off",
     "billets": null
    },
    {
@@ -90,7 +90,7 @@
     "description": "Set sail for the ultimate party experience on the water with stunning views and amazing vibes.",
     "tenue": null,
     "photo": "images/festival/portimao/makena-boat-party.webp",
-    "page": null,
+    "page": "/events/portimao-makena-boat-party",
     "billets": null
    },
    {
@@ -105,7 +105,7 @@
     "description": "Dress to impress in all white for this elegant celebration.",
     "tenue": "All white",
     "photo": "images/festival/portimao/all-white-party.webp",
-    "page": null,
+    "page": "/events/portimao-all-white-party",
     "billets": null
    },
    {
@@ -120,7 +120,7 @@
     "description": "Brunch and day party for the tall crowd. Food, cocktails, and sunset energy.",
     "tenue": null,
     "photo": "images/festival/portimao/where-tall-people-meet.webp",
-    "page": null,
+    "page": "/events/portimao-where-tall-people-meet",
     "billets": null
    },
    {
@@ -135,7 +135,7 @@
     "description": "The ultimate sound clash: Afrobeats vs Amapiano, 10 PM till late.",
     "tenue": null,
     "photo": "images/festival/portimao/afro-beats-vs-amapiano.webp",
-    "page": null,
+    "page": "/events/portimao-afro-beats-vs-amapiano",
     "billets": null
    },
    {
@@ -150,7 +150,7 @@
     "description": "R&B 2000s day party. Old school vibes, limited crowd.",
     "tenue": null,
     "photo": "images/festival/portimao/rnb-old-school.webp",
-    "page": null,
+    "page": "/events/portimao-rnb-old-school",
     "billets": null
    },
    {
@@ -165,7 +165,7 @@
     "description": "Soca x Reggaeton x Kompa. Limited crowd, real vibes.",
     "tenue": null,
     "photo": "images/festival/portimao/soca-reggaeton-kompa.webp",
-    "page": null,
+    "page": "/events/portimao-soca-reggaeton-kompa",
     "billets": null
    },
    {
@@ -180,7 +180,7 @@
     "description": "The ultimate warm-up: exclusive pre-party energy before the main event.",
     "tenue": null,
     "photo": "images/festival/portimao/sexiest-pre-game.webp",
-    "page": null,
+    "page": "/events/portimao-sexiest-pre-game",
     "billets": null
    },
    {
@@ -195,7 +195,7 @@
     "description": "Flag Day finale. Limited crowd, real vibes.",
     "tenue": "Red flag",
     "photo": "images/festival/portimao/red-flag-party.webp",
-    "page": null,
+    "page": "/events/portimao-red-flag-party",
     "billets": null
    },
    {
@@ -210,7 +210,7 @@
     "description": "All Orange brunch party.",
     "tenue": "All orange",
     "photo": "images/festival/portimao/all-orange-day-party.webp",
-    "page": null,
+    "page": "/events/portimao-all-orange-day-party",
     "billets": null
    },
    {
@@ -225,7 +225,7 @@
     "description": "The last Makena party of the week. Dress to kill, vibe to thrill.",
     "tenue": null,
     "photo": "images/festival/portimao/closing-party.webp",
-    "page": null,
+    "page": "/events/portimao-closing-party",
     "billets": null
    }
   ]
