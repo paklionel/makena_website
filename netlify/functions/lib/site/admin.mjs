@@ -93,7 +93,7 @@ async function enregistrer(base, purger, qui, { action, id, langue, contenu, ver
   const r = await base.ecrire(k, JSON.stringify(completer(schema, contenu)), { version: version ?? null, qui });
   if (r.conflit) return conflit(r.conflit);
   if (action === 'brouillon') return json(200, { ok: true, version: r.version });
-  await garderVersion(base, langue, id, avant ? { contenu: valeur(avant), le: avant.updated_at, par: avant.updated_by } : { contenu: DEFAUTS[id] || null, le: null, par: null }, qui);
+  await garderVersion(base, cle.historique(langue, id), avant ? { contenu: valeur(avant), le: avant.updated_at, par: avant.updated_by } : { contenu: DEFAUTS[id] || null, le: null, par: null }, qui);
   await base.supprimer(garde(cle.brouillon(langue, id)));
   const enLigne = id !== 'commun' && p.statut !== 'publie' && await mettreEnLigne(base, qui, id);
   /* commun, nouvelle page ou destination (le menu liste ses dates) : tout le site ; sinon la page seule */
@@ -102,9 +102,9 @@ async function enregistrer(base, purger, qui, { action, id, langue, contenu, ver
 }
 
 /** Ajoute la version remplacée en tête de l'historique (10 au plus). Un échec n'empêche pas la publication. */
-async function garderVersion(base, langue, id, v, qui) {
+async function garderVersion(base, cleHistorique, v, qui) {
   if (!v.contenu) return;
-  const k = garde(cle.historique(langue, id));
+  const k = garde(cleHistorique);
   for (let essai = 0; essai < 2; essai++) {
     try {
       const l = await base.lire(k);
@@ -238,14 +238,27 @@ async function archiver(base, purger, qui, { id, versionIndex }) {
 }
 
 const reglage = nom => (typeof nom === 'string' && Object.hasOwn(REGLAGES, nom) ? REGLAGES[nom] : null);
+const cleHistoriqueReglage = nom => `site:historique:reglage:${nom}`;
 
-/** Réglage (séjours, e-mails…) : schéma, contenu enregistré ou valeurs du code, version. */
-async function lireReglageAdmin(base, nom) {
+/** Réglage (séjours, e-mails…) : schéma, contenu enregistré ou valeurs du code, version.
+ *  Avec `n` : le contenu de la version n de l'historique, pour la remettre dans le formulaire (rien n'est écrit). */
+async function lireReglageAdmin(base, nom, n = null) {
   const r = reglage(nom);
   if (!r) return json(400, { erreur: 'reglage' });
   const l = await base.lire(r.cle);
+  if (n !== null) {
+    const h = (valeur(await base.lire(cleHistoriqueReglage(nom))) || [])[Number(n)];
+    if (!/^\d+$/.test(n) || !h?.contenu) return json(404, { erreur: 'introuvable' });
+    return json(200, { schema: r.schema, contenu: completer(r.schema, h.contenu), version: l?.updated_at ?? null });
+  }
   const v = valeur(l);
   return json(200, { schema: r.schema, contenu: completer(r.schema, v && typeof v === 'object' ? v : r.defauts()), version: l?.updated_at ?? null });
+}
+
+async function historiqueReglage(base, nom) {
+  if (!reglage(nom)) return json(400, { erreur: 'reglage' });
+  const l = valeur(await base.lire(cleHistoriqueReglage(nom))) || [];
+  return json(200, { versions: l.map((v, n) => ({ n, le: v.le, par: v.par, titre: null })) });
 }
 
 async function enregistrerReglage(base, purger, qui, { nom, contenu, version }) {
@@ -255,8 +268,11 @@ async function enregistrerReglage(base, purger, qui, { nom, contenu, version }) 
   const v = valider(r.schema, c);
   const erreurs = [...v.erreurs, ...(v.ok && r.erreurs ? r.erreurs(c) : [])];
   if (erreurs.length) return json(400, { erreur: 'validation', erreurs });
+  const avant = await base.lire(r.cle);
   const e = await base.ecrire(garde(r.cle), JSON.stringify(c), { version: version ?? null, qui });
   if (e.conflit) return conflit(e.conflit);
+  const ancien = valeur(avant);
+  await garderVersion(base, cleHistoriqueReglage(nom), ancien && typeof ancien === 'object' ? { contenu: ancien, le: avant.updated_at, par: avant.updated_by } : { contenu: r.defauts(), le: null, par: null }, qui);
   const purge = r.purge ? await purgerSansEchec(purger, r.purge) : null;
   return json(200, { ok: true, version: e.version, purge });
 }
@@ -322,13 +338,14 @@ export async function traiter(req, { base, purger }) {
       const langue = u.searchParams.get('langue') || 'en';
       if (!LANGUES.includes(langue)) return json(400, { erreur: 'langue' });
       const action = u.searchParams.get('action');
-      if (!peut(action)) return json(403, { erreur: 'droits' });
+      if (!peut(action === 'historique' && u.searchParams.has('reglage') ? 'reglage' : action)) return json(403, { erreur: 'droits' });
       if (action === 'moi') return json(200, { nom: admin.username, role: admin.role });
       if (action === 'comptes') return await listeComptes(base);
       if (action === 'liste') return await liste(base);
       if (action === 'page') return await page(base, u.searchParams.get('id'), langue);
       if (action === 'billets') return await lireBillets(base);
-      if (action === 'reglage') return await lireReglageAdmin(base, u.searchParams.get('nom'));
+      if (action === 'reglage') return await lireReglageAdmin(base, u.searchParams.get('nom'), u.searchParams.get('n'));
+      if (action === 'historique' && u.searchParams.has('reglage')) return await historiqueReglage(base, u.searchParams.get('reglage'));
       if (action === 'historique') return await historique(base, u.searchParams.get('id'), langue);
       return json(400, { erreur: 'action' });
     }

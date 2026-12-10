@@ -381,7 +381,7 @@ function route() {
   if (ecran === 'ventes') { coque(); annoncer(''); return afficherVentes(main, { fonction, annoncer, signaler }); }
   if (ecran === 'voyages') { coque(); annoncer(''); return afficherVoyages(main, { fonction, annoncer, signaler }); }
   if (ecran === 'ambassadeurs') { coque(); annoncer(''); return afficherAmbassadeurs(main, { fonction, annoncer, signaler, actif: gardien() }); }
-  if (ecran === 'reglages') { coque(); annoncer(''); return afficherReglages(main, { api, actif: gardien(), annoncer, signaler, surChangement: v => { sale = v !== false; } }, location.hash.split('/')[2] || 'sejours'); }
+  if (ecran === 'reglages') { coque(); annoncer(''); return afficherReglages(main, { api, heure, actif: gardien(), annoncer, signaler, surChangement: v => { sale = v !== false; } }, location.hash.split('/')[2] || 'sejours'); }
   if (ecran === 'comptes') { coque(); annoncer(''); return afficherComptes(main, { api, annoncer, signaler, moi: moi().nom }); }
   return afficherListe();
 }

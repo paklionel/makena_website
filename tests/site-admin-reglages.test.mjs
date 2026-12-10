@@ -107,3 +107,47 @@ test('écran Réglages › Textes : groupes repliés ; un texte ouvert, modifié
     await p.context().close();
   } finally { await nav.close(); srv.close(); }
 });
+
+test('historique des réglages : chaque enregistrement garde la version remplacée, relisible par son numéro', async () => {
+  const b = baseMemoire();
+  const lire = async q => (await appel(b, { query: q })).json();
+  let { contenu, version } = await lire('?action=reglage&nom=sejours');
+  contenu.sejours[0].chambres[1].prix = 850;
+  ({ version } = await (await appel(b, { methode: 'POST', corps: { action: 'reglage', nom: 'sejours', contenu, version } })).json());
+  contenu.sejours[0].chambres[1].prix = 900;
+  await appel(b, { methode: 'POST', corps: { action: 'reglage', nom: 'sejours', contenu, version } });
+  const h = await lire('?action=historique&reglage=sejours');
+  assert.equal(h.versions.length, 2);
+  assert.equal(h.versions[0].par, 'lea');
+  assert.equal(h.versions[1].le, null, 'la plus ancienne est la valeur du code');
+  const v0 = await lire('?action=reglage&nom=sejours&n=0');
+  assert.equal(v0.contenu.sejours[0].chambres[1].prix, 850);
+  assert.equal(JSON.parse(b.m.get('site:sejours').value).sejours[0].chambres[1].prix, 900, 'relire une version ne change rien');
+  assert.equal((await appel(b, { query: '?action=reglage&nom=sejours&n=7' })).status, 404);
+  assert.equal((await appel(b, { query: '?action=historique&reglage=inconnu' })).status, 400);
+  assert.equal((await appel(b, { query: '?action=historique&reglage=sejours', jeton: createAdminToken('ed', { role: 'editeur' }) })).status, 403);
+});
+
+test('écran Réglages : « Versions précédentes » remet une ancienne version dans le formulaire, sans l’enregistrer', async () => {
+  const { serveur, chromium } = await import('./aide.mjs');
+  const { ouvrirAdmin } = await import('./aide-admin.mjs');
+  const srv = await serveur(); const nav = await chromium.launch();
+  try {
+    const base = baseMemoire();
+    const p = await ouvrirAdmin(nav, srv, { base });
+    p.on('dialog', d => d.accept());
+    await p.goto(srv.url + '/admin#/reglages');
+    const prix = '[data-chemin="sejours[0].chambres[1].prix"]';
+    await p.waitForSelector(prix);
+    await p.fill(prix, '899');
+    await p.click('[data-ad-action="reglage"]');
+    await p.waitForFunction(() => /enregistr/i.test(document.querySelector('.ad-etat')?.textContent || ''));
+    await p.click('[data-ad-historique] summary');
+    await p.waitForSelector('[data-ad-historique] [data-version="0"] button');
+    await p.click('[data-ad-historique] [data-version="0"] button');
+    await p.waitForFunction(s => document.querySelector(s)?.value === '799', prix);
+    assert.equal(JSON.parse(base.m.get('site:sejours').value).sejours[0].chambres[1].prix, 899, 'rien n’est écrit avant « Enregistrer »');
+    assert.deepEqual(p.errs, []);
+    await p.context().close();
+  } finally { await nav.close(); srv.close(); }
+});

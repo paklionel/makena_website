@@ -3,6 +3,7 @@
 import { t, etendre } from './i18n.js';
 import { el, remplir } from './dom.js';
 import { creerFormulaire } from './formulaire.js';
+import { blocHistorique } from './historique.js';
 
 etendre({
   reglages: ['Réglages', 'Settings'],
@@ -23,8 +24,10 @@ etendre({
 
 export const ONGLETS = ['sejours', 'emails', 'ambassadeurs', 'textes'];
 
-export async function afficherReglages(main, ctx, nom = 'sejours') {
-  const { api, annoncer, signaler, surChangement, actif = () => true } = ctx;
+export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, quand = '' } = {}) {
+  const { api, annoncer, signaler, heure = x => x, actif = () => true } = ctx;
+  let sale = false;
+  const surChangement = v => { sale = v !== false; ctx.surChangement(v); };
   if (!ONGLETS.includes(nom)) nom = 'sejours';
   main.className = 'ad-main ad-main--reglages';
   const onglets = el('nav', { class: 'ad-onglets', 'aria-label': t('rg_onglets') },
@@ -32,10 +35,14 @@ export async function afficherReglages(main, ctx, nom = 'sejours') {
   const entete = [el('h1', { texte: t('rg_titre') }), el('p', { class: 'ad-sous', texte: t('rg_intro') }), onglets];
   remplir(main, ...entete, el('p', { class: 'ad-sous', texte: t('chargement') }));
   let r;
-  try { r = await api('?action=reglage&nom=' + nom); } catch (e) { if (actif()) signaler(e, () => afficherReglages(main, ctx, nom)); return; }
+  try { r = await api('?action=reglage&nom=' + nom + (n === null ? '' : '&n=' + n)); } catch (e) { if (actif()) signaler(e, () => afficherReglages(main, ctx, nom)); return; }
   if (!actif()) return;
   let version = r.version;
   const f = creerFormulaire(r.schema, r.contenu, { surChangement });
+  const historique = blocHistorique(nom, { api, signaler, heure, suffixe: '_rg', url: '?action=historique&reglage=' + nom, restaurer: async (v, q) => {
+    if (sale && !window.confirm(t('hi_confirmer_rg', { d: q }))) return;
+    await afficherReglages(main, ctx, nom, { n: v, quand: q });
+  } });
   const bouton = el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-action': 'reglage', texte: t('rg_enregistrer'), onclick: async () => {
     if (!f.verifier()) { annoncer(t('err_champs'), { ton: 'erreur' }); return; }
     bouton.disabled = true;
@@ -50,5 +57,7 @@ export async function afficherReglages(main, ctx, nom = 'sejours') {
   } });
   remplir(main, ...entete,
     el('section', { class: 'ad-section', 'data-rg': nom }, el('h2', { texte: t('rg_' + nom) }), el('p', { class: 'ad-aide', texte: t('rg_' + nom + '_aide') }), f.element),
-    el('div', { class: 'ad-barre' }, bouton));
+    el('div', { class: 'ad-barre' }, bouton),
+    el('div', { class: 'ad-plus' }, historique));
+  if (n !== null) { surChangement(true); annoncer(t('hi_ok_rg', { d: quand }), { ton: 'ok' }); }
 }
