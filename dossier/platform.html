@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>06 Architecture, données & back-office — MAKENA ATLAS</title>
+<meta name="description" content="Architecture technique cible, modèle de données, billetterie, back-office, sécurité, performance, migration et coûts d'exploitation pour MAKENA.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="base.css">
+<style>
+  .arch { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:20px; }
+  .arch__box { border:1px solid #3a312a; background:#171310; padding:14px; min-height:120px; display:flex; flex-direction:column; justify-content:space-between; }
+  .arch__box b { font-size:12px; color:#f2ece1; }
+  .arch__box span { font-size:10px; color:#a3978a; line-height:1.45; }
+  .arch__box em { font-family:var(--font-mono); font-size:8px; letter-spacing:.12em; color:#ef6a2a; font-style:normal; }
+  .erd { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:18px; }
+  .ent { border:1px solid var(--line); background:var(--surface); padding:11px; }
+  .ent b { font-family:var(--font-mono); font-size:10px; letter-spacing:.04em; display:block; margin-bottom:5px; }
+  .ent span { font-size:9.5px; color:var(--muted); line-height:1.5; display:block; }
+  .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .kpi { border:1px solid #332b24; padding:14px; background:#171310; }
+  .kpi span { font-family:var(--font-mono); font-size:8px; letter-spacing:.1em; text-transform:uppercase; color:#a3978a; }
+  .kpi b { display:block; font-family:var(--font-display); font-size:26px; color:#f2ece1; font-weight:400; margin-top:6px; }
+  .kpi i { font-size:9px; color:#6e9b3f; font-style:normal; }
+  .role { display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:12px; }
+  .role b { font-family:var(--font-mono); font-size:9px; color:var(--magenta); }
+  @media (max-width:860px){ .arch,.erd{grid-template-columns:1fr 1fr} .kpi-grid{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body data-page="platform">
+<div id="site-top"></div>
+<div class="shell">
+<aside class="rail" id="site-rail"></aside>
+<main class="main">
+<div class="page">
+
+<header class="page-head">
+  <div>
+    <div class="chapter-no">Chapitre 06 · Plateforme & back-office</div>
+    <h1>Cinq ans.<br>Pas un <em>lancement.</em></h1>
+    <p class="lede">Une plateforme qui ajoute une ville en une heure, qui vend sans survente, qui survit à un pic TikTok et qui permet à une équipe de cinq personnes de tout administrer sans développeur. Voici l'architecture, les données et le coût.</p>
+  </div>
+  <div class="page-head__meta">
+    <dl>
+      <div><dt>Modèle</dt><dd>Web + app layer</dd></div>
+      <div><dt>Stack</dt><dd>Next.js · Postgres · Stripe</dd></div>
+      <div><dt>Back-office</dt><dd>CMS + opérations</dd></div>
+      <div><dt>Infra cible</dt><dd>€250–900 / mois</dd></div>
+    </dl>
+  </div>
+</header>
+
+<section class="section">
+  <div class="section__head"><span class="n">06.1</span><div><h2 class="h2">L'architecture cible.</h2><p>Le site public et l'app layer partagent le même backend. Une commande, un stock, un client. Les canaux changent, la vérité ne change pas.</p></div></div>
+  <div class="card card--dark">
+    <div class="arch">
+      <div class="arch__box"><b>Clients</b><span>Web public, app layer PWA, Wallet passes, back-office.</span><em>Next.js / TS</em></div>
+      <div class="arch__box"><b>Edge</b><span>CDN, images optimisées, WAF, rate limit, A/B, redirections.</span><em>Cloudflare / Vercel</em></div>
+      <div class="arch__box"><b>Application</b><span>Rendu serveur, server actions, APIs commerce, webhooks, PDF/QR.</span><em>Next.js App Router</em></div>
+      <div class="arch__box"><b>Commerce</b><span>Paiements, inventaire, commandes, remboursements, échéances.</span><em>Stripe</em></div>
+      <div class="arch__box"><b>Données</b><span>Postgres, auth, stockage médias, jobs, cache, RLS.</span><em>Supabase</em></div>
+      <div class="arch__box"><b>Contenu</b><span>Événements, villes, artistes, pages, traductions, médias.</span><em>CMS headless</em></div>
+      <div class="arch__box"><b>Communication</b><span>Email transactionnel, push, SMS opt-in, WhatsApp handoff.</span><em>Resend / OneSignal</em></div>
+      <div class="arch__box"><b>Pilotage</b><span>GA4, Meta CAPI, TikTok, CRM, erreurs, logs, BI.</span><em>GTM server + Sentry</em></div>
+    </div>
+    <p class="small mt16" style="color:#a3978a">Chaque brique a une sortie de secours : aucun fournisseur ne doit détenir seul l'inventaire, les clients ou les contenus.</p>
+  </div>
+
+  <div class="table-wrap mt32">
+    <table class="tbl">
+      <thead><tr><th>Brique</th><th>Choix recommandé</th><th>Alternatives</th><th>Pourquoi</th></tr></thead>
+      <tbody>
+        <tr><td>Front</td><td>Next.js + TypeScript</td><td>Astro, Remix, Nuxt</td><td>SEO, rendu serveur, app layer, un seul langage, recrutement facile</td></tr>
+        <tr><td>UI</td><td>React + CSS tokens maison</td><td>Tailwind + Radix</td><td>Le design system propriétaire reste indépendant des modes</td></tr>
+        <tr><td>Backend</td><td>Next.js server actions + API routes</td><td>NestJS, Fastify</td><td>Moins de surface, suffisant pour ce volume ; extraction possible plus tard</td></tr>
+        <tr><td>Base</td><td>Postgres managé (Supabase)</td><td>Neon, RDS</td><td>Transactions, RLS, auth, storage, temps réel</td></tr>
+        <tr><td>CMS</td><td>Sanity ou Payload</td><td>Contentful, Strapi</td><td>Modèle événementiel, preview, traductions, autonomie éditoriale</td></tr>
+        <tr><td>Paiement</td><td>Stripe</td><td>Adyen, Mollie</td><td>Apple Pay, devises, Payment Element, Radar, abonnements, échéances</td></tr>
+        <tr><td>Médias</td><td>Cloudflare Images + Mux</td><td>Cloudinary, Vimeo</td><td>Images AVIF/WebP, vidéo adaptative, coût maîtrisé</td></tr>
+        <tr><td>Hébergement</td><td>Vercel + Cloudflare</td><td>AWS, Fly.io</td><td>Edge, previews, vitesse de mise en œuvre</td></tr>
+        <tr><td>Auth</td><td>Supabase Auth + magic link</td><td>Clerk, Auth0</td><td>Comptes optionnels, Apple/Google, RLS native</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">06.2</span><div><h2 class="h2">Le modèle de données.</h2><p>Vingt entités suffisent pour couvrir événements, passes, voyages et fidélité. La clé est l'inventaire : une seule vérité, des transactions atomiques.</p></div></div>
+  <div class="erd">
+    <div class="ent"><b>CITY</b><span>slug, pays, devise, timezone, SEO, média, guide</span></div>
+    <div class="ent"><b>VENUE</b><span>nom, adresse, geo, capacité, accès, notes</span></div>
+    <div class="ent"><b>SERIES</b><span>marque, format, saison, ville, artistes</span></div>
+    <div class="ent"><b>EVENT</b><span>titre, dates, âge, dress code, statut, contenu, SEO</span></div>
+    <div class="ent"><b>SESSION</b><span>date/heure locale, porte, fin, lieu, capacité</span></div>
+    <div class="ent"><b>TICKET_TYPE</b><span>nom, prix, devise, quota, fenêtre, règles, frais</span></div>
+    <div class="ent"><b>INVENTORY</b><span>stock par type/session, réservations, holds, mouvement</span></div>
+    <div class="ent"><b>ORDER</b><span>client, lignes, total, devise, statut, source, UTM, consentement</span></div>
+    <div class="ent"><b>TICKET</b><span>order, type, nom, QR signé, statut, scan, transfert</span></div>
+    <div class="ent"><b>TRIP</b><span>destination, dates, inclus, chambres, capacité, prix</span></div>
+    <div class="ent"><b>ROOM_TYPE</b><span>occupation, supplément, stock, règles</span></div>
+    <div class="ent"><b>BOOKING</b><span>voyageur, chambre, échéancier, statut, documents</span></div>
+    <div class="ent"><b>INSTALLMENT</b><span>montant, date, statut, relance, échec</span></div>
+    <div class="ent"><b>USER</b><span>email, auth, langue, devise, consentements</span></div>
+    <div class="ent"><b>PROFILE</b><span>nom, ville, préférences, passport, crew</span></div>
+    <div class="ent"><b>CREW</b><span>owner, membres, sélection, vote, paiement partagé</span></div>
+    <div class="ent"><b>STAMP</b><span>user, ville, événement, date, visuel, niveau</span></div>
+    <div class="ent"><b>PROMOTION</b><span>code, type, limite, fenêtre, canal, cumul</span></div>
+    <div class="ent"><b>PARTNER</b><span>ambassadeur, affilié, ville, payout, contenus</span></div>
+    <div class="ent"><b>CONTENT</b><span>page, bloc, locale, statut, SEO, médias</span></div>
+  </div>
+
+  <div class="split mt32">
+    <div>
+      <h3 class="h4">Trois invariants non négociables</h3>
+      <div class="stack mt12">
+        <div class="annotation"><i>1</i><span><b>Pas de survente.</b> La décrémentation se fait dans une transaction Postgres avec verrou de ligne (ou fonction atomique). Un panier ne « bloque » jamais un stock sans expiration.</span></div>
+        <div class="annotation"><i>2</i><span><b>Pas de paiement sans commande.</b> Le webhook Stripe est idempotent, signé, et crée la commande avant d'émettre le billet. Un paiement orphelin est réconcilié automatiquement.</span></div>
+        <div class="annotation"><i>3</i><span><b>Pas de scan sans trace.</b> Chaque scan écrit un événement immuable : billet, porte, agent, timestamp, résultat. Le doublon est refusé et signalé.</span></div>
+      </div>
+    </div>
+    <div>
+      <h3 class="h4">Exemple d'invariant SQL</h3>
+      <pre class="mono" style="background:var(--night);color:#d8cec0;padding:18px;overflow:auto;line-height:1.7;font-size:10px">update ticket_type
+set sold = sold + $qty
+where id = $id
+  and sold + $qty &lt;= quota
+returning id;
+
+-- 0 ligne = stock insuffisant
+-- jamais de "read then write"</pre>
+      <p class="small mt12">Le stock est également exposé aux canaux partenaires via une API signée, avec un quota réservé. Eventbrite ne doit jamais être une seconde base.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">06.3</span><div><h2 class="h2">Paiement, billets, confiance.</h2></div></div>
+  <div class="g3">
+    <div class="card"><h3 class="h3">Paiement</h3><p>Stripe Payment Element, Apple/Google Pay, 3D Secure, devises, Stripe Tax, Radar, remboursements partiels, échéanciers via Subscriptions ou invoices.</p></div>
+    <div class="card"><h3 class="h3">Billet</h3><p>QR signé HMAC, secret rotatif, validation hors-ligne par clé publique, PDF de secours, pass Apple/Google avec QR, lien de transfert signé et expirant.</p></div>
+    <div class="card"><h3 class="h3">Réconciliation</h3><p>Chaque nuit : commandes Stripe ↔ commandes internes ↔ billets émis. Toute différence crée une alerte, pas un email silencieux.</p></div>
+    <div class="card"><h3 class="h3">Remboursements</h3><p>Workflow avec motif, approbation, remboursement Stripe ou crédit, mise à jour du stock, notification client, journal d'audit.</p></div>
+    <div class="card"><h3 class="h3">Waitlist</h3><p>File par palier, offre valable 15 minutes, paiement automatique optionnel plafonné au prix du palier suivant, pas de frais cachés.</p></div>
+    <div class="card"><h3 class="h3">Fraude</h3><p>Stripe Radar + règles maison, limite par email/carte/IP, vérification renforcée sur les grosses commandes, blocage des revendeurs connus, 3D Secure ciblé.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">06.4</span><div><h2 class="h2">Le back-office que l'équipe utilisera vraiment.</h2><p>Un outil qui demande un développeur pour changer un prix est un échec. Objectif : trois clics pour une modification courante, zéro peur de casser la production.</p></div></div>
+  <div class="split">
+    <div>
+      <div class="role"><span>Événements &amp; sessions</span><b>créer, dupliquer, publier</b></div>
+      <div class="role"><span>Tarifs &amp; quotas</span><b>paliers, holds, promos</b></div>
+      <div class="role"><span>Commandes &amp; billets</span><b>recherche, remboursement, transfert</b></div>
+      <div class="role"><span>Clients &amp; segments</span><b>historique, RFM, export</b></div>
+      <div class="role"><span>Group trips</span><b>chambres, échéances, participants</b></div>
+      <div class="role"><span>Contenus &amp; landing pages</span><b>blocs, preview, publication</b></div>
+      <div class="role"><span>Traductions</span><b>EN / FR / PT, statut par locale</b></div>
+      <div class="role"><span>Notifications</span><b>email, push, segmentation</b></div>
+      <div class="role"><span>Ambassadeurs &amp; affiliés</span><b>codes, ventes, payouts</b></div>
+      <div class="role"><span>Support</span><b>macros, tickets, WhatsApp handoff</b></div>
+      <div class="role"><span>Check-in</span><b>scan, offline, listes</b></div>
+      <div class="role"><span>Statistiques</span><b>ventes, capacité, conversion</b></div>
+    </div>
+    <div class="card card--dark">
+      <p class="kicker">Dashboard — vue direction</p>
+      <div class="kpi-grid mt16">
+        <div class="kpi"><span>GMV 30 j</span><b>$184k</b><i>▲ 12 %</i></div>
+        <div class="kpi"><span>Tickets</span><b>1 240</b><i>▲ 8 %</i></div>
+        <div class="kpi"><span>Conversion</span><b>3,4 %</b><i>▲ 0,6</i></div>
+        <div class="kpi"><span>Panier moyen</span><b>$148</b><i>▲ 9 %</i></div>
+        <div class="kpi"><span>Remplissage</span><b>78 %</b><i>7 events</i></div>
+        <div class="kpi"><span>Abandon</span><b>41 %</b><i>▼ 4 pts</i></div>
+        <div class="kpi"><span>Trips</span><b>36</b><i>▲ 5</i></div>
+        <div class="kpi"><span>Réachat</span><b>22 %</b><i>12 mois</i></div>
+      </div>
+      <p class="small mt16" style="color:#a3978a">Données d'illustration, pas des prévisions. Le dashboard réel doit être branché sur les commandes, pas sur des feuilles Excel.</p>
+    </div>
+  </div>
+  <div class="g3 mt24">
+    <div class="card"><h3 class="h3">Rôles</h3><p>Owner, Admin, Event manager, Finance, Check-in agent, Content editor, Partner (lecture seule). Permissions par ressource, pas par page.</p></div>
+    <div class="card"><h3 class="h3">Sécurité opérationnelle</h3><p>MFA obligatoire pour admin et finance, sessions courtes, IP allowlist optionnelle, journal d'audit immuable, export des données.</p></div>
+    <div class="card"><h3 class="h3">Garde-fous</h3><p>Preview avant publication, double validation pour un remboursement ou une baisse de prix, corbeille 30 jours, restauration de version.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">06.5</span><div><h2 class="h2">Sécurité, données, exploitation.</h2></div></div>
+  <div class="g2">
+    <div class="card"><h3 class="h3">Sécurité applicative</h3><p>OWASP ASVS niveau 2, validation serveur systématique, CSP, HSTS, cookies SameSite, protection CSRF, rate limit sur login, checkout, recherche de billet, waitlist. RLS sur toutes les tables ; clé service uniquement côté serveur. Aucun secret dans le client.</p></div>
+    <div class="card"><h3 class="h3">Paiement &amp; conformité</h3><p>Stripe Elements : la carte ne touche jamais nos serveurs (SAQ A). 3D Secure selon risque. Factures conformes, TVA via Stripe Tax ou conseil local. Conditions de vente et annulation accessibles avant paiement.</p></div>
+    <div class="card"><h3 class="h3">Vie privée</h3><p>Minimisation des données, base légale par finalité, consentement analytics granulaire, refus respecté, export/suppression sous 30 jours, rétention 24 mois pour les commandes, suppression des données de scan après 12 mois si inutiles.</p></div>
+    <div class="card"><h3 class="h3">Sauvegardes &amp; continuité</h3><p>PITR 7 jours, snapshot quotidien 30 jours, test de restauration trimestriel, export mensuel des commandes, plan de continuité si Stripe ou Supabase tombe : page statique de statut, file d'attente de commandes, contact support.</p></div>
+  </div>
+  <div class="table-wrap mt24">
+    <table class="tbl">
+      <thead><tr><th>Budget performance</th><th>Cible</th><th>Mesure</th><th>Conséquence si dépassement</th></tr></thead>
+      <tbody>
+        <tr><td>LCP mobile 4G</td><td>&lt; 2,5 s</td><td>CrUX + RUM</td><td>Bloquer la mise en production</td></tr>
+        <tr><td>INP</td><td>&lt; 200 ms</td><td>RUM</td><td>Audit JS, suppression d'hydratation</td></tr>
+        <tr><td>CLS</td><td>&lt; 0,1</td><td>RUM</td><td>Réserver les espaces médias</td></tr>
+        <tr><td>JS initial</td><td>&lt; 180 Ko gzip</td><td>Bundle analyzer</td><td>Code splitting, retirer une lib</td></tr>
+        <tr><td>Hero image</td><td>&lt; 250 Ko AVIF</td><td>CI + Lighthouse</td><td>Refuser le merge</td></tr>
+        <tr><td>Polices</td><td>&lt; 120 Ko, 2 fichiers</td><td>CI</td><td>Auto-héberger, subsetter</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">06.6</span><div><h2 class="h2">Migration depuis le site actuel.</h2><p>On ne bascule pas un vendredi soir. On prépare, on redirige, on vérifie, puis on bascule avec un plan de retour.</p></div></div>
+  <div class="timeline">
+    <div class="tl"><div class="tl__when"><b>01</b>Semaine 1–2</div><div class="tl__body"><h4>Inventaire &amp; vérité</h4><p>Cartographier les 41 pages, les URLs, les redirections, les événements archivés, les liens Eventbrite et les paiements en cours. Extraire le contenu vers le schéma CMS.</p></div></div>
+    <div class="tl"><div class="tl__when"><b>02</b>Semaine 3–5</div><div class="tl__body"><h4>Nouvelle base en parallèle</h4><p>Construire sur staging avec des données anonymisées. Implémenter le checkout, les billets, les trips. Tester avec 20 utilisateurs réels, dont 5 habitués.</p></div></div>
+    <div class="tl"><div class="tl__when"><b>03</b>Semaine 6</div><div class="tl__body"><h4>SEO &amp; redirections</h4><p>Map 301 page par page, conserver les slugs des événements actifs, mettre à jour les sitemaps, vérifier les canonicals et les hreflang. Aucune page active ne doit renvoyer 404.</p></div></div>
+    <div class="tl"><div class="tl__when"><b>04</b>Semaine 7</div><div class="tl__body"><h4>Bascule contrôlée</h4><p>Bascule à faible trafic, monitoring 48 h, file d'attente de paiement, support renforcé, rollback possible pendant 72 h. Ancien site en lecture seule pour les archives.</p></div></div>
+    <div class="tl"><div class="tl__when"><b>05</b>Semaine 8+</div><div class="tl__body"><h4>Nettoyage</h4><p>Supprimer les pages mortes, fusionner les doublons, rediriger les anciennes campagnes, archiver les données obsolètes, documenter le runbook.</p></div></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">06.7</span><div><h2 class="h2">Combien ça coûte pour tourner.</h2><p>Ordres de grandeur mensuels, hors équipe et hors media. Les tarifs fournisseurs changent : à revalider avant contractualisation.</p></div></div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>Poste</th><th>Démarrage</th><th>Échelle (30+ events/an)</th><th>Commentaire</th></tr></thead>
+      <tbody>
+        <tr><td>Hébergement &amp; edge</td><td>€40–80</td><td>€150–400</td><td>Vercel + Cloudflare, pics de campagne</td></tr>
+        <tr><td>Base &amp; auth</td><td>€25–60</td><td>€100–250</td><td>Supabase Pro + compute</td></tr>
+        <tr><td>CMS</td><td>€0–99</td><td>€99–300</td><td>Sanity/Payload, sièges éditeurs</td></tr>
+        <tr><td>Médias</td><td>€50–150</td><td>€200–600</td><td>Images + vidéo adaptative, stockage</td></tr>
+        <tr><td>Email / push</td><td>€20–50</td><td>€80–250</td><td>Transactionnel + campagnes</td></tr>
+        <tr><td>Monitoring</td><td>€0–50</td><td>€50–150</td><td>Sentry, uptime, logs</td></tr>
+        <tr><td>Analytics</td><td>€0–50</td><td>€50–200</td><td>GA4 gratuit, PostHog/BI optionnel</td></tr>
+        <tr><td>Stripe</td><td>variable</td><td>~2–3 % du GMV</td><td>Cartes EU/US, conversion, litiges</td></tr>
+        <tr><td>Support / outils</td><td>€50</td><td>€150–300</td><td>Helpdesk, WhatsApp Business, docs</td></tr>
+        <tr><td><b>Total hors Stripe</b></td><td><b>€250–500</b></td><td><b>€900–2 400</b></td><td>À ajuster au trafic et au volume vidéo</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note mt16">Le coût de développement et les modèles d'équipe sont traités au chapitre 08. Un piège classique : sous-estimer la vidéo et le support le jour J. Les deux augmentent avec le succès.</p>
+</section>
+
+<section class="section">
+  <div class="banner banner--grad">
+    <div><p class="kicker">Principe d'architecture</p><h3 class="h3 mt8">Le back-office est un produit, pas un panneau d'administration.</h3><p class="small">S'il est lent, l'équipe contourne avec Excel et WhatsApp. La plateforme perd sa source de vérité. Il mérite le même soin que le site public.</p></div>
+    <a class="btn" href="mockups.html">Voir le back-office en maquette <span class="arw">→</span></a>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+<div id="site-foot"></div>
+<script src="chrome.js"></script>
+<script src="dossier.js"></script>
+</body>
+</html>

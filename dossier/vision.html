@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>03 Vision produit & web vs PWA — MAKENA ATLAS</title>
+<meta name="description" content="Positionnement de MAKENA comme maison d'expériences, segments, freins, différenciation et recommandation web / PWA / app native.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="base.css">
+<style>
+  .arch { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:22px; }
+  .arch__box { border:1px solid #3a312a; background:#171310; padding:14px; min-height:118px; display:flex; flex-direction:column; justify-content:space-between; }
+  .arch__box b { font-size:12px; color:#f2ece1; }
+  .arch__box span { font-size:10px; color:#a3978a; line-height:1.45; }
+  .arch__box em { font-family:var(--font-mono); font-size:8px; letter-spacing:.12em; color:#ef6a2a; font-style:normal; }
+  .pwa td:nth-child(n+3) { font-family:var(--font-mono); font-size:10px; }
+  .check { color:var(--palm); }
+  .no { color:var(--magenta); }
+  .half { color:var(--gold); }
+  @media (max-width:820px){ .arch{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body data-page="vision">
+<div id="site-top"></div>
+<div class="shell">
+<aside class="rail" id="site-rail"></aside>
+<main class="main">
+<div class="page">
+
+<header class="page-head">
+  <div>
+    <div class="chapter-no">Chapitre 03 · Vision produit</div>
+    <h1>Une maison<br>d'expériences. <em>Pas un promoteur.</em></h1>
+    <p class="lede">MAKENA ne vend pas des soirées : il vend des chapitres de vie. La plateforme doit rendre cette promesse évidente — avant l'achat, pendant le voyage, et longtemps après la dernière chanson.</p>
+  </div>
+  <div class="page-head__meta">
+    <dl>
+      <div><dt>Catégorie</dt><dd>Experience house</dd></div>
+      <div><dt>Segments</dt><dd>06</dd></div>
+      <div><dt>Piliers</dt><dd>04</dd></div>
+      <div><dt>Modèle</dt><dd>Web + PWA progressive</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="interlude rv" style="margin-bottom:0">
+  <p class="kicker">Positionnement</p>
+  <blockquote>Pour une génération qui collectionne les moments plutôt que les objets, MAKENA est la maison mondiale des expériences afro-diasporiques : <em>un passeport à l'année</em> vers la musique, le voyage et l'appartenance.</blockquote>
+  <p class="small mt24">Chaque billet est une invitation. Chaque ville est un chapitre. Chaque retour est une preuve.</p>
+</div>
+
+<section class="section">
+  <div class="section__head"><span class="n">03.1</span><div><h2 class="h2">La promesse, en une phrase.</h2><p>Une promesse doit tenir dans une story, dans un titre de page et dans une conversation au bar. Si elle ne tient pas dans les trois, ce n'est pas une promesse.</p></div></div>
+  <div class="split">
+    <div>
+      <p style="font-family:var(--font-display);font-size:clamp(30px,3.4vw,46px);line-height:1.03;letter-spacing:-.03em">You arrive as a guest.<br>You leave <em style="color:var(--magenta)">part of the story.</em></p>
+      <p class="body mt24">La promesse émotionnelle : ne jamais se sentir extérieur. La promesse fonctionnelle : tout est simple, clair et sûr. La promesse sociale : tu repars avec des gens, pas seulement des photos.</p>
+      <p class="body">Cette phrase pilote le produit. Elle justifie un Passport, un crew, un aftermovie, un concierge — et interdit tout ce qui donne le sentiment d'une file d'attente anonyme.</p>
+    </div>
+    <div class="g2">
+      <div class="stat"><div class="stat__n">04</div><div class="stat__l">piliers d'expérience, lus sur toutes les pages</div></div>
+      <div class="stat"><div class="stat__n">01</div><div class="stat__l">identité, deux lumières, aucune exception</div></div>
+      <div class="stat"><div class="stat__n">03<small> min</small></div><div class="stat__l">objectif de temps d'achat sur mobile</div></div>
+      <div class="stat"><div class="stat__n">12<small> mois</small></div><div class="stat__l">de relation, pas seulement la semaine de l'event</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">03.2</span><div><h2 class="h2">Quatre piliers, pas quatre slogans.</h2><p>Chaque pilier doit être visible dans un composant. Sinon il ne sert à rien.</p></div></div>
+  <div class="g4">
+    <div class="card"><div class="card__top"><span class="card__idx">P / 01</span><span class="tag">Son</span></div><h3 class="h3">Music</h3><p>Afrobeats, amapiano, dancehall, soca, kompa, R&B. La musique est le langage d'entrée : on doit pouvoir découvrir par ambiance, pas seulement par ville.</p><p class="small mt16">Composant : filtre “sound” + extraits de line-up.</p></div>
+    <div class="card"><div class="card__top"><span class="card__idx">P / 02</span><span class="tag">Lieu</span></div><h3 class="h3">Places</h3><p>Un club, une villa, un bateau, une plage, une île. Le lieu est un personnage, pas une adresse en bas de page.</p><p class="small mt16">Composant : destination card + carte du jour J.</p></div>
+    <div class="card"><div class="card__top"><span class="card__idx">P / 03</span><span class="tag">Gens</span></div><h3 class="h3">People</h3><p>La communauté est la preuve et le produit. On vient pour l'artiste, on reste pour les gens.</p><p class="small mt16">Composant : crew, moments, ambassadeurs.</p></div>
+    <div class="card"><div class="card__top"><span class="card__idx">P / 04</span><span class="tag">Mémoire</span></div><h3 class="h3">Memory</h3><p>Un événement ne finit pas à 4 h du matin. Il finit quand la photo est partagée et que la prochaine date est connue.</p><p class="small mt16">Composant : Passport + aftermovie.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">03.3</span><div><h2 class="h2">Six publics, six vérités.</h2><p>Un même site ne peut pas parler de la même façon à un primo-visiteur venu de TikTok, à un habitué de Portimão et à un voyageur qui compare trois packages. Il doit répondre à leurs questions, dans leur ordre.</p></div></div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>Segment</th><th>Motivation</th><th>Frein principal</th><th>Réponse produit</th><th>KPI</th></tr></thead>
+      <tbody>
+        <tr><td>Le primo-visiteur social<br><span class="small">18–30 · Instagram / TikTok</span></td><td>Vivre une soirée dont tout le monde parle</td><td>« Est-ce legit ? Est-ce que ça me ressemble ? »</td><td>Preuve vidéo authentique, prix all-in, avis, accès en 3 taps</td><td>Conversion mobile</td></tr>
+        <tr><td>L'habitué MAKENA<br><span class="small">25–38 · multi-éditions</span></td><td>Retrouver son crew et accéder avant les autres</td><td>Rater la date, faire la queue, ne pas retrouver ses billets</td><td>Passport, prévente, Wallet, timeline personnelle</td><td>Réachat 12 mois</td></tr>
+        <tr><td>Le voyageur international<br><span class="small">25–40 · Europe / US / Caraïbes</span></td><td>Combiner musique, soleil et découverte</td><td>Prix, sécurité, langue, organisation</td><td>Trips tout compris, devises, infos locales, concierge</td><td>Panier trips</td></tr>
+        <tr><td>Le groupe d'amis<br><span class="small">22–35 · 3 à 10 personnes</span></td><td>Décider ensemble sans perdre 40 messages</td><td>Qui paie, qui partage la chambre, qui annule</td><td>My Crew, paiement partagé, chambre, deadline claire</td><td>Taux de groupe</td></tr>
+        <tr><td>Le client VIP<br><span class="small">28–45 · haute valeur</span></td><td>Discrétion, confort, accès</td><td>Attente, promesse non tenue, absence de contact</td><td>Ligne dédiée, table, transfert, confirmation humaine</td><td>Panier VIP</td></tr>
+        <tr><td>L'audience locale<br><span class="small">18–40 · ville de l'event</span></td><td>Sortir ce week-end, découvrir un son</td><td>Ne pas connaître la marque, prix, dress code</td><td>Page ville, « this week », FAQ locale, premier achat simple</td><td>Nouveaux clients</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="split">
+    <div>
+      <div class="section__head" style="margin-bottom:16px"><span class="n">03.4</span><div><h2 class="h2" style="font-size:32px">Les freins réels.</h2></div></div>
+      <p class="body">Les freins ne sont pas seulement rationnels. Ils sont sociaux et émotionnels. Un utilisateur ne renonce pas parce qu'il n'a pas l'information : il renonce parce qu'il a peur d'avoir l'air ridicule, de se faire arnaquer, ou de se retrouver seul.</p>
+      <p class="body">La réponse n'est pas plus de texte. C'est de la preuve, de la clarté et un parcours qui laisse le contrôle.</p>
+    </div>
+    <div class="stack">
+      <div class="tl" style="border-top:1px solid var(--ink)"><div class="tl__when">FREIN 01</div><div class="tl__body"><h4>« C'est peut-être une arnaque »</h4><p>Réponse : organisateur identifié, paiement sécurisé visible, conditions claires, avis authentiques, support humain.</p></div></div>
+      <div class="tl"><div class="tl__when">FREIN 02</div><div class="tl__body"><h4>« Je ne sais pas combien je vais payer »</h4><p>Réponse : prix tout compris, ventilation des frais, devise locale, paiement en plusieurs fois avec coût total affiché.</p></div></div>
+      <div class="tl"><div class="tl__when">FREIN 03</div><div class="tl__body"><h4>« Je ne veux pas y aller seul »</h4><p>Réponse : My Crew, partage d'une sélection, invitation, groupe de voyage, coordinateur identifiable.</p></div></div>
+      <div class="tl"><div class="tl__when">FREIN 04</div><div class="tl__body"><h4>« Et si je ne peux plus venir ? »</h4><p>Réponse : politique lisible, option de transfert, crédit, assurance annulation, sans faux compteur.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">03.5</span><div><h2 class="h2">Ce que MAKENA peut être seul à faire.</h2><p>La différenciation ne se décrète pas dans un slogan. Elle doit être un avantage structurel, difficile à copier par un promoteur local.</p></div></div>
+  <div class="g3">
+    <div class="card"><span class="card__idx">MOAT / 01</span><h3 class="h3 mt16">Un calendrier, pas une date.</h3><p>Douze mois, plusieurs pays, plusieurs formats. Un concurrent peut copier une soirée ; il ne peut pas copier une saison et une communauté qui la suit.</p></div>
+    <div class="card"><span class="card__idx">MOAT / 02</span><h3 class="h3 mt16">La culture, pas seulement la fête.</h3><p>Afrobeats, amapiano, dancehall, soca : une autorité musicale et culturelle qui donne du sens à chaque ville, chaque artiste, chaque dress code.</p></div>
+    <div class="card"><span class="card__idx">MOAT / 03</span><h3 class="h3 mt16">Le voyage, pas le ticket.</h3><p>Peu de promoteurs savent vendre un séjour complet, avec chambres, activités, paiement fractionné et accompagnement. C'est la marge et la barrière.</p></div>
+    <div class="card"><span class="card__idx">MOAT / 04</span><h3 class="h3 mt16">La mémoire, pas la transaction.</h3><p>Un Passport qui capitalise les souvenirs rend le retour naturel. La donnée affective est plus difficile à copier qu'un catalogue.</p></div>
+    <div class="card"><span class="card__idx">MOAT / 05</span><h3 class="h3 mt16">L'accès, pas la file.</h3><p>Un Circle d'habitués, des préventes, des invitations : une hiérarchie d'accès lisible, sans snobisme et sans fausse rareté.</p></div>
+    <div class="card card--grad"><span class="card__idx" style="color:rgba(255,255,255,.7)">TEST</span><h3 class="h3 mt16" style="color:#fff">« Only MAKENA »</h3><p style="color:rgba(255,255,255,.85)">Si une idée peut être copiée telle quelle par n'importe quel club demain matin, elle n'est pas une différenciation. Elle est une fonctionnalité.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">03.6</span><div><h2 class="h2">La relation marque-communauté.</h2><p>Un cercle, pas un réseau social. Quatre niveaux d'accès, aucun obligatoire.</p></div></div>
+  <div class="g4">
+    <div class="card"><div class="card__top"><span class="card__idx">TIER / 00</span><span class="tag">Ouvert</span></div><h3 class="h3">Everyone</h3><p>Accès au site, à la newsletter, aux événements publics. Pas de compte requis pour acheter.</p></div>
+    <div class="card"><div class="card__top"><span class="card__idx">TIER / 01</span><span class="tag">Après achat</span></div><h3 class="h3">Passport</h3><p>Compte créé en un tap après le premier billet : billets, villes, souvenirs, préférences.</p></div>
+    <div class="card"><div class="card__top"><span class="card__idx">TIER / 02</span><span class="tag">Fidélité</span></div><h3 class="h3">Circle</h3><p>Invité après 2 événements : accès anticipé, événements privés, tarif crew, ligne concierge.</p></div>
+    <div class="card"><div class="card__top"><span class="card__idx">TIER / 03</span><span class="tag">Communauté</span></div><h3 class="h3">Crew leaders</h3><p>Ambassadeurs, organisateurs de groupes, créateurs. Avantages réels, pas de statut creux.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">03.7</span><div><h2 class="h2">Site, PWA ou app native ?</h2><p>La bonne réponse n'est pas une technologie. C'est un chemin d'accès qui ne bloque jamais l'achat.</p></div></div>
+  <div class="table-wrap pwa">
+    <table class="tbl">
+      <thead><tr><th>Critère</th><th>Site premium responsive</th><th>PWA complète</th><th>Web + PWA progressive</th><th>App native</th></tr></thead>
+      <tbody>
+        <tr><td>Conversion du visiteur froid</td><td class="check">●●●</td><td class="half">●●○</td><td class="check">●●●</td><td class="no">●○○</td></tr>
+        <tr><td>SEO & acquisition payante</td><td class="check">●●●</td><td class="half">●●○</td><td class="check">●●●</td><td class="no">○○○</td></tr>
+        <tr><td>Expérience mobile</td><td class="half">●●○</td><td class="check">●●●</td><td class="check">●●●</td><td class="check">●●●</td></tr>
+        <tr><td>Installation / friction</td><td class="check">Aucune</td><td class="half">Moyenne</td><td class="check">Après achat</td><td class="no">Store</td></tr>
+        <tr><td>Notifications push</td><td class="no">Non</td><td class="check">Oui</td><td class="check">Oui, opt-in</td><td class="check">Oui</td></tr>
+        <tr><td>Billet hors-ligne / Wallet</td><td class="half">Wallet seul</td><td class="check">Oui</td><td class="check">Oui</td><td class="check">Oui</td></tr>
+        <tr><td>Coût de lancement</td><td class="check">Bas</td><td class="half">Moyen</td><td class="half">Moyen</td><td class="no">Très élevé</td></tr>
+        <tr><td>Maintenance</td><td class="check">Simple</td><td class="half">Moyenne</td><td class="half">Moyenne</td><td class="no">Double plateforme</td></tr>
+        <tr><td>iOS / Android</td><td class="check">Universel</td><td class="check">Universel</td><td class="check">Universel</td><td class="no">Deux builds</td></tr>
+        <tr><td>Fidélisation long terme</td><td class="half">CRM</td><td class="check">Forte</td><td class="check">Forte</td><td class="check">Très forte</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="scroll-hint">●●● fort · ●●○ moyen · ●○○ faible</p>
+
+  <div class="banner banner--grad mt32">
+    <div>
+      <p class="kicker">Recommandation</p>
+      <h3 class="h3 mt8" style="font-size:24px">Un site public immédiatement accessible, une couche applicative qui s'active après l'achat.</h3>
+      <p class="small" style="max-width:70ch">Pas de PWA complète au lancement : elle ajouterait de la complexité sans lever le vrai frein, qui est la confiance. Pas d'app native avant que la rétention et le volume le justifient. Le web fait l'acquisition, la PWA fait la relation.</p>
+    </div>
+    <span class="tag tag--ink">Option C</span>
+  </div>
+
+  <div class="g3 mt32">
+    <div class="card"><span class="card__idx">ÉTAPE / 01</span><h3 class="h3 mt16">Site public</h3><p>Pages rendues côté serveur, rapides, indexables. Explore, événements, destinations, trips, checkout invité. Rien à installer.</p></div>
+    <div class="card"><span class="card__idx">ÉTAPE / 02</span><h3 class="h3 mt16">App layer</h3><p>Après le premier achat : « Garde tes billets et ton Passport sur ton écran d'accueil. » Installation proposée, jamais imposée.</p></div>
+    <div class="card"><span class="card__idx">ÉTAPE / 03</span><h3 class="h3 mt16">Native, si justifié</h3><p>Uniquement si la rétention, le volume et les besoins matériels (caméra, wallet, géoloc) dépassent les capacités du web.</p></div>
+  </div>
+
+  <div class="card card--dark mt32">
+    <p class="kicker">Architecture cible — résumé</p>
+    <div class="arch">
+      <div class="arch__box"><b>Public web</b><span>SEO, campagnes, landing pages, contenu éditorial.</span><em>Next.js · edge</em></div>
+      <div class="arch__box"><b>App shell</b><span>Tickets, Passport, crew, notifications, mode jour J.</span><em>PWA</em></div>
+      <div class="arch__box"><b>Commerce</b><span>Inventaire, commandes, Stripe, wallet, remboursements.</span><em>API</em></div>
+      <div class="arch__box"><b>Content &amp; ops</b><span>CMS headless, back-office,CRM, analytics.</span><em>Admin</em></div>
+    </div>
+    <p class="small mt16" style="color:#a3978a">Le détail technique, le modèle de données et les coûts sont au chapitre 06.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="split">
+    <div><p class="kicker">North star</p><h2 class="h2 mt16">La métrique<br>qui compte.</h2></div>
+    <div>
+      <p class="lede-sm">« Nombre de personnes qui vivent au moins deux expériences MAKENA dans les 12 mois. » Elle mesure la promesse entière : découverte, confiance, plaisir, retour. Le reste — clics, likes, impressions — est un moyen.</p>
+      <div class="g2 mt24">
+        <div class="stat"><div class="stat__n">01</div><div class="stat__l">expérience = première preuve</div></div>
+        <div class="stat"><div class="stat__n">02</div><div class="stat__l">expériences = relation installée</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+<div id="site-foot"></div>
+<script src="chrome.js"></script>
+<script src="dossier.js"></script>
+</body>
+</html>

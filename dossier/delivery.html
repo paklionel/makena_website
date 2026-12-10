@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>08 Livraison, budget & KPI — MAKENA ATLAS</title>
+<meta name="description" content="Roadmap par phases, modèles d'équipe, budget estimatif, KPI, protocole de mesure, revue critique et cahier des charges fonctionnel.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="base.css">
+<style>
+  .phase { display:grid; grid-template-columns:74px 1.2fr .8fr; gap:20px; padding:22px 0; border-top:1px solid var(--line); }
+  .phase:last-child { border-bottom:1px solid var(--line); }
+  .phase__n { font-family:var(--font-display); font-size:34px; line-height:1; color:var(--ink); }
+  .phase__n span { display:block; font-family:var(--font-mono); font-size:8px; letter-spacing:.1em; color:var(--muted); margin-top:4px; text-transform:uppercase; }
+  .phase h4 { font-size:17px; margin-bottom:5px; }
+  .phase p { font-size:12.5px; color:var(--ink-soft); line-height:1.55; max-width:62ch; }
+  .phase__meta { font-family:var(--font-mono); font-size:9px; letter-spacing:.05em; color:var(--muted); line-height:1.9; }
+  .phase__meta b { color:var(--ink); font-weight:500; }
+  .hat { border-top:1px solid var(--line); padding:18px 0; display:grid; grid-template-columns:120px 1fr 1fr; gap:16px; }
+  .hat:last-child { border-bottom:1px solid var(--line); }
+  .hat__who { font-family:var(--font-mono); font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--magenta); }
+  .hat__what { font-size:12px; line-height:1.55; color:var(--ink-soft); }
+  .hat__what b { color:var(--ink); }
+  .close { background:var(--night); color:var(--paper); padding:clamp(46px,7vw,90px) var(--pad); position:relative; overflow:hidden; }
+  .close::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 80% 20%,rgba(217,13,103,.18),transparent 45%),radial-gradient(circle at 10% 90%,rgba(11,154,166,.16),transparent 50%); }
+  .close h2 { position:relative; font-family:var(--font-display); font-weight:300; font-size:clamp(38px,6vw,86px); line-height:.9; letter-spacing:-.04em; max-width:14ch; }
+  .close h2 em { color:var(--orange); font-style:italic; }
+  .close p { position:relative; color:#b3a698; max-width:56ch; margin-top:20px; }
+  .close .grad-rule { position:relative; margin:28px 0 22px; max-width:320px; }
+  @media (max-width:760px){ .phase{grid-template-columns:52px 1fr} .phase__meta{grid-column:2} .hat{grid-template-columns:1fr} }
+</style>
+</head>
+<body data-page="delivery">
+<div id="site-top"></div>
+<div class="shell">
+<aside class="rail" id="site-rail"></aside>
+<main class="main">
+<div class="page">
+
+<header class="page-head">
+  <div>
+    <div class="chapter-no">Chapitre 08 · Livraison & mesure</div>
+    <h1>Une ambition,<br>un chemin <em>court.</em></h1>
+    <p class="lede">Tout ne se construit pas en même temps. Le lancement doit prouver trois choses : on peut acheter en trois minutes, on peut entrer sans stress, on peut revenir. Le reste suit — avec des preuves, pas des promesses.</p>
+  </div>
+  <div class="page-head__meta">
+    <dl>
+      <div><dt>Phases</dt><dd>0 → 6</dd></div>
+      <div><dt>MVP</dt><dd>Phases 0–3</dd></div>
+      <div><dt>Budget MVP</dt><dd>€99k–162k</dd></div>
+      <div><dt>Délai MVP</dt><dd>~22 semaines</dd></div>
+    </dl>
+  </div>
+</header>
+
+<section class="section">
+  <div class="section__head"><span class="n">08.1</span><div><h2 class="h2">La roadmap.</h2><p>Chaque phase livre quelque chose d'utilisable. On ne passe pas à la suivante sans les critères de validation. Les durées supposent une équipe resserrée et des décisions rapides.</p></div></div>
+  <div class="timeline">
+    <div class="phase"><div class="phase__n">00<span>Cadrage</span></div><div><h4>Recherche, données, décisions</h4><p>Interviews clients et équipe, inventaire des 41 pages, accès analytics/stripe, baseline des KPI, définition du MVP, choix de la direction artistique. Aucun code de production.</p><div class="row mt8"><span class="tag">Audit validé</span><span class="tag">Baseline</span><span class="tag">DA choisie</span></div></div><div class="phase__meta"><b>3 semaines</b><br>€6k–12k<br>Dépend de : accès données<br>Validation : KPI de départ signés</div></div>
+    <div class="phase"><div class="phase__n">01<span>Marque</span></div><div><h4>Identité digitale & design system</h4><p>Tokens, composants, grille, motion, accessibilité. Shooting ou sélection photo, règles vidéo, ton de voix. Prototype des 8 écrans critiques testé sur 5 utilisateurs.</p><div class="row mt8"><span class="tag">DS codé</span><span class="tag">Prototype</span><span class="tag">Tests</span></div></div><div class="phase__meta"><b>5 semaines</b><br>€18k–30k<br>Dépend de : DA validée<br>Validation : tests + audit AA</div></div>
+    <div class="phase"><div class="phase__n">02<span>Public</span></div><div><h4>Plateforme publique & conversion</h4><p>Home, Explore, villes, événements, CMS, SEO technique, pages légales, tracking GA4/Meta/TikTok, consentement, landing pages dynamiques. Pas encore de paiement natif.</p><div class="row mt8"><span class="tag">Next.js</span><span class="tag">CMS</span><span class="tag">SEO</span><span class="tag">Data</span></div></div><div class="phase__meta"><b>7 semaines</b><br>€35k–55k<br>Dépend de : DS, contenus<br>Validation : Core Web Vitals + tracking</div></div>
+    <div class="phase"><div class="phase__n">03<span>Commerce</span></div><div><h4>Billetterie, trips, checkout</h4><p>Inventaire atomique, Stripe embarqué, Apple/Google Pay, Wallet, QR hors-ligne, scan, remboursements, waitlist, paiement fractionné des trips, back-office commandes.</p><div class="row mt8"><span class="tag">Stripe</span><span class="tag">Wallet</span><span class="tag">Scans</span><span class="tag">Trips</span></div></div><div class="phase__meta"><b>7 semaines</b><br>€40k–65k<br>Dépend de : phase 02<br>Validation : 100 commandes test, 0 survente</div></div>
+    <div class="phase"><div class="phase__n">04<span>Relation</span></div><div><h4>Compte, PWA, Passport, Live Mode</h4><p>Compte optionnel, historique, billets, timeline, Passport V1, Live Mode, push opt-in, installation après achat, carnet de voyage.</p><div class="row mt8"><span class="tag">PWA</span><span class="tag">Passport</span><span class="tag">Live</span></div></div><div class="phase__meta"><b>5 semaines</b><br>€18k–32k<br>Dépend de : phase 03<br>Validation : installation & réachat</div></div>
+    <div class="phase"><div class="phase__n">05<span>Signature</span></div><div><h4>Build Your Week, My Crew, Concierge, Wrapped</h4><p>Les fonctions qui différencient vraiment. Déployées progressivement, avec mesure d'usage et coût de support. Aucune ne doit bloquer l'achat.</p><div class="row mt8"><span class="tag">Builder</span><span class="tag">Crew</span><span class="tag">AI</span><span class="tag">Wrapped</span></div></div><div class="phase__meta"><b>6 semaines</b><br>€25k–45k<br>Dépend de : données réelles<br>Validation : usage > 15 % des acheteurs</div></div>
+    <div class="phase"><div class="phase__n">06<span>Scale</span></div><div><h4>Optimisation & expansion</h4><p>Tests A/B, nouvelles villes, nouvelles langues, automatisations CRM, amélioration du support, expansion des paiements. Un cycle mensuel, pas un projet.</p><div class="row mt8"><span class="tag">A/B</span><span class="tag">i18n</span><span class="tag">CRM</span><span class="tag">Villes</span></div></div><div class="phase__meta"><b>Continu</b><br>€8k–15k / mois<br>+ media<br>Validation : KPI trimestriels</div></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">08.2</span><div><h2 class="h2">Qui construit ?</h2><p>Trois modèles défendables. Le choix dépend moins du budget que de la capacité à prendre des décisions de marque et à maintenir le produit après le lancement.</p></div></div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>Modèle</th><th>Coût MVP</th><th>Délai</th><th>Forces</th><th>Risques</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>Assisté par IA<br><span class="small">fondateur + outils</span></td><td>€25k–60k</td><td>8–12 sem.</td><td>Vitesse, coût, contrôle direct</td><td>Dette technique, sécurité, design incohérent, dépendance à une personne</td><td>Prototype, pas plateforme de paiement</td></tr>
+        <tr><td>Hybride<br><span class="small">lead senior + IA + freelances</span></td><td>€80k–140k</td><td>16–24 sem.</td><td>Meilleur rapport qualité/prix, décisions rapides, design tenu</td><td>Coordination, disponibilité, besoin d'un PM fort</td><td><span class="tag tag--grad">Recommandé</span></td></tr>
+        <tr><td>Agence / studio</td><td>€150k–280k</td><td>24–36 sem.</td><td>Équipe complète, process, garanties</td><td>Coût, lenteur, moins de contexte marque, dépendance</td><td>Si levée de fonds ou lancement multi-pays simultané</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="g4 mt24">
+    <div class="card"><h3 class="h3">Équipe minimale</h3><p class="small mt8">1 product lead, 1 design lead, 2 full-stack, 1 QA à temps partiel, 1 data/CRM, 1 content/photo. Soit 5–6 personnes à temps partiel ou 4 à plein temps.</p></div>
+    <div class="card"><h3 class="h3">Décideur unique</h3><p class="small mt8">Un seul propriétaire de la marque et du produit. Sans arbitrage rapide, chaque semaine coûte plus cher que le design system.</p></div>
+    <div class="card"><h3 class="h3">Ops dans la boucle</h3><p class="small mt8">La personne qui gère les billets et les clients doit tester chaque workflow avant la mise en production. Sinon, l'outil sera contourné.</p></div>
+    <div class="card"><h3 class="h3">Contenu dès le jour 1</h3><p class="small mt8">Un shooter, un monteur, une personne qui écrit. Le design ne sauve pas une page vide.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">08.3</span><div><h2 class="h2">Budget : ce que l'on sait, ce que l'on estime.</h2><p>Fourchettes en euros, hors media, hors TVA, pour un lancement sur deux marchés (France/Portugal + US). Un devis réel dépend du périmètre exact et des prestataires.</p></div></div>
+  <div class="split">
+    <div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Lot</th><th>Bas</th><th>Haut</th></tr></thead>
+          <tbody>
+            <tr><td>Phase 0 — cadrage</td><td class="num">6 000 €</td><td class="num">12 000 €</td></tr>
+            <tr><td>Phase 1 — marque & DS</td><td class="num">18 000 €</td><td class="num">30 000 €</td></tr>
+            <tr><td>Phase 2 — public</td><td class="num">35 000 €</td><td class="num">55 000 €</td></tr>
+            <tr><td>Phase 3 — commerce</td><td class="num">40 000 €</td><td class="num">65 000 €</td></tr>
+            <tr><td><b>MVP (0–3)</b></td><td class="num"><b>99 000 €</b></td><td class="num"><b>162 000 €</b></td></tr>
+            <tr><td>Phase 4 — PWA & Passport</td><td class="num">18 000 €</td><td class="num">32 000 €</td></tr>
+            <tr><td>Phase 5 — signatures</td><td class="num">25 000 €</td><td class="num">45 000 €</td></tr>
+            <tr><td><b>Complet (0–5)</b></td><td class="num"><b>142 000 €</b></td><td class="num"><b>239 000 €</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note mt16">Hors : production photo/vidéo (€8k–25k), media (10–20 % du GMV selon les mois), conseil juridique voyages, frais Stripe, traductions, support.</p>
+    </div>
+    <div>
+      <div class="card card--dark"><p class="kicker">Ce qui fait exploser un budget</p>
+        <div class="stack mt16">
+          <p><b style="color:#f2ece1">01.</b> Changer de direction artistique après le développement.</p>
+          <p><b style="color:#f2ece1">02.</b> Ajouter des pays avant d'avoir stabilisé un marché.</p>
+          <p><b style="color:#f2ece1">03.</b> Construire une app native sans preuve de rétention.</p>
+          <p><b style="color:#f2ece1">04.</b> Importer 41 pages sans les fusionner.</p>
+          <p><b style="color:#f2ece1">05.</b> Sous-estimer le support du jour J et les remboursements.</p>
+        </div>
+      </div>
+      <div class="card mt16"><h3 class="h3">Le bon premier investissement</h3><p class="small mt8">Pas le site entier : la page événement, le checkout, le billet Wallet et un seul marché. Un MVP sur 4 écrans bien exécutés vaut mieux qu'un vaisseau à moitié fini.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">08.4</span><div><h2 class="h2">Les KPI, sans théâtre.</h2><p>Des objectifs à tester, pas des garanties. Chaque chiffre doit avoir une source, un propriétaire et une décision associée.</p></div></div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>KPI</th><th>Définition</th><th>Hypothèse à tester</th><th>Source</th><th>Fréquence</th></tr></thead>
+      <tbody>
+        <tr><td>Taux de conversion</td><td>Commandes / sessions qualifiées</td><td>+1 point après refonte du tunnel</td><td>GA4 + commandes</td><td>Hebdo</td></tr>
+        <tr><td>Abandon checkout</td><td>Checkout commencé non payé</td><td>−8 à −12 points</td><td>GA4 + Stripe</td><td>Hebdo</td></tr>
+        <tr><td>Panier moyen</td><td>GMV / commandes</td><td>+10–20 % via pass et upsell</td><td>Commandes</td><td>Mensuel</td></tr>
+        <tr><td>Réachat 12 mois</td><td>Clients avec 2+ commandes</td><td>+5 points via Passport</td><td>CRM</td><td>Mensuel</td></tr>
+        <tr><td>Part du direct</td><td>CA hors Eventbrite / CA total</td><td>&gt; 80 % en 12 mois</td><td>Stripe + canaux</td><td>Mensuel</td></tr>
+        <tr><td>Conversion mobile</td><td>Commandes / sessions mobile</td><td>Écart desktop réduit de moitié</td><td>GA4</td><td>Hebdo</td></tr>
+        <tr><td>CAC</td><td>Dépense média / nouveaux clients</td><td>Baisse par attribution correcte</td><td>Ads + CRM</td><td>Mensuel</td></tr>
+        <tr><td>Adoption PWA</td><td>Comptes avec app installée</td><td>25 % des acheteurs à 6 mois</td><td>Analytics</td><td>Mensuel</td></tr>
+        <tr><td>NPS / avis</td><td>Enquête post-event</td><td>Mesure, pas objectif initial</td><td>Email J+1</td><td>Par event</td></tr>
+        <tr><td>Performance</td><td>LCP p75 mobile</td><td>&lt; 2,5 s</td><td>CrUX / RUM</td><td>Continu</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note mt16">Aucun de ces écarts n'est garanti. Ils sont des hypothèses à valider par un test contrôlé, sur un périmètre stable, avec une significativité assumée. Un chiffre sans intervalle de confiance est une opinion.</p>
+
+  <div class="split mt32">
+    <div>
+      <h3 class="h4">Protocole avant / après</h3>
+      <div class="stack mt12">
+        <div class="annotation"><i>1</i><span><b>4 semaines de baseline</b> avant tout changement : sessions, conversion, panier, appareils, sources, taux d'abandon par étape.</span></div>
+        <div class="annotation"><i>2</i><span><b>Un changement à la fois</b> sur les parcours critiques, ou un test A/B avec répartition aléatoire et taille d'échantillon calculée.</span></div>
+        <div class="annotation"><i>3</i><span><b>Mesure à 30 et 90 jours</b>, avec cohortes séparées. Pas de comparaison année sur année sans contrôle de la programmation.</span></div>
+        <div class="annotation"><i>4</i><span><b>Garde-fous</b> : remboursements, support, erreurs de scan, litiges, temps de chargement. Une hausse de conversion qui augmente les litiges n'est pas une victoire.</span></div>
+      </div>
+    </div>
+    <div class="card"><h3 class="h3">Tableau de décision</h3><p class="small mt8">Chaque lundi, une réunion de 30 minutes avec trois chiffres : ventes de la semaine, conversion mobile, incidents. Une seule décision par semaine. Les dashboards ne remplacent pas une conversation avec l'équipe de terrain.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">08.5</span><div><h2 class="h2">Revue critique : six paires d'yeux.</h2><p>Nous avons relu nos propres propositions en changeant de rôle. Voici ce qui a survécu, ce qui a été corrigé, et ce qui reste un risque.</p></div></div>
+  <div class="hat"><div class="hat__who">Nouveau client</div><div class="hat__what"><b>Ce qui inquiète :</b> « A destination, not a website » est beau mais ne dit pas ce que MAKENA vend. Le premier écran doit nommer la catégorie.</div><div class="hat__what"><b>Correction :</b> le hero inclut toujours un descripteur (« Afro-diasporic nights, trips and festivals »), la prochaine date et une ville. La poésie reste, l'information passe devant.</div></div>
+  <div class="hat"><div class="hat__who">Client fidèle</div><div class="hat__what"><b>Ce qui inquiète :</b> créer un compte pour racheter, perdre ses anciens billets, ne pas retrouver ses photos.</div><div class="hat__what"><b>Correction :</b> achat invité, lien magique, historique par email, Passport automatique après achat. Les anciens billets migrés, avec un email de transition.</div></div>
+  <div class="hat"><div class="hat__who">Voyageur international</div><div class="hat__what"><b>Ce qui inquiète :</b> des prix en dollars pour le Portugal, des conditions locales invisibles, un support uniquement WhatsApp.</div><div class="hat__what"><b>Correction :</b> devise du marché, total dans la devise de paiement, infos visa/transfert, support email + WhatsApp avec fuseau affiché. Conditions locales explicites.</div></div>
+  <div class="hat"><div class="hat__who">Directeur artistique</div><div class="hat__what"><b>Ce qui inquiète :</b> une direction « papier » qui deviendrait tiède, sans la nuit ni l'énergie de la marque.</div><div class="hat__what"><b>Correction :</b> mode Night obligatoire sur les événements nocturnes, le billet et le Live. Règle photo stricte, une seule police display, dégradé limité à 8 % de la surface.</div></div>
+  <div class="hat"><div class="hat__who">Expert conversion</div><div class="hat__what"><b>Ce qui inquiète :</b> Build Your Week et My Crew arrivent trop tôt et ajoutent de la complexité avant la confiance.</div><div class="hat__what"><b>Correction :</b> le builder passe en phase 3, le crew en phase 2. Au lancement : page événement, checkout, billet. Rien d'autre ne bloque l'achat.</div></div>
+  <div class="hat"><div class="hat__who">Responsable ops</div><div class="hat__what"><b>Ce qui inquiète :</b> 30 villes, 4 langues, des centaines de tarifs et une équipe de cinq personnes.</div><div class="hat__what"><b>Correction :</b> lancement sur deux marchés, gabarits CMS, rôles, import CSV, journal d'audit, SLA de support. La plateforme limite volontairement ce que l'on peut casser.</div></div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">08.6</span><div><h2 class="h2">Cahier des charges — l'essentiel.</h2><p>Le périmètre contractuel du MVP. Tout le reste est explicitement hors scope ou en phase ultérieure.</p></div></div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>Module</th><th>Doit faire</th><th>Critère d'acceptation</th><th>Phase</th></tr></thead>
+      <tbody>
+        <tr><td>Explore</td><td>Rechercher, filtrer par ville, date, format, ambiance</td><td>Résultat en &lt; 300 ms, état vide utile, URL partageable</td><td class="num">02</td></tr>
+        <tr><td>Pages ville</td><td>Événements, guide, FAQ, SEO local</td><td>Contenu administrable, hreflang, Event schema</td><td class="num">02</td></tr>
+        <tr><td>Page événement</td><td>Désir, faits, line-up, billetterie, FAQ</td><td>CTA visible après 300 px, état de vente fiable, partage</td><td class="num">02–03</td></tr>
+        <tr><td>Checkout</td><td>Achat invité, Apple/Google Pay, devises, fees inclus</td><td>3 écrans, 0 compte requis, paiement test validé</td><td class="num">03</td></tr>
+        <tr><td>Inventaire</td><td>Stock atomique, holds, limites, waitlist</td><td>0 survente sur 1 000 commandes simulées</td><td class="num">03</td></tr>
+        <tr><td>Billet</td><td>QR signé, PDF, Wallet, transfert</td><td>Scan hors-ligne, double entrée refusée</td><td class="num">03</td></tr>
+        <tr><td>Group trips</td><td>Chambres, acompte, échéances, carnet</td><td>Paiement partiel testé, échéancier visible, docs</td><td class="num">03</td></tr>
+        <tr><td>Back-office</td><td>Événements, prix, commandes, clients, contenus</td><td>Modifier un prix en 3 clics, journal d'audit</td><td class="num">02–03</td></tr>
+        <tr><td>Compte</td><td>Magic link, billets, historique, préférences</td><td>Accès sans mot de passe, suppression des données</td><td class="num">04</td></tr>
+        <tr><td>Analytics</td><td>GA4, Meta CAPI, TikTok, consentement</td><td>Purchase unique, consent mode, debug validé</td><td class="num">02</td></tr>
+        <tr><td>i18n</td><td>EN/FR, devises, fuseaux, formats</td><td>Aucune chaîne dure, dates locales correctes</td><td class="num">02–03</td></tr>
+        <tr><td>Qualité</td><td>AA, performance, sécurité</td><td>Lighthouse ≥ 90, LCP &lt; 2,5 s, audit sécurité passé</td><td class="num">03</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="g2 mt24">
+    <div class="card"><h3 class="h3">Hors scope MVP</h3><p class="small mt8">App native, feed social, place de marché multi-organisateurs, pricing dynamique, crypto, fidélité par points abstraits, chatbot généraliste, programmation automatique des artistes.</p></div>
+    <div class="card"><h3 class="h3">Dépendances externes</h3><p class="small mt8">Compte Stripe vérifié, compte Apple Developer + certificat Wallet, Google Wallet API, nom de domaine, accès analytics, contenus photo, validation juridique des forfaits, prestataire email, hébergeur.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">08.7</span><div><h2 class="h2">Les 90 premiers jours.</h2></div></div>
+  <div class="g3">
+    <div class="card"><div class="card__top"><span class="card__idx">JOURS 1–30</span><span class="tag">Décider</span></div><h3 class="h3">Cadrer, mesurer, choisir.</h3><p class="small mt8">Valider Solaire, accéder aux données, interviewer 8 clients, figer le MVP, lancer le shooting. Poser les redirections et le plan de migration. Rien ne se code encore.</p></div>
+    <div class="card"><div class="card__top"><span class="card__idx">JOURS 31–60</span><span class="tag">Construire</span></div><h3 class="h3">Design system, home, event, data.</h3><p class="small mt8">Composants codés, pages clés, CMS, tracking, première version du checkout en test. Un parcours complet, pas dix ébauches.</p></div>
+    <div class="card"><div class="card__top"><span class="card__idx">JOURS 61–90</span><span class="tag">Prouver</span></div><h3 class="h3">Soft launch sur un marché.</h3><p class="small mt8">Un événement réel, un flux de paiement réel, 20 utilisateurs observés. On mesure, on corrige, puis on ouvre. Le reste de la roadmap attend les preuves.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="split">
+    <div><p class="kicker">Recommandations finales</p><h2 class="h2 mt16">Cinq décisions<br>à prendre maintenant.</h2></div>
+    <div class="stack">
+      <div class="tl" style="border-top:1px solid var(--ink)"><div class="tl__when">01</div><div class="tl__body"><h4>Choisir Solaire et s'y tenir.</h4><p>Une direction, un système, pas trois explorations en parallèle. Le design n'est pas un vote.</p></div></div>
+      <div class="tl"><div class="tl__when">02</div><div class="tl__body"><h4>Faire du direct la voie principale.</h4><p>Stripe, checkout invité, Wallet. Eventbrite reste un canal d'appoint, pas la colonne vertébrale.</p></div></div>
+      <div class="tl"><div class="tl__when">03</div><div class="tl__body"><h4>Lancer sur un marché, pas sur douze.</h4><p>Un pays, une série, un flux complet. La duplication vient après la preuve.</p></div></div>
+      <div class="tl"><div class="tl__when">04</div><div class="tl__body"><h4>Investir dans la photo et la mesure avant les effets.</h4><p>Un bon visuel et un tracking juste rapportent plus qu'une animation de plus.</p></div></div>
+      <div class="tl"><div class="tl__when">05</div><div class="tl__body"><h4>Traiter la mémoire comme un produit.</h4><p>Le Passport et l'aftermovie ne sont pas des bonus : ce sont les raisons de revenir.</p></div></div>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+
+<section class="close">
+  <div style="max-width:1440px;margin:0 auto">
+    <p class="kicker" style="color:#a3978a">MAKENA · 2027</p>
+    <h2>Make MAKENA<br>a <em>destination.</em></h2>
+    <hr class="grad-rule">
+    <p>Pas un site de promoteur. Pas une app de plus. Une maison d'expériences que l'on visite avant, pendant et après la fête — et que l'on recommande parce qu'elle a tenu sa promesse.</p>
+    <div class="row mt24">
+      <a class="btn btn--light" href="index.html">Revenir à l'atlas <span class="arw">→</span></a>
+      <a class="btn btn--ghost" href="audit.html" style="color:#f4efe6;border-color:rgba(244,239,230,.4)">Relire l'audit</a>
+    </div>
+  </div>
+</section>
+<div id="site-foot"></div>
+<script src="chrome.js"></script>
+<script src="dossier.js"></script>
+</body>
+</html>

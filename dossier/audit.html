@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>01 Audit 360° — MAKENA ATLAS</title>
+<meta name="description" content="Audit visuel, UX, commercial et technique du site makenaevents.com. Constats mesurés, captures annotées, notes par dimension.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="base.css">
+</head>
+<body data-page="audit">
+<div id="site-top"></div>
+<div class="shell">
+<aside class="rail" id="site-rail"></aside>
+<main class="main">
+<div class="page">
+
+<header class="page-head">
+  <div>
+    <div class="chapter-no">Chapitre 01 · Audit 360°</div>
+    <h1>Le site documente.<br>La marque, <em>non.</em></h1>
+    <p class="lede">MAKENA a construit une communauté réelle dans plusieurs pays. Son site, lui, reste une brochure d'événements : trois identités, des parcours coupés, un achat latéral et presque aucune donnée. Voici ce qui est observé, mesuré, et ce que cela coûte.</p>
+  </div>
+  <div class="page-head__meta">
+    <dl>
+      <div><dt>Note globale</dt><dd>40 / 100</dd></div>
+      <div><dt>Constats</dt><dd>18</dd></div>
+      <div><dt>Pages auditées</dt><dd>41 HTML</dd></div>
+      <div><dt>Formats</dt><dd>1440 / 390</dd></div>
+      <div><dt>Capture</dt><dd>10 déc. 2026</dd></div>
+    </dl>
+  </div>
+</header>
+
+<section class="section">
+  <div class="split">
+    <div class="card card--flat" style="display:flex;gap:28px;align-items:center;flex-wrap:wrap">
+      <div class="ring" style="--v:40"><div class="ring__in"><div class="ring__n">40<small>/100</small></div><div class="ring__l">Score actuel</div></div></div>
+      <div style="flex:1;min-width:200px">
+        <p class="kicker">Lecture</p>
+        <h2 class="h2" style="font-size:26px;margin:8px 0 10px">Une base fonctionnelle.<br>Pas une marque digitale.</h2>
+        <p class="small">Le site fait ce qu'un site de promoteur doit faire : lister, décrire, vendre. Il ne fait pas ce qu'une marque internationale doit faire : donner envie, orienter, rassurer, retenir, mesurer.</p>
+      </div>
+    </div>
+    <div>
+      <div class="bars">
+        <div class="bars__row"><span>Direction artistique</span><b>38</b><div class="bars__track"><div class="bars__fill" style="width:38%"></div></div></div>
+        <div class="bars__row"><span>UX / ergonomie mobile</span><b>41</b><div class="bars__track"><div class="bars__fill" style="width:41%"></div></div></div>
+        <div class="bars__row"><span>Conversion & commerce</span><b>44</b><div class="bars__track"><div class="bars__fill" style="width:44%"></div></div></div>
+        <div class="bars__row"><span>Technique & performance</span><b>32</b><div class="bars__track"><div class="bars__fill" style="width:32%"></div></div></div>
+        <div class="bars__row"><span>SEO & acquisition</span><b>46</b><div class="bars__track"><div class="bars__fill" style="width:46%"></div></div></div>
+        <div class="bars__row"><span>Confiance & cohérence</span><b>38</b><div class="bars__track"><div class="bars__fill" style="width:38%"></div></div></div>
+      </div>
+      <p class="note mt16"><b>Méthode de notation :</b> chaque dimension est notée sur 10 critères observables (cohérence, accessibilité, états, preuves, mesure…). La note globale est pondérée : UX et conversion comptent double.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head">
+    <span class="n">01.1</span>
+    <div><h2 class="h2">La preuve par l'écran.</h2>
+    <p>Deux captures suffisent à voir le décalage. À gauche, le desktop : une photo communautaire forte, désaturée par un overlay. À droite, la page événement mobile : le contenu passe avant l'achat, et l'état de vente se contredit.</p></div>
+  </div>
+
+  <div class="g2">
+    <figure>
+      <div class="shot">
+        <img src="assets/before-home-desktop.png" alt="Accueil makenaevents.com desktop">
+        <span class="pin pin--mag" style="left:3.5%;top:9%">1</span>
+        <span class="pin" style="left:31%;top:44%">2</span>
+        <span class="pin" style="left:58%;top:65%">3</span>
+        <span class="pin pin--cyan" style="left:90%;top:5%">4</span>
+      </div>
+      <figcaption class="shot-cap"><b>Home · desktop 1440</b><span>Capture 10.12.2026</span></figcaption>
+      <div class="annotations">
+        <div class="annotation"><i>1</i><span><b>Logo de 70 px</b> dans une barre de 90 px : la marque est un accessoire, pas le point d'entrée.</span></div>
+        <div class="annotation"><i>2</i><span><b>Un titre, un slogan, deux boutons.</b> Aucune date, aucune ville, aucune preuve. Le hero ne répond pas à « qu'est-ce que je peux vivre ? ».</span></div>
+        <div class="annotation"><i>3</i><span><b>Un overlay gris</b> désature la seule photo de communauté. C'est la marque qui perd son énergie, pas le texte qui gagne en lisibilité.</span></div>
+        <div class="annotation"><i>4</i><span><b>Le dégradé du logo est répété</b> dans les boutons, les titres, les bordures et les fonds. Quand tout est coloré, plus rien ne signale.</span></div>
+      </div>
+    </figure>
+
+    <figure>
+      <div class="shot--phone">
+        <div class="shot__bar"><span>makenaevents.com</span><span>390 px</span></div>
+        <img src="assets/before-event-mobile-top.png" alt="Haut de la page événement Brunch Day Party sur mobile">
+        <span class="pin pin--mag" style="left:50%;top:9%">1</span>
+        <span class="pin" style="left:50%;top:28%">2</span>
+        <span class="pin" style="left:22%;top:41%">3</span>
+        <span class="pin" style="left:50%;top:54%">4</span>
+        <span class="pin pin--cyan" style="left:50%;top:68%">5</span>
+      </div>
+      <figcaption class="shot-cap"><b>Brunch Day Party · mobile 390</b><span>Haut de page · 1 000 px</span></figcaption>
+      <div class="annotations">
+        <div class="annotation"><i>1</i><span><b>Le titre seul</b>, sans visuel d'ambiance ni ville lisible : la page s'ouvre sur un bandeau dégradé générique.</span></div>
+        <div class="annotation"><i>2</i><span><b>Un cadre média vide</b> apparaît au-dessus du flyer. Le premier écran mobile est cassé visuellement.</span></div>
+        <div class="annotation"><i>3</i><span><b>Une barre de bundle</b> flotte au-dessus du contenu, sans lien avec l'événement consulté.</span></div>
+        <div class="annotation"><i>4</i><span><b>« Add to Cart » et « Sold Out »</b> sont affichés en même temps. L'état de vente n'est pas fiable : l'utilisateur ne sait pas s'il peut acheter.</span></div>
+        <div class="annotation"><i>5</i><span><b>Le contenu éditorial commence après 1 000 px.</b> Le prix, les horaires et le lieu sont sous la ligne de flottaison ; l'achat exige de remonter.</span></div>
+      </div>
+    </figure>
+  </div>
+  <p class="photo-note">Captures réelles du site public, non retouchées. Le pop-up d'inscription a été fermé pour photographier la page.</p>
+</section>
+
+<section class="section">
+  <div class="section__head">
+    <span class="n">01.2</span>
+    <div><h2 class="h2">18 constats, classés par coût.</h2>
+    <p>Criticité : <span class="sev sev--crit">critique</span> bloque l'achat ou la marque · <span class="sev sev--high">élevé</span> coûte des conversions · <span class="sev sev--med">moyen</span> dégrade la perception · <span class="sev sev--low">faible</span> finition.</p></div>
+  </div>
+  <div class="findings">
+    <div class="finding"><div class="finding__n">01</div><div class="finding__t">Trois identités visuelles cohabitent<small>Global · styles.css, trips.html, theme-init.js</small></div><div class="finding__i">Thème sombre violet/or par défaut, thème clair sable/cyan/magenta, pages trips vertes forcées en inline. Trois marques perçues en trois clics. <b>Conséquence :</b> mémorisation nulle, perception amateur.</div><div class="finding__meta"><span class="sev sev--crit">Critique</span><span class="tag">Refonte DS</span></div></div>
+    <div class="finding"><div class="finding__n">02</div><div class="finding__t">Le dégradé est partout, donc nulle part<small>24 gradients · glassmorphism · titres en gradient</small></div><div class="finding__i">Le code contient 24 gradients et de nombreux effets de verre. Le signe de marque devient un habillage générique. <b>Conséquence :</b> niveau de gamme perçu inférieur au prix et à l'expérience réelle.</div><div class="finding__meta"><span class="sev sev--high">Élevé</span><span class="tag">DA</span></div></div>
+    <div class="finding"><div class="finding__n">03</div><div class="finding__t">La photo hero pèse 2,8 Mo et perd sa force<small>background-picture.jpg · overlay rgba(0,0,0,.3)</small></div><div class="finding__i">L'image la plus forte du site est lourde, non responsive, et recouverte d'un voile gris. <b>Conséquence :</b> LCP dégradé sur mobile, première impression terne.</div><div class="finding__meta"><span class="sev sev--high">Élevé</span><span class="tag">Perf</span></div></div>
+    <div class="finding"><div class="finding__n">04</div><div class="finding__t">Un pop-up de 4 champs avant toute valeur<small>index.html · discountPopup</small></div><div class="finding__i">Prénom, nom, email, téléphone obligatoires, affichés à l'arrivée. L'utilisateur paie avant d'avoir vu l'offre. <b>Conséquence :</b> abandon immédiat, qualité de lead faible.</div><div class="finding__meta"><span class="sev sev--crit">Critique</span><span class="tag">UX</span></div></div>
+    <div class="finding"><div class="finding__n">05</div><div class="finding__t">Aucune recherche, aucun filtre, aucune destination<small>Navigation globale · index #events</small></div><div class="finding__i">« Events » est une ancre dans la home, pas une page. Pas de recherche par ville, date, ambiance ou format. <b>Conséquence :</b> un visiteur qui cherche « Afrobeats Paris » sort sur Google.</div><div class="finding__meta"><span class="sev sev--crit">Critique</span><span class="tag">IA</span></div></div>
+    <div class="finding"><div class="finding__n">06</div><div class="finding__t">L'achat est sous la ligne de flottaison<small>Pages événements · event-detail.html</small></div><div class="finding__i">Sur mobile, la billetterie arrive après le flyer, le contenu et les avertissements. Aucun CTA sticky. <b>Conséquence :</b> scroll inverse, panier perdu.</div><div class="finding__meta"><span class="sev sev--crit">Critique</span><span class="tag">CRO</span></div></div>
+    <div class="finding"><div class="finding__n">07</div><div class="finding__t">« Add to Cart » et « Sold Out » simultanés<small>États de vente · event pages</small></div><div class="finding__i">Les paliers sont tous « sold-out » mais le bouton d'ajout reste actif. La logique d'état n'est pas fiable. <b>Conséquence :</b> perte de confiance et erreurs de parcours.</div><div class="finding__meta"><span class="sev sev--crit">Critique</span><span class="tag">Bug</span></div></div>
+    <div class="finding"><div class="finding__n">08</div><div class="finding__t">Deux systèmes d'achat, zéro continuité<small>Stripe Checkout · Eventbrite · 27 pages</small></div><div class="finding__i">Certains événements vendent en direct, d'autres renvoient vers Eventbrite. Pas de panier persistant, pas de « My Tickets », pas de transfert. <b>Conséquence :</b> données clients dispersées, expérience inégale.</div><div class="finding__meta"><span class="sev sev--crit">Critique</span><span class="tag">Commerce</span></div></div>
+    <div class="finding"><div class="finding__n">09</div><div class="finding__t">Des prix en dollars au Portugal<small>trips.html · dc-*.html · makena-all-packages</small></div><div class="finding__i">Le symbole « $ » est utilisé sans code de devise, ni taxes ni frais explicités, sur des événements européens. <b>Conséquence :</b> doute sur le prix réel, friction au paiement.</div><div class="finding__meta"><span class="sev sev--high">Élevé</span><span class="tag">Confiance</span></div></div>
+    <div class="finding"><div class="finding__n">10</div><div class="finding__t">Pas de packages comparables ni d'upsell<small>DC packages · trips</small></div><div class="finding__i">Les pass existent mais ne sont pas comparés ; aucun bundle événement + VIP + transfert, aucune montée en gamme proposée après le choix du billet. <b>Conséquence :</b> panier moyen laissé au hasard.</div><div class="finding__meta"><span class="sev sev--high">Élevé</span><span class="tag">Revenu</span></div></div>
+    <div class="finding"><div class="finding__n">11</div><div class="finding__t">La réassurance arrive trop tard, ou jamais<small>Pages d'achat · footer</small></div><div class="finding__i">Conditions de remboursement « non-refundable » sans explication, pas de preuve sociale, pas d'organisateur identifié, pas de mentions société. <b>Conséquence :</b> frein au paiement, litiges.</div><div class="finding__meta"><span class="sev sev--high">Élevé</span><span class="tag">Trust</span></div></div>
+    <div class="finding"><div class="finding__n">12</div><div class="finding__t">Aucun pixel Meta ni TikTok. Aucun GA4.<small>Plausible uniquement · 39 pages</small></div><div class="finding__i">39 pages chargent Plausible, mais aucune ne déclenche d'événement e-commerce complet. <b>Conséquence :</b> impossible d'optimiser les campagnes payantes ni de relancer un panier.</div><div class="finding__meta"><span class="sev sev--crit">Critique</span><span class="tag">Data</span></div></div>
+    <div class="finding"><div class="finding__n">13</div><div class="finding__t">Aucune liste d'attente par événement<small>Événements sold-out</small></div><div class="finding__i">La demande non servie n'est pas capturée. Les pages « sold out » n'offrent ni alerte, ni passe, ni événement alternatif. <b>Conséquence :</b> revenu perdu et audience perdue.</div><div class="finding__meta"><span class="sev sev--med">Moyen</span><span class="tag">Growth</span></div></div>
+    <div class="finding"><div class="finding__n">14</div><div class="finding__t">41 pages statiques, dupliquées à la main<small>styles.css 3 974 lignes · 588 styles inline · JS inline</small></div><div class="finding__i">Les données événementielles sont copiées dans du JavaScript inline, les pages sont clonées. Le canonical de <span class="mono">event-detail.html</span> pointe vers <span class="mono">/afronation</span>. <b>Conséquence :</b> maintenance lente, erreurs SEO, coût de chaque nouveau pays.</div><div class="finding__meta"><span class="sev sev--high">Élevé</span><span class="tag">Tech</span></div></div>
+    <div class="finding"><div class="finding__n">15</div><div class="finding__t">Aucun format moderne d'image, aucun srcset<small>48 JPEG · 0 WebP/AVIF · 0 srcset</small></div><div class="finding__i">Les visuels sont servis en JPEG pleine taille sur tous les écrans. Les polices Google bloquent le rendu. <b>Conséquence :</b> data mobile gaspillée, chargement lent en 4G.</div><div class="finding__meta"><span class="sev sev--high">Élevé</span><span class="tag">Perf</span></div></div>
+    <div class="finding"><div class="finding__n">16</div><div class="finding__t">Pas de PWA, pas de Wallet, pas de hors-ligne<small>0 manifest · 0 service worker</small></div><div class="finding__i">Le billet dépend d'un email ou d'une page web. Pas d'ajout à Apple/Google Wallet, pas d'accès hors réseau le jour J. <b>Conséquence :</b> files à l'entrée, stress, support.</div><div class="finding__meta"><span class="sev sev--high">Élevé</span><span class="tag">Mobile</span></div></div>
+    <div class="finding"><div class="finding__n">17</div><div class="finding__t">SEO international absent, sémantique partielle<small>1 langue · 0 hreflang · OG = logo</small></div><div class="finding__i">Aucune version française, aucun hreflang, prix et devises non structurés, données Event uniquement sur certaines pages. Des pages se cannibalisent (deux URLs « Afronation after parties »). <b>Conséquence :</b> croissance organique plafonnée.</div><div class="finding__meta"><span class="sev sev--high">Élevé</span><span class="tag">SEO</span></div></div>
+    <div class="finding"><div class="finding__n">18</div><div class="finding__t">Surface d'administration exposée, rôles flous<small>admin.html · 25 Netlify functions</small></div><div class="finding__i">La console de check-in est accessible à une URL publique, protégée par login. Impossible de vérifier ici le rate limiting, la rotation de session, les rôles et les logs. <b>À traiter comme un risque :</b> audit sécurité avant lancement.</div><div class="finding__meta"><span class="sev sev--crit">À vérifier</span><span class="tag">Sécurité</span></div></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="split">
+    <div>
+      <div class="section__head" style="margin-bottom:16px"><span class="n">01.3</span><div><h2 class="h2" style="font-size:32px">Ce qui fonctionne déjà.</h2></div></div>
+      <p class="body">Un audit honnête doit nommer les actifs. MAKENA a trois longueurs d'avance sur beaucoup de promoteurs : la preuve photographique, la programmation réelle sur douze mois, et une offre de voyage qui dépasse le simple billet.</p>
+      <p class="body">Le contenu événementiel est aussi riche : line-ups, dress codes, conditions, FAQ contextualisée. Ce matériau est bon. Il est simplement mal architecturé.</p>
+    </div>
+    <div class="g2">
+      <div class="card"><span class="card__idx">KEEP / 01</span><h3 class="h3 mt16">Photos authentiques</h3><p>Des visages, des lieux, une communauté. Aucun stock photo ne remplace cela.</p></div>
+      <div class="card"><span class="card__idx">KEEP / 02</span><h3 class="h3 mt16">Calendrier 12 mois</h3><p>Une vision internationale rare. Elle doit devenir la colonne vertébrale du produit.</p></div>
+      <div class="card"><span class="card__idx">KEEP / 03</span><h3 class="h3 mt16">Group trips structurés</h3><p>Chambres, dépôt, activités, paiement en plusieurs fois : la base est là.</p></div>
+      <div class="card"><span class="card__idx">KEEP / 04</span><h3 class="h3 mt16">Support WhatsApp</h3><p>Une proximité que les grandes plateformes ont perdue. À industrialiser.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head">
+    <span class="n">01.4</span>
+    <div><h2 class="h2">Audit technique : les chiffres.</h2>
+    <p>Mesures réalisées sur le code source et le site public. Les éléments non accessibles sont listés séparément, pour ne pas les présenter comme des faits.</p></div>
+  </div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>Dimension</th><th>Mesure observée</th><th>Lecture</th><th>Priorité</th></tr></thead>
+      <tbody>
+        <tr><td>Pages</td><td>41 fichiers HTML, 27 pages liées au checkout</td><td>Duplication manuelle, pas de source de vérité</td><td><span class="sev sev--high">Élevé</span></td></tr>
+        <tr><td>CSS</td><td>3 974 lignes, 588 attributs <span class="mono">style</span> inline, 23 media queries</td><td>Styles spécifiques par page, dette visuelle</td><td><span class="sev sev--high">Élevé</span></td></tr>
+        <tr><td>Images</td><td>48 JPEG, 3 JPG, 1 PNG, 0 WebP/AVIF, 0 srcset</td><td>Aucune adaptation au device</td><td><span class="sev sev--high">Élevé</span></td></tr>
+        <tr><td>Poids hero</td><td><span class="mono">background-picture.jpg</span> : 2,8 Mo · logo PNG : 188 Ko</td><td>LCP mobile menacé, logo non vectoriel</td><td><span class="sev sev--crit">Critique</span></td></tr>
+        <tr><td>Polices</td><td>Poppins 300→900, chargée depuis Google Fonts, render-blocking</td><td>Une seule famille, pas de hiérarchie éditoriale</td><td><span class="sev sev--med">Moyen</span></td></tr>
+        <tr><td>International</td><td>1 langue (<span class="mono">en</span>), 0 hreflang, devises non déclarées</td><td>Plateforme non prête pour l'international</td><td><span class="sev sev--high">Élevé</span></td></tr>
+        <tr><td>Analytics</td><td>Plausible sur 39 pages, 0 Meta Pixel, 0 TikTok, 0 GA4, 0 CAPI</td><td>Attribution et retargeting impossibles</td><td><span class="sev sev--crit">Critique</span></td></tr>
+        <tr><td>Structuré</td><td>Organization sur la home ; Event sur les pages DC ; pas de FAQPage global</td><td>SEO partiel, incohérent entre les séries</td><td><span class="sev sev--med">Moyen</span></td></tr>
+        <tr><td>PWA</td><td>0 manifest, 0 service worker, 0 Wallet pass</td><td>Billet dépendant du réseau et de l'email</td><td><span class="sev sev--high">Élevé</span></td></tr>
+        <tr><td>Accessibilité</td><td>Alt présent sur les images, focus partiellement stylé, 1 media reduced-motion</td><td>Base correcte, contrastes et cibles à revoir</td><td><span class="sev sev--med">Moyen</span></td></tr>
+        <tr><td>Paiement</td><td>Stripe Checkout + Eventbrite ; 25 fonctions Netlify ; webhook Stripe</td><td>Fonctionne, mais expérience et données fragmentées</td><td><span class="sev sev--high">Élevé</span></td></tr>
+        <tr><td>Sécurité</td><td>Console check-in publique, login serveur, en-têtes Netlify présents</td><td>À auditer : rôles, rate limit, logs, secrets</td><td><span class="sev sev--crit">À vérifier</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="scroll-hint">→ Tableau défilable horizontalement sur mobile</p>
+  <div class="g2 mt32">
+    <div class="card card--dark"><span class="card__idx">HORS PÉRIMÈTRE / 01</span><h3 class="h3 mt16">Ce que nous n'avons pas pu voir</h3><p>Analytics historiques, taux de conversion réels, panier moyen, sources de trafic, performance serveur, logs Stripe/Eventbrite, base clients, taux de remboursement, coûts d'acquisition. Toute projection commerciale de ce dossier est donc une hypothèse à tester.</p></div>
+    <div class="card"><span class="card__idx">HYPOTHÈSES / 02</span><h3 class="h3 mt16">Trois hypothèses fortes</h3><p><b>H1.</b> La majorité du trafic est mobile et sociale. <b>H2.</b> Une part significative des ventes se fait déjà en direct via Stripe. <b>H3.</b> Les group trips ont un panier 5 à 10 fois supérieur à un billet de club. Ces hypothèses doivent être confirmées par les données avant de dimensionner la roadmap.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="split">
+    <div><p class="kicker kicker--accent">Priorités</p><h2 class="h2 mt16">Trois chantiers<br>avant l'esthétique.</h2><p class="body mt16">Si MAKENA ne devait faire que trois choses dans les 90 jours : unifier l'achat, instrumenter la donnée, et rendre les pages événements utilisables sur mobile. Le reste peut suivre sans risque.</p></div>
+    <div class="stack">
+      <div class="tl" style="border-top:1px solid var(--ink)"><div class="tl__when"><b>01</b>0–30 jours</div><div class="tl__body"><h4>Un seul tunnel d'achat</h4><p>Stripe direct, checkout invité, prix tout compris, état de vente fiable, email + Wallet.</p></div></div>
+      <div class="tl"><div class="tl__when"><b>02</b>30–60 jours</div><div class="tl__body"><h4>Une mesure honnête</h4><p>GA4 + Meta CAPI + TikTok, événements view_item, add_to_cart, purchase, refus de consentement respecté.</p></div></div>
+      <div class="tl"><div class="tl__when"><b>03</b>60–90 jours</div><div class="tl__body"><h4>Une page événement mobile conçue pour décider</h4><p>Visuel, date, lieu, prix, CTA sticky, FAQ, preuve sociale. Une seule source de contenu.</p></div></div>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+<div id="site-foot"></div>
+<script src="chrome.js"></script>
+<script src="dossier.js"></script>
+</body>
+</html>

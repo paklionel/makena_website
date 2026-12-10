@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>05 Expérience, parcours & conversion — MAKENA ATLAS</title>
+<meta name="description" content="Arborescence, parcours utilisateurs, landing pages, page événement, billetterie, group trips, fonctionnalités signature, psychologie de conversion et croissance.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="base.css">
+<style>
+  .tree { font-family:var(--font-mono); font-size:11.5px; line-height:1.9; color:var(--ink-soft); }
+  .tree b { color:var(--ink); font-weight:500; }
+  .tree span { color:var(--magenta); }
+  .sitemap { list-style:none; font-family:var(--font-mono); font-size:11px; line-height:1.75; color:var(--ink-soft); }
+  .sitemap ul { list-style:none; margin:2px 0 6px 6px; padding-left:13px; border-left:1px solid var(--line); }
+  .sitemap li { position:relative; padding:1px 0; }
+  .sitemap b { color:var(--ink); font-weight:500; }
+  .sitemap span { color:var(--magenta); font-size:9.5px; }
+  .sitemap .note { margin-top:12px; }
+  .flow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:10px; }
+  .flow i { font-style:normal; border:1px solid var(--line); background:var(--surface); padding:6px 9px; font-size:11px; border-radius:2px; }
+  .flow em { font-style:normal; color:var(--muted); font-family:var(--font-mono); font-size:10px; }
+  .blueprint { border:1px solid var(--ink); padding:10px; display:grid; gap:6px; background:var(--surface); }
+  .bp { border:1px solid var(--line); padding:12px; font-size:12px; display:flex; justify-content:space-between; gap:10px; background:var(--paper); }
+  .bp b { font-size:12px; }
+  .bp span { font-family:var(--font-mono); font-size:8px; color:var(--muted); letter-spacing:.06em; white-space:nowrap; }
+  .bp--hero { min-height:120px; align-items:flex-end; background:linear-gradient(180deg,#ded3c3,#f2ece1); }
+  .bp--dark { background:var(--night); color:var(--paper); border-color:#332b24; }
+  .bp--dark span { color:#a3978a; }
+  .sig { border-top:1px solid var(--line); padding:20px 0; display:grid; grid-template-columns:36px 1fr 1fr; gap:18px; }
+  .sig:last-child { border-bottom:1px solid var(--line); }
+  .sig__n { font-family:var(--font-display); font-size:28px; color:var(--muted); line-height:1; }
+  .sig h4 { font-size:16px; margin-bottom:5px; }
+  .sig p { font-size:12px; color:var(--ink-soft); line-height:1.5; }
+  .sig__meta { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+  @media (max-width:760px){ .sig{grid-template-columns:28px 1fr} .sig__meta{grid-column:2} }
+</style>
+</head>
+<body data-page="experience">
+<div id="site-top"></div>
+<div class="shell">
+<aside class="rail" id="site-rail"></aside>
+<main class="main">
+<div class="page">
+
+<header class="page-head">
+  <div>
+    <div class="chapter-no">Chapitre 05 · Expérience & conversion</div>
+    <h1>Trois minutes<br>pour dire <em>oui.</em></h1>
+    <p class="lede">Découvrir, comprendre, choisir, payer, vivre, revenir. Chaque étape a un coût de friction. Ce chapitre cartographie les parcours, réorganise l'information et répare le tunnel — sans jamais presser l'utilisateur.</p>
+  </div>
+  <div class="page-head__meta">
+    <dl>
+      <div><dt>Parcours cartographiés</dt><dd>13</dd></div>
+      <div><dt>Fonctionnalités évaluées</dt><dd>24</dd></div>
+      <div><dt>Étapes checkout cible</dt><dd>03</dd></div>
+      <div><dt>Objectif mobile</dt><dd>&lt; 3 min</dd></div>
+    </dl>
+  </div>
+</header>
+
+<section class="section">
+  <div class="section__head"><span class="n">05.1</span><div><h2 class="h2">Une architecture qui pense en destinations.</h2><p>On ne supprime pas de pages : on supprime des détours. Une seule page « Explore » remplace les ancres et les archives. Une page ville devient une porte d'entrée. Une page événement devient une page de décision.</p></div></div>
+  <div class="split">
+    <div>
+      <ul class="sitemap">
+        <li><b>Home</b></li>
+        <li><b>Explore</b> <span>/explore</span>
+          <ul>
+            <li>This week · Cities · Festivals · By sound · Trips</li>
+            <li><b>City</b> <span>/cities/portimao</span> — events, guide, FAQ locale</li>
+          </ul>
+        </li>
+        <li><b>Experiences</b> <span>/events/[slug]</span>
+          <ul>
+            <li>Night · Day · Boat · Pool · Beach · Festival</li>
+            <li>Pass &amp; packages</li>
+          </ul>
+        </li>
+        <li><b>Trips</b> <span>/trips</span>
+          <ul><li><b>Trip detail</b> <span>/trips/punta-cana-2027</span></li></ul>
+        </li>
+        <li><b>Circle</b> <span>/circle</span> — communauté, aftermovies, ambassadeurs</li>
+        <li><b>About</b> · <b>Partners</b> · <b>FAQ</b> · <b>Support</b></li>
+        <li><b>My MAKENA</b> <span>/you</span>
+          <ul>
+            <li>Tickets · Trips · Passport · Crew · Preferences</li>
+            <li>Orders · Payment methods · Privacy</li>
+          </ul>
+        </li>
+        <li><b>Checkout</b> · <b>Confirmation</b> · <b>Legal</b></li>
+      </ul>
+      <p class="note mt16">Les pages « Upcoming Events », « Memories », « VIP », « Event Passes » ne sont pas des pages séparées : ce sont des vues filtrées d'Explore. Moins d'URLs, plus de cohérence.</p>
+    </div>
+    <div>
+      <h3 class="h4">Navigation mobile</h3>
+      <div class="flow"><i>Explore</i><i>Trips</i><i>Tickets</i><i>You</i></div>
+      <p class="small mt16">Quatre entrées, barre basse fixe, safe area. « Tickets » ouvre directement le billet du prochain événement. La recherche est accessible depuis Explore, pas depuis une icône isolée.</p>
+      <h3 class="h4 mt24">Navigation desktop</h3>
+      <div class="flow"><i>Explore</i><i>Cities</i><i>Trips</i><i>Circle</i><i>About</i><em>|</em><i>EN / €</i><i>Search</i><i>Sign in</i></div>
+      <p class="small mt16">Le sélecteur langue/devise est visible, pas caché dans le footer. La recherche accepte « Afrobeats Paris » et renvoie une ville ou un événement.</p>
+      <h3 class="h4 mt24">Règles</h3>
+      <div class="stack">
+        <div class="annotation"><i>1</i><span>Trois taps maximum entre l'accueil et un billet sélectionné.</span></div>
+        <div class="annotation"><i>2</i><span>Le prix et la date sont visibles sur chaque carte, jamais dans un hover.</span></div>
+        <div class="annotation"><i>3</i><span>Le panier est persistant et accessible partout, sans recharger la page.</span></div>
+        <div class="annotation"><i>4</i><span>Aucune page orpheline : chaque contenu a un parent éditorial.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">05.2</span><div><h2 class="h2">La home : une entrée, pas une introduction.</h2><p>Huit modules, chacun avec un seul travail. Le premier écran doit répondre à « qu'est-ce qui se passe, où, et comment je viens ? » en moins de cinq secondes.</p></div></div>
+  <div class="split">
+    <div class="blueprint">
+      <div class="bp bp--hero"><div><b>01 · Hero cinématographique</b><br><span style="font-family:var(--font-sans);font-size:11px;color:var(--ink-soft)">Une seule promesse, la prochaine date, un CTA.<br>Vidéo 8 s muette, image poster, 45 Ko.</span></div><span>100vh → 82vh</span></div>
+      <div class="bp"><div><b>02 · Next up</b><br><span style="font-family:var(--font-sans);font-size:11px;color:var(--ink-soft)">Le prochain événement, prix et billet direct.</span></div><span>rail</span></div>
+      <div class="bp"><div><b>03 · Find your world</b><br><span style="font-family:var(--font-sans);font-size:11px;color:var(--ink-soft)">Ville · ambiance · format · date</span></div><span>filtres</span></div>
+      <div class="bp"><div><b>04 · Destinations</b><br><span style="font-family:var(--font-sans);font-size:11px;color:var(--ink-soft)">Portimão, Paris, DC, Punta Cana…</span></div><span>grille 3</span></div>
+      <div class="bp bp--dark"><div><b>05 · Trips flagship</b><br><span>Punta Cana · all-inclusive · 5 days</span></div><span>pleine largeur</span></div>
+      <div class="bp"><div><b>06 · Memory wall</b><br><span style="font-family:var(--font-sans);font-size:11px;color:var(--ink-soft)">Aftermovie + photos communautaires</span></div><span>mosaïque</span></div>
+      <div class="bp"><div><b>07 · Calendar</b><br><span style="font-family:var(--font-sans);font-size:11px;color:var(--ink-soft)">2026–2027, filtré par ville</span></div><span>12 mois</span></div>
+      <div class="bp"><div><b>08 · Circle</b><br><span style="font-family:var(--font-sans);font-size:11px;color:var(--ink-soft)">Newsletter, WhatsApp, Passport</span></div><span>1 champ</span></div>
+    </div>
+    <div>
+      <div class="card"><span class="card__idx">COPY / HERO</span><p style="font-family:var(--font-display);font-size:30px;line-height:1;color:var(--ink);margin-top:14px">Your next story<br>starts here.</p><p class="small mt16">Sous-titre : « Afro-diasporic nights, weekends and journeys. Portimão · Paris · Washington DC · Punta Cana. » CTA : « Find your experience ». Secondaire : « Explore trips ».</p></div>
+      <div class="card card--dark mt16"><span class="card__idx">CE QU'ON SUPPRIME</span><p class="mt16">Le slider automatique, le compteur de jours avant l'été, les 4 paragraphes d'introduction, le pop-up d'inscription à l'arrivée, le mur Instagram en iframe, les ancres « Events » et « Connect ».</p></div>
+      <div class="card mt16"><span class="card__idx">PREUVE SOCIALE</span><p class="mt16">Trois formats seulement : une citation courte avec prénom + ville, une photo de foule, un chiffre vérifiable (« 14 events · 6 cities · 2026 »). Pas de faux avis, pas de note inventée.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">05.3</span><div><h2 class="h2">Treize parcours, un seul standard.</h2><p>Chaque parcours doit être plus court que l'ancien, sans retirer une information nécessaire à la décision. Les colonnes « friction » et « réponse » sont le cœur du travail.</p></div></div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>Parcours</th><th>Entrée & intention</th><th>Étapes cibles</th><th>Friction actuelle</th><th>Réponse produit</th><th>KPI</th></tr></thead>
+      <tbody>
+        <tr><td>1 · Découverte Instagram / TikTok</td><td>Story ou bio → lien</td><td>LP event → billet → Apple Pay → Wallet</td><td>Page lente, pop-up, app/Eventbrite</td><td>LP dédiée, CTA sticky, achat invité</td><td>Conversion sociale</td></tr>
+        <tr><td>2 · Découverte Google</td><td>« Afrobeats Paris » → SEO</td><td>Page ville → event → checkout</td><td>Pas de page ville, archive confuse</td><td>Pages ville + Event schema, contenu local</td><td>Trafic non-brand</td></tr>
+        <tr><td>3 · Achat spontané</td><td>Un event, une envie</td><td>Event → palier → checkout → confirmation</td><td>Infos et achat sous la ligne de flottaison</td><td>Barre d'achat fixe + checkout invité</td><td>Conversion event</td></tr>
+        <tr><td>4 · Recherche par destination</td><td>« Que faire à Portimão en juin ? »</td><td>Explore → filtre ville/date → shortlist</td><td>Pas de filtre, pas de calendrier</td><td>Explore + ville + tri par date</td><td>Recherche → event</td></tr>
+        <tr><td>5 · Plusieurs billets</td><td>Groupe, famille, crew</td><td>Sélecteur quantité → prix dégressif → un paiement</td><td>Impossible de voir le prix total</td><td>Sélecteur + sous-total live + noms optionnels</td><td>Panier moyen</td></tr>
+        <tr><td>6 · Sortie entre amis</td><td>« On y va ? »</td><td>Partager → voter → réserver → inviter</td><td>Aucun partage structuré, WhatsApp manuel</td><td>My Crew + partage + paiement partagé</td><td>Taux de groupe</td></tr>
+        <tr><td>7 · Group trip</td><td>Envie de voyage clé en main</td><td>Trip → chambre → options → acompte → carnet</td><td>Page trips isolée, dark mode vert, prix $</td><td>Page produit riche + échéancier + carnet</td><td>Conversion trip</td></tr>
+        <tr><td>8 · Pass multi-événements</td><td>Festival week</td><td>Comparateur de pass → économie → achat</td><td>Pass visibles mais non comparés</td><td>Comparateur « 3 vs 8 vs 14 events »</td><td>Part des pass</td></tr>
+        <tr><td>9 · Expérience VIP</td><td>Table, transfert, discrétion</td><td>VIP page → formulaire court → contact humain</td><td>Aucune offre VIP structurée</td><td>Niveau VIP + concierge + paiement sécurisé</td><td>Panier VIP</td></tr>
+        <tr><td>10 · Retour d'un ancien client</td><td>Email / push / Passport</td><td>Reconnexion magique → prochaine date → 1 tap</td><td>Aucun compte, aucun historique</td><td>Passport + recommandations + accès anticipé</td><td>Réachat</td></tr>
+        <tr><td>11 · Gestion de réservation</td><td>Changer, transférer, ajouter</td><td>My MAKENA → billet → action → confirmation</td><td>Support WhatsApp uniquement</td><td>Self-service + transfert + upgrade</td><td>Support / 100 billets</td></tr>
+        <tr><td>12 · Jour de l'événement</td><td>Arriver, entrer, profiter</td><td>Live Mode → QR → plan → aide</td><td>Email à retrouver, réseau saturé</td><td>Wallet + QR hors-ligne + infos live</td><td>Temps d'entrée</td></tr>
+        <tr><td>13 · Après l'événement</td><td>Revivre, partager, revenir</td><td>Memories → carte partageable → prochaine date</td><td>Rien n'existe</td><td>Aftermovie + Passport + recommandation</td><td>Partage / réachat</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card card--dark mt24">
+    <p class="kicker">Parcours critique — achat spontané</p>
+    <div class="flow" style="margin-top:14px">
+      <i>Story</i><em>→</em><i>Event page</i><em>→</em><i>Get tickets</i><em>→</em><i>Quantity</i><em>→</em><i>Apple Pay</i><em>→</em><i>Confirmed</i><em>→</em><i>Wallet</i>
+    </div>
+    <p class="small mt16" style="color:#a3978a">Six interactions, zéro compte, zéro installation, zéro champ inutile. Le compte est proposé après le paiement pour retrouver le Passport.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">05.4</span><div><h2 class="h2">Landing pages : chaque trafic a sa porte.</h2><p>Une LP n'est pas une page d'accueil miniature. C'est une réponse à une intention précise, avec une seule action.</p></div></div>
+  <div class="g2">
+    <div class="card"><div class="card__top"><span class="card__idx">LP / 01</span><span class="tag">Social</span></div><h3 class="h3">Event drop</h3><p>Vidéo 6 s, date, ville, prix all-in, CTA. Zéro navigation. Preuve sociale. Compte à rebours réel uniquement si une vente ferme à une heure annoncée.</p><p class="small mt16">Structure : hook → visuel → 3 faits → billet → FAQ courte.</p></div>
+    <div class="card"><div class="card__top"><span class="card__idx">LP / 02</span><span class="tag">SEO</span></div><h3 class="h3">Destination</h3><p>« Afrobeats in Portimão » : guide, carte, dates, events, hôtels partenaires, FAQ locale. La page vit même sans événement.</p><p class="small mt16">Structure : intro éditoriale → calendar → events → guide → FAQ.</p></div>
+    <div class="card"><div class="card__top"><span class="card__idx">LP / 03</span><span class="tag">Festival</span></div><h3 class="h3">Festival week</h3><p>Programme jour par jour, pass comparés, line-up, après-parties. La LP vend la semaine, pas un seul ticket.</p><p class="small mt16">Structure : hero → dates → pass → programme → infos → FAQ.</p></div>
+    <div class="card"><div class="card__top"><span class="card__idx">LP / 04</span><span class="tag">Trip</span></div><h3 class="h3">Group trip</h3><p>Un lieu, une date, un prix par personne, ce qui est inclus, ce qui ne l'est pas. Chambres et acompte visibles sans cliquer.</p><p class="small mt16">Structure : film → included → rooms → itinerary → trust → book.</p></div>
+    <div class="card"><div class="card__top"><span class="card__idx">LP / 05</span><span class="tag">Paid</span></div><h3 class="h3">Campagne Meta / TikTok</h3><p>Message unique aligné à la créa, preuve immédiate, formulaire minimal. UTM et contenu dynamique par audience.</p><p class="small mt16">Structure : promesse → preuve → offre → CTA → réassurance.</p></div>
+    <div class="card"><div class="card__top"><span class="card__idx">LP / 06</span><span class="tag">Partner</span></div><h3 class="h3">Ambassadeur / affilié</h3><p>Une page blanche de marque, un code, un compteur de ventes, des visuels prêts à poster. Le partenaire ne fabrique pas sa page.</p><p class="small mt16">Structure : offre → code → contenus → payout → règles.</p></div>
+  </div>
+  <div class="banner mt32">
+    <div><p class="kicker">Moteur de LP</p><h3 class="h3 mt8">Des landing pages administrables, pas des pages codées à la main.</h3><p class="small">Le CMS expose des blocs (hero, preuve, offre, FAQ, galerie). Une LP se compose en 15 minutes, se duplique par ville et se mesure par campagne. Les variantes A/B se font sur le titre et le CTA, pas sur la structure.</p></div>
+    <span class="tag tag--ink">CMS blocks</span>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">05.5</span><div><h2 class="h2">La page événement idéale.</h2><p>Elle doit faire trois choses dans cet ordre : faire désirer, informer, permettre l'achat. Sur mobile, la barre d'achat est toujours visible après 300 px de scroll.</p></div></div>
+  <div class="split">
+    <div>
+      <div class="blueprint">
+        <div class="bp bp--hero" style="min-height:100px"><div><b>01 · Visuel / vidéo</b><br><span style="font-family:var(--font-sans);font-size:11px;color:var(--ink-soft)">Nom, date, ville, badge format</span></div><span>above the fold</span></div>
+        <div class="bp"><div><b>02 · Les faits</b> <span style="font-family:var(--font-sans);font-size:11px;color:var(--ink-soft)">date · heure · lieu · âge · dress code</span></div><span>icônes</span></div>
+        <div class="bp"><div><b>03 · L'expérience</b><br><span style="font-family:var(--font-sans);font-size:11px;color:var(--ink-soft)">line-up, ambiance, extraits, photos d'éditions</span></div><span>éditorial</span></div>
+        <div class="bp"><div><b>04 · Billets</b><br><span style="font-family:var(--font-sans);font-size:11px;color:var(--ink-soft)">paliers, prix all-in, disponibilité réelle, quantité</span></div><span>achat</span></div>
+        <div class="bp"><div><b>05 · VIP &amp; extras</b><br><span>table, transfert, bottle, pack boissons</span></div><span>upsell</span></div>
+        <div class="bp"><div><b>06 · Infos pratiques</b><br><span style="font-family:var(--font-sans);font-size:11px;color:var(--ink-soft)">accès, transport, météo, objets interdits</span></div><span>accordéon</span></div>
+        <div class="bp"><div><b>07 · FAQ contextuelle</b><br><span style="font-family:var(--font-sans);font-size:11px;color:var(--ink-soft)">5 questions max, réponses courtes</span></div><span>schema FAQ</span></div>
+        <div class="bp bp--dark"><div><b>08 · Related</b><br><span>même ville, même week-end, prochaine date</span></div><span>cross-sell</span></div>
+      </div>
+    </div>
+    <div>
+      <h3 class="h4">Variantes par format</h3>
+      <div class="stack mt16">
+        <div class="card"><h3 class="h3">Nightclub</h3><p>Line-up en tête, horaires de set, dress code, âge. Photo sombre, typo forte, CTA « Get in ». Priorité : l'heure et le lieu.</p></div>
+        <div class="card"><h3 class="h3">Day / pool / beach</h3><p>Météo, ce qu'il faut apporter, pool rules, food &amp; drinks. Photo lumineuse, carte, CTA « Join the day ». Priorité : le confort.</p></div>
+        <div class="card"><h3 class="h3">Boat party</h3><p>Point de départ, heure d'embarquement, retour, ce qui est inclus. CTA « Board ». Priorité : ne pas rater le bateau.</p></div>
+        <div class="card"><h3 class="h3">Festival experience</h3><p>Programme multi-jours, pass, navette, vestiaire. CTA « Choose your pass ». Priorité : la comparaison des pass.</p></div>
+      </div>
+      <div class="note mt24"><b>À supprimer :</b> le cadre média vide, le double bouton contradictoire, le contenu dupliqué en JavaScript, le bandeau bundle sans lien avec l'événement, les alertes de responsabilité en haut de page.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">05.6</span><div><h2 class="h2">Billetterie : hybride, sous contrôle.</h2><p>Le paiement doit rester propriétaire. La distribution peut être multiple. MAKENA ne doit pas choisir entre visibilité et données : il doit séparer les deux.</p></div></div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>Modèle</th><th>Avantages</th><th>Limites</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>Billetterie externe</td><td>Distribution, paiement, support</td><td>Frais, données partielles, marque diluée</td><td>Canal secondaire</td></tr>
+        <tr><td>Intégrée via API</td><td>Contrôle de l'UI, catalogue existant</td><td>Dépendance, limites de personnalisation</td><td>Possible sur certains events</td></tr>
+        <tr><td>Checkout embarqué</td><td>Conversion, marque, Apple Pay</td><td>À construire, conformité paiement</td><td>Recommandé</td></tr>
+        <tr><td>Billetterie propriétaire</td><td>Données, marge, contrôle total</td><td>Responsabilité, fraude, support</td><td>Recommandé avec Stripe</td></tr>
+        <tr><td>Architecture hybride</td><td>Direct + distributeurs + revente</td><td>Nécessite une source d'inventaire unique</td><td>Retenu</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="g3 mt24">
+    <div class="card"><span class="card__idx">RETENU / 01</span><h3 class="h3 mt16">Stripe direct</h3><p>Checkout embarqué, Payment Element, Apple/Google Pay, 3D Secure, devises locales, liens de paiement.</p></div>
+    <div class="card"><span class="card__idx">RETENU / 02</span><h3 class="h3 mt16">Inventaire unique</h3><p>Un seul stock, quel que soit le canal. Eventbrite devient un canal de distribution, pas une seconde base.</p></div>
+    <div class="card"><span class="card__idx">RETENU / 03</span><h3 class="h3 mt16">Wallet &amp; QR</h3><p>Pass Apple/Google, QR signé, hors-ligne, scan par l'équipe, anti-double entrée.</p></div>
+  </div>
+
+  <h3 class="h4" style="margin-top:40px">Le checkout en trois écrans</h3>
+  <div class="g3 mt16">
+    <div class="card"><span class="card__idx">ÉCRAN 1</span><h3 class="h3 mt16">Your tickets</h3><p>Type, quantité, noms optionnels, prix all-in, un seul bouton. Le compte n'est pas demandé.</p></div>
+    <div class="card"><span class="card__idx">ÉCRAN 2</span><h3 class="h3 mt16">Payment</h3><p>Email, Apple Pay / Google Pay, carte, pays, code promo. Frais et devise visibles. Consentement non pré-coché.</p></div>
+    <div class="card"><span class="card__idx">ÉCRAN 3</span><h3 class="h3 mt16">You're in</h3><p>Confirmation, ajout Wallet, ajout calendrier, partage au crew, création du Passport en un tap.</p></div>
+  </div>
+  <div class="split mt32">
+    <div>
+      <h3 class="h4">Réduire l'abandon sans presser</h3>
+      <div class="stack mt16">
+        <div class="annotation"><i>1</i><span><b>Prix total dès le premier écran.</b> Aucun frais ajouté à la fin.</span></div>
+        <div class="annotation"><i>2</i><span><b>Reprise de panier</b> pendant 30 jours, avec un lien qui restaure la sélection, pas un compte.</span></div>
+        <div class="annotation"><i>3</i><span><b>Relance email</b> à 1 h et 24 h, puis stop. Pas de SMS sans opt-in explicite.</span></div>
+        <div class="annotation"><i>4</i><span><b>Wallet immédiat</b> : le billet est la preuve que l'achat a réussi.</span></div>
+        <div class="annotation"><i>5</i><span><b>Sortie claire</b> : « Continue browsing » visible, pas de piège de sortie.</span></div>
+      </div>
+    </div>
+    <div>
+      <h3 class="h4">Inventaire, fraude, remboursements</h3>
+      <p class="small mt16">Stock atomique par palier et par canal ; verrou anti-survente ; QR signé avec rotation ; limite de 8 billets par transaction ; détection des cartes volées via Stripe Radar ; liste noire des revendeurs ; journal d'audit des scans.</p>
+      <p class="small mt12">Remboursements : politique unique et lisible, fenêtre de transfert, crédit MAKENA optionnel, remboursement intégral en cas d'annulation organisateur. Les conditions sont affichées avant paiement, pas dans un PDF.</p>
+      <p class="small mt12">Upsell : VIP, table, transfert, boissons, photo — proposés après le billet, jamais avant. Un seul upsell par écran, avec un vrai bénéfice.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">05.7</span><div><h2 class="h2">Group trips : vendre un souvenir, pas un vol sec.</h2><p>Le voyage est le produit à plus forte marge et à plus forte fidélité. Il doit être présenté comme une histoire complète, avec ses preuves et ses réponses.</p></div></div>
+  <div class="split">
+    <div>
+      <h3 class="h4">Structure de page</h3>
+      <div class="tree mt12">
+        <b>Hero film</b> — lieu, dates, prix par personne<br>
+        <b>Why this trip</b> — 3 promesses concrètes<br>
+        <b>What's included</b> — liste claire, ce qui manque aussi<br>
+        <b>Rooms</b> — solo / double / triple, prix, disponibilité<br>
+        <b>Itinerary</b> — jour par jour, rythme, temps libre<br>
+        <b>Stay &amp; food</b> — resort, repas, boissons<br>
+        <b>Payment plan</b> — acompte, échéances, total<br>
+        <b>Travel notes</b> — vols, visas, transferts, météo<br>
+        <b>Proof</b> — témoignages, photos, vidéo, coordinateur<br>
+        <b>FAQ</b> — 8 questions, dont annulation et chambre partagée<br>
+        <b>Book</b> — barre fixe, date limite, places réelles
+      </div>
+    </div>
+    <div>
+      <h3 class="h4">Le parcours de réservation</h3>
+      <div class="flow mt12"><i>Trip</i><em>→</em><i>Room</i><em>→</em><i>Dates</i><em>→</em><i>Traveler</i><em>→</em><i>Deposit</i><em>→</em><i>Confirmed</i></div>
+      <div class="stack mt16">
+        <div class="card"><h3 class="h3">Paiement en plusieurs fois</h3><p>250 $ aujourd'hui, puis 2 échéances. Total affiché, rappels avant prélèvement, option de payer en une fois avec un avantage réel.</p></div>
+        <div class="card"><h3 class="h3">Chambre &amp; crew</h3><p>Trois options, prix par personne, capacité visible. « Need a roommate? » avec questionnaire de 3 questions et révélation avant le départ.</p></div>
+        <div class="card"><h3 class="h3">Carnet digital</h3><p>Itinéraire, adresses, contacts, documents, checklists, groupe WhatsApp, infos de vol. Disponible hors-ligne dans l'app layer.</p></div>
+        <div class="card"><h3 class="h3">Confiance</h3><p>Qui organise, qui accompagne, que se passe-t-il si le voyage est annulé, quelles assurances sont incluses ou proposées.</p></div>
+      </div>
+      <div class="note mt24"><b>Réglementation :</b> la vente de forfaits (transport + hébergement, ou hébergement + activité) est encadrée en Europe par la directive 2015/2302 sur les forfaits touristiques. Aux États-Unis, plusieurs États imposent un enregistrement « seller of travel » (Californie, Floride notamment). Le montage exact dépend du pays de vente, du lieu du voyage et de la structure MAKENA : à valider avec un conseil local avant lancement. Ne pas copier un modèle américain sur une vente européenne.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">05.8</span><div><h2 class="h2">24 fonctionnalités, classées par valeur réelle.</h2><p>Essential = nécessaire au lancement · High = forte valeur · Signature = différenciation identitaire · Future = après validation. Complexité S/M/L.</p></div></div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>#</th><th>Fonctionnalité</th><th>Besoin</th><th>Valeur</th><th>Complexité</th><th>Phase</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td>Explore / recherche</td><td>Trouver par ville, date, son</td><td>Découverte</td><td class="num">M</td><td><span class="tag tag--ink">Essential</span></td></tr>
+        <tr><td>02</td><td>Checkout invité + Wallet</td><td>Acheter sans friction</td><td>Conversion</td><td class="num">M</td><td><span class="tag tag--ink">Essential</span></td></tr>
+        <tr><td>03</td><td>Tickets + QR hors-ligne</td><td>Entrer sans stress</td><td>Confiance</td><td class="num">M</td><td><span class="tag tag--ink">Essential</span></td></tr>
+        <tr><td>04</td><td>Page événement modulaire</td><td>Décider vite</td><td>Conversion</td><td class="num">M</td><td><span class="tag tag--ink">Essential</span></td></tr>
+        <tr><td>05</td><td>Group trips + paiement fractionné</td><td>Vendre un voyage</td><td>Marge</td><td class="num">L</td><td><span class="tag tag--ink">Essential</span></td></tr>
+        <tr><td>06</td><td>Pass &amp; comparaison</td><td>Augmenter le panier</td><td>Revenu</td><td class="num">M</td><td><span class="tag tag--ink">Essential</span></td></tr>
+        <tr><td>07</td><td>Waitlist + alerte</td><td>Capter la demande</td><td>Revenu</td><td class="num">S</td><td><span class="tag">High</span></td></tr>
+        <tr><td>08</td><td>Live Experience Mode</td><td>Jour J</td><td>Fidélité</td><td class="num">S</td><td><span class="tag tag--grad">Signature</span></td></tr>
+        <tr><td>09</td><td>MAKENA Passport</td><td>Mémoire &amp; retour</td><td>Fidélité</td><td class="num">M</td><td><span class="tag tag--grad">Signature</span></td></tr>
+        <tr><td>10</td><td>My Crew</td><td>Organiser à plusieurs</td><td>Conversion</td><td class="num">L</td><td><span class="tag tag--grad">Signature</span></td></tr>
+        <tr><td>11</td><td>Build Your Experience</td><td>Composer son programme</td><td>Panier</td><td class="num">L</td><td><span class="tag tag--grad">Signature</span></td></tr>
+        <tr><td>12</td><td>MAKENA Concierge</td><td>Être guidé</td><td>Conversion</td><td class="num">M</td><td><span class="tag tag--grad">Signature</span></td></tr>
+        <tr><td>13</td><td>Aftermovie / Wrapped</td><td>Partager et revenir</td><td>Notoriété</td><td class="num">M</td><td><span class="tag tag--grad">Signature</span></td></tr>
+        <tr><td>14</td><td>Découverte par son</td><td>« Je veux de l'amapiano »</td><td>Découverte</td><td class="num">S</td><td><span class="tag">High</span></td></tr>
+        <tr><td>15</td><td>Preview immersive</td><td>Se projeter</td><td>Désir</td><td class="num">M</td><td><span class="tag">High</span></td></tr>
+        <tr><td>16</td><td>Timeline personnelle</td><td>Retrouver ses expériences</td><td>Fidélité</td><td class="num">S</td><td><span class="tag">High</span></td></tr>
+        <tr><td>17</td><td>Transfert de billet</td><td>Changer de main</td><td>Confiance</td><td class="num">M</td><td><span class="tag">High</span></td></tr>
+        <tr><td>18</td><td>Programme partagé</td><td>Décider ensemble</td><td>Conversion</td><td class="num">S</td><td><span class="tag">High</span></td></tr>
+        <tr><td>19</td><td>Cartes partageables</td><td>Poster sans effort</td><td>Acquisition</td><td class="num">S</td><td><span class="tag">High</span></td></tr>
+        <tr><td>20</td><td>Programme ambassadeur</td><td>Croissance organique</td><td>Acquisition</td><td class="num">M</td><td><span class="tag">High</span></td></tr>
+        <tr><td>21</td><td>Roommate matching</td><td>Réduire l'anxiété</td><td>Conversion trip</td><td class="num">M</td><td><span class="tag">High</span></td></tr>
+        <tr><td>22</td><td>Drops &amp; invitations</td><td>Exclusivité réelle</td><td>Fidélité</td><td class="num">S</td><td><span class="tag">Future</span></td></tr>
+        <tr><td>23</td><td>MAKENA World (carte)</td><td>Explorer le monde</td><td>Marque</td><td class="num">L</td><td><span class="tag">Future</span></td></tr>
+        <tr><td>24</td><td>Social feed</td><td>Communauté</td><td>Risqué</td><td class="num">L</td><td><span class="tag">Future</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note mt16">La fonctionnalité 24 est volontairement classée « Future » et non prioritaire : un feed social ajoute de la modération, du bruit et de la dette. La communauté se vit dans les événements et le Passport, pas dans un fil infini.</p>
+
+  <h3 class="h4" style="margin-top:40px">Les six signatures, en détail</h3>
+  <div class="mt16">
+    <div class="sig"><div class="sig__n">01</div><div><h4>MAKENA Passport</h4><p>Chaque billet scanné ajoute un tampon : ville, événement, artiste, date. Niveaux par nombre de villes et d'expériences, avantages réels (prévente, crew, upgrade). Une carte annuelle partageable.</p><div class="sig__meta"><span class="tag">M</span><span class="tag">Phase 2</span><span class="tag">Fidélité</span></div></div><div><p><b>Valeur :</b> mémoire, statut, réachat. <b>Risque :</b> gamification puérile → garder un objet éditorial, pas des badges. <b>KPI :</b> complétion profil, réachat 12 mois, partages.</p></div></div>
+    <div class="sig"><div class="sig__n">02</div><div><h4>Build Your Experience</h4><p>Un configurateur : ville, dates, budget, envies. Il assemble événements, trip, extras et affiche un planning et une économie réelle par rapport à l'achat séparé.</p><div class="sig__meta"><span class="tag">L</span><span class="tag">Phase 3</span><span class="tag">Panier</span></div></div><div><p><b>Valeur :</b> panier moyen, multi-events. <b>Risque :</b> complexité de stock → limiter aux combinaisons garanties. <b>KPI :</b> events par commande, AOV.</p></div></div>
+    <div class="sig"><div class="sig__n">03</div><div><h4>My Crew</h4><p>Un espace partagé : inviter par lien, voter pour une date, voir le budget, réserver ensemble, répartir le paiement, choisir les chambres.</p><div class="sig__meta"><span class="tag">L</span><span class="tag">Phase 2</span><span class="tag">Groupe</span></div></div><div><p><b>Valeur :</b> conversion de groupe, taille de commande. <b>Risque :</b> logistique et paiements partiels → plafonner et automatiser. <b>KPI :</b> taille moyenne du crew, conversion.</p></div></div>
+    <div class="sig"><div class="sig__n">04</div><div><h4>MAKENA Concierge</h4><p>Un assistant qui traduit une envie (« un week-end amapiano pas cher en juin ») en sélection, avec disponibilité réelle et passage à un humain WhatsApp.</p><div class="sig__meta"><span class="tag">M</span><span class="tag">Phase 3</span><span class="tag">Guidage</span></div></div><div><p><b>Valeur :</b> conversion assistée, panier. <b>Risque :</b> hallucination → réponses ancrées dans le catalogue, jamais de prix inventé. <b>KPI :</b> taux d'assistance, conversion.</p></div></div>
+    <div class="sig"><div class="sig__n">05</div><div><h4>Live Experience Mode</h4><p>Dès 24 h avant : billet, QR hors-ligne, porte, horaires, carte, dress code, contact, statut d'entrée. L'écran le plus utile du produit.</p><div class="sig__meta"><span class="tag">S</span><span class="tag">Phase 1</span><span class="tag">Jour J</span></div></div><div><p><b>Valeur :</b> expérience, réduction du support. <b>Risque :</b> réseau faible → tout doit être disponible hors-ligne. <b>KPI :</b> temps d'entrée, tickets support.</p></div></div>
+    <div class="sig"><div class="sig__n">06</div><div><h4>MAKENA Wrapped</h4><p>Un récapitulatif de saison : villes, artistes, photos, crew, kilomètres, moments. Une carte à partager, un lien vers la prochaine date.</p><div class="sig__meta"><span class="tag">M</span><span class="tag">Phase 3</span><span class="tag">Mémoire</span></div></div><div><p><b>Valeur :</b> acquisition organique, émotion. <b>Risque :</b> données insuffisantes → prévoir une version pour un seul événement. <b>KPI :</b> partages, nouveaux comptes.</p></div></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">05.9</span><div><h2 class="h2">Désir, confiance, action — sans manipulation.</h2><p>La conversion n'est pas un combat contre l'utilisateur. C'est la suppression des doutes légitimes, dans l'ordre où ils apparaissent.</p></div></div>
+  <div class="g3">
+    <div class="card"><span class="card__idx">MÉCANIQUE / 01</span><h3 class="h3 mt16">Projection</h3><p>Une vidéo de 6 s montre la foule, la lumière, le lieu. Une phrase décrit ce que l'on ressent, pas ce que l'on reçoit. Le visuel fait le travail émotionnel.</p></div>
+    <div class="card"><span class="card__idx">MÉCANIQUE / 02</span><h3 class="h3 mt16">Appartenance</h3><p>Des visages réels, des villes nommées, un crew. « 42 people from Paris are going » seulement si c'est vrai et utile.</p></div>
+    <div class="card"><span class="card__idx">MÉCANIQUE / 03</span><h3 class="h3 mt16">Preuve</h3><p>Aftermovie, photos d'éditions, citations vérifiées, nombre d'événements produit. La preuve remplace la promesse.</p></div>
+    <div class="card"><span class="card__idx">MÉCANIQUE / 04</span><h3 class="h3 mt16">Rareté honnête</h3><p>Capacité réelle, date de clôture réelle, dernier palier réel. Sinon, aucune mention. Pas de faux compteur, pas de « plus que 2 places » générique.</p></div>
+    <div class="card"><span class="card__idx">MÉCANIQUE / 05</span><h3 class="h3 mt16">Réversibilité</h3><p>Transfert, crédit, annulation claire. Savoir qu'on peut changer d'avis réduit le risque perçu et augmente l'achat.</p></div>
+    <div class="card"><span class="card__idx">MÉCANIQUE / 06</span><h3 class="h3 mt16">Récompense</h3><p>Le Passport, l'accès anticipé, le souvenir. La fidélité se construit sur ce qui a été vécu, pas sur des points abstraits.</p></div>
+  </div>
+  <div class="card card--dark mt24">
+    <p class="kicker">Charte anti-dark-pattern</p>
+    <div class="g2 mt16">
+      <div><p style="color:#c8bdb0"><b style="color:#f2ece1">Interdit :</b> faux avis, fausse rareté, compte à rebours qui se réinitialise, consentement pré-coché, frais révélés à la fin, « non merci » culpabilisant, abonnement caché, prix qui change selon l'appareil.</p></div>
+      <div><p style="color:#c8bdb0"><b style="color:#f2ece1">Autorisé :</b> capacité réelle, date de fin réelle, preuve vérifiable, recommandation honnête, relance utile, remise réelle, message clair sur ce qui est inclus et ce qui ne l'est pas.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">05.10</span><div><h2 class="h2">Douze détails qui font la différence.</h2><p>Pas des effets. Des réponses à des moments précis.</p></div></div>
+  <div class="g2">
+    <div class="annotations">
+      <div class="annotation"><i>1</i><span><b>La ligne MAKENA se dessine</b> à l'arrivée sur une page, une seule fois. Le contenu est déjà lisible.</span></div>
+      <div class="annotation"><i>2</i><span><b>La carte ne zoome pas</b> au survol : elle révèle la prochaine date et le prix. L'information avant l'effet.</span></div>
+      <div class="annotation"><i>3</i><span><b>Le billet se « tamponne »</b> à la confirmation, avec un retour haptique léger si l'appareil le permet.</span></div>
+      <div class="annotation"><i>4</i><span><b>Le Passport s'ajoute</b> avec une animation de tampon, pas une pluie de confettis.</span></div>
+      <div class="annotation"><i>5</i><span><b>Le prix s'anime</b> uniquement quand la quantité change, pour rendre le calcul évident.</span></div>
+      <div class="annotation"><i>6</i><span><b>Le bouton « Save »</b> se transforme en coche et affiche un toast annulant l'action.</span></div>
+    </div>
+    <div class="annotations">
+      <div class="annotation"><i>7</i><span><b>La sheet de chambre</b> se ferme au swipe, à Échap, et par un bouton visible. Trois façons, pas une.</span></div>
+      <div class="annotation"><i>8</i><span><b>Le mode Live</b> passe en Night et remonte le QR en premier. Un seul geste pour entrer.</span></div>
+      <div class="annotation"><i>9</i><span><b>Le chargement</b> reprend la forme du contenu, jamais un spinner plein écran.</span></div>
+      <div class="annotation"><i>10</i><span><b>Le hors-ligne</b> affiche un bandeau discret : billet disponible, infos en cache, heure de mise à jour.</span></div>
+      <div class="annotation"><i>11</i><span><b>L'aftermovie</b> se lance sans son, avec un bouton son évident. Jamais d'audio automatique.</span></div>
+      <div class="annotation"><i>12</i><span><b>La réduction de mouvement</b> remplace les déplacements par des fondus et supprime les parallaxes.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">05.11</span><div><h2 class="h2">La communauté, toute l'année.</h2><p>Le cycle de vie est simple : avant, pendant, après. La différence se joue dans les 48 heures qui suivent l'événement.</p></div></div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>Moment</th><th>Message</th><th>Canal</th><th>Objectif</th></tr></thead>
+      <tbody>
+        <tr><td>J-14</td><td>« Tu viens ? Voici le programme et ton crew. »</td><td>Email</td><td>Anticipation, partage</td></tr>
+        <tr><td>J-3</td><td>Infos pratiques, dress code, météo, accès</td><td>Email + app</td><td>Réduire l'incertitude</td></tr>
+        <tr><td>J-1</td><td>Billet Wallet + rappel de l'heure</td><td>Push / Wallet</td><td>Entrée fluide</td></tr>
+        <tr><td>Jour J</td><td>Live Mode, porte, statut, aide</td><td>App</td><td>Expérience</td></tr>
+        <tr><td>J+1</td><td>« Merci. Retrouve les photos et le prochain rendez-vous. »</td><td>Email + app</td><td>Mémoire, réachat</td></tr>
+        <tr><td>J+7</td><td>Aftermovie + carte partageable</td><td>Email + social</td><td>Acquisition</td></tr>
+        <tr><td>Anniversaire d'expérience</td><td>« Il y a un an, tu étais à Portimão »</td><td>Email</td><td>Émotion, retour</td></tr>
+        <tr><td>Nouvelle ville</td><td>Accès anticipé Circle</td><td>Push / email</td><td>Fidélité</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="g3 mt24">
+    <div class="card"><h3 class="h3">Ambassadeurs</h3><p>Un code, une page, des visuels, un payout clair. Suivi par lien et code, pas par déclaration. Les meilleurs accèdent au Circle.</p></div>
+    <div class="card"><h3 class="h3">Parrainage</h3><p>Récompense expérientielle : upgrade, dîner, accès, pas seulement une remise. Le parrain et le filleul doivent y gagner.</p></div>
+    <div class="card"><h3 class="h3">Contenus communauté</h3><p>Upload post-événement avec droits d'usage explicites, modération, crédit. La marque repartage ce qui est beau, jamais ce qui est privé.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">05.12</span><div><h2 class="h2">Marketing : mesurer chaque euro.</h2><p>Sans données first-party, MAKENA achète de l'attention qu'il ne peut pas optimiser. Le tracking n'est pas un détail technique : c'est le système nerveux du commerce.</p></div></div>
+  <div class="split">
+    <div>
+      <h3 class="h4">SEO international</h3>
+      <div class="tree mt12">
+        <b>/en/</b> · <b>/fr/</b> · <b>/pt/</b> (puis ES)<br>
+        /en/cities/portimao/afronation-after-parties<br>
+        /en/events/french-connection-portimao<br>
+        /en/trips/punta-cana-2027<br>
+        hreflang réciproques · canonical absolu<br>
+        Event schema · Offer · FAQPage · Breadcrumb<br>
+        Sitemap par locale · pages villes vivantes hors saison
+      </div>
+      <p class="small mt16">Ne pas traduire mécaniquement : localiser les devises, les formats de date, les moyens de paiement et les informations réglementaires. Une page anglaise avec un prix en dollars pour le Portugal est un signal de non-fiabilité.</p>
+    </div>
+    <div>
+      <h3 class="h4">Plan de mesure</h3>
+      <div class="token-grid mt12" style="grid-template-columns:1fr">
+        <div class="token"><span>GA4 + server-side GTM</span><code>view_item, add_to_cart, purchase</code></div>
+        <div class="token"><span>Meta Pixel + Conversions API</span><code>Purchase, InitiateCheckout</code></div>
+        <div class="token"><span>TikTok Events API</span><code>CompletePayment</code></div>
+        <div class="token"><span>Consent Mode v2</span><code>refus respecté, modélisé</code></div>
+        <div class="token"><span>UTM + click IDs</span><code>source, medium, campaign, content</code></div>
+        <div class="token"><span>CRM</span><code>lifecycle, RFM, ville, panier</code></div>
+      </div>
+      <p class="small mt16">Un événement = un nom, une taxonomie, un propriétaire. Pas de doublon Pixel/CAPI, pas de purchase envoyé deux fois.</p>
+    </div>
+  </div>
+  <div class="g4 mt24">
+    <div class="stat"><div class="stat__n">01</div><div class="stat__l">source de vérité : la commande, pas le clic</div></div>
+    <div class="stat"><div class="stat__n">04</div><div class="stat__l">tests A/B maximum par trimestre</div></div>
+    <div class="stat"><div class="stat__n">30<small> j</small></div><div class="stat__l">fenêtre d'attribution de référence</div></div>
+    <div class="stat"><div class="stat__n">1<small> h</small></div><div class="stat__l">première relance panier, puis stop</div></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">05.13</span><div><h2 class="h2">Mobile &amp; international par défaut.</h2><p>Le mobile n'est pas une déclinaison. C'est le produit. Le desktop est la version confortable de la même décision.</p></div></div>
+  <div class="g3">
+    <div class="card"><h3 class="h3">Le pouce d'abord</h3><p>Actions principales dans le tiers bas de l'écran. Barre d'achat fixe de 88 px, safe area, 48 px de cible. Un seul geste pour revenir en haut.</p></div>
+    <div class="card"><h3 class="h3">Lisible dehors</h3><p>Contraste élevé, texte 16 px minimum, pas de gris clair sur photo. Le mode Night ne s'applique jamais à la lecture d'informations critiques.</p></div>
+    <div class="card"><h3 class="h3">Le jour J, hors-ligne</h3><p>Billet, QR, adresse, horaires et contact en cache. Aucun écran blanc si le réseau tombe dans la file.</p></div>
+    <div class="card"><h3 class="h3">Langues</h3><p>EN principal, FR natif, PT pour le Portugal, ES ensuite. Messages ICU, pluriels gérés, pas de texte dans les images.</p></div>
+    <div class="card"><h3 class="h3">Devises &amp; fuseaux</h3><p>Prix dans la devise du marché, conversion affichée, total dans la devise de paiement. Les heures sont locales à l'événement, jamais au serveur.</p></div>
+    <div class="card"><h3 class="h3">Paiements locaux</h3><p>Cartes, Apple/Google Pay, puis méthodes locales selon le marché (SEPA en Europe, méthodes US au besoin). Klarna uniquement là où c'est autorisé.</p></div>
+  </div>
+  <div class="banner mt32">
+    <div><p class="kicker">Contrat d'expérience</p><h3 class="h3 mt8">« Je peux acheter en trois minutes, entrer sans imprimer, et retrouver mon souvenir. »</h3><p class="small">Si une fonctionnalité ne sert pas cette phrase, elle attend son tour.</p></div>
+    <a class="btn" href="mockups.html">Voir le parcours en écrans <span class="arw">→</span></a>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+<div id="site-foot"></div>
+<script src="chrome.js"></script>
+<script src="dossier.js"></script>
+</body>
+</html>

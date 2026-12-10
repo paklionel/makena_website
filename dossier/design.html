@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04 Direction artistique & design system — MAKENA ATLAS</title>
+<meta name="description" content="Trois directions artistiques pour MAKENA, la direction recommandée et le design system complet : couleurs, typographies, composants, motion, accessibilité.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="base.css">
+<style>
+  .dir-tabs { display:flex; gap:0; border-bottom:1px solid var(--ink); margin-bottom:26px; flex-wrap:wrap; }
+  .dir-tabs button { padding:12px 20px; font-family:var(--font-mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); border:1px solid transparent; border-bottom:0; margin-bottom:-1px; }
+  .dir-tabs button.on { color:var(--ink); background:var(--surface); border-color:var(--line); border-bottom:1px solid var(--surface); }
+  .dir-panel { display:none; }
+  .dir-panel.on { display:block; animation:fade .45s var(--ease); }
+  @keyframes fade { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  .dir-head { display:grid; grid-template-columns:1.2fr .8fr; gap:32px; margin-bottom:22px; align-items:end; }
+  .dir-head h3 { font-family:var(--font-display); font-size:clamp(34px,4vw,54px); line-height:1; letter-spacing:-.03em; font-weight:400; }
+  .dir-head p { font-size:14px; color:var(--ink-soft); max-width:52ch; }
+  .pal { display:grid; grid-template-columns:repeat(5,1fr); border:1px solid var(--line); margin:18px 0 26px; }
+  .pal div { min-height:80px; padding:9px; display:flex; flex-direction:column; justify-content:flex-end; font-family:var(--font-mono); font-size:8px; letter-spacing:.06em; }
+  .specs { display:grid; grid-template-columns:1fr 1fr; gap:0 28px; }
+  .specs div { padding:10px 0; border-bottom:1px solid var(--line); font-size:12.5px; color:var(--ink-soft); }
+  .specs dt { font-family:var(--font-mono); font-size:8.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:3px; }
+  .specs dd { color:var(--ink); }
+  .pros { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px; }
+  .pros div { border:1px solid var(--line); padding:14px; font-size:12px; line-height:1.5; }
+  .pros b { display:block; font-family:var(--font-mono); font-size:8.5px; letter-spacing:.12em; text-transform:uppercase; margin-bottom:6px; }
+  .pros .p b { color:var(--palm); }
+  .pros .l b { color:var(--magenta); }
+  .swatch--night { background:#0b0a09; color:#f4efe6; }
+  .swatch--gold { background:var(--gold); color:#1a1206; }
+  .swatch--palm { background:var(--palm); color:#101606; }
+  .mockcard { background:var(--surface); border:1px solid var(--line); padding:10px; }
+  .mockcard img { aspect-ratio:3/4; object-fit:cover; }
+  .mockcard .mc-meta { display:flex; justify-content:space-between; gap:8px; padding-top:9px; }
+  .mockcard b { font-size:12px; display:block; }
+  .mockcard span { font-family:var(--font-mono); font-size:8px; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; }
+  .type-spec { margin-top:14px; }
+  .type-spec div { padding:10px 0; border-bottom:1px solid var(--line); }
+  .comp-states { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .state { border:1px dashed var(--line); padding:12px; font-size:11px; color:var(--muted); }
+  .state b { display:block; color:var(--ink); font-size:12px; margin-bottom:4px; }
+  .contrast { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
+  .contrast div { padding:12px; font-size:11px; border:1px solid rgba(0,0,0,.08); }
+  .contrast b { display:block; font-size:15px; }
+  .contrast code { font-family:var(--font-mono); font-size:9px; opacity:.7; }
+  @media (max-width:820px){ .dir-head,.specs,.pros{grid-template-columns:1fr} .pal{grid-template-columns:repeat(3,1fr)} .pal div:nth-child(n+4){border-top:1px solid rgba(0,0,0,.08)} }
+</style>
+</head>
+<body data-page="design">
+<div id="site-top"></div>
+<div class="shell">
+<aside class="rail" id="site-rail"></aside>
+<main class="main">
+<div class="page">
+
+<header class="page-head">
+  <div>
+    <div class="chapter-no">Chapitre 04 · Direction artistique</div>
+    <h1>Trois territoires.<br>Un seul <em>système.</em></h1>
+    <p class="lede">MAKENA a déjà un signe fort : un dégradé magenta, orange, or, turquoise. Il ne faut ni l'éteindre ni le répéter partout. Trois directions explorent comment le discipliner sans perdre la chaleur de la marque.</p>
+  </div>
+  <div class="page-head__meta">
+    <dl>
+      <div><dt>Directions</dt><dd>03</dd></div>
+      <div><dt>Recommandée</dt><dd>Solaire</dd></div>
+      <div><dt>Surfaces</dt><dd>Day / Night</dd></div>
+      <div><dt>Accessibilité</dt><dd>WCAG 2.2 AA</dd></div>
+    </dl>
+  </div>
+</header>
+
+<section class="section">
+  <div class="section__head"><span class="n">04.1</span><div><h2 class="h2">Avant les moodboards : ce qu'on refuse.</h2><p>Le site actuel est déjà « décoré ». Le problème n'est pas le manque d'effets, c'est leur absence de règle. La nouvelle direction doit être immédiatement identifiable, même sans le logo.</p></div></div>
+  <div class="g4">
+    <div class="card"><span class="card__idx">INTERDIT / 01</span><h3 class="h3 mt16">Le glassmorphism par défaut</h3><p>Le verre flouté n'exprime ni chaleur ni luxe. Il exprime un template de 2022.</p></div>
+    <div class="card"><span class="card__idx">INTERDIT / 02</span><h3 class="h3 mt16">Le dégradé en fond de tout</h3><p>Un dégradé posé sur chaque bouton, titre et bordure détruit sa valeur de signal.</p></div>
+    <div class="card"><span class="card__idx">INTERDIT / 03</span><h3 class="h3 mt16">Les cartes-bulles</h3><p>24 px de rayon partout, ombre diffuse, coins arrondis : la signature des interfaces générées.</p></div>
+    <div class="card"><span class="card__idx">INTERDIT / 04</span><h3 class="h3 mt16">Le néon sur photo</h3><p>Le rose fluo et le cyan saturé écrasent les visages et vieillissent très vite.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">04.2</span><div><h2 class="h2">Trois directions, trois récits.</h2><p>Chacune est cohérente avec l'ADN. Elles ne diffèrent pas par la couleur : elles diffèrent par ce que MAKENA décide de mettre au centre.</p></div></div>
+
+  <div data-tabs>
+    <div class="dir-tabs">
+      <button data-tab="sol" class="on">A · Solaire</button>
+      <button data-tab="night">B · After Hours</button>
+      <button data-tab="post">C · Carte postale</button>
+    </div>
+
+    <div class="dir-panel on" data-panel="sol">
+      <div class="dir-head">
+        <div><span class="tag tag--grad">Recommandée</span><h3 class="mt16">Solaire</h3></div>
+        <p>Le soleil ne se couche jamais sur MAKENA. Une marque de papier chaud, d'encre précise et de photographie vraie. Le jour pour découvrir et voyager, la nuit pour vivre l'événement. Le dégradé devient une ligne d'horizon, pas un habillage.</p>
+      </div>
+      <div class="mood">
+        <figure class="a"><img src="assets/img/concept-pool.jpg" alt="Pool party, ambiance solaire"><figcaption>Day · pool</figcaption></figure>
+        <figure class="b"><img src="assets/img/m-hero.jpg" alt="Communauté MAKENA"><figcaption>Community</figcaption></figure>
+        <figure class="c"><img src="assets/img/concept-coast.jpg" alt="Côte caribéenne"><figcaption>Travel</figcaption></figure>
+        <figure class="d"><img src="assets/img/concept-night.jpg" alt="Nuit MAKENA"><figcaption>Night</figcaption></figure>
+      </div>
+      <div class="pal">
+        <div style="background:#16120f;color:#f4efe6"><b>Ink</b>16120F</div>
+        <div style="background:#f4efe6;color:#16120f"><b>Paper</b>F4EFE6</div>
+        <div style="background:#d90d67;color:#fff"><b>Magenta</b>D90D67</div>
+        <div style="background:#ef6a2a;color:#1a0d05"><b>Sunset</b>EF6A2A</div>
+        <div style="background:#0b9aa6;color:#fff"><b>Lagoon</b>0B9AA6</div>
+      </div>
+      <div class="specs">
+        <div><dt>Typographie</dt><dd>Fraunces 300/400 (display, italique émotion) + Manrope 400→800 (UI) + DM Mono (prix, dates, data)</dd></div>
+        <div><dt>Photo</dt><dd>Lumière chaude, flash direct, grain fin, noirs légèrement relevés. Pas de filtre uniforme. Les visages restent naturels.</dd></div>
+        <div><dt>Vidéo</dt><dd>Boucles de 6–10 s, sans son, sans texte incrusté. Coupes franches, pas de zoom lent permanent.</dd></div>
+        <div><dt>Composition</dt><dd>Grille éditoriale asymétrique, grands chiffres, images pleine largeur, beaucoup de papier. Le vide est un luxe.</dd></div>
+        <div><dt>Cartes</dt><dd>Image 3:4, rayon 6 px, texte sous l'image, prix aligné à droite. Aucune ombre, une seule ligne de bordure.</dd></div>
+        <div><dt>Boutons</dt><dd>Rectangle 4 px, encre pleine, flèche à droite. Le dégradé n'apparaît qu'au focus ou sur le CTA final de checkout.</dd></div>
+        <div><dt>Motion</dt><dd>Fade + montée de 12 px, 200–320 ms. La ligne de dégradé se dessine au scroll. Aucun parallax sur mobile.</dd></div>
+        <div><dt>Signature</dt><dd>La « MAKENA line » : un filet de 3 px qui traverse l'écran aux moments clés (hero, achat confirmé, billet).</dd></div>
+      </div>
+      <div class="pros">
+        <div class="p"><b>Pourquoi ça marche</b>Tient un pool party à 14 h et un warehouse à 3 h sans changer de marque. Lisible en extérieur, performant, accessible, extensible à 30 villes. Le luxe vient de l'espace et de la photo, pas des effets.</div>
+        <div class="l"><b>Limites</b>Exige une vraie direction photo : sans bons visuels, le papier devient vide. Le mode Night doit rester une exception gouvernée, pas un thème libre.</div>
+      </div>
+      <div class="g3 mt32">
+        <div class="mockcard"><img src="assets/img/concept-night.jpg" alt=""><div class="mc-meta"><div><b>French Connection</b><span>Night · Portimão</span></div><span>from $40</span></div></div>
+        <div class="comp"><div class="comp__label">Primary CTA</div><a class="btn" href="#">Get tickets <span class="arw">→</span></a><div class="comp__label">Secondary</div><a class="btn btn--ghost" href="#">View the vibe</a></div>
+        <div class="comp"><div class="comp__label">Day surface</div><div class="tag">Fri 12 Jun · 23:00</div><p class="small mt8">Paper surface. Ink text. One gradient line above the section.</p><hr class="grad-rule mt16"><div class="comp__label mt16">Night surface</div><div class="card card--dark" style="padding:12px"><span style="font-family:var(--font-mono);font-size:9px;color:#a3978a">LIVE MODE · DOORS 23:00</span></div></div>
+      </div>
+    </div>
+
+    <div class="dir-panel" data-panel="night">
+      <div class="dir-head">
+        <div><span class="tag">Alternative</span><h3 class="mt16">After Hours</h3></div>
+        <p>La nuit est le produit. Un monde noir, photographié au flash, avec des lumières gelées et une typographie condensée qui hurle le line-up. Une marque de club avant d'être une marque de voyage.</p>
+      </div>
+      <div class="mood">
+        <figure class="a"><img src="assets/img/concept-night.jpg" alt="Nuit"><figcaption>Flash</figcaption></figure>
+        <figure class="b"><img src="assets/img/m-night.jpg" alt="Soirée"><figcaption>Crowd</figcaption></figure>
+        <figure class="c"><img src="assets/img/french-connection.jpg" alt="Flyer French Connection"><figcaption>Poster</figcaption></figure>
+        <figure class="d"><img src="assets/img/closing-party.jpg" alt="Closing party"><figcaption>Archive</figcaption></figure>
+      </div>
+      <div class="pal">
+        <div style="background:#050505;color:#f2ece1"><b>Black</b>050505</div>
+        <div style="background:#d90d67;color:#fff"><b>Gel pink</b>D90D67</div>
+        <div style="background:#ef6a2a;color:#1a0d05"><b>Amber</b>EF6A2A</div>
+        <div style="background:#e8e3d8;color:#0b0a09"><b>Flash</b>E8E3D8</div>
+        <div style="background:#8a8f7a;color:#0b0a09"><b>Smoke</b>8A8F7A</div>
+      </div>
+      <div class="specs">
+        <div><dt>Typographie</dt><dd>Archivo Black / Anton condensé pour les titres, Inter pour le texte. Tout en capitales sur les affiches.</dd></div>
+        <div><dt>Photo</dt><dd>Flash direct, peaux brillantes, mouvement, noirs profonds, couleurs saturées. Esthétique flyer assumée.</dd></div>
+        <div><dt>Vidéo</dt><dd>Plans courts, caméra à l'épaule, transitions cut. Audio optionnel, jamais automatique.</dd></div>
+        <div><dt>Composition</dt><dd>Images bord à bord, titres qui débordent, grille de poster. Peu de blanc, beaucoup d'énergie.</dd></div>
+        <div><dt>Cartes</dt><dd>Bords francs, image plein cadre, date en surimpression, pas de bordure.</dd></div>
+        <div><dt>Boutons</dt><dd>Pilules blanches ou roses, gros, avec une ombre dure. Un seul CTA par écran.</dd></div>
+        <div><dt>Motion</dt><dd>Coupes, glitchs très légers, marquee de line-up. Rien qui ralentisse le scroll.</dd></div>
+        <div><dt>Signature</dt><dd>Le flash : chaque écran clé a un éclat blanc bref, comme un appareil photo.</dd></div>
+      </div>
+      <div class="pros">
+        <div class="p"><b>Pourquoi ça marche</b>Reconnaissance immédiate dans un feed, crédibilité nightlife, énergie maximale. Excellent pour les clubs et les festivals.</div>
+        <div class="l"><b>Limites</b>Fatigue visuelle, contraste difficile, image de marque moins premium, peu adapté aux voyages et aux séjours familiaux. Vieillit vite et coûte cher en production vidéo.</div>
+      </div>
+    </div>
+
+    <div class="dir-panel" data-panel="post">
+      <div class="dir-head">
+        <div><span class="tag">Alternative</span><h3 class="mt16">Carte postale</h3></div>
+        <p>Chaque ville laisse une trace. Un carnet de voyage contemporain : cartes, tampons, billets, annotations manuscrites, couleurs de sable et de lagune. La marque du souvenir avant l'événement.</p>
+      </div>
+      <div class="mood">
+        <figure class="a"><img src="assets/img/concept-coast.jpg" alt="Côte"><figcaption>Postcard</figcaption></figure>
+        <figure class="b"><img src="assets/img/concept-boat.jpg" alt="Bateau"><figcaption>Sea</figcaption></figure>
+        <figure class="c"><img src="assets/img/m-boat.jpg" alt="Boat party"><figcaption>Archive</figcaption></figure>
+        <figure class="d"><img src="assets/img/concept-friends.jpg" alt="Amis"><figcaption>Crew</figcaption></figure>
+      </div>
+      <div class="pal">
+        <div style="background:#f6f0e1;color:#2b2118"><b>Sand</b>F6F0E1</div>
+        <div style="background:#b8552f;color:#fff"><b>Terracotta</b>B8552F</div>
+        <div style="background:#0b9aa6;color:#fff"><b>Lagoon</b>0B9AA6</div>
+        <div style="background:#2f5d4a;color:#fff"><b>Palm</b>2F5D4A</div>
+        <div style="background:#2b2118;color:#f6f0e1"><b>Ink</b>2B2118</div>
+      </div>
+      <div class="specs">
+        <div><dt>Typographie</dt><dd>Fraunces pour les titres, Work Sans pour le texte, une écriture manuscrite en accent très rare.</dd></div>
+        <div><dt>Photo</dt><dd>Argentique, bords irréguliers, lumière naturelle, composition de vacances. Grain assumé.</dd></div>
+        <div><dt>Vidéo</dt><dd>Super 8, plans de lieux, de mains, de détails. Voix off possible.</dd></div>
+        <div><dt>Composition</dt><dd>Cartes superposées, tampons, étiquettes, itinéraires. Une grille libre mais contenue.</dd></div>
+        <div><dt>Cartes</dt><dd>Format carte postale, bord perforé, lieu écrit à la main, prix sur un ticket.</dd></div>
+        <div><dt>Boutons</dt><dd>Tampons encreurs, billets à souche, flèches dessinées.</dd></div>
+        <div><dt>Motion</dt><dd>Feuilletage, tampon qui s'applique, carte qui se retourne. Très expressif, à limiter.</dd></div>
+        <div><dt>Signature</dt><dd>Le tampon de ville, débloqué après chaque expérience.</dd></div>
+      </div>
+      <div class="pros">
+        <div class="p"><b>Pourquoi ça marche</b>Chaleur, singularité, très bon pour les group trips et la mémoire. Crée naturellement du partage et une collection.</div>
+        <div class="l"><b>Limites</b>Risque de kitsch et de « scrapbook » daté. Peu crédible pour le VIP et la nuit. Textures et polices coûteuses en performance. Difficile à décliner proprement sur 30 villes.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="split">
+    <div>
+      <p class="kicker kicker--accent">Décision</p>
+      <h2 class="h2 mt16">Solaire, avec<br>un mode Night.</h2>
+      <p class="body mt16">Solaire est la seule direction qui peut vendre un après-midi à la piscine, un trajet en bateau, une nuit en club et un séjour de cinq jours sans changer de personnalité. Elle est aussi la plus rapide, la plus accessible et la plus simple à faire vivre par une petite équipe.</p>
+      <p class="body">Le mode Night n'est pas un thème utilisateur : c'est un contexte produit. Il s'active sur les pages d'événement nocturne, le billet et le Live Mode. Partout ailleurs, le papier reste la maison.</p>
+    </div>
+    <div class="card card--pad-lg">
+      <p class="kicker">Règles de la marque</p>
+      <div class="stack mt16">
+        <div><span class="tag tag--ink">01</span><p class="mt8"><b>8 % de dégradé maximum.</b> Une ligne, un état actif, un billet. Jamais un fond entier.</p></div>
+        <div><span class="tag tag--ink">02</span><p class="mt8"><b>La photo avant la décoration.</b> Si un visuel est bon, on le laisse respirer. On n'ajoute ni cadre, ni sticker, ni dégradé.</p></div>
+        <div><span class="tag tag--ink">03</span><p class="mt8"><b>Le papier est la maison.</b> Le noir est une pièce, pas l'adresse. Les pages de découverte restent claires.</p></div>
+        <div><span class="tag tag--ink">04</span><p class="mt8"><b>Une seule police display.</b> Fraunces, avec une italique pour l'émotion. Manrope pour tout ce qui se lit.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">04.3</span><div><h2 class="h2">Avant / après, sur le même écran.</h2><p>À gauche, la page événement actuelle : un bandeau dégradé, un cadre média vide, une barre de bundle, puis la billetterie. À droite, la même intention avec une hiérarchie qui fait désirer, informe et permet l'achat.</p></div></div>
+  <div class="g2">
+    <figure>
+      <div class="shot" style="max-width:330px"><img src="assets/before-event-mobile-top.png" alt="Page événement actuelle" style="width:100%;height:auto"></div>
+      <figcaption class="shot-cap"><b>Avant · mobile</b><span>Le contenu passe avant l'achat</span></figcaption>
+      <div class="annotations">
+        <div class="annotation"><i>1</i><span>Titre seul, sans visuel d'ambiance ni ville lisible.</span></div>
+        <div class="annotation"><i>2</i><span>Cadre média vide, bundle hors contexte, billetterie reléguée en bas de page.</span></div>
+      </div>
+    </figure>
+    <figure>
+      <div class="shot--phone" style="max-width:330px">
+        <div class="shot__bar"><span>MAKENA · Night</span><span>390 px</span></div>
+        <div style="background:#0b0a09;color:#f4efe6;padding:0 0 12px">
+          <div style="position:relative;height:250px"><img src="assets/img/concept-night.jpg" alt="" style="width:100%;height:100%;object-fit:cover"><div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#0b0a09)"></div><div style="position:absolute;left:14px;right:14px;bottom:12px"><span class="tag" style="border-color:rgba(244,239,230,.4);color:#f4efe6">Night · 21+</span><div style="font-family:var(--font-display);font-size:30px;line-height:.95;letter-spacing:-.03em;margin-top:6px">French<br>Connection</div><div class="mono" style="font-size:8px;color:#b7aa9c;margin-top:5px">FRI 3 JUL · 23:00 · PORTIMÃO</div></div></div>
+          <div style="padding:12px 14px 0"><div style="display:flex;justify-content:space-between;font-size:10px;border-bottom:1px solid rgba(244,239,230,.15);padding-bottom:8px"><span>Secret Mansion</span><span style="color:#ef6a2a">Map</span></div><div style="font-size:10px;color:#b7aa9c;margin-top:8px">One villa. Three rooms. Until sunrise.</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span><span class="mono" style="font-size:7px;color:#a3978a">FROM</span> <b style="font-size:16px">$40</b></span><span class="tag" style="border-color:rgba(244,239,230,.3);color:#f4efe6">All fees included</span></div><div style="background:linear-gradient(100deg,#d90d67,#ef6a2a 45%,#c2932f 70%,#0b9aa6);color:#fff;padding:11px 12px;border-radius:3px;font-size:10px;font-weight:700;display:flex;justify-content:space-between;margin-top:8px">Get tickets <span>→</span></div></div>
+        </div>
+      </div>
+      <figcaption class="shot-cap"><b>Après · mobile</b><span>Désir, faits, prix, achat</span></figcaption>
+      <div class="annotations">
+        <div class="annotation"><i>1</i><span>Le visuel et le prix sont au-dessus de la ligne de flottaison.</span></div>
+        <div class="annotation"><i>2</i><span>Un seul CTA, un état de vente fiable, les frais inclus.</span></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">04.4</span><div><h2 class="h2">Le design system.</h2><p>Des tokens, des règles, des composants. Objectif : ajouter une ville, un format ou un partenaire sans réinventer une page.</p></div></div>
+
+  <h3 class="h4">Couleurs</h3>
+  <div class="swatches mt16">
+    <div class="swatch swatch--ink"><b>Ink</b><span>#16120F</span></div>
+    <div class="swatch swatch--paper"><b>Paper</b><span>#F4EFE6</span></div>
+    <div class="swatch swatch--sand"><b>Sand</b><span>#E5DCCD</span></div>
+    <div class="swatch swatch--mag"><b>Magenta</b><span>#D90D67</span></div>
+    <div class="swatch swatch--orange"><b>Sunset</b><span>#EF6A2A</span></div>
+    <div class="swatch swatch--cyan"><b>Lagoon</b><span>#0B9AA6</span></div>
+    <div class="swatch swatch--gold"><b>Gold</b><span>#C2932F</span></div>
+    <div class="swatch swatch--palm"><b>Palm</b><span>#6E9B3F</span></div>
+    <div class="swatch swatch--night"><b>Night</b><span>#0B0A09</span></div>
+    <div class="swatch" style="background:#2F7D5B;color:#fff"><b>Success</b><span>#2F7D5B</span></div>
+    <div class="swatch" style="background:#A86400;color:#fff"><b>Warning</b><span>#A86400</span></div>
+    <div class="swatch" style="background:#B3261E;color:#fff"><b>Danger</b><span>#B3261E</span></div>
+  </div>
+  <div class="split mt32">
+    <div>
+      <h3 class="h4">Usage sémantique</h3>
+      <div class="token-grid mt16">
+        <div class="token"><span>Surface jour</span><code>paper / surface</code></div>
+        <div class="token"><span>Surface nuit</span><code>night / #171310</code></div>
+        <div class="token"><span>Texte principal</span><code>ink</code></div>
+        <div class="token"><span>Texte secondaire</span><code>ink-soft 70 %</code></div>
+        <div class="token"><span>Action primaire</span><code>ink</code></div>
+        <div class="token"><span>Action signature</span><code>gradient 100°</code></div>
+        <div class="token"><span>Lien / emphase</span><code>magenta</code></div>
+        <div class="token"><span>Info / live</span><code>lagoon</code></div>
+      </div>
+    </div>
+    <div>
+      <h3 class="h4">Contraste vérifié</h3>
+      <div class="contrast">
+        <div style="background:#16120f;color:#f4efe6"><b>Ink / Paper</b><code>15,8:1 · AAA</code></div>
+        <div style="background:#f4efe6;color:#16120f"><b>Paper / Ink</b><code>15,8:1 · AAA</code></div>
+        <div style="background:#16120f;color:#d90d67"><b>Ink / Magenta</b><code>3,3:1 · large only</code></div>
+        <div style="background:#0b0a09;color:#f4efe6"><b>Night / Paper</b><code>16,9:1 · AAA</code></div>
+      </div>
+      <p class="note mt16">Le magenta n'est jamais utilisé pour du texte courant sur papier. Il sert au texte large, aux filets et aux états actifs.</p>
+    </div>
+  </div>
+
+  <h3 class="h4" style="margin-top:44px">Typographie</h3>
+  <div class="type-spec">
+    <div class="type-row"><div class="meta">Display XL<br>Fraunces 300<br>96/86 · -4 %</div><div class="spec-display">Good vibes,<br>everywhere.</div></div>
+    <div class="type-row"><div class="meta">Display M<br>Fraunces 400<br>48/46 · -3 %</div><div class="spec-h">A weekend in Portimão</div></div>
+    <div class="type-row"><div class="meta">Heading<br>Manrope 700<br>24/28 · -1 %</div><div style="font-size:24px;font-weight:700;letter-spacing:-.01em">What's included</div></div>
+    <div class="type-row"><div class="meta">Body<br>Manrope 400<br>16/25</div><div class="spec-body">Five days. Six experiences. One crew. Everything is arranged so you can arrive and simply enjoy.</div></div>
+    <div class="type-row"><div class="meta">Label / data<br>DM Mono 500<br>10/14 · +16 %</div><div class="spec-label">Fri 12 Jun · 23:00 · Portimão</div></div>
+  </div>
+
+  <div class="g3 mt32">
+    <div class="card"><h3 class="h3">Échelle</h3><p class="small mt8">12 / 14 / 16 / 18 / 22 / 28 / 36 / 48 / 64 / 96. Pas plus de quatre tailles par écran. Titres en sentence case, jamais en capitales sauf labels.</p></div>
+    <div class="card"><h3 class="h3">Espacement</h3><p class="small mt8">Base 4 : 4, 8, 12, 16, 24, 32, 48, 64, 96, 128. Une section = 96 desktop / 64 mobile. Un bloc de texte = 68 caractères maximum.</p></div>
+    <div class="card"><h3 class="h3">Formes</h3><p class="small mt8">Rayons : 2 (input), 4 (bouton), 6 (carte), 16 (sheet), 999 (pill). Bordures 1 px. Deux élévations maximum, réservées aux éléments flottants.</p></div>
+  </div>
+
+  <h3 class="h4" style="margin-top:44px">Composants</h3>
+  <div class="components mt16">
+    <div class="comp"><div class="comp__label">Boutons</div><a class="btn" href="#">Get tickets <span class="arw">→</span></a><a class="btn btn--ghost" href="#">View the vibe</a><a class="btn btn--sm" href="#" style="width:fit-content">Add to crew</a><p class="small">Hauteur 48 px mobile, 44 px minimum. Un seul bouton primaire par écran. Le gradient est interdit sur un bouton secondaire.</p></div>
+    <div class="comp"><div class="comp__label">Filtres</div><div class="row"><span class="chip on">All</span><span class="chip">Night</span><span class="chip">Day</span><span class="chip">Boat</span></div><div class="row"><span class="chip">Portimão</span><span class="chip">Paris</span><span class="chip">DC</span></div><p class="small">Changements d'état immédiats, sans rechargement. Toujours une option « All » pour revenir.</p></div>
+    <div class="comp"><div class="comp__label">Champ</div><div class="field"><span>Email</span><span>Required</span></div><div class="field" style="border-color:var(--magenta)"><span>you@email.com</span><span style="color:var(--magenta)">Check</span></div><p class="small">Label au-dessus, jamais en placeholder. Erreur sous le champ, avec une phrase qui dit quoi faire.</p></div>
+    <div class="comp"><div class="comp__label">Carte événement</div><div class="mockcard" style="padding:0;border:0"><img src="assets/img/concept-night.jpg" alt=""><div style="padding:10px 0"><b>French Connection</b><span>Night · Portimão · from $40</span></div></div></div>
+    <div class="comp"><div class="comp__label">Badges &amp; états</div><div class="row"><span class="tag">Early bird</span><span class="tag">Selling fast</span><span class="tag">Sold out</span><span class="tag tag--grad">VIP</span></div><div class="row"><span class="chip on">✓ Saved</span><span class="chip">Waitlist</span></div><p class="small">« Selling fast » n'apparaît que si la donnée est réelle. « Sold out » désactive l'achat et propose la liste d'attente.</p></div>
+    <div class="comp"><div class="comp__label">Navigation mobile</div><div style="background:#0b0a09;border-radius:14px;padding:12px;display:flex;justify-content:space-between;color:#f4efe6;font-size:10px"><span>Explore</span><span style="color:#ef6a2a">Trips</span><span>Tickets</span><span>You</span></div><p class="small">4 entrées maximum. Barre basse fixe, safe area respectée, libellés toujours visibles.</p></div>
+    <div class="comp"><div class="comp__label">Skeleton</div><div style="background:var(--paper-deep);height:92px;border-radius:6px;position:relative;overflow:hidden"><div style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:sh 1.4s infinite"></div></div><p class="small">Un skeleton reprend la forme du contenu final. Jamais de spinner plein écran.</p></div>
+    <div class="comp"><div class="comp__label">Bottom sheet</div><div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px"><div style="width:34px;height:3px;background:var(--line);border-radius:99px;margin:0 auto 12px"></div><b style="font-size:13px">Choose your room</b><p class="small mt8">Trois options, prix par personne, un bouton. Fermeture par swipe ou Échap.</p></div></div>
+    <div class="comp"><div class="comp__label">États vides &amp; erreur</div><div style="border:1px dashed var(--line);padding:14px;text-align:center"><b style="font-size:12px">No trips yet</b><p class="small mt8">Explore Jamaica 2027 →</p></div><p class="small">Un état vide propose toujours une action. Une erreur ne dit jamais seulement « something went wrong ».</p></div>
+  </div>
+
+  <style>@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}</style>
+
+  <h3 class="h4" style="margin-top:44px">Mouvement</h3>
+  <div class="table-wrap mt16">
+    <table class="tbl">
+      <thead><tr><th>Token</th><th>Durée</th><th>Courbe</th><th>Usage</th></tr></thead>
+      <tbody>
+        <tr><td>instant</td><td>120 ms</td><td>linear</td><td>Hover, pression, focus</td></tr>
+        <tr><td>base</td><td>200 ms</td><td>cubic-bezier(.16,1,.3,1)</td><td>Apparition de contenu, sheets</td></tr>
+        <tr><td>slow</td><td>320 ms</td><td>cubic-bezier(.16,1,.3,1)</td><td>Transitions de page, images</td></tr>
+        <tr><td>cinematic</td><td>560 ms</td><td>cubic-bezier(.65,0,.35,1)</td><td>Confirmation d'achat, billet</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note mt16"><b>Règle :</b> aucune animation ne retarde une information ou une action. La ligne de dégradé se dessine, le contenu est déjà là. <span class="mono">prefers-reduced-motion</span> supprime le déplacement, conserve le fondu.</p>
+
+  <h3 class="h4" style="margin-top:44px">Accessibilité — critères de sortie</h3>
+  <div class="g3 mt16">
+    <div class="card"><h3 class="h3">AA, pas « AA-ish »</h3><p class="small mt8">4,5:1 pour le texte, 3:1 pour le large et les composants. Contraste vérifié sur chaque paire, pas à l'œil.</p></div>
+    <div class="card"><h3 class="h3">44 × 44 minimum</h3><p class="small mt8">Cibles tactiles 48 px sur mobile. Espacement de 8 px entre deux actions. Barre basse avec safe areas.</p></div>
+    <div class="card"><h3 class="h3">Le clavier, toujours</h3><p class="small mt8">Focus visible 2 px, ordre logique, piège de focus dans les sheets, Échap pour fermer, retour possible.</p></div>
+    <div class="card"><h3 class="h3">Le mouvement, optionnel</h3><p class="small mt8">Aucune information portée par une animation seule. Pause sur les vidéos, pas d'autoplay sonore.</p></div>
+    <div class="card"><h3 class="h3">Les formulaires, humains</h3><p class="small mt8">Autocomplete, type de clavier adapté, erreurs en texte, pas de re-saisie, pas de piège de consentement.</p></div>
+    <div class="card"><h3 class="h3">La performance, une feature</h3><p class="small mt8">JS &lt; 180 Ko, LCP &lt; 2,5 s en 4G, images en AVIF/WebP, polices auto-hébergées, zéro layout shift.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="n">04.5</span><div><h2 class="h2">Un système qui accepte de grandir.</h2><p>Ajouter une ville ne doit pas demander un nouveau design. Le contenu doit s'adapter aux composants, jamais l'inverse.</p></div></div>
+  <div class="g2">
+    <div class="card"><h3 class="h3">Le modèle de contenu pilote</h3><p class="small mt8">Destination → Série → Événement → Session → Palier. Chaque niveau a des champs obligatoires et un gabarit. Une nouvelle ville hérite de la page destination, de la carte, du SEO et des modules de conversion.</p></div>
+    <div class="card"><h3 class="h3">Trois surfaces, un langage</h3><p class="small mt8">Public (papier), Live (nuit), Passport (papier + souvenirs). Les composants changent de couleur par tokens, jamais de structure. Un développeur ne doit pas créer un bouton spécial pour Ibiza.</p></div>
+  </div>
+  <div class="banner mt32">
+    <div><p class="kicker">Livrable</p><h3 class="h3 mt8">Le design system est déjà dans ce dossier.</h3><p class="small">Les composants de cette page sont codés, pas dessinés. Ils servent de base au prototype du chapitre 07.</p></div>
+    <a class="btn" href="mockups.html">Voir les écrans <span class="arw">→</span></a>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+<div id="site-foot"></div>
+<script src="chrome.js"></script>
+<script src="dossier.js"></script>
+</body>
+</html>
