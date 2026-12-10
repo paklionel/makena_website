@@ -188,6 +188,56 @@
   "statut": "publie"
  },
  {
+  "id": "privacy",
+  "modele": "simple",
+  "chemin": "/privacy",
+  "titre": "Privacy Policy",
+  "statut": "publie",
+  "anciens": [
+   "/privacy.html"
+  ]
+ },
+ {
+  "id": "terms",
+  "modele": "simple",
+  "chemin": "/terms",
+  "titre": "Terms & Conditions",
+  "statut": "publie",
+  "anciens": [
+   "/terms.html"
+  ]
+ },
+ {
+  "id": "refunds",
+  "modele": "simple",
+  "chemin": "/refunds",
+  "titre": "Refund Policy",
+  "statut": "publie",
+  "anciens": [
+   "/refunds.html"
+  ]
+ },
+ {
+  "id": "sign-up",
+  "modele": "formulaire",
+  "chemin": "/sign-up",
+  "titre": "Guest list",
+  "statut": "publie",
+  "anciens": [
+   "/get-discount"
+  ]
+ },
+ {
+  "id": "ambassador",
+  "modele": "formulaire",
+  "chemin": "/ambassador",
+  "titre": "Ambassador program",
+  "statut": "publie",
+  "anciens": [
+   "/ambassador.html"
+  ]
+ },
+ {
   "id": "404",
   "modele": "simple",
   "chemin": "/404",

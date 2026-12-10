@@ -1,0 +1,47 @@
+/* Pages formulaire : texte et avantages à gauche, formulaire collant à droite sur ordinateur ; empilés sur téléphone. */
+.fo .fo-top{padding:96px 0 40px;background:var(--sand)}
+.fo .fo-g{display:grid;gap:28px}
+.fo .fo-main,.fo .fo-side{min-width:0}
+.fo .fo-side{display:grid;gap:14px;align-content:start}
+.fo .fo-h1{max-width:14ch}
+.fo .fo-anc{margin:20px 0 0}
+.fo .fo-pts{margin-top:22px}
+.fo .fo-carte{padding:22px 18px;border-radius:24px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08);scroll-margin-top:84px}
+.fo .fo-h2{font:700 clamp(24px,3vw,30px)/1.1 var(--dsp);letter-spacing:-.03em;margin:0}
+.fo .fo-t{margin:8px 0 16px;font-size:16px;line-height:1.5}
+.fo .fo-tel{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.fo .fo-tel #customCountryCode:not([hidden]){grid-column:1/-1;order:2}
+.fo .fo-tel select,.fo .fo-tel input{font:inherit;font-size:16px;min-height:48px;padding:10px 12px;border-radius:14px;border:1px solid rgba(0,0,0,.2);background:#fff;color:#1a1410;min-width:0}
+.fo .fo-tel [aria-invalid=true]{border-color:#b42318;box-shadow:0 0 0 1px #b42318}
+.fo .vo-ch textarea{font:inherit;font-size:16px;line-height:1.5;padding:10px 14px;border-radius:14px;border:1px solid rgba(0,0,0,.2);background:#fff;color:#1a1410;width:100%;resize:vertical;min-height:120px}
+.fo .fo-aide{margin:0;font-size:14px;line-height:1.4;opacity:.75}
+.fo .fo-next{margin:28px 0 0;max-width:520px}
+.fo .fo-s{margin-top:52px}
+.fo .fo-nv{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.fo .fo-n{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:22px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08)}
+.fo .fo-n.is-top{background:#1a1410;color:#f4ede2;border-color:#1a1410}
+.fo .fo-n>.mk-mono{font-size:12px;opacity:.75}
+.fo .fo-n>b{font:700 32px/1 var(--dsp);letter-spacing:-.03em}
+.fo .fo-st{font-size:15px;opacity:.8}
+.fo .fo-n ul{margin:10px 0 0;padding-left:1.2em;display:grid;gap:6px;font-size:16px;line-height:1.45}
+.fo .fo-et{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.fo .fo-et li{padding:18px;border-radius:20px;border:1px solid rgba(0,0,0,.1)}
+.fo .fo-et .mk-mono{font-size:12px;color:var(--org,#c2410c)}
+.fo .fo-et b{display:block;margin-top:6px;font-size:19px;font-weight:600}
+.fo .fo-et p{margin:6px 0 0;font-size:15px;line-height:1.5}
+.fo .vo-ok-box:not([hidden]){display:grid;gap:12px;justify-items:start}
+.fo .fs-fq{padding-bottom:110px}
+@media (min-width:1100px){
+ .fo .fo-top{padding:120px 0 56px}
+ .fo .fo-g{grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);gap:56px;align-items:start}
+ .fo .fo-side{position:sticky;top:88px}
+ .fo .fo-carte{padding:30px}
+ .fo .fo-anc{display:none}
+}
+/* Téléphone, liste d'invités : le formulaire passe avant le compte à rebours pour agir sans défiler. */
+@media (max-width:1099.98px){
+ .fo--inscription .fo-g{display:flex;flex-direction:column;gap:0}
+ .fo--inscription .fo-main{display:contents}
+ .fo--inscription .fo-side{order:1;margin-top:24px}
+ .fo--inscription .fo-next{order:2;margin-top:24px}
+}
