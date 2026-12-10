@@ -19,7 +19,7 @@ const VERSIONS_MAX = 10;
 /** Modèles d'où l'on peut créer une page (les autres sont uniques : accueil, billetterie, commun). */
 export const CREABLES = ['festival', 'evenement', 'voyage', 'guide', 'simple', 'formulaire'];
 const FORMAT_CHEMIN = /^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/;
-const RESERVES = ['/admin', '/assets', '/images', '/maquettes', '/docs', '/outils', '/tests', '/donnees', '/netlify', '/api', '/audit', '/events'];
+const RESERVES = ['/admin', '/assets', '/images', '/maquettes', '/docs', '/outils', '/tests', '/donnees', '/netlify', '/api', '/audit', '/events', '/check-in', '/checkout-test', '/trip-bookings-admin'];
 const COMMUN = { id: 'commun', modele: 'commun', chemin: null, titre: 'Commun : en-tête, menu, pied de page', statut: 'publie' };
 
 const json = (statut, corps) => new Response(JSON.stringify(corps), { status: statut, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });

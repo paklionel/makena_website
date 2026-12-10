@@ -42,3 +42,25 @@ test('un éditeur ne voit pas l’écran Billets (réglage réservé au proprié
   assert.equal(await p.locator('#bi-delai').count(), 0);
   await p.context().close();
 });
+
+test('lieu imprimé sur le billet : une seule maison, dans la soirée de l’écran Billets (admin-event-content inchangé)', async () => {
+  const posts = [];
+  const p = await ouvrirAdmin(b, srv, { routes: {
+    '**/.netlify/functions/admin-ticket-config': r => r.fulfill(json(200, { tickets: [{ id: 'dc_boat', name: 'DC - Boat Party', date: 'Sep 5', tiers: [{ id: 'ga', name: 'GA', price: 4000, capacity: 100 }] }] })),
+    '**/.netlify/functions/admin-settings': r => r.fulfill(json(200, { settings: [] })),
+    '**/.netlify/functions/admin-event-content': r => {
+      if (r.request().method() === 'GET') return r.fulfill(json(200, { events: [{ id: 'dc_boat', name: 'DC - Boat Party', defaultLocation: 'Pier 4, DC', effectiveLocation: 'Pier 4, DC', hasOverride: false }] }));
+      posts.push(JSON.parse(r.request().postData())); return r.fulfill(json(200, { ok: true }));
+    },
+  } });
+  await p.goto(srv.url + '/admin#/billets');
+  await p.waitForSelector('[data-bi-lieu="dc_boat"]');
+  assert.equal(await p.inputValue('[data-bi-lieu="dc_boat"] input'), '');
+  assert.equal(await p.getAttribute('[data-bi-lieu="dc_boat"] input', 'placeholder'), 'Pier 4, DC');
+  await p.fill('[data-bi-lieu="dc_boat"] input', 'The Wharf, Pier 2');
+  await p.click('[data-bi-lieu="dc_boat"] button');
+  await p.waitForFunction(() => /Wharf/.test(document.querySelector('.ad-etat')?.textContent || ''));
+  assert.deepEqual(posts, [{ ticketId: 'dc_boat', location: 'The Wharf, Pier 2' }]);
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});

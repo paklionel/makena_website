@@ -24,7 +24,7 @@ const jeton = () => { try { return localStorage.getItem(JETON); } catch { return
 function moi() {
   try { const p = JSON.parse(atob(jeton().split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); return { nom: p.username, role: p.role || 'proprietaire' }; } catch { return { nom: '', role: '' }; }
 }
-const PEUT = { proprietaire: ['pages', 'billets', 'scan', 'ventes', 'voyages', 'ambassadeurs', 'outils', 'comptes'], editeur: ['pages'], accueil: ['scan'] };
+const PEUT = { proprietaire: ['pages', 'billets', 'scan', 'ventes', 'voyages', 'ambassadeurs', 'comptes'], editeur: ['pages'], accueil: ['scan'] };
 const ACCUEIL = { proprietaire: '#/', editeur: '#/', accueil: '#/scan' };
 const peut = ecran => (PEUT[moi().role] || []).includes(ecran);
 function el(tag, attrs = {}, ...enfants) {
@@ -105,8 +105,7 @@ function coque() {
       peut('ventes') ? el('a', { href: '#/ventes', 'aria-current': ecranCourant() === 'ventes' ? 'page' : null, texte: t('ventes') }) : null,
       peut('voyages') ? el('a', { href: '#/voyages', 'aria-current': ecranCourant() === 'voyages' ? 'page' : null, texte: t('voyages') }) : null,
       peut('ambassadeurs') ? el('a', { href: '#/ambassadeurs', 'aria-current': ecranCourant() === 'ambassadeurs' ? 'page' : null, texte: t('ambassadeurs') }) : null,
-      peut('comptes') ? el('a', { href: '#/comptes', 'aria-current': ecranCourant() === 'comptes' ? 'page' : null, texte: t('comptes') }) : null,
-      peut('outils') ? el('a', { href: '/admin/outils', texte: t('outils') }) : null),
+      peut('comptes') ? el('a', { href: '#/comptes', 'aria-current': ecranCourant() === 'comptes' ? 'page' : null, texte: t('comptes') }) : null,),
     boutonsLangue(),
     el('button', { type: 'button', class: 'ad-bt ad-bt--discret', texte: t('deconnexion'), onclick: () => { try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; afficherConnexion(); } }),
   );

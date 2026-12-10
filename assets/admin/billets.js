@@ -50,15 +50,32 @@ export async function afficherBillets(main, { api, annoncer, signaler, surChange
     if (!r.ok) throw new Error(String(r.status));
     return r.json();
   };
-  const [cfg, site, regl] = await Promise.all([config().catch(() => null), api('?action=billets').catch(e => { signaler(e); return null; }), reglages().catch(() => null)]);
+  const [cfg, site, regl, contenus] = await Promise.all([config().catch(() => null), api('?action=billets').catch(e => { signaler(e); return null; }), reglages().catch(() => null), fetch('/.netlify/functions/admin-event-content', { headers: { Authorization: `Bearer ${jeton()}` } }).then(r => (r.ok ? r.json() : null)).catch(() => null)]);
 
   /* 1. Prix et places des billets en vente */
   const cherche = el('input', { id: 'bi-cherche', type: 'search', autocomplete: 'off', placeholder: t('bi_cherche_aide') });
+  const lieux = new Map((contenus?.events || []).map(e => [e.id, e]));
+  const blocLieu = ticket => {
+    const c = lieux.get(ticket.id);
+    if (!c) return null;
+    const id = 'bi-lieu-' + String(ticket.id).replace(/[^a-z0-9_-]/gi, '');
+    const champ = el('input', { id, value: c.hasOverride ? c.effectiveLocation : '', placeholder: c.defaultLocation || '', autocomplete: 'off' });
+    const bt = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('bi_lieu_enr'), onclick: async () => {
+      bt.disabled = true;
+      const v = champ.value.trim();
+      try {
+        const r = await fetch('/.netlify/functions/admin-event-content', { method: 'POST', headers: { Authorization: `Bearer ${jeton()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ticketId: ticket.id, location: v }) });
+        if (!r.ok) throw new Error(String(r.status));
+        annoncer(v ? t('bi_lieu_ok', { l: v }) : t('bi_lieu_defaut'), { ton: 'ok' });
+      } catch { annoncer(t('err_reseau'), { ton: 'erreur' }); } finally { bt.disabled = false; }
+    } });
+    return el('div', { class: 'ad-bi-lieu', 'data-bi-lieu': ticket.id }, el('div', { class: 'ad-champ' }, el('label', { for: id, texte: t('bi_lieu') }), el('p', { class: 'ad-aide', texte: t('bi_lieu_aide') }), champ), bt);
+  };
   const blocs = (cfg?.tickets || []).map((ticket, i) => el('details', { class: 'ad-billet', open: i === 0 || cfg.tickets.length <= 3, 'data-nom': `${ticket.name} ${ticket.id}`.toLowerCase() },
     el('summary', {}, el('span', { texte: ticket.name }), el('span', { class: 'ad-meta', texte: `${ticket.date || ''} · ${ticket.tiers.length} ${t(ticket.tiers.length > 1 ? 'bi_paliers' : 'bi_palier_1')}${ticket.tiers.some(x => x.hasOverride) ? ' · ' + t('bi_modifie') : ''}` })),
     el('div', { class: 'ad-cadre' }, el('table', { class: 'ad-table ad-table--paliers' },
       el('thead', {}, el('tr', {}, ...['bi_palier', 'bi_prix', 'bi_places', 'bi_action'].map(k => el('th', { scope: 'col', texte: t(k) })))),
-      el('tbody', {}, ...ticket.tiers.map(tier => lignePalier(ticket, tier, config, annoncer)))))));
+      el('tbody', {}, ...ticket.tiers.map(tier => lignePalier(ticket, tier, config, annoncer))))), blocLieu(ticket)));
   cherche.addEventListener('input', () => { const q = cherche.value.trim().toLowerCase(); blocs.forEach(b => { b.hidden = !!q && !b.dataset.nom.includes(q); }); });
   const section1 = el('section', { class: 'ad-section', id: 'sec-1' }, el('h2', { texte: t('bi_prix_titre') }), el('p', { class: 'ad-aide', texte: t('bi_prix_aide') }),
     cfg ? el('div', {}, el('div', { class: 'ad-champ' }, el('label', { for: 'bi-cherche', texte: t('bi_cherche') }), cherche), ...blocs) : el('p', { class: 'ad-note', texte: t('err_base') }));

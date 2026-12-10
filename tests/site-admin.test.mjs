@@ -12,14 +12,12 @@ before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 const ouvrir = o => ouvrirAdmin(b, srv, o);
 
-test('/admin : nouveau fichier, l’ancien admin vit à /admin/outils', () => {
+test('/admin : un seul admin ; les anciens outils redirigent vers /admin', () => {
   assert.ok(existsSync(join(RACINE, 'admin/index.html')));
-  assert.ok(!existsSync(join(RACINE, 'admin.html')));
-  const outils = readFileSync(join(RACINE, 'admin/outils.html'), 'utf8');
-  assert.match(outils, /adminLoginForm/);
-  assert.doesNotMatch(outils, /(href|src)="(?!https?:|\/|#|mailto:)[^"]+"/, 'liens absolus : la page vit dans un sous-dossier');
+  for (const f of ['admin.html', 'admin/outils.html', 'check-in.html', 'checkout-test.html', 'trip-bookings-admin.html']) assert.ok(!existsSync(join(RACINE, f)), f);
   const redirs = readFileSync(join(RACINE, '_redirects'), 'utf8');
-  assert.match(redirs, /^\/admin\.html \/admin\/outils 301$/m);
+  for (const a of ['/admin.html', '/admin/outils', '/check-in', '/check-in.html', '/checkout-test', '/checkout-test.html', '/trip-bookings-admin', '/trip-bookings-admin.html'])
+    assert.match(redirs, new RegExp(`^${a.replace(/\./g, '\\.')} /admin 301$`, 'm'), a);
   assert.doesNotMatch(redirs, /^\/admin \/admin\.html 200$/m);
   assert.match(readFileSync(join(RACINE, 'admin/index.html'), 'utf8'), /<meta name="robots" content="noindex/);
 });
