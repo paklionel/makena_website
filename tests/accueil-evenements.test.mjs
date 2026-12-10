@@ -147,3 +147,13 @@ test('barre du bas : « See events » par défaut, puis l\'événement ouvert', 
   assert.match(t2, /Portimão · Afronation week/); assert.equal(h2, '/afronation'); assert.equal(b2, 'See the events');
   assert.equal(await p.locator('.mk-sb [data-ac-reserve]').count(), 0);
 });
+
+test('premier écran : boutons et villes visibles sans défiler', async () => {
+  for (const [width, height] of [[390, 844], [1280, 800], [1440, 900], [1920, 1080]]) {
+    const p = await page({ viewport: { width, height }, hasTouch: false });
+    await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
+    const r = await p.evaluate(() => ({ bas: document.querySelector('.hero .cities').getBoundingClientRect().bottom, h: innerHeight, h1: document.querySelector('.hero h1').getBoundingClientRect().height }));
+    assert.ok(r.bas <= r.h, `${width}×${height} : villes à ${Math.round(r.bas)} px pour ${r.h}`);
+    assert.ok(r.h1 > height * .18, 'le titre reste grand : ' + Math.round(r.h1));
+  }
+});

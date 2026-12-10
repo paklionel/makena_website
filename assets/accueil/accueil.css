@@ -705,3 +705,5 @@ html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
 .ac .hb .hs.on{opacity:1}
 .ac .hb .hs i{background-image:var(--img,var(--p-hero))}
 @media (prefers-reduced-motion:reduce){.ac .hb .hs{transition:none}}
+/* premier écran : sur grand écran, le titre se limite à la hauteur pour laisser voir boutons et villes */
+@media (min-width:768px){.ac .ln{font-size:min(calc(100cqw / var(--k)),calc((100svh - 440px) / 2.7))}}

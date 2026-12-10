@@ -100,7 +100,8 @@ test('Coming up : Featured ne garde que Portimão, Paris et D.C.', async () => {
 test('FAQ : une question affiche sa réponse', async () => {
   const p = await page();
   await ouvrir(p); await p.waitForTimeout(300);
-  await p.locator('#ac-qs button').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
+  /* au centre de l'écran : hors de la zone où la barre du bas glisse */
+  await p.evaluate(() => document.querySelector('#ac-qs button').scrollIntoView({ block: 'center' })); await p.waitForTimeout(400);
   await p.locator('#ac-qs button').first().click();
   await p.waitForFunction(() => /A premier event company/.test(document.getElementById('ac-msgs').textContent), null, { timeout: 3000 });
   assert.ok(!(await p.isVisible('#ac-faq .qa')), 'liste sans JS cachée');
