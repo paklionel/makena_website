@@ -1,6 +1,6 @@
 // Plan du site (/sitemap.xml) généré depuis l'index des pages : une page créée et publiée dans l'admin y entre seule.
 import { lireIndex, BASE } from './lib/site/contenu.mjs';
-import { lecteurSupabase } from './page.mjs';
+import { lecteurSupabase, surveiller } from './page.mjs';
 
 const EXCLUS = new Set(['commande']);
 const EXCLUS_ID = new Set(['404']);
@@ -21,12 +21,14 @@ export function construire(index) {
 }
 
 export default async function sitemap(_req, _context, lireReglage = lecteurSupabase()) {
-  let index;
-  try { index = await lireIndex(lireReglage); } catch { index = await lireIndex(async () => null); }
+  const base = surveiller(lireReglage);
+  const index = await lireIndex(base.lire);
   return new Response(construire(index), { status: 200, headers: {
     'content-type': 'application/xml; charset=utf-8',
     'cache-control': 'public, max-age=0, must-revalidate',
-    'netlify-cdn-cache-control': 'public, durable, s-maxage=31536000, stale-while-revalidate=86400',
+    'netlify-vary': 'query=none',
+    /* base en panne : plan du dépôt, gardé une minute seulement */
+    'netlify-cdn-cache-control': base.echec ? 'public, s-maxage=60' : 'public, durable, s-maxage=31536000, stale-while-revalidate=86400',
     'netlify-cache-tag': 'site,sitemap',
   } });
 }

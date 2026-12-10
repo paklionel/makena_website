@@ -1,12 +1,14 @@
 // Billets ajoutés depuis l'admin du site (app_settings « site:billets »).
 // Ils complètent le catalogue du code (ticket-catalog.js) sans jamais en remplacer un : identifiants « site_… » seulement.
-// Format enregistré par l'admin : { id, nom, description, date AAAA-MM-JJ, heure, lieu, devise, actif, paliers: [{ nom, prix, capacite, seuil }] }.
+// Format enregistré par l'admin : { id, nom, description, date AAAA-MM-JJ, heure, lieu, actif, paliers: [{ id tier_N, nom, prix, capacite, seuil }] }.
+// L'identifiant de palier est stable (attribué par l'admin, jamais réutilisé) : prix modifiés et ventes y sont rattachés.
 const { setSiteTickets } = require('./ticket-catalog');
 
 const CACHE_MS = 60 * 1000;
 const DELAI_MS = 2500;
 const MOIS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const ID = /^site_[a-z0-9_]{1,60}$/;
+const ID_PALIER = /^tier_[0-9]{1,6}$/;
 
 let chargeA = -Infinity;
 
@@ -28,7 +30,9 @@ function versCatalogue(b) {
         const capacity = entierOuNull(p && p.capacite);
         const seuil = entierOuNull(p && p.seuil);
         if (!texte(p && p.nom, 80) || !Number.isFinite(amount) || amount < 0 || amount > 10000000 || Number.isNaN(capacity) || Number.isNaN(seuil)) return null;
-        tiers.push({ id: `tier_${i + 1}`, name: texte(p.nom, 80), amount, capacity, lowInventoryThreshold: seuil === null ? 10 : seuil });
+        const id = p.id && ID_PALIER.test(p.id) ? p.id : `tier_${i + 1}`;
+        if (tiers.some(t => t.id === id)) return null;
+        tiers.push({ id, name: texte(p.nom, 80), amount, capacity, lowInventoryThreshold: seuil === null ? 10 : seuil });
     }
     const [a, m, j] = b.date.split('-').map(Number);
     return {
@@ -36,7 +40,7 @@ function versCatalogue(b) {
         name: texte(b.nom, 200),
         description: texte(b.description, 1000),
         amount: tiers[0].amount,
-        currency: b.devise === 'eur' ? 'eur' : 'usd',
+        currency: 'usd',
         date: `${MOIS[m - 1]} ${j}, ${a}`,
         time: texte(b.heure, 80),
         location: texte(b.lieu, 200),

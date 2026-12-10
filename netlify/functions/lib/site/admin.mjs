@@ -7,6 +7,7 @@ import { valider, completer } from './champs.mjs';
 import { cle, lireIndex, normaliser } from './contenu.mjs';
 import { SCHEMA_BILLETS } from './billets.mjs';
 import billetsSite from '../site-tickets.js';
+import catalogue from '../ticket-catalog.js';
 
 const CLE_BILLETS = 'site:billets';
 
@@ -136,15 +137,36 @@ async function lireBillets(base) {
   return json(200, { schema: SCHEMA_BILLETS, contenu: completer(SCHEMA_BILLETS, { billets: Array.isArray(v) ? v : [] }), version: l?.updated_at ?? null });
 }
 
+/** Donne un code stable (tier_N) aux paliers qui n'en ont pas ; N n'est jamais réutilisé pour un même billet. */
+function numeroterPaliers(billets, precedents) {
+  const avant = new Map((Array.isArray(precedents) ? precedents : []).map(b => [b?.id, b]));
+  const num = id => Number(/^tier_(\d+)$/.exec(id || '')?.[1] || 0);
+  const sortie = [];
+  for (const b of billets) {
+    const connus = [...(b.paliers || []), ...((avant.get(b.id)?.paliers) || [])].map(p => num(p?.id));
+    let prochain = Math.max(0, ...connus) + 1;
+    const paliers = (b.paliers || []).map(p => (p.id ? p : { ...p, id: `tier_${prochain++}` }));
+    if (new Set(paliers.map(p => p.id)).size !== paliers.length) return null;
+    sortie.push({ ...b, paliers });
+  }
+  return sortie;
+}
+
 async function enregistrerBillets(base, qui, { contenu, version }) {
   const c = contenu && typeof contenu === 'object' ? contenu : {};
   const v = valider(SCHEMA_BILLETS, c);
   const erreurs = [...v.erreurs];
-  if (v.ok) (c.billets || []).forEach((b, i) => {
+  const billets = v.ok ? numeroterPaliers(c.billets || [], valeur(await base.lire(CLE_BILLETS))) : null;
+  if (v.ok && !billets) erreurs.push({ champ: 'billets', code: 'palier', message: { fr: 'code de palier en double', en: 'duplicate tier code' } });
+  if (billets) billets.forEach((b, i) => {
     if (!billetsSite.versCatalogue(b)) erreurs.push({ champ: `billets[${i}].paliers`, code: 'palier', message: { fr: 'prix positif et places en nombre entier', en: 'positive price and whole number of seats' } });
   });
+  const nomsCode = new Set(catalogue.listTicketDefinitions().filter(d => !String(d.id).startsWith('site_')).map(d => String(d.name).trim().toLowerCase()));
+  (c.billets || []).forEach((b, i) => {
+    if (nomsCode.has(String(b?.nom || '').trim().toLowerCase())) erreurs.push({ champ: `billets[${i}].nom`, code: 'nom', message: { fr: 'nom déjà utilisé par un billet existant', en: 'name already used by an existing ticket' } });
+  });
   if (erreurs.length) return json(400, { erreur: 'validation', erreurs });
-  const r = await base.ecrire(garde(CLE_BILLETS), JSON.stringify(c.billets), { version: version ?? null, qui });
+  const r = await base.ecrire(garde(CLE_BILLETS), JSON.stringify(billets), { version: version ?? null, qui });
   if (r.conflit) return conflit(r.conflit);
   return json(200, { ok: true, version: r.version });
 }

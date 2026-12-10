@@ -66,7 +66,7 @@ export async function afficherBillets(main, { api, annoncer, signaler, surChange
     bouton = el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-action': 'billets', texte: t('bi_enregistrer_tout'), onclick: async () => {
       if (!f.verifier()) { annoncer(t('err_champs'), { ton: 'erreur' }); return; }
       bouton.disabled = true;
-      try { const r = await api('', { action: 'billets', contenu: f.valeurs(), version }); version = r.version; surChangement(false); annoncer(t('bi_ok_site'), { ton: 'ok' }); } catch (e) { if (e.statut === 400 && e.corps?.erreurs) f.erreursServeur(e.corps.erreurs); signaler(e, () => afficherBillets(main, { api, annoncer, signaler, surChangement })); } finally { bouton.disabled = false; }
+      try { await api('', { action: 'billets', contenu: f.valeurs(), version }); surChangement(false); await afficherBillets(main, { api, annoncer, signaler, surChangement }); annoncer(t('bi_ok_site'), { ton: 'ok' }); } catch (e) { if (e.statut === 400 && e.corps?.erreurs) f.erreursServeur(e.corps.erreurs); signaler(e, () => afficherBillets(main, { api, annoncer, signaler, surChangement })); } finally { bouton.disabled = false; }
     } });
     section2 = el('div', { id: 'sec-2' }, f.element);
   }

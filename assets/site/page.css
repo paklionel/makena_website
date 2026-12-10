@@ -16,7 +16,7 @@
 .pg .pg-som{padding:18px 20px;border-radius:20px;background:var(--sand2,#ece3d4)}
 .pg .pg-som .mk-mono{font-size:12px;color:var(--mut)}
 .pg .pg-som ol{margin:10px 0 0;padding-left:1.4em;display:grid;gap:4px}
-.pg .pg-som a{display:inline-block;padding:6px 0;color:inherit;text-decoration:none;font-weight:500}
+.pg .pg-som a{display:inline-flex;align-items:center;min-height:44px;padding:0;color:inherit;text-decoration:none;font-weight:500}
 .pg .pg-som a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .pg .pg-aide{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:22px 20px;border-radius:22px;background:#1a1410;color:#f4ede2}
 .pg .pg-aide b{font:700 22px/1.15 var(--dsp);letter-spacing:-.02em}

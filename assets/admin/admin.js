@@ -251,7 +251,7 @@ async function ouvrirApercu(chemin) {
     if (r.status === 401) { afficherConnexion(); return; }
     html = await r.text();
   } catch { annoncer(t('err_reseau'), { ton: 'erreur' }); return; }
-  const cadre = el('iframe', { title: t('apercu_titre'), class: 'ad-apercu-cadre' });
+  const cadre = el('iframe', { title: t('apercu_titre'), class: 'ad-apercu-cadre', sandbox: 'allow-scripts' });
   cadre.srcdoc = html;
   const choix = l => el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'aria-pressed': String(l === 'ordinateur'), texte: t(l), onclick: ev => {
     cadre.classList.toggle('ad-apercu-cadre--mobile', l === 'mobile');

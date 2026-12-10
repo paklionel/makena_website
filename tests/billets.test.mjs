@@ -90,6 +90,7 @@ test('les fonctions de paiement chargent les billets du site avant de lire le ca
 });
 
 /* ───────── Admin : billets ajoutés (site:billets) ───────── */
+import { SCHEMA_BILLETS } from '../netlify/functions/lib/site/billets.mjs';
 import { traiter } from '../netlify/functions/lib/site/admin.mjs';
 import { baseMemoire, createAdminToken, ouvrirAdmin } from './aide-admin.mjs';
 import { before, after } from 'node:test';
@@ -168,4 +169,30 @@ test('écran Billets et prix : ajouter un billet du site puis l’enregistrer', 
   assert.equal(l[0].paliers[0].prix, 25);
   assert.equal(l[0].actif, true);
   assert.deepEqual(p.errs, []);
+});
+
+test('palier : identifiant stable — supprimer le premier palier ne donne pas son prix ni ses ventes au suivant', async () => {
+  const base = baseMemoire();
+  const r1 = await appel(base, { action: 'billets', contenu: { billets: [BRUNCH] }, version: null });
+  const enr = JSON.parse(base.m.get('site:billets').value)[0];
+  assert.deepEqual(enr.paliers.map(p => p.id), ['tier_1', 'tier_2'], 'identifiants attribués à l’enregistrement');
+  const lu = await (await appel(base, null, '?action=billets')).json();
+  assert.equal(lu.contenu.billets[0].paliers[1].id, 'tier_2', 'relus par le formulaire');
+  const sansPremier = { ...lu.contenu.billets[0], paliers: [lu.contenu.billets[0].paliers[1], { nom: 'Late', prix: 50 }] };
+  assert.equal((await appel(base, { action: 'billets', contenu: { billets: [sansPremier] }, version: (await r1.json()).version })).status, 200);
+  const ids = JSON.parse(base.m.get('site:billets').value)[0].paliers.map(p => p.id);
+  assert.deepEqual(ids, ['tier_2', 'tier_3'], 'jamais réutilisé');
+  const def = billets.versCatalogue(JSON.parse(base.m.get('site:billets').value)[0]);
+  assert.deepEqual(def.tiers.map(t => t.id), ['tier_2', 'tier_3']);
+});
+
+test('billet du site : nom d’un billet du code refusé (compteur de ventes partagé) ; dollars seulement', async () => {
+  const base = baseMemoire();
+  const nomCode = catalogue.getTicketDefinition('dc_welcome_party').name;
+  const r = await appel(base, { action: 'billets', contenu: { billets: [{ ...BRUNCH, nom: ' ' + nomCode.toUpperCase() }] }, version: null });
+  assert.equal(r.status, 400);
+  assert.ok((await r.json()).erreurs.some(e => e.champ === 'billets[0].nom'));
+  assert.equal(billets.versCatalogue({ ...BRUNCH, devise: 'eur' }).currency, 'usd');
+  assert.ok(!/"eur"/.test(JSON.stringify(SCHEMA_BILLETS)));
+  assert.ok(!/–/.test(JSON.stringify(SCHEMA_BILLETS)), 'exemple d’horaire avec un trait d’union, lu par la fin de vente');
 });

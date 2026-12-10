@@ -116,3 +116,6 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
  .fs-plus{grid-column:2;justify-self:start}
 }
 @media(min-width:1500px){.fs-vue{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Zone tactile 44 px sans décaler la mise en page */
+.fs-eb h4 a{display:inline-block;padding:12px 0;margin:-12px 0}

@@ -20,27 +20,42 @@ export function lecteurSupabase(env = process.env) {
   };
 }
 
-const enTetes = (tag, cache) => ({
+/* Cache CDN : « durable » (purgé à chaque publication), « court » (404, ou base en panne : la page de secours
+   ne doit pas rester un an), « prive » (aperçu de brouillon). Les paramètres d'URL autres qu'apercu ne créent pas d'entrée. */
+const CDN = {
+  durable: 'public, durable, s-maxage=31536000, stale-while-revalidate=86400',
+  court: 'public, s-maxage=60',
+};
+const enTetes = (tag, mode) => ({
   'content-type': 'text/html; charset=utf-8',
-  'cache-control': 'public, max-age=0, must-revalidate',
-  ...(cache ? { 'netlify-cdn-cache-control': 'public, durable, s-maxage=31536000, stale-while-revalidate=86400', 'netlify-cache-tag': tag }
-    : { 'netlify-cdn-cache-control': 'no-store' }),
+  'cache-control': mode === 'prive' ? 'private, no-store' : 'public, max-age=0, must-revalidate',
+  'netlify-vary': 'query=apercu',
+  ...(mode === 'prive' ? { 'netlify-cdn-cache-control': 'no-store' } : { 'netlify-cdn-cache-control': CDN[mode], 'netlify-cache-tag': tag }),
 });
+
+/** Enveloppe le lecteur pour savoir si la base a échoué pendant la requête. */
+export function surveiller(lireReglage) {
+  const etat = { echec: false };
+  etat.lire = async k => { try { return await lireReglage(k); } catch (e) { etat.echec = true; throw e; } };
+  return etat;
+}
 
 export default async function page(req, _context, lireReglage = lecteurSupabase()) {
   const u = new URL(req.url);
   const apercu = u.searchParams.get('apercu') === '1';
   if (apercu && !auth.requireAdmin({ headers: Object.fromEntries(req.headers) })) {
-    return new Response('Unauthorized', { status: 401, headers: { 'content-type': 'text/plain', 'netlify-cdn-cache-control': 'no-store' } });
+    return new Response('Unauthorized', { status: 401, headers: { 'content-type': 'text/plain', 'cache-control': 'private, no-store', 'netlify-cdn-cache-control': 'no-store' } });
   }
-  const [trouve, commun] = await Promise.all([chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage }), chargerCommun(lireReglage)]);
+  const base = surveiller(lireReglage);
+  const [trouve, commun] = await Promise.all([chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage: base.lire }), chargerCommun(base.lire)]);
+  const mode = ok => (apercu ? 'prive' : ok && !base.echec ? 'durable' : 'court');
   if (trouve) {
-    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, !apercu) });
+    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true)) });
   }
-  const nouvelle = await ancienneAdresse(u.pathname, lireReglage);
-  if (nouvelle) return new Response(null, { status: 301, headers: { location: nouvelle, 'cache-control': 'public, max-age=3600', 'netlify-cdn-cache-control': 'public, durable, s-maxage=31536000', 'netlify-cache-tag': 'site' } });
-  const p404 = await chargerPage({ id: '404', lireReglage });
-  return new Response(rendrePage(p404.page, p404.contenu, { commun }), { status: 404, headers: enTetes('site,page-404', true) });
+  const nouvelle = await ancienneAdresse(u.pathname, base.lire);
+  if (nouvelle) return new Response(null, { status: 301, headers: { location: nouvelle, 'cache-control': 'public, max-age=3600', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN[base.echec ? 'court' : 'durable'], 'netlify-cache-tag': 'site' } });
+  const p404 = await chargerPage({ id: '404', lireReglage: base.lire });
+  return new Response(rendrePage(p404.page, p404.contenu, { commun }), { status: 404, headers: enTetes('site,page-404', apercu ? 'prive' : 'court') });
 }
 
 export const config = {

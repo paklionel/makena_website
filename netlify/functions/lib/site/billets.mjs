@@ -1,3 +1,4 @@
+// Prix en dollars US seulement (les frais de paiement Stripe sont en USD).
 // Schéma des billets ajoutés dans l'admin (clé app_settings « site:billets ») : sert au formulaire et à la validation.
 const L = (fr, en) => ({ fr, en });
 export const SCHEMA_BILLETS = [{
@@ -5,14 +6,14 @@ export const SCHEMA_BILLETS = [{
   aide: L('Ils s’ajoutent aux billets existants sans les changer. Mettez l’identifiant dans le champ « Billet » des tarifs d’une page pour le vendre.', 'They add to the existing tickets without changing them. Put the id in the “Ticket” field of a page’s prices to sell it.'),
   champs: [
     { cle: 'id', type: 'texte', requis: true, max: 65, motif: '^site_[a-z0-9_]{1,60}$', libelle: L('Identifiant (site_…)', 'Id (site_…)'), aide: L('Ex. site_dc_sunset_brunch : minuscules, chiffres, « _ ». Ne plus le changer après la première vente.', 'E.g. site_dc_sunset_brunch: lowercase, digits, “_”. Never change it after the first sale.') },
-    { cle: 'nom', type: 'texte', requis: true, max: 200, libelle: L('Nom sur le billet et chez Stripe', 'Name on the ticket and in Stripe') },
+    { cle: 'nom', type: 'texte', requis: true, max: 200, libelle: L('Nom sur le billet et chez Stripe', 'Name on the ticket and in Stripe'), aide: L('Différent des billets existants. Ne plus le changer après la première vente : les places vendues sont comptées par nom.', 'Different from existing tickets. Never change it after the first sale: sold seats are counted by name.') },
     { cle: 'description', type: 'texte_long', max: 1000, libelle: L('Description', 'Description') },
     { cle: 'date', type: 'date', requis: true, libelle: L('Date', 'Date') },
-    { cle: 'heure', type: 'texte', max: 80, libelle: L('Horaires affichés', 'Times shown'), aide: L('Ex. 10:00 PM – 3:00 AM', 'E.g. 10:00 PM – 3:00 AM') },
+    { cle: 'heure', type: 'texte', max: 80, libelle: L('Horaires affichés', 'Times shown'), aide: L('Ex. 10:00 PM - 3:00 AM', 'E.g. 10:00 PM - 3:00 AM') },
     { cle: 'lieu', type: 'texte', max: 200, libelle: L('Lieu', 'Venue') },
-    { cle: 'devise', type: 'choix', requis: true, valeurs: ['usd', 'eur'], defaut: 'usd', libelle: L('Devise', 'Currency') },
     { cle: 'actif', type: 'booleen', libelle: L('En vente', 'On sale'), aide: L('Décoché : le billet s’affiche « Sold out ».', 'Unchecked: the ticket shows “Sold out”.') },
     { cle: 'paliers', type: 'liste', requis: true, libelle: L('Paliers de prix (dans l’ordre de vente)', 'Price tiers (in selling order)'), champs: [
+      { cle: 'id', type: 'texte', max: 40, motif: '^tier_[0-9]{1,6}$', libelle: L('Code du palier (automatique)', 'Tier code (automatic)'), aide: L('Rempli à l’enregistrement. Ne pas modifier : il relie le palier à ses ventes et à son prix.', 'Filled in on save. Do not edit: it links the tier to its sales and price.') },
       { cle: 'nom', type: 'texte', requis: true, max: 80, libelle: L('Nom du palier', 'Tier name') },
       { cle: 'prix', type: 'nombre', requis: true, libelle: L('Prix (ex. 25 ou 35.50)', 'Price (e.g. 25 or 35.50)') },
       { cle: 'capacite', type: 'nombre', libelle: L('Places (vide : illimité)', 'Seats (empty: unlimited)') },
