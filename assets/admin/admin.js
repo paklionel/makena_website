@@ -1,6 +1,7 @@
 // Admin du site : connexion, liste des pages (#/), éditeur d'une page (#/page/<id>), aperçu du brouillon.
 import { t, lib, langue, changerLangue } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
+import { ouvrirCreation } from './creer.js';
 
 const JETON = 'makena_admin_token';
 const API = '/.netlify/functions/admin-site';
@@ -151,7 +152,11 @@ async function afficherListe() {
   type.addEventListener('change', () => { filtre.type = type.value; filtre.page = 0; dessiner(); });
   dessiner();
   main.replaceChildren(
-    el('div', { class: 'ad-titre' }, el('h1', { texte: t('pages') })),
+    el('div', { class: 'ad-titre ad-titre--actions' }, el('h1', { texte: t('pages') }),
+      el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-creer': true, texte: t('cr_bouton'), onclick: async () => {
+        const id = await ouvrirCreation({ pages, versionIndex: d.versionIndex, api });
+        if (id) location.hash = '#/page/' + encodeURIComponent(id);
+      } })),
     el('p', { class: 'ad-sous', texte: t('liste_texte') }),
     el('div', { class: 'ad-outils' },
       el('div', { class: 'ad-champ ad-champ--cherche' }, el('label', { for: 'ad-cherche' }, t('chercher'), el('kbd', { texte: '/' })), cherche),
@@ -287,7 +292,7 @@ document.addEventListener('click', ev => {
 });
 window.addEventListener('beforeunload', ev => { if (sale) { ev.preventDefault(); ev.returnValue = ''; } });
 document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape') fermerApercu();
+  if (ev.key === 'Escape' && !$('#ad-apercu').hidden) fermerApercu();
   if (ev.key === '/' && !ev.target.closest('input, textarea, select') && $('#ad-cherche')) { ev.preventDefault(); $('#ad-cherche').focus(); }
 });
 route();

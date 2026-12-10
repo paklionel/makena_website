@@ -2,13 +2,17 @@
 // N'écrit que des clés « site: » de app_settings (jamais de table créée ni modifiée). Base et purge injectables pour les tests.
 import auth from '../admin-auth.js';
 import { MODELES } from './modeles/index.mjs';
-import { DEFAUTS } from './defauts.gen.mjs';
+import { DEFAUTS, STATIQUES } from './defauts.gen.mjs';
 import { valider, completer } from './champs.mjs';
-import { cle, lireIndex } from './contenu.mjs';
+import { cle, lireIndex, normaliser } from './contenu.mjs';
 
 export const LANGUES = ['en', 'fr'];
 const PROTEGEES = new Set(['accueil', '404', 'commun']);
 const TAILLE_MAX = 512 * 1024;
+/** Modèles d'où l'on peut créer une page (les autres sont uniques : accueil, billetterie, commun). */
+export const CREABLES = ['festival', 'evenement', 'voyage', 'guide', 'simple', 'formulaire'];
+const FORMAT_CHEMIN = /^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/;
+const RESERVES = ['/admin', '/assets', '/images', '/maquettes', '/docs', '/outils', '/tests', '/donnees', '/netlify', '/api', '/audit', '/events'];
 const COMMUN = { id: 'commun', modele: 'commun', chemin: null, titre: 'Commun : en-tête, menu, pied de page', statut: 'publie' };
 
 const json = (statut, corps) => new Response(JSON.stringify(corps), { status: statut, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -16,6 +20,22 @@ const garde = k => { if (!k.startsWith('site:')) throw new Error('clé interdite
 
 /** Lecture d'une valeur JSON ; null si absente ou illisible. */
 const valeur = ligne => { try { return ligne ? JSON.parse(ligne.value) : null; } catch { return null; } };
+
+async function indexAvecVersion(base) {
+  const ligne = await base.lire(cle.index);
+  const index = await lireIndex(async () => ligne?.value ?? null);
+  return { index, version: ligne?.updated_at ?? null };
+}
+
+/** Raison du refus d'une adresse, ou null si elle est libre. */
+export function cheminRefuse(chemin, index) {
+  const c = String(chemin || '');
+  const prises = new Set(index.flatMap(p => [p.chemin, ...(p.anciens || []).map(normaliser)]));
+  if (prises.has(c)) return 'pris';
+  if (c.length > 80 || !FORMAT_CHEMIN.test(c)) return 'format';
+  if (STATIQUES.includes(c) || RESERVES.some(r => c === r || c.startsWith(r + '/') && r !== '/events')) return 'reserve';
+  return null;
+}
 
 async function trouver(base, id) {
   if (id === 'commun') return COMMUN;
@@ -63,8 +83,47 @@ async function enregistrer(base, purger, qui, { action, id, langue, contenu, ver
   if (r.conflit) return conflit(r.conflit);
   if (action === 'brouillon') return json(200, { ok: true, version: r.version });
   await base.supprimer(garde(cle.brouillon(langue, id)));
-  const purge = await purgerSansEchec(purger, [id === 'commun' ? 'site' : `page-${id}`]);
+  const enLigne = id !== 'commun' && p.statut !== 'publie' && await mettreEnLigne(base, qui, id);
+  const purge = await purgerSansEchec(purger, [id === 'commun' || enLigne ? 'site' : `page-${id}`]);
   return json(200, { ok: true, version: r.version, purge });
+}
+
+async function creer(base, qui, { modele, titre, chemin, depuis, versionIndex }, langue) {
+  if (!CREABLES.includes(modele)) return json(400, { erreur: 'modele' });
+  const nom = typeof titre === 'string' ? titre.trim() : '';
+  if (!nom || nom.length > 120) return json(400, { erreur: 'titre' });
+  const { index } = await indexAvecVersion(base);
+  const raison = cheminRefuse(chemin, index);
+  if (raison) return json(400, { erreur: 'chemin', raison });
+  let contenu = {};
+  if (depuis) {
+    const source = index.find(p => p.id === depuis);
+    if (!source || source.modele !== modele) return json(400, { erreur: 'depuis' });
+    const [b, pub] = await Promise.all([base.lire(cle.brouillon(langue, depuis)), base.lire(cle.page(langue, depuis))]);
+    contenu = valeur(b) || valeur(pub) || DEFAUTS[depuis] || {};
+  }
+  const racine = chemin.slice(1).replace(/^events\//, '').replace(/\//g, '-').slice(0, 60);
+  const ids = new Set([...index.map(p => p.id), 'commun']);
+  let id = racine, n = 2;
+  while (ids.has(id)) id = `${racine}-${n++}`;
+  const entree = { id, modele, chemin, titre: nom, statut: 'brouillon' };
+  const r = await base.ecrire(garde(cle.index), JSON.stringify([...index, entree]), { version: versionIndex ?? null, qui });
+  if (r.conflit) return conflit(r.conflit);
+  const b = await base.ecrire(garde(cle.brouillon(langue, id)), JSON.stringify(completer(MODELES[modele].schema, contenu)), { version: null, qui });
+  if (b.conflit) await base.ecrire(garde(cle.brouillon(langue, id)), JSON.stringify(completer(MODELES[modele].schema, contenu)), { version: b.conflit.updated_at, qui });
+  return json(200, { ok: true, id, versionIndex: r.version });
+}
+
+/** Une page publiée qui était en brouillon ou archivée passe « publie » dans l'index (deux essais en cas d'écriture concurrente). */
+async function mettreEnLigne(base, qui, id) {
+  for (let essai = 0; essai < 2; essai++) {
+    const { index, version } = await indexAvecVersion(base);
+    const p = index.find(x => x.id === id);
+    if (!p || p.statut === 'publie') return false;
+    const r = await base.ecrire(garde(cle.index), JSON.stringify(index.map(x => (x.id === id ? { ...x, statut: 'publie' } : x))), { version, qui });
+    if (!r.conflit) return true;
+  }
+  throw new Error('index modifié pendant la publication');
 }
 
 async function archiver(base, purger, qui, { id, versionIndex }) {
@@ -98,7 +157,7 @@ export async function traiter(req, { base, purger }) {
     let corps;
     try { corps = JSON.parse(texte); } catch { return json(400, { erreur: 'json' }); }
     const langue = corps.langue || 'en';
-    if (!LANGUES.includes(langue) || typeof corps.id !== 'string') return json(400, { erreur: 'requete' });
+    if (!LANGUES.includes(langue) || (corps.action !== 'creer' && typeof corps.id !== 'string')) return json(400, { erreur: 'requete' });
     const args = { ...corps, langue };
     if (corps.action === 'brouillon' || corps.action === 'publier') return await enregistrer(base, purger, admin.username, args);
     if (corps.action === 'retablir') {
@@ -107,6 +166,7 @@ export async function traiter(req, { base, purger }) {
       return json(200, { ok: true });
     }
     if (corps.action === 'archiver') return await archiver(base, purger, admin.username, args);
+    if (corps.action === 'creer') return await creer(base, admin.username, corps, langue);
     return json(400, { erreur: 'action' });
   } catch (e) {
     console.error('admin-site :', e.message);

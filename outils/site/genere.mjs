@@ -32,6 +32,14 @@ function images(schema, v, chemin, err) {
   }
 }
 
+/** Adresses servies par un fichier .html du dépôt : une page créée dans l'admin ne peut pas les prendre. */
+const HORS_SITE = /^(node_modules|tests|maquettes|docs|outils|\.claude|\.superpowers|\.git|assets|netlify|donnees)\//;
+export function adressesStatiques() {
+  return readdirSync(RACINE, { recursive: true }).map(x => String(x).split('\\').join('/'))
+    .filter(x => x.endsWith('.html') && !HORS_SITE.test(x))
+    .map(x => '/' + x.replace(/\.html$/, '').replace(/(^|\/)index$/, '')).map(x => (x.length > 1 ? x.replace(/\/$/, '') : x)).sort();
+}
+
 export function construire() {
   const index = JSON.parse(lire('donnees/pages/index.json'));
   const defauts = {}, err = [];
@@ -52,7 +60,8 @@ export function construire() {
   defauts.commun = commun;
   const texte = '// Fichier généré par outils/site/genere.mjs : modifier donnees/pages, puis relancer l\'outil.\n'
     + `export const INDEX = ${JSON.stringify(index, null, 1)};\n`
-    + `export const DEFAUTS = ${JSON.stringify(defauts)};\n`;
+    + `export const DEFAUTS = ${JSON.stringify(defauts)};\n`
+    + `export const STATIQUES = ${JSON.stringify(adressesStatiques())};\n`;
   return { texte, err };
 }
 
