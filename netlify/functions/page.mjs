@@ -4,6 +4,7 @@ import auth from './lib/admin-auth.js';
 import { chargerPage, chargerCommun, normaliser, ancienneAdresse } from './lib/site/contenu.mjs';
 import { rendrePage } from './lib/site/rendu.mjs';
 import trips from './lib/trips.js';
+import { CLE as CLE_TEXTES } from './lib/site/textes.mjs';
 
 const DELAI_BASE_MS = 2500;
 
@@ -46,6 +47,11 @@ export function surveiller(lireReglage) {
   return etat;
 }
 
+/** Textes d'interface (Réglages › Textes) ; absents ou base en panne : textes d'origine. */
+async function lireTextes(lire) {
+  try { const v = JSON.parse((await lire(CLE_TEXTES)) || 'null'); return v && typeof v === 'object' ? v : null; } catch { return null; }
+}
+
 export default async function page(req, _context, lireReglage = lecteurSupabase()) {
   const u = new URL(req.url);
   const apercu = u.searchParams.get('apercu') === '1';
@@ -53,19 +59,19 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
     return new Response('Unauthorized', { status: 401, headers: { 'content-type': 'text/plain', 'cache-control': 'private, no-store', 'netlify-cdn-cache-control': 'no-store' } });
   }
   const base = surveiller(lireReglage);
-  const [trouve, commun] = await Promise.all([chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage: base.lire }), chargerCommun(base.lire)]);
+  const [trouve, commun, textes] = await Promise.all([chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage: base.lire }), chargerCommun(base.lire), lireTextes(base.lire)]);
   const mode = ok => (apercu ? 'prive' : ok && !base.echec ? 'durable' : 'court');
   if (trouve) {
     if (trouve.page.modele === 'reservation') {
       // Prix et chambres du séjour : écran « Séjours » de l'admin (la même source que le paiement).
       try { trips.appliquerSejours(JSON.parse((await base.lire(trips.CLE)) || 'null')); } catch { /* base en panne : derniers séjours connus */ }
     }
-    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true)) });
+    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun, textes }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true)) });
   }
   const nouvelle = await ancienneAdresse(u.pathname, base.lire);
   if (nouvelle) return new Response(null, { status: 301, headers: { location: nouvelle, 'cache-control': 'public, max-age=3600', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN[base.echec ? 'court' : 'durable'], 'netlify-cache-tag': 'site' } });
   const p404 = await chargerPage({ id: '404', lireReglage: base.lire });
-  return new Response(rendrePage(p404.page, p404.contenu, { commun }), { status: 404, headers: enTetes('site,page-404', apercu ? 'prive' : 'court') });
+  return new Response(rendrePage(p404.page, p404.contenu, { commun, textes }), { status: 404, headers: enTetes('site,page-404', apercu ? 'prive' : 'court') });
 }
 
 export const config = {

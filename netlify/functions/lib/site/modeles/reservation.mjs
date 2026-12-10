@@ -4,6 +4,7 @@
 import trips from '../../trips.js';
 import currency from '../../currency.js';
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { tt, th, compte } from '../textes.mjs';
 import { PAYS } from './voyage.mjs';
 
 const L = (fr, en) => ({ fr, en });
@@ -63,29 +64,29 @@ export function chambres(d) {
 
 function haut(d) {
   return `<section class="fs-hero vo-hero sj-hero" id="top"><div class="fs-hg">
- <div class="fs-ph" style="background-image:url(${e(imageSure(d.photo) || '/images/accueil/boat.webp')})" role="img" aria-label="${e(d.photo_alt)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">On sale</span></div></div>
+ <div class="fs-ph" style="background-image:url(${e(imageSure(d.photo) || '/images/accueil/boat.webp')})" role="img" aria-label="${e(d.photo_alt)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${th('partage.en_vente')}</span></div></div>
  <div class="fs-ht mk-wrap">
   <p class="mk-mono fs-k">${e(d.etiquette)}</p>
   <h1>${e(d.titre)}${d.titre_accent ? ` <em>${e(d.titre_accent)}</em>` : ''}</h1>
   <p class="fs-accroche">${e(d.accroche)}</p>
-  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="#reserver">Choose your room</a>${d.retour && d.retour.href ? `<a class="mk-btn mk-btn--line" href="${href(d.retour.href)}">${e(d.retour.texte)}</a>` : ''}</div>
+  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="#reserver">${th('reservation.choisir')}</a>${d.retour && d.retour.href ? `<a class="mk-btn mk-btn--line" href="${href(d.retour.href)}">${e(d.retour.texte)}</a>` : ''}</div>
  </div></div></section>`;
 }
 
 function choix(d, ch) {
   const lignes = c => String(c.inclus || '').split('\n').map(x => x.trim()).filter(Boolean);
   const cartes = ch.map(c => `<label class="vo-px sj-ch"><input type="radio" name="sj-chambre" value="${e(c.type)}"><span class="sj-coche" aria-hidden="true"></span>
-   <h3>${e(c.nom)}</h3><p class="vo-prix"><b>${usd(c.prix)}</b><small>/ person</small></p>
-   <p class="sj-dep">${usd2(c.acompte + c.fraisAcompte)} to reserve · ${usd2(c.solde)} balance</p>
+   <h3>${e(c.nom)}</h3><p class="vo-prix"><b>${usd(c.prix)}</b><small>${th('partage.par_personne')}</small></p>
+   <p class="sj-dep">${th('reservation.acompte_solde', { deposit: usd2(c.acompte + c.fraisAcompte), balance: usd2(c.solde) })}</p>
    ${lignes(c).length ? `<ul class="vo-pts">${lignes(c).map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}</label>`).join('');
   const partagees = ch.filter(c => !c.fixe);
   const max = Math.max(1, ...partagees.map(c => c.max));
-  const nombre = partagees.length ? `<fieldset class="sj-nb" data-sj-nombre hidden><legend>How many people are you booking for?</legend><div class="sj-nbs">${Array.from({ length: max }, (_, i) => i + 1).map(n => `<label><input type="radio" name="sj-nombre" value="${n}"><span><b>${n}</b><small>${n === 1 ? 'just me' : 'people'}</small></span></label>`).join('')}</div>${partagees[0].aide_nombre ? `<p class="vo-note">${e(partagees[0].aide_nombre)}</p>` : ''}</fieldset>` : '';
+  const nombre = partagees.length ? `<fieldset class="sj-nb" data-sj-nombre hidden><legend>${th('reservation.combien')}</legend><div class="sj-nbs">${Array.from({ length: max }, (_, i) => i + 1).map(n => `<label><input type="radio" name="sj-nombre" value="${n}"><span><b>${n}</b><small>${th(n === 1 ? 'reservation.moi' : 'reservation.personnes')}</small></span></label>`).join('')}</div>${partagees[0].aide_nombre ? `<p class="vo-note">${e(partagees[0].aide_nombre)}</p>` : ''}</fieldset>` : '';
   return `<section class="vo-tf sj-res" id="reserver"><div class="mk-wrap">
- <h2 class="fs-h2 fs-rv">Choose your <em>room.</em></h2>
- <fieldset class="sj-chs"><legend class="mk-vh">Room</legend><div class="vo-pxs">${cartes}</div></fieldset>
+ <h2 class="fs-h2 fs-rv">${th('reservation.choisir_titre')}</h2>
+ <fieldset class="sj-chs"><legend class="mk-vh">${th('reservation.chambre')}</legend><div class="vo-pxs">${cartes}</div></fieldset>
  ${nombre}
- <div class="sj-go"><button class="mk-btn mk-btn--org" type="button" data-sj-reserver disabled>Choose a room first</button>${d.mention ? `<p class="vo-men">${e(d.mention)}</p>` : ''}</div>
+ <div class="sj-go"><button class="mk-btn mk-btn--org" type="button" data-sj-reserver disabled>${th('reservation.choisir_dabord')}</button>${d.mention ? `<p class="vo-men">${e(d.mention)}</p>` : ''}</div>
  ${d.etapes && d.etapes.length ? `<ol class="sj-etapes">${d.etapes.map((x, i) => `<li><span class="mk-mono">${i + 1}</span><b>${e(x.titre)}</b><p${i === 2 ? ' data-sj-solde' : ''}>${e(x.texte)}</p></li>`).join('')}</ol>` : ''}
 </div></section>`;
 }
@@ -93,27 +94,27 @@ function choix(d, ch) {
 function dialogue(d) {
   const ch = (i, n, lib, type, o = '') => `<div class="vo-ch"><label for="sj-${i}-${n}">${lib}</label><input id="sj-${i}-${n}" data-champ="${n}" type="${type}" ${o}></div>`;
   return `<dialog class="sj-dlg" data-sj-dialogue aria-labelledby="sj-dlg-t">
- <div class="sj-dlg-t"><p class="mk-mono" id="sj-dlg-t">Book your spot</p><ol class="sj-pts" aria-hidden="true"><li></li><li></li><li></li><li></li></ol><button class="sj-x" type="button" data-sj-fermer aria-label="Close">×</button></div>
- <section class="sj-et" data-sj-etape="1"><h3>Confirm your booking</h3><p class="sj-sous">${e(d.lieu)} · ${e(d.dates)} · ${e(d.age_min)}+</p><div class="sj-recap" data-sj-resume></div>
-  <div class="sj-nav"><button class="mk-btn mk-btn--org" type="button" data-sj-aller="2">Enter guest details</button></div></section>
- <section class="sj-et" data-sj-etape="2" hidden><h3>Guest details</h3><p class="sj-sous" data-sj-invites-sous></p>
+ <div class="sj-dlg-t"><p class="mk-mono" id="sj-dlg-t">${th('reservation.titre')}</p><ol class="sj-pts" aria-hidden="true"><li></li><li></li><li></li><li></li></ol><button class="sj-x" type="button" data-sj-fermer aria-label="${e(tt('commun.fermer'))}">×</button></div>
+ <section class="sj-et" data-sj-etape="1"><h3>${th('reservation.confirmer')}</h3><p class="sj-sous">${e(d.lieu)} · ${e(d.dates)} · ${e(d.age_min)}+</p><div class="sj-recap" data-sj-resume></div>
+  <div class="sj-nav"><button class="mk-btn mk-btn--org" type="button" data-sj-aller="2">${th('reservation.details')}</button></div></section>
+ <section class="sj-et" data-sj-etape="2" hidden><h3>${th('reservation.invites')}</h3><p class="sj-sous" data-sj-invites-sous></p>
   <template data-sj-invite><fieldset class="sj-inv"><legend></legend>
-   <div class="vo-2">${ch('{i}', 'firstName', 'First name', 'text', 'autocomplete="given-name" required')}${ch('{i}', 'lastName', 'Last name (optional)', 'text', 'autocomplete="family-name"')}</div>
-   ${ch('{i}', 'email', 'Email', 'email', 'autocomplete="email" inputmode="email" required')}
-   <div class="vo-2" data-sj-principal>${ch('{i}', 'phone', 'Phone', 'tel', 'autocomplete="tel" inputmode="tel" required')}<div class="vo-ch"><label for="sj-{i}-country">Country</label><select id="sj-{i}-country" data-champ="country" required><option value="">Select country</option>${PAYS.map(p => `<option>${e(p)}</option>`).join('')}</select></div></div>
+   <div class="vo-2">${ch('{i}', 'firstName', th('formulaires.prenom'), 'text', 'autocomplete="given-name" required')}${ch('{i}', 'lastName', th('formulaires.nom_option'), 'text', 'autocomplete="family-name"')}</div>
+   ${ch('{i}', 'email', th('formulaires.email'), 'email', 'autocomplete="email" inputmode="email" required')}
+   <div class="vo-2" data-sj-principal>${ch('{i}', 'phone', th('formulaires.telephone'), 'tel', 'autocomplete="tel" inputmode="tel" required')}<div class="vo-ch"><label for="sj-{i}-country">${th('formulaires.pays')}</label><select id="sj-{i}-country" data-champ="country" required><option value="">${th('formulaires.choisir_pays')}</option>${PAYS.map(p => `<option>${e(p)}</option>`).join('')}</select></div></div>
   </fieldset></template>
   <div data-sj-invites></div><p class="vo-err" id="sj-err-2" role="alert"></p>
-  <div class="sj-nav"><button class="mk-btn mk-btn--line" type="button" data-sj-aller="1">Back</button><button class="mk-btn mk-btn--org" type="button" data-sj-aller="3">Review</button></div></section>
- <section class="sj-et" data-sj-etape="3" hidden><h3>Review and pay</h3><div class="sj-recap" data-sj-recap></div>
-  <fieldset class="sj-pay"><legend class="mk-vh">Payment</legend>
-   <label><input type="radio" name="sj-paiement" value="deposit" checked><span><b>Deposit only</b><strong data-sj-prix-acompte></strong><small>Pay the balance later</small></span></label>
-   <label><input type="radio" name="sj-paiement" value="full"><span><b>Pay in full</b><strong data-sj-prix-complet></strong><small>No balance due</small></span></label></fieldset>
+  <div class="sj-nav"><button class="mk-btn mk-btn--line" type="button" data-sj-aller="1">${th('reservation.retour')}</button><button class="mk-btn mk-btn--org" type="button" data-sj-aller="3">${th('reservation.verifier')}</button></div></section>
+ <section class="sj-et" data-sj-etape="3" hidden><h3>${th('reservation.payer_titre')}</h3><div class="sj-recap" data-sj-recap></div>
+  <fieldset class="sj-pay"><legend class="mk-vh">${th('reservation.paiement')}</legend>
+   <label><input type="radio" name="sj-paiement" value="deposit" checked><span><b>${th('reservation.acompte')}</b><strong data-sj-prix-acompte></strong><small>${th('reservation.acompte_sous')}</small></span></label>
+   <label><input type="radio" name="sj-paiement" value="full"><span><b>${th('reservation.complet')}</b><strong data-sj-prix-complet></strong><small>${th('reservation.complet_sous')}</small></span></label></fieldset>
   <div class="sj-cond">${String(d.conditions).split('\n').filter(x => x.trim()).map(x => `<p>${e(x)}</p>`).join('')}</div>
   <label class="sj-case"><input type="checkbox" id="sj-conditions"><span>${e(d.case)}</span></label>
   <p class="vo-err" id="sj-err-3" role="alert"></p>
-  <div class="sj-nav"><button class="mk-btn mk-btn--line" type="button" data-sj-aller="2">Back</button><button class="mk-btn mk-btn--org" type="button" data-sj-payer>Proceed to payment</button></div></section>
- <section class="sj-et" data-sj-etape="4" hidden><h3>Secure your spot</h3><p class="sj-sous" data-sj-paie-sous></p><div data-sj-stripe class="sj-stripe"></div><p class="vo-err" id="sj-err-4" role="alert"></p></section>
- <section class="sj-et" data-sj-etape="5" hidden><div class="sj-ok"><h3>${e(d.succes_titre)}</h3><p>Your booking reference is:</p><p class="sj-ref mk-mono" data-sj-ref></p>${d.succes_texte ? `<p>${e(d.succes_texte)}</p>` : ''}${d.groupe ? `<a class="mk-btn mk-btn--org" href="${href(d.groupe)}" target="_blank" rel="noopener">Join the group chat</a>` : ''}</div></section>
+  <div class="sj-nav"><button class="mk-btn mk-btn--line" type="button" data-sj-aller="2">${th('reservation.retour')}</button><button class="mk-btn mk-btn--org" type="button" data-sj-payer>${th('reservation.payer')}</button></div></section>
+ <section class="sj-et" data-sj-etape="4" hidden><h3>${th('reservation.securiser')}</h3><p class="sj-sous" data-sj-paie-sous></p><div data-sj-stripe class="sj-stripe"></div><p class="vo-err" id="sj-err-4" role="alert"></p></section>
+ <section class="sj-et" data-sj-etape="5" hidden><div class="sj-ok"><h3>${e(d.succes_titre)}</h3><p>${th('reservation.reference')}</p><p class="sj-ref mk-mono" data-sj-ref></p>${d.succes_texte ? `<p>${e(d.succes_texte)}</p>` : ''}${d.groupe ? `<a class="mk-btn mk-btn--org" href="${href(d.groupe)}" target="_blank" rel="noopener">${th('reservation.groupe')}</a>` : ''}</div></section>
 </dialog>`;
 }
 
@@ -124,12 +125,12 @@ export function rendre(d, ctx) {
   const json = JSON.stringify(config).replace(/</g, '\\u003c').replace(/'/g, '\\u0027');
   const titre = `${d.titre}${d.titre_accent ? ' ' + d.titre_accent : ''}`;
   return {
-    titre: `${titre} · ${d.dates} | Makena`,
+    titre: `${titre} · ${d.dates} | ${tt('reservation.suffixe')}`,
     description: `${d.accroche}`.slice(0, 300),
     image: imageSure(d.photo), image_alt: d.photo_alt,
     tete: `<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<link rel="stylesheet" href="/assets/site/sejour.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/sejour.js" defer></script>`,
     classe: 'fs ev vo sj',
     corps: `<div data-sejour='${json}'></div>\n${haut(d)}\n${choix(d, ch)}\n${dialogue(d)}`,
-    barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(d.dates)}</span><b>${e(titre)}</b></span><a class="mk-btn mk-btn--org" href="#reserver">Book now</a></div>`,
+    barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(d.dates)}</span><b>${e(titre)}</b></span><a class="mk-btn mk-btn--org" href="#reserver">${th('partage.reserver')}</a></div>`,
   };
 }

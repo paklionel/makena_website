@@ -1,5 +1,6 @@
 // Modèle « guide » : une page de conseils pour le référencement (after parties, pool parties, FAQ…) qui pousse vers le festival.
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { tt, th, compte } from '../textes.mjs';
 import { periode } from '../format.mjs';
 
 const L = (fr, en) => ({ fr, en });
@@ -29,41 +30,41 @@ export const schema = [
 
 const img = p => e(imageSure(p) || '');
 const href = l => e(lienSur(l) || '#');
-const TYPE = { jour: 'Day', nuit: 'Night', bateau: 'Boat' };
+const TYPE = { jour: 'partage.type_jour', nuit: 'partage.type_nuit', bateau: 'partage.type_bateau' };
 
 function haut(d) {
   const c = d.cible;
   return `<section class="gd-top"><div class="mk-wrap gd-tg">
- <div><p class="mk-mono fs-k">${e(d.etiquette || 'Makena guide')}</p><h1 class="gd-h1">${e(d.titre)}</h1><p class="vo-intro">${e(d.intro)}</p></div>
- <aside class="gd-next" aria-label="Next edition"><p class="mk-mono">Next: ${e(c.titre)}</p><p class="gd-dates">${e(periode(c.debut, c.fin))}</p>
-  <div class="fs-cd" data-cible="${e(c.debut)}T00:00:00" aria-hidden="true" hidden><span class="fs-u"><span><b data-u="d">0</b><small>days</small></span><span><b data-u="h">0</b><small>hrs</small></span><span><b data-u="m">0</b><small>min</small></span></span></div>
-  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(c.inscription || '/sign-up')}" data-mk-ev="guide_notify" data-s="${e(d.slug)}">Get notified</a><a class="mk-btn mk-btn--line" href="${href(c.lien)}">${e(c.bouton)}</a></div></aside>
+ <div><p class="mk-mono fs-k">${d.etiquette ? e(d.etiquette) : th('pages.guide')}</p><h1 class="gd-h1">${e(d.titre)}</h1><p class="vo-intro">${e(d.intro)}</p></div>
+ <aside class="gd-next" aria-label="${e(tt('pages.prochaine'))}"><p class="mk-mono">${th('partage.prochain', { title: c.titre })}</p><p class="gd-dates">${e(periode(c.debut, c.fin))}</p>
+  <div class="fs-cd" data-cible="${e(c.debut)}T00:00:00" aria-hidden="true" hidden>${compte()}</div>
+  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(c.inscription || '/sign-up')}" data-mk-ev="guide_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a><a class="mk-btn mk-btn--line" href="${href(c.lien)}">${e(c.bouton)}</a></div></aside>
 </div></section>`;
 }
 
 const carte = k => {
-  const corps = `${k.photo && imageSure(k.photo) ? `<img src="${img(k.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">` : ''}<span class="gd-cb"><span class="mk-mono">${e(TYPE[k.type])} · ${e(k.quand)}</span><b>${e(k.nom)}</b>${k.texte ? `<span>${e(k.texte)}</span>` : ''}${k.lien ? '<span class="vs-go">See the party →</span>' : ''}</span>`;
+  const corps = `${k.photo && imageSure(k.photo) ? `<img src="${img(k.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">` : ''}<span class="gd-cb"><span class="mk-mono">${TYPE[k.type] ? th(TYPE[k.type]) : ''} · ${e(k.quand)}</span><b>${e(k.nom)}</b>${k.texte ? `<span>${e(k.texte)}</span>` : ''}${k.lien ? '<span class="vs-go">See the party →</span>' : ''}</span>`;
   return `<li>${k.lien ? `<a class="gd-c" href="${href(k.lien)}">${corps}</a>` : `<div class="gd-c">${corps}</div>`}</li>`;
 };
 
 const sections = d => d.sections.map(s => `<section class="gd-s"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${e(s.titre)}</h2>${s.texte ? `<p class="vo-intro">${e(s.texte)}</p>` : ''}${s.cartes.length ? `<ul class="gd-cs">${s.cartes.map(carte).join('')}</ul>` : ''}</div></section>`).join('\n');
 
-const faq = d => (d.faq.length ? `<section class="fs-fq gd-s" id="faq"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">Quick <em>answers.</em></h2><div class="fs-acc">${d.faq.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div></div></section>` : '');
+const faq = d => (d.faq.length ? `<section class="fs-fq gd-s" id="faq"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${th('partage.reponses')}</h2><div class="fs-acc">${d.faq.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div></div></section>` : '');
 
-const liens = d => (d.liens.length ? `<section class="fs-gu gd-s"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">Read <em>next.</em></h2><ul class="fs-gds">${d.liens.map(g => `<li><a class="fs-gd" href="${href(g.lien)}"><b>${e(g.titre)}</b><span>${e(g.texte)}</span></a></li>`).join('')}</ul></div></section>` : '');
+const liens = d => (d.liens.length ? `<section class="fs-gu gd-s"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${th('pages.lire')}</h2><ul class="fs-gds">${d.liens.map(g => `<li><a class="fs-gd" href="${href(g.lien)}"><b>${e(g.titre)}</b><span>${e(g.texte)}</span></a></li>`).join('')}</ul></div></section>` : '');
 
 export function rendre(d, ctx) {
   const c = d.cible;
   const ld = d.faq.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: d.faq.map(q => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.r } })) } : null;
   const premiere = d.sections.flatMap(s => s.cartes).find(k => k.photo && imageSure(k.photo));
   return {
-    titre: `${d.titre} | Makena Events`,
+    titre: `${d.titre} | ${ctx.marque.nom}`,
     description: d.intro.slice(0, 300),
     image: premiere ? imageSure(premiere.photo) : null,
     ld,
     classe: 'fs ev vo gd',
     tete: '<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<link rel="stylesheet" href="/assets/site/guide.css">\n<script src="/assets/festival/festival.js" defer></script>',
     corps: [haut, sections, faq, liens].map(f => f(d)).filter(Boolean).join('\n'),
-    barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(periode(c.debut, c.fin))}</span><b>${e(c.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(c.inscription || '/sign-up')}" data-mk-ev="guide_notify" data-s="${e(d.slug)}">Get notified</a></div>`,
+    barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(periode(c.debut, c.fin))}</span><b>${e(c.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(c.inscription || '/sign-up')}" data-mk-ev="guide_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`,
   };
 }

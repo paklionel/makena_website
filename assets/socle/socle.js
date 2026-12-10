@@ -1,6 +1,8 @@
 /* MAKENA socle — en-tête, menu, pied de page, barre collante, toast. Autonome : ne dépend pas de script.js. */
 (() => {
  const d = document, root = d.documentElement; root.classList.add('mk-js');
+ const TX = (() => { try { return JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { return {}; } })();
+ const T = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
  const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); } catch (e) { /* analytics never breaks the page */ } };
  d.addEventListener('click', e => { const a = e.target.closest('[data-mk-ev]'); if (a) track(a.dataset.mkEv, a.dataset.s ? { s: a.dataset.s } : undefined); });
@@ -16,7 +18,7 @@
  }
  /* menu plein écran : bouton, Échap, focus rendu */
  if (menu && mb) {
-  const set = open => { menu.classList.toggle('on', open); root.classList.toggle('mk-menu-on', open); mb.setAttribute('aria-expanded', open); mb.textContent = open ? 'Close' : 'Menu'; if (open) menu.querySelector('a').focus({ preventScroll: true }); };
+  const set = open => { menu.classList.toggle('on', open); root.classList.toggle('mk-menu-on', open); mb.setAttribute('aria-expanded', open); mb.textContent = open ? T('commun.fermer', 'Close') : T('commun.menu', 'Menu'); if (open) menu.querySelector('a').focus({ preventScroll: true }); };
   mb.addEventListener('click', e => { e.preventDefault(); set(!menu.classList.contains('on')); });
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('on')) { set(false); mb.focus(); } });
   menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
@@ -52,7 +54,7 @@
   const f = q('#vyglform');
   if (f) {
    const m = q('#vyglm'), er = q('#vygle'), box = q('#vyglf');
-   const bad = v => !v.trim() ? 'Enter your email to get the code.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? 'Check the email: it looks incomplete.' : '';
+   const bad = v => !v.trim() ? T('commun.liste_vide', 'Enter your email to get the code.') : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? T('commun.liste_invalide', 'Check the email: it looks incomplete.') : '';
    const show = msg => { er.textContent = msg; if (msg) { m.setAttribute('aria-invalid', 'true'); box.dataset.bad = ''; } else { m.removeAttribute('aria-invalid'); delete box.dataset.bad; } };
    m.addEventListener('blur', () => { if (m.value) show(bad(m.value)); });
    m.addEventListener('input', () => { if (m.getAttribute('aria-invalid')) show(''); });

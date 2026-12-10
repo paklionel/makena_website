@@ -2,6 +2,8 @@
 (() => {
  const d = document, root = d.documentElement, main = d.querySelector('main.ac');
  if (!main) return;
+ const TX = (() => { try { return JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { return {}; } })();
+ const tx = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
  const $ = (s, r = d) => r.querySelector(s), $$ = (s, r = d) => [...r.querySelectorAll(s)];
  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ez = x => x * x * (3 - 2 * x);
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -196,7 +198,7 @@
  /* « Get on the list » : contrôle à la sortie du champ et à l'envoi, effacé pendant la saisie, puis suite sur sign-up */
  const jf = $('#ac-jf'), je = $('#ac-je'), jm = $('#ac-jm');
  if (jf && je && jm) {
-  const bad = v => !v.trim() ? 'Enter your email to get on the list.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? 'Check the email: it looks incomplete.' : '';
+  const bad = v => !v.trim() ? tx('accueil.liste_vide', 'Enter your email to get on the list.') : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? tx('commun.liste_invalide', 'Check the email: it looks incomplete.') : '';
   const show = msg => { jm.textContent = msg; if (msg) je.setAttribute('aria-invalid', 'true'); else je.removeAttribute('aria-invalid'); };
   je.addEventListener('blur', () => { if (je.value) show(bad(je.value)); });
   je.addEventListener('input', () => { if (je.getAttribute('aria-invalid')) show(''); });

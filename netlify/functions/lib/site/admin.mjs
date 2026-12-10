@@ -188,6 +188,18 @@ function numeroterPaliers(billets, precedents) {
   return sortie;
 }
 
+/** Soirées d'un pass : billets d'une seule soirée existants (code ou enregistrés ensemble), jamais un autre pass. */
+function erreursPass(billets) {
+  const simples = new Set(catalogue.listTicketDefinitions().filter(d => !String(d.id).startsWith('site_') && !(d.includedEventIds || []).length).map(d => d.id));
+  for (const b of billets) if (b && !(Array.isArray(b.inclut) && b.inclut.length)) simples.add(b.id);
+  return billets.flatMap((b, i) => {
+    const ids = Array.isArray(b?.inclut) ? b.inclut.map(x => x?.billet) : [];
+    if (!ids.length) return [];
+    return ids.length < 2 || ids.some(id => !simples.has(id) || id === b.id)
+      ? [{ champ: `billets[${i}].inclut`, code: 'pass', message: { fr: 'au moins deux billets d’une seule soirée existants', en: 'at least two existing single-party tickets' } }] : [];
+  });
+}
+
 async function enregistrerBillets(base, qui, { contenu, version }) {
   const c = contenu && typeof contenu === 'object' ? contenu : {};
   const v = valider(SCHEMA_BILLETS, c);
@@ -201,6 +213,7 @@ async function enregistrerBillets(base, qui, { contenu, version }) {
   (c.billets || []).forEach((b, i) => {
     if (nomsCode.has(String(b?.nom || '').trim().toLowerCase())) erreurs.push({ champ: `billets[${i}].nom`, code: 'nom', message: { fr: 'nom déjà utilisé par un billet existant', en: 'name already used by an existing ticket' } });
   });
+  erreurs.push(...erreursPass(c.billets || []));
   if (erreurs.length) return json(400, { erreur: 'validation', erreurs });
   const r = await base.ecrire(garde(CLE_BILLETS), JSON.stringify(billets), { version: version ?? null, qui });
   if (r.conflit) return conflit(r.conflit);

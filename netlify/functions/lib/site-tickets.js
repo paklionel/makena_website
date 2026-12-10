@@ -10,6 +10,7 @@ const DELAI_MS = 2500;
 const MOIS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const ID = /^site_[a-z0-9_]{1,60}$/;
 const ID_PALIER = /^tier_[0-9]{1,6}$/;
+const ID_INCLUS = /^[a-z0-9_]{1,65}$/;
 
 let chargeA = -Infinity;
 let echecA = -Infinity;
@@ -21,6 +22,14 @@ function dateOk(v) {
 }
 const texte = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const entierOuNull = v => (v === null || v === undefined || v === '' ? null : Number.isInteger(v) && v >= 0 ? v : NaN);
+
+/** Soirées d'un pass (champ inclut) : [] pour un billet simple, null si invalide (moins de 2, doublon, lui-même). */
+function soireesIncluses(b) {
+    if (!Array.isArray(b.inclut) || b.inclut.length === 0) return [];
+    const ids = b.inclut.map(x => (x && typeof x.billet === 'string' ? x.billet : ''));
+    if (ids.length < 2 || ids.some(id => !ID_INCLUS.test(id) || id === b.id) || new Set(ids).size !== ids.length) return null;
+    return ids;
+}
 
 /** Billet de l'admin → définition au format du catalogue, ou null s'il est invalide. */
 function versCatalogue(b) {
@@ -36,6 +45,8 @@ function versCatalogue(b) {
         if (tiers.some(t => t.id === id)) return null;
         tiers.push({ id, name: texte(p.nom, 80), amount, capacity, lowInventoryThreshold: seuil === null ? 10 : seuil });
     }
+    const inclus = soireesIncluses(b);
+    if (inclus === null) return null;
     const [a, m, j] = b.date.split('-').map(Number);
     return {
         id: b.id,
@@ -47,7 +58,8 @@ function versCatalogue(b) {
         time: texte(b.heure, 80),
         location: texte(b.lieu, 200),
         siteActive: b.actif === true,
-        tiers
+        tiers,
+        ...(inclus.length ? { includedEventIds: inclus } : {})
     };
 }
 

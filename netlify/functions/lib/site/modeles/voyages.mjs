@@ -1,5 +1,6 @@
 // Modèle « voyages » : la page /trips — les voyages de groupe, après un rappel des événements (le cœur de Makena).
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { tt, th } from '../textes.mjs';
 import { periode } from '../format.mjs';
 
 const L = (fr, en) => ({ fr, en });
@@ -27,21 +28,21 @@ export const schema = [
 
 const img = p => e(imageSure(p) || '/images/accueil/boat.webp');
 const href = l => e(lienSur(l) || '#');
-const STATUT = { interet: 'Interest list open', en_vente: 'On sale', complet: 'Sold out', passe: 'Done' };
-const BOUTON = { interet: 'Join the list', en_vente: 'Book now', complet: 'See the trip', passe: 'See the recap' };
+const STATUT = { interet: 'voyage.interet_statut', en_vente: 'partage.en_vente', complet: 'partage.complet', passe: 'voyage.fini_statut' };
+const BOUTON = { interet: 'voyage.rejoindre', en_vente: 'partage.reserver', complet: 'voyage.voir', passe: 'voyage.recap' };
 
 function carte(v) {
-  return `<li><a class="vs-c${v.statut === 'passe' ? ' is-passe' : ''}" href="${href(v.lien)}"><span class="vs-ph" style="background-image:url(${img(v.photo)})" role="img" aria-label="${e(v.photo_alt)}"><span class="fs-chip">${e(STATUT[v.statut])} · ${e(v.age_min)}+</span></span>`
+  return `<li><a class="vs-c${v.statut === 'passe' ? ' is-passe' : ''}" href="${href(v.lien)}"><span class="vs-ph" style="background-image:url(${img(v.photo)})" role="img" aria-label="${e(v.photo_alt)}"><span class="fs-chip">${th(STATUT[v.statut])} · ${e(v.age_min)}+</span></span>`
     + `<span class="vs-b"><span class="mk-mono">${e(periode(v.debut, v.fin))} · ${e(v.lieu)}</span><b>${e(v.titre)}</b><span class="vs-t">${e(v.texte)}</span>`
-    + `<span class="vs-f">${v.prix_des ? `<span>From <b>${e(v.prix_des)}</b></span>` : '<span></span>'}<span class="vs-go">${e(BOUTON[v.statut])} →</span></span></span></a></li>`;
+    + `<span class="vs-f">${v.prix_des ? `<span>${th('voyage.des')} <b>${e(v.prix_des)}</b></span>` : '<span></span>'}<span class="vs-go">${th(BOUTON[v.statut])} →</span></span></span></a></li>`;
 }
 
-export function rendre(d) {
+export function rendre(d, ctx) {
   const tri = (a, b) => a.debut.localeCompare(b.debut);
   const avenir = d.voyages.filter(v => v.statut !== 'passe').sort(tri), passes = d.voyages.filter(v => v.statut === 'passe').sort((a, b) => -tri(a, b));
   const titre = `${e(d.titre.debut)}${d.titre.accent ? ` <em>${e(d.titre.accent)}</em>` : ''}`;
   return {
-    titre: 'Group Trips | Makena Events',
+    titre: `${tt('voyage.liste')} | ${ctx.marque.nom}`,
     description: d.intro,
     image: imageSure(avenir[0] && avenir[0].photo),
     classe: 'fs vs',
@@ -51,7 +52,7 @@ export function rendre(d) {
  <h1 class="vs-h1">${titre}</h1>
  <p class="vo-intro">${e(d.intro)}</p>
  <ul class="vs-grille">${avenir.map(carte).join('')}</ul>
-</div></section>${passes.length ? `\n<section class="vs-pa"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">Past <em>trips.</em></h2><ul class="vs-grille">${passes.map(carte).join('')}</ul></div></section>` : ''}`,
-    barre: avenir[0] ? `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(periode(avenir[0].debut, avenir[0].fin))}</span><b>${e(avenir[0].titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(avenir[0].lien)}">${e(BOUTON[avenir[0].statut])}</a></div>` : '',
+</div></section>${passes.length ? `\n<section class="vs-pa"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${th('voyage.passes')}</h2><ul class="vs-grille">${passes.map(carte).join('')}</ul></div></section>` : ''}`,
+    barre: avenir[0] ? `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(periode(avenir[0].debut, avenir[0].fin))}</span><b>${e(avenir[0].titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(avenir[0].lien)}">${th(BOUTON[avenir[0].statut])}</a></div>` : '',
   };
 }

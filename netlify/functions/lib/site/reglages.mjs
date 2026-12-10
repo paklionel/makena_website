@@ -3,6 +3,7 @@
 import trips from '../trips.js';
 import mails from '../emails-site.js';
 import amb from '../ambassadeurs-site.js';
+import * as textes from './textes.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -101,4 +102,5 @@ export const REGLAGES = {
   emails: { cle: mails.CLE, schema: SCHEMA_EMAILS, defauts: () => structuredClone(mails.DEFAUTS_EMAILS) },
   ambassadeurs: { cle: amb.CLE, schema: SCHEMA_AMBASSADEURS, defauts: () => ({ ...amb.DEFAUTS_AMBASSADEURS }),
     erreurs: c => bornes(c, [['pourcentage', 1, 100], ['commission_scout', 0, 100], ['commission_elite', 0, 100], ['seuil_elite', 1, 100000]]) },
+  textes: { cle: textes.CLE, schema: textes.SCHEMA_TEXTES, defauts: () => structuredClone(textes.DEFAUTS_TEXTES), purge: ['site'] },
 };

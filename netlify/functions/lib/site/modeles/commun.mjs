@@ -1,6 +1,7 @@
 // Modèle « commun » : ce qui est partagé par toutes les pages (marque, en-tête, menu, pied de page, réseaux).
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
 import { PIED_DISQUE, PIED_BRAS, ICONES_RESEAUX } from './deco.mjs';
+import { tt, th } from '../textes.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -30,10 +31,10 @@ const ANGLES = [0, 5.6, 11.6, 17.9];
 const num = i => String(i + 1).padStart(2, '0');
 
 export const entete = c => `<header class="mk-top" id="mk-top">
- <a class="mk-logo" href="/" aria-label="${e(c.marque.nom.split(' ')[0])} home"><img src="/assets/socle/logo.webp" width="58" height="52" alt=""></a>
+ <a class="mk-logo" href="/" aria-label="${e(tt('commun.logo', { name: c.marque.nom.split(' ')[0] }))}"><img src="/assets/socle/logo.webp" width="58" height="52" alt=""></a>
  <div class="mk-tr">
   <a class="mk-pill mk-pill--ink" href="${href(c.entete_bouton.href)}" data-mk-ev="header_tickets">${e(c.entete_bouton.texte)}</a>
-  <a class="mk-pill" id="mk-mb" href="#mk-menu" role="button" aria-controls="mk-menu" aria-expanded="false">Menu</a>
+  <a class="mk-pill" id="mk-mb" href="#mk-menu" role="button" aria-controls="mk-menu" aria-expanded="false">${th('commun.menu')}</a>
  </div>
 </header>`;
 
@@ -44,27 +45,27 @@ ${c.menu.map(m => `  <a href="${href(m.href)}">${e(m.texte)}</a>`).join('\n')}
  <div class="mk-menu-ft"><a href="mailto:${e(c.marque.email)}">${e(c.marque.email)}</a>${c.reseaux.instagram ? `<a href="${href(c.reseaux.instagram)}" target="_blank" rel="noopener">${e(c.reseaux.instagram_nom || 'Instagram')}</a>` : ''}</div>
 </div>`;
 
-const RESEAUX = [['instagram', 'Instagram'], ['whatsapp', 'WhatsApp community'], ['eventbrite', 'Eventbrite']];
+const RESEAUX = [['instagram', () => 'Instagram'], ['whatsapp', () => tt('commun.whatsapp')], ['eventbrite', () => 'Eventbrite']];
 
 export function pied(c, sansListe = false) {
   const a = c.face_a.slice(0, 4);
-  const sub = (i, x) => `Side A · ${num(i)}${x.sous ? ' · ' + x.sous : ''}`;
+  const sub = (i, x) => `${tt('commun.face_a')} · ${num(i)}${x.sous ? ' · ' + x.sous : ''}`;
   const pistes = a.map((x, i) => `<li><a href="${href(x.href)}" data-k="${e(x.titre.toLowerCase())}" data-a="${ANGLES[i]}" data-sub="${e(sub(i, x))}"><span class="vy-tn">${num(i)}</span><b>${e(x.titre)}</b>${x.sous ? `<small>${e(x.sous)}</small>` : ''}</a></li>`).join('');
-  const b = c.face_b.map((x, i) => `<a href="${href(x.href)}"${/^mailto:/.test(x.href) ? ' data-mk-ev="footer_email"' : ''} data-a="20.5" data-sub="Side B · ${num(i)}">${e(x.texte)}</a>`).join('');
-  const soc = RESEAUX.filter(([k]) => lienSur(c.reseaux[k])).map(([k, nom]) => `<a href="${href(c.reseaux[k])}" target="_blank" rel="noopener"${k === 'whatsapp' ? ' id="vymfwa"' : ''} aria-label="${nom} (opens a new tab)" data-mk-ev="footer_social" data-s="${k}">${ICONES_RESEAUX[k]}</a>`).join('');
+  const b = c.face_b.map((x, i) => `<a href="${href(x.href)}"${/^mailto:/.test(x.href) ? ' data-mk-ev="footer_email"' : ''} data-a="20.5" data-sub="${e(tt('commun.face_b'))} · ${num(i)}">${e(x.texte)}</a>`).join('');
+  const soc = RESEAUX.filter(([k]) => lienSur(c.reseaux[k])).map(([k, nom]) => `<a href="${href(c.reseaux[k])}" target="_blank" rel="noopener"${k === 'whatsapp' ? ' id="vymfwa"' : ''} aria-label="${e(tt('commun.nouvel_onglet', { name: nom() }))}" data-mk-ev="footer_social" data-s="${k}">${ICONES_RESEAUX[k]}</a>`).join('');
   const l = c.liste;
   return `<footer class="vy${sansListe ? ' vy-nogl' : ''}" id="vyrc"><div class="mk-wrap vy-rcw">
- <div class="vy-np" aria-live="off"><p class="vy-k">Now playing</p><b id="vynpt">${e(a[0]?.titre || '')}</b><small id="vynps">${a[0] ? e(sub(0, a[0])) : ''}</small></div>
+ <div class="vy-np" aria-live="off"><p class="vy-k">${th('commun.en_lecture')}</p><b id="vynpt">${e(a[0]?.titre || '')}</b><small id="vynps">${a[0] ? e(sub(0, a[0])) : ''}</small></div>
  <div class="vy-deck" aria-hidden="true"><div class="vy-disc">${PIED_DISQUE}</div><div class="vy-arm" id="vyarm">${PIED_BRAS}</div></div>
- <nav class="vy-sa" aria-label="Footer"><p class="vy-sh"><span>Side A</span><span>${e(c.marque.nom.split(' ')[0])}</span></p><ol class="vy-tkr" id="vytrk">${pistes}</ol></nav>
- <nav class="vy-sb2" aria-label="Help"><span>Side B</span>${b}</nav>
+ <nav class="vy-sa" aria-label="Footer"><p class="vy-sh"><span>${th('commun.face_a')}</span><span>${e(c.marque.nom.split(' ')[0])}</span></p><ol class="vy-tkr" id="vytrk">${pistes}</ol></nav>
+ <nav class="vy-sb2" aria-label="Help"><span>${th('commun.face_b')}</span>${b}</nav>
 ${sansListe ? '' : ` <section class="vy-gl3" aria-labelledby="vyglt"><h3 id="vyglt">${e(l.titre)}${l.accent ? ` <em>${e(l.accent)}</em>` : ''}${l.fin ? ' ' + e(l.fin) : ''}</h3>
-  <form id="vyglform" action="/sign-up" method="get" novalidate><label class="vy-vh" for="vyglm">Your email</label><div class="vy-glf" id="vyglf"><input id="vyglm" type="email" placeholder="your@email.com" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" aria-describedby="vygle"><button type="submit">${e(l.bouton)}</button></div><p class="vy-gle" id="vygle" aria-live="polite"></p></form>
+  <form id="vyglform" action="/sign-up" method="get" novalidate><label class="vy-vh" for="vyglm">${th('commun.email')}</label><div class="vy-glf" id="vyglf"><input id="vyglm" type="email" placeholder="${e(tt('commun.email_exemple'))}" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" aria-describedby="vygle"><button type="submit">${e(l.bouton)}</button></div><p class="vy-gle" id="vygle" aria-live="polite"></p></form>
  </section>
 `} <div class="vy-bt">
   <div class="vy-soc">${soc}</div>
   <div class="vy-lg"><span>${e(c.mentions.copyright)}</span>${c.mentions.liens.map(x => `<a href="${href(x.href)}">${e(x.texte)}</a>`).join('')}</div>
-  <a class="vy-tp" href="#top">Back to top ↑</a>
+  <a class="vy-tp" href="#top">${th('commun.haut')}</a>
  </div>
 </div></footer>`;
 }

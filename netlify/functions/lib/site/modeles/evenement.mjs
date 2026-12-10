@@ -1,6 +1,7 @@
 // Modèle « soirée » : une seule fête (/events/<slug>) — date, heures, lieu, ce qui attend, billets, festival parent.
 // Les billets restent ceux qui existent (lien d'achat, paliers lus en direct par ticket-availability) : rien n'est vendu ici.
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { tt, th, compte } from '../textes.mjs';
 import { periode, horaire, dateLongue } from '../format.mjs';
 
 const L = (fr, en) => ({ fr, en });
@@ -44,7 +45,7 @@ export const schema = [
   TL('regles', 'Règles affichées en bas', 'Rules shown at the bottom', { defaut: 'By attending, you agree to respect the venue, staff and guests. Any inappropriate behaviour means immediate removal.' }),
 ];
 
-const NOM_TYPE = { jour: 'Day party', nuit: 'Night party', bateau: 'Boat party' };
+const NOM_TYPE = { jour: 'evenement.jour', nuit: 'evenement.nuit', bateau: 'evenement.bateau' };
 const img = p => e(imageSure(p) || '/images/accueil/boat.webp');
 const href = l => e(lienSur(l) || '#');
 const carte = a => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}`;
@@ -52,39 +53,39 @@ const aSuite = d => d.statut === 'passe' && d.suite && d.suite.lien && d.suite.d
 
 /** Le bouton principal dépend du statut : billets, prochaine édition ou inscription. */
 function action(d) {
-  if (d.statut === 'en_vente' && d.billets) return { texte: 'Get tickets' + (d.prix_des ? ` · from ${d.prix_des}` : ''), lien: d.billets, ev: 'event_tickets' };
-  if (aSuite(d)) return { texte: 'See the next edition', lien: d.suite.lien, ev: 'event_next' };
-  return { texte: 'Get notified', lien: d.inscription || '/sign-up', ev: 'event_notify' };
+  if (d.statut === 'en_vente' && d.billets) return { texte: d.prix_des ? tt('evenement.billets_des', { price: d.prix_des }) : tt('evenement.billets'), lien: d.billets, ev: 'event_tickets' };
+  if (aSuite(d)) return { texte: tt('evenement.suite'), lien: d.suite.lien, ev: 'event_next' };
+  return { texte: tt('partage.inscrire'), lien: d.inscription || '/sign-up', ev: 'event_notify' };
 }
 
 function haut(d) {
   const a = action(d), lieu = [d.lieu, d.ville].filter(Boolean).join(' · ');
   const avenir = d.statut !== 'passe';
   return `<section class="fs-hero ev-hero" id="top"><div class="fs-hg">
- <div class="fs-ph ev-ph" style="--ev-img:url(${img(d.photo)})"><img src="${img(d.photo)}" alt="${e(d.photo_alt)}" width="900" height="450" fetchpriority="high" decoding="async"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${e(NOM_TYPE[d.type])}</span></div></div>
+ <div class="fs-ph ev-ph" style="--ev-img:url(${img(d.photo)})"><img src="${img(d.photo)}" alt="${e(d.photo_alt)}" width="900" height="450" fetchpriority="high" decoding="async"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${NOM_TYPE[d.type] ? th(NOM_TYPE[d.type]) : ''}</span></div></div>
  <div class="fs-ht mk-wrap">
   <p class="mk-mono fs-k">${d.festival && d.festival.nom ? `<a href="${href(d.festival.lien)}">${e(d.festival.nom)}</a> · ` : ''}${e(d.ville)}</p>
   <h1>${e(d.nom)}</h1>
   <p class="fs-quand"><b>${e(dateLongue(d.date))}</b> · ${e(horaire(d))}${lieu ? ` · ${e(lieu)}` : ''}</p>
   <p class="fs-accroche">${e(d.accroche)}</p>
-  ${avenir ? `<div class="fs-cd" data-cible="${e(d.date)}T${e(d.debut)}:00" aria-hidden="true" hidden><span class="fs-u"><span><b data-u="d">0</b><small>days</small></span><span><b data-u="h">0</b><small>hrs</small></span><span><b data-u="m">0</b><small>min</small></span></span><span class="fs-cl">until the doors open</span></div>` : ''}
+  ${avenir ? `<div class="fs-cd" data-cible="${e(d.date)}T${e(d.debut)}:00" aria-hidden="true" hidden>${compte('evenement.avant')}</div>` : ''}
   ${d.statut === 'en_vente' && d.billet_id ? `<p class="ev-pal" data-ticket-id="${e(d.billet_id)}" aria-live="polite" hidden></p>` : ''}
-  ${aSuite(d) ? `<p class="ev-fini"><b>This party is over.</b> ${e(d.suite.titre)}: <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}
-  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>${d.festival && d.festival.lien ? `<a class="mk-btn mk-btn--line" href="${href(d.festival.lien)}">All ${e(d.festival.nom)} parties</a>` : ''}</div>
+  ${aSuite(d) ? `<p class="ev-fini"><b>${th('evenement.fini')}</b> ${e(d.suite.titre)}: <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}
+  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>${d.festival && d.festival.lien ? `<a class="mk-btn mk-btn--line" href="${href(d.festival.lien)}">${th('evenement.toutes', { festival: d.festival.nom })}</a>` : ''}</div>
  </div></div></section>`;
 }
 
 function infos(d) {
   const ligne = (k, v) => (v ? `<li><span class="mk-mono">${k}</span><b>${v}</b></li>` : '');
   const adr = d.adresse ? `<a href="${e(carte(d.adresse))}" rel="noopener" target="_blank">${e(d.adresse)} ↗</a>` : '';
-  return `<section class="ev-inf" id="details"><div class="mk-wrap"><ul class="ev-grille">${ligne('Date', e(dateLongue(d.date)))}${ligne('Time', e(horaire(d)))}${ligne('Venue', e([d.lieu, d.ville].filter(Boolean).join(', ')))}${ligne('Address', adr)}${ligne('Dress code', e(d.tenue || ''))}${ligne('Age', `${e(d.age_min)}+ with photo ID`)}</ul></div></section>`;
+  return `<section class="ev-inf" id="details"><div class="mk-wrap"><ul class="ev-grille">${ligne(th('evenement.date'), e(dateLongue(d.date)))}${ligne(th('evenement.heure'), e(horaire(d)))}${ligne(th('evenement.lieu'), e([d.lieu, d.ville].filter(Boolean).join(', ')))}${ligne(th('evenement.adresse'), adr)}${ligne(th('partage.tenue'), e(d.tenue || ''))}${ligne(th('evenement.age'), th('evenement.age_texte', { age: d.age_min }))}</ul></div></section>`;
 }
 
 function texte(d) {
   if (!d.texte && !d.points.length && !d.affiche.length) return '';
   const pts = d.points.length ? `<ul class="ev-pts">${d.points.map(p => `<li>${e(p.texte)}</li>`).join('')}</ul>` : '';
-  const lu = d.affiche.length ? `<div class="ev-lu"><h3 class="mk-mono">Line-up</h3><ul>${d.affiche.map(a => `<li><small>${e(a.role)}</small><b>${e(a.nom)}</b></li>`).join('')}</ul></div>` : '';
-  return `<section class="ev-tx" id="about"><div class="mk-wrap ev-cols"><div><h2 class="fs-h2 fs-rv">${e(d.titre_section || 'What to expect.')}</h2>${d.texte ? `<p class="ev-p">${e(d.texte)}</p>` : ''}</div><div>${pts}${lu}</div></div></section>`;
+  const lu = d.affiche.length ? `<div class="ev-lu"><h3 class="mk-mono">${th('evenement.programme')}</h3><ul>${d.affiche.map(a => `<li><small>${e(a.role)}</small><b>${e(a.nom)}</b></li>`).join('')}</ul></div>` : '';
+  return `<section class="ev-tx" id="about"><div class="mk-wrap ev-cols"><div><h2 class="fs-h2 fs-rv">${d.titre_section ? e(d.titre_section) : th('evenement.attendre')}</h2>${d.texte ? `<p class="ev-p">${e(d.texte)}</p>` : ''}</div><div>${pts}${lu}</div></div></section>`;
 }
 
 const regles = d => (d.regles ? `<p class="mk-wrap ev-rg">${e(d.regles)}</p>` : '');
@@ -100,12 +101,12 @@ export function rendre(d, ctx) {
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     image: ctx.base + (imageSure(d.photo) || ''),
     location: { '@type': 'Place', name: d.lieu || d.ville, address: { '@type': 'PostalAddress', streetAddress: d.adresse || '', addressLocality: d.ville, addressCountry: d.code_pays || '' } },
-    organizer: { '@type': 'Organization', name: 'Makena Entertainment', url: ctx.base + '/' },
+    organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
   };
   if (d.festival && d.festival.lien) ld.superEvent = { '@type': 'Event', name: d.festival.nom, url: ctx.base + (lienSur(d.festival.lien) || '') };
   if (d.statut === 'en_vente' && d.billets) ld.offers = { '@type': 'Offer', url: /^https?:/.test(d.billets) ? d.billets : ctx.base + d.billets, availability: 'https://schema.org/InStock' };
   return {
-    titre: `${d.nom} · ${d.ville} · ${quand} | Makena Events`,
+    titre: `${d.nom} · ${d.ville} · ${quand} | ${ctx.marque.nom}`,
     description: `${d.accroche} ${quand}, ${horaire(d)}${d.lieu ? ', ' + d.lieu : ''}.`.slice(0, 300),
     image: imageSure(d.photo),
     image_alt: d.photo_alt,

@@ -1,5 +1,6 @@
 // Modèle « accueil » : la page d'accueil, chaque texte, image, date, ville et chiffre venant du contenu.
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { tt, th } from '../textes.mjs';
 import { periode, periodeCourte, jour, MOIS_LONG } from '../format.mjs';
 import { SEP_ACCUEIL as SEP, ICONES_AMBIANCE } from './deco.mjs';
 
@@ -89,18 +90,18 @@ function hero(d, prochain) {
   return `<div class="hero" id="hero"><div class="hb" id="hb" aria-hidden="true"><span class="hs on"><i class="l0"></i><i class="l1"></i></span>${slides}<i class="l2"></i><i class="l3"></i></div>
  ${nx}
  <div class="hm"><h1 class="trl" aria-label="${e(label)}">${lignes}</h1>
- <div class="bt"><a class="btn r" href="${href(h.bouton.href)}">${e(h.bouton.texte)}</a>${h.bouton2 && h.bouton2.href ? `<a class="btn o" href="${href(h.bouton2.href)}">${e(h.bouton2.texte)}</a>` : ''}</div><nav class="cities" aria-label="Choose a city">${villes}</nav></div>${SEP.hero}</div>`;
+ <div class="bt"><a class="btn r" href="${href(h.bouton.href)}">${e(h.bouton.texte)}</a>${h.bouton2 && h.bouton2.href ? `<a class="btn o" href="${href(h.bouton2.href)}">${e(h.bouton2.texte)}</a>` : ''}</div><nav class="cities" aria-label="${e(tt('accueil.villes'))}">${villes}</nav></div>${SEP.hero}</div>`;
 }
 
 function ligne(v, i) {
   const mots = v.ville.toUpperCase().split(/\s+/).map(m => `<span class="wdg" aria-hidden="true">${[...m].map(c => `<span class="tl" data-c="${e(c)}">${e(c)}</span>`).join('')}</span>`).join('');
-  const et = v.etiquette || (v.vedette ? 'Featured' : 'Get notified');
+  const et = v.etiquette || tt(v.vedette ? 'accueil.a_la_une' : 'partage.inscrire');
   return `<div id="ev-${e(v.id)}" class="rowb${v.vedette ? ' ft" data-ft' : '"'} style="--bgi:url(${e(img(v.photo))});--tc:${RGBA[v.couleur]}"><button type="button" class="bk2" aria-expanded="false" aria-controls="ac-dt${i}"><span class="tp"><b>${e(periodeCourte(v.debut, v.fin))}</b><span class="st2${v.vedette ? ' soon' : ''}">${e(et)}</span></span><span class="tiles" role="img" aria-label="${e(v.ville)}">${mots}</span><span class="ev2"><span>${e(v.sous_titre)}</span></span></button><div class="dtl" id="ac-dt${i}"><div><a class="btn r" href="${href(v.bouton.href)}">${e(v.bouton.texte)}</a></div></div></div>`;
 }
 
 const evenements = d => `<section class="cmg dk" id="events"><div class="wrap">
  <h2 class="d h2 rv" style="margin:6px 0 14px">${titre2(d.evenements_titre)}</h2>
- <div class="cup rv" id="ac-cup"><div class="cfl" id="ac-cfl" data-v="0" role="group" aria-label="Show"><i class="bb"></i><button type="button" aria-pressed="true" data-f="all">All</button><button type="button" aria-pressed="false" data-f="feat">Featured</button></div><div class="cscr" id="ac-cscr" tabindex="0" role="region" aria-label="Upcoming events, scroll"><div id="ac-board">${d.evenements.map(ligne).join('')}</div></div></div></div>${SEP.events}</section>`;
+ <div class="cup rv" id="ac-cup"><div class="cfl" id="ac-cfl" data-v="0" role="group" aria-label="${e(tt('accueil.afficher'))}"><i class="bb"></i><button type="button" aria-pressed="true" data-f="all">${th('accueil.tous')}</button><button type="button" aria-pressed="false" data-f="feat">${th('accueil.a_la_une')}</button></div><div class="cscr" id="ac-cscr" tabindex="0" role="region" aria-label="${e(tt('accueil.a_venir'))}"><div id="ac-board">${d.evenements.map(ligne).join('')}</div></div></div></div>${SEP.events}</section>`;
 
 function voyages(d) {
   if (!d.voyages.length) return '';
@@ -114,7 +115,7 @@ const bande = d => (d.genres.length ? `<div class="bandw"><div class="band" id="
 
 function records(d) {
   const r = d.records;
-  const carte = (k, cls, viz, extra = '') => { const x = r[k]; return `<button class="rc ${cls}" type="button" aria-label="${e(`${x.libelle}, ${lisible(x.nombre, x.suffixe)}. Tap to replay`)}"><span class="lb mono"><span>${e(x.libelle)}</span></span><b class="num" data-n="${e(x.nombre)}" data-s="${e(x.suffixe)}">${e(x.nombre)}${e(x.suffixe)}</b>${viz}${extra}</button>`; };
+  const carte = (k, cls, viz, extra = '') => { const x = r[k]; return `<button class="rc ${cls}" type="button" aria-label="${e(tt('accueil.rejouer', { label: x.libelle, value: lisible(x.nombre, x.suffixe) }))}"><span class="lb mono"><span>${e(x.libelle)}</span></span><b class="num" data-n="${e(x.nombre)}" data-s="${e(x.suffixe)}">${e(x.nombre)}${e(x.suffixe)}</b>${viz}${extra}</button>`; };
   const lieux = (k, cls) => `<span class="${cls}">${r[k].lieux.map(l => `<span>${e(l.texte)}</span>`).join('')}</span>`;
   return `<section class="arc" id="arc"><div class="wrap"><h2 class="d h2 rv" style="margin-top:12px">${e(r.titre)}${r.accent ? `<br><span class="it" style="color:#FFC285">${e(r.accent)}</span>` : ''}</h2>
  <div class="rg" id="rg">
@@ -130,10 +131,10 @@ function passes(d) {
   if (!d.passes.length) return '';
   const n = d.passes.length, deux = i => String(i).padStart(2, '0');
   const eds = d.passes.map((p, i) => { const total = p.jours.reduce((s, j) => s + j.n, 0);
-    return `<div class="pg2" style="--ac:${HEX[p.couleur]}"><div class="stg2" data-n="${deux(i + 1)}"><span class="mono kk">${deux(i + 1)} / ${deux(n)}${p.edition ? ' · ' + e(p.edition) : ''}</span><h3>${e(p.nom)}</h3>${p.lieu ? `<p class="mono">${e(p.lieu)}</p>` : ''}<p class="mono">${e(periode(p.debut, p.fin))}</p><div class="dt"><div class="nmb"><div class="cnt"><div><b data-v="${total}">${total}</b><span class="mono">events</span></div><div><b data-v="${p.jours.length}">${p.jours.length}</b><span class="mono">days</span></div></div><span class="mono cap">Events per day</span><div class="prg" style="--n:${p.jours.length}">${p.jours.map(j => `<div class="dy"><span class="stk">${'<i></i>'.repeat(Math.max(0, Math.min(12, j.n)))}</span><b class="dnum">${e(j.jour)}</b></div>`).join('')}</div></div></div><div class="gp">${p.photos.map(f => `<div class="sl"><div class="ph" style="${bg(f.photo)}"></div></div>`).join('')}</div></div></div>`; }).join('');
+    return `<div class="pg2" style="--ac:${HEX[p.couleur]}"><div class="stg2" data-n="${deux(i + 1)}"><span class="mono kk">${deux(i + 1)} / ${deux(n)}${p.edition ? ' · ' + e(p.edition) : ''}</span><h3>${e(p.nom)}</h3>${p.lieu ? `<p class="mono">${e(p.lieu)}</p>` : ''}<p class="mono">${e(periode(p.debut, p.fin))}</p><div class="dt"><div class="nmb"><div class="cnt"><div><b data-v="${total}">${total}</b><span class="mono">events</span></div><div><b data-v="${p.jours.length}">${p.jours.length}</b><span class="mono">${th('partage.jours')}</span></div></div><span class="mono cap">${th('accueil.par_jour')}</span><div class="prg" style="--n:${p.jours.length}">${p.jours.map(j => `<div class="dy"><span class="stk">${'<i></i>'.repeat(Math.max(0, Math.min(12, j.n)))}</span><b class="dnum">${e(j.jour)}</b></div>`).join('')}</div></div></div><div class="gp">${p.photos.map(f => `<div class="sl"><div class="ph" style="${bg(f.photo)}"></div></div>`).join('')}</div></div></div>`; }).join('');
   return `<section class="pst" id="pst"><div class="wrap"><h2 class="d h2 rv" style="margin-top:8px">${titre2(d.passes_titre, 'it', ' style="color:#C93F0A"')}</h2>
  <div class="pb" id="pb"><div class="rail" id="rail" aria-hidden="true"><i class="rl"><u id="rlf"></u></i>${'<b class="nd"></b>'.repeat(n)}<span class="cab" id="cab"></span></div>
- <div class="ps2" id="ps2" tabindex="0" role="region" aria-label="Past events, scroll"><div id="pl">${eds}</div></div></div></div>${SEP.pst}</section>`;
+ <div class="ps2" id="ps2" tabindex="0" role="region" aria-label="${e(tt('accueil.passes'))}"><div id="pl">${eds}</div></div></div></div>${SEP.pst}</section>`;
 }
 
 function manifeste(d) {
@@ -161,24 +162,25 @@ const faq = d => `<section class="faq" id="faq"><div class="wrap"><h2 class="d h
  <div class="chat rv" id="ac-faq"><div class="cmsgs" id="ac-msgs" role="log" aria-live="polite">${d.faq.accueil ? `<div class="bub b">${e(d.faq.accueil)}</div>` : ''}</div><div class="qa">${d.faq.questions.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div><div class="qs" id="ac-qs" hidden></div></div></div>${SEP.faq}</section>`;
 
 const liste = d => { const l = d.liste; return `<section class="join" id="join"><div class="wrap"><div><h2 class="d h2">${e(l.titre)}</h2>${l.texte ? `<p class="t">${e(l.texte)}</p>` : ''}</div>
- <form class="wb" id="ac-jf" action="/sign-up" method="get" novalidate><div class="fm2"><fieldset><legend class="mono">${e(l.question)}</legend><div class="chips" id="ac-chips">${l.choix.map((c, i) => `<button type="button" aria-pressed="${i === 0}">${e(c.texte)}</button>`).join('')}</div></fieldset><label class="mono" for="ac-je">Email</label><input id="ac-je" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" placeholder="you@email.com" aria-describedby="ac-jm"><button class="btn" type="submit">${e(l.bouton)}</button><p class="msg" id="ac-jm" aria-live="polite"></p></div><div class="bar" aria-hidden="true"></div></form></div></section>`; };
+ <form class="wb" id="ac-jf" action="/sign-up" method="get" novalidate><div class="fm2"><fieldset><legend class="mono">${e(l.question)}</legend><div class="chips" id="ac-chips">${l.choix.map((c, i) => `<button type="button" aria-pressed="${i === 0}">${e(c.texte)}</button>`).join('')}</div></fieldset><label class="mono" for="ac-je">${th('formulaires.email')}</label><input id="ac-je" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" placeholder="you@email.com" aria-describedby="ac-jm"><button class="btn" type="submit">${e(l.bouton)}</button><p class="msg" id="ac-jm" aria-live="polite"></p></div><div class="bar" aria-hidden="true"></div></form></div></section>`; };
 
-function ldEvenement(base, nom, x, debut, fin, lien, photo) {
+function ldEvenement(ctx, nom, x, debut, fin, lien, photo) {
+  const base = ctx.base;
   const s = x.seo;
   const adresse = Object.fromEntries(Object.entries({ '@type': 'PostalAddress', addressLocality: s.ville, addressRegion: s.region, addressCountry: s.pays }).filter(([, v]) => v));
   const l = lienSur(lien);
   return { '@type': 'Event', name: s.nom || nom, startDate: debut, endDate: fin || debut, url: l && l.startsWith('/') ? base + l : l, image: [base + img(photo)],
     ...(s.description ? { description: s.description } : {}),
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    location: { '@type': 'Place', name: s.lieu, address: adresse }, organizer: { '@type': 'Organization', name: 'Makena Entertainment', url: base + '/' },
+    location: { '@type': 'Place', name: s.lieu, address: adresse }, organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: base + '/' },
     ...(s.age ? { typicalAgeRange: s.age } : {}) };
 }
 
 export function rendre(d, ctx) {
   photoHaut = img(d.hero.photo);
   const prochain = d.evenements.find(v => v.id === d.prochain.evenement) || d.evenements[0];
-  const graphe = [...d.voyages.filter(v => v.seo && v.seo.nom).map(v => ldEvenement(ctx.base, v.titre, v, v.debut, v.fin, v.bouton.href, v.photo)),
-    ...d.evenements.filter(v => v.seo && v.seo.nom).map(v => ldEvenement(ctx.base, v.ville, v, v.debut, v.fin, v.bouton.href, v.photo))];
+  const graphe = [...d.voyages.filter(v => v.seo && v.seo.nom).map(v => ldEvenement(ctx, v.titre, v, v.debut, v.fin, v.bouton.href, v.photo)),
+    ...d.evenements.filter(v => v.seo && v.seo.nom).map(v => ldEvenement(ctx, v.ville, v, v.debut, v.fin, v.bouton.href, v.photo))];
   const h = img(d.hero.photo), hm = imageSure(d.hero.photo_mobile);
   const fondu = d.hero.photos.length ? `.ac{${d.hero.photos.map(p => `--p-${cleFondu(p.photo)}:url(${e(img(p.photo))})`).join(';')}}` : '';
   return {

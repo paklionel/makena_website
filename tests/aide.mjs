@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 export const { chromium } = require('playwright');
 export const RACINE = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
-export function serveur() {
+export function serveur(lire = async () => null) {
   const s = http.createServer(async (req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
@@ -21,7 +21,7 @@ export function serveur() {
     if (!body) {
       /* pas de fichier statique : comme sur Netlify (preferStatic), la fonction de rendu répond */
       const { default: page } = await import('../netlify/functions/page.mjs');
-      const r = await page(new Request('http://x' + req.url, { headers: req.headers }), {}, async () => null);
+      const r = await page(new Request('http://x' + req.url, { headers: req.headers }), {}, lire);
       res.writeHead(r.status, Object.fromEntries(r.headers)).end(Buffer.from(await r.arrayBuffer()));
       return;
     }

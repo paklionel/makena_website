@@ -2,12 +2,14 @@
 (() => {
  const f = document.querySelector('[data-voyage-interet]');
  if (!f) return;
+ const TX = (() => { try { return JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { return {}; } })();
+ const T = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
  const ok = document.querySelector('[data-voyage-ok]'), errG = f.querySelector('[data-voyage-err]'), btn = f.querySelector('button[type="submit"]');
  const REGLES = {
-  firstName: v => (v ? '' : 'Enter your first name.'),
-  email: v => (!v ? 'Enter your email.' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Enter an email like name@example.com.'),
-  phone: v => (v.replace(/\D/g, '').length >= 6 ? '' : 'Enter a phone number we can reach you on.'),
-  country: v => (v ? '' : 'Choose your country.'),
+  firstName: v => (v ? '' : T('formulaires.erreur_prenom', 'Enter your first name.')),
+  email: v => (!v ? T('formulaires.erreur_email_vide', 'Enter your email.') : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : T('formulaires.erreur_email', 'Enter an email like name@example.com.')),
+  phone: v => (v.replace(/\D/g, '').length >= 6 ? '' : T('voyage.erreur_tel', 'Enter a phone number we can reach you on.')),
+  country: v => (v ? '' : T('voyage.erreur_pays', 'Choose your country.')),
  };
  const val = n => (f.elements[n] ? String(f.elements[n].value || '').trim() : '');
  const montrer = (n, msg) => {
@@ -30,7 +32,7 @@
   const piece = f.querySelector('[name="roomPreference"]:checked');
   const corps = { firstName: val('firstName'), lastName: val('lastName'), email: val('email'), phone: val('phone'), country: val('country'), guests: val('guests') || '1', trip: f.dataset.trip };
   if (piece) corps.roomPreference = piece.value;
-  const texte = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…';
+  const texte = btn.textContent; btn.disabled = true; btn.textContent = T('formulaires.envoi', 'Sending…');
   try {
    const r = await fetch('/.netlify/functions/trip-interest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
    const d = await r.json().catch(() => ({}));
@@ -38,7 +40,7 @@
    f.hidden = true; ok.hidden = false; ok.focus();
    try { if (typeof window.plausible === 'function') window.plausible('trip_interest_sent', { props: { trip: f.dataset.trip } }); } catch (e) { /* les statistiques ne bloquent jamais */ }
   } catch (e) {
-   errG.textContent = 'We could not save your details. Check your connection and try again.';
+   errG.textContent = T('voyage.erreur_envoi', 'We could not save your details. Check your connection and try again.');
    btn.disabled = false; btn.textContent = texte;
   }
  });

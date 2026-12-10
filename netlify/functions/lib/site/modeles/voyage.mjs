@@ -1,6 +1,7 @@
 // Modèle « voyage » : un voyage de groupe (Jamaica, Punta Cana…) — dates, prix, programme, inclus, liste d'intérêt.
 // La liste d'intérêt envoie à trip-interest exactement les mêmes champs que l'ancien formulaire (assets/site/voyage.js).
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { tt, th, compte } from '../textes.mjs';
 import { periode } from '../format.mjs';
 
 const L = (fr, en) => ({ fr, en });
@@ -58,28 +59,29 @@ export const schema = [
 
 const img = p => e(imageSure(p) || '/images/accueil/boat.webp');
 const href = l => e(lienSur(l) || '#');
+const STATUT = { passe: 'voyage.fini_statut', complet: 'partage.complet', en_vente: 'partage.en_vente', interet: 'voyage.interet_statut' };
 const fini = d => d.statut === 'complet' || d.statut === 'passe';
 const avecSuite = d => fini(d) && d.suite && d.suite.lien && d.suite.debut;
 
 function action(d) {
   if (d.statut === 'en_vente' && d.reserver && d.reserver.href) return { texte: d.reserver.texte, lien: d.reserver.href, ev: 'trip_book' };
-  if (avecSuite(d)) return { texte: `See ${d.suite.titre}`, lien: d.suite.lien, ev: 'trip_next' };
+  if (avecSuite(d)) return { texte: tt('voyage.voir_suite', { title: d.suite.titre }), lien: d.suite.lien, ev: 'trip_next' };
   if (d.interet && d.interet.trip) return { texte: d.interet.bouton, lien: '#interet', ev: 'trip_interest' };
-  return { texte: 'Get notified', lien: '/sign-up', ev: 'trip_notify' };
+  return { texte: tt('partage.inscrire'), lien: '/sign-up', ev: 'trip_notify' };
 }
 
 function haut(d) {
   const a = action(d), quand = periode(d.debut, d.fin);
   return `<section class="fs-hero vo-hero" id="top"><div class="fs-hg">
- <div class="fs-ph" style="background-image:url(${img(d.photo)})" role="img" aria-label="${e(d.photo_alt)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${e(d.statut === 'passe' ? 'Done' : d.statut === 'complet' ? 'Sold out' : d.statut === 'en_vente' ? 'On sale' : 'Interest list open')}</span></div></div>
+ <div class="fs-ph" style="background-image:url(${img(d.photo)})" role="img" aria-label="${e(d.photo_alt)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${th(STATUT[d.statut] || STATUT.interet)}</span></div></div>
  <div class="fs-ht mk-wrap">
-  <p class="mk-mono fs-k">${e(d.etiquette || 'Makena group trip')} · ${e(d.lieu)}</p>
+  <p class="mk-mono fs-k">${d.etiquette ? e(d.etiquette) : th('voyage.etiquette')} · ${e(d.lieu)}</p>
   <h1>${e(d.titre)}</h1>
   <p class="fs-quand"><b>${e(quand)}</b>${d.duree ? ` · ${e(d.duree)}` : ''} · ${e(d.pays)}</p>
   <p class="fs-accroche">${e(d.accroche)}</p>
-  ${fini(d) ? '' : `<div class="fs-cd" data-cible="${e(d.debut)}T00:00:00" aria-hidden="true" hidden><span class="fs-u"><span><b data-u="d">0</b><small>days</small></span><span><b data-u="h">0</b><small>hrs</small></span><span><b data-u="m">0</b><small>min</small></span></span><span class="fs-cl">until we fly</span></div>`}
-  ${avecSuite(d) ? `<p class="ev-fini"><b>${d.statut === 'passe' ? 'This trip is over.' : 'Sold out.'}</b> Next: ${e(d.suite.titre)}, <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}
-  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>${d.tarifs && d.tarifs.liste.length ? '<a class="mk-btn mk-btn--line" href="#prix">See prices</a>' : ''}</div>
+  ${fini(d) ? '' : `<div class="fs-cd" data-cible="${e(d.debut)}T00:00:00" aria-hidden="true" hidden>${compte('voyage.avant')}</div>`}
+  ${avecSuite(d) ? `<p class="ev-fini"><b>${th(d.statut === 'passe' ? 'voyage.fini' : 'voyage.complet')}</b> ${th('voyage.prochain', { title: d.suite.titre })} <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}
+  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>${d.tarifs && d.tarifs.liste.length ? `<a class="mk-btn mk-btn--line" href="#prix">${th('voyage.voir_prix')}</a>` : ''}</div>
  </div></div></section>`;
 }
 
@@ -90,8 +92,8 @@ const enLigne = d => d.statut === 'en_vente' && !!(d.tarifs && d.tarifs.liste.so
 function achat(d, c) {
   if (d.statut !== 'en_vente') return '';
   const btn = c.billet_id
-    ? `<div class="ticket-actions vo-acts"><button class="mk-btn mk-btn--org stripe-ticket-button" type="button" data-ticket-id="${e(c.billet_id)}">${e(c.bouton || 'Buy now')}</button></div>`
-    : c.lien ? `<div class="vo-acts"><a class="mk-btn mk-btn--org" href="${href(c.lien)}" data-mk-ev="trip_book" data-s="${e(d.slug)}">${e(c.bouton || 'Book now')}</a></div>` : '';
+    ? `<div class="ticket-actions vo-acts"><button class="mk-btn mk-btn--org stripe-ticket-button" type="button" data-ticket-id="${e(c.billet_id)}">${c.bouton ? e(c.bouton) : th('voyage.acheter')}</button></div>`
+    : c.lien ? `<div class="vo-acts"><a class="mk-btn mk-btn--org" href="${href(c.lien)}" data-mk-ev="trip_book" data-s="${e(d.slug)}">${c.bouton ? e(c.bouton) : th('partage.reserver')}</a></div>` : '';
   return btn + (c.mention ? `<p class="vo-men">${e(c.mention)}</p>` : '');
 }
 
@@ -99,46 +101,46 @@ function tarifs(d) {
   const t = d.tarifs || {};
   if (!t.liste || !t.liste.length) return '';
   const pts = c => String(c.points || '').split('\n').map(x => x.trim()).filter(Boolean);
-  const cartes = t.liste.map(c => `<li class="vo-px${c.vedette ? ' is-top' : ''}">${c.vedette ? '<span class="vo-top mk-mono">Most popular</span>' : ''}<h3>${e(c.nom)}</h3><p class="vo-prix"><b>${e(c.prix)}</b><small>${e(c.unite || '/ person')}</small></p>${c.details ? `<p>${e(c.details)}</p>` : ''}${pts(c).length ? `<ul class="vo-pts">${pts(c).map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${achat(d, c)}</li>`).join('');
-  const panier = enLigne(d) ? '<ul class="nav-links vo-cart" aria-label="Your cart"></ul>' : '';
-  return section('vo-tf', 'prix', e(t.titre || 'Prices.'), `${t.intro ? `<p class="vo-intro">${e(t.intro)}</p>` : ''}${panier}<ul class="vo-pxs${fini(d) ? ' is-fini' : ''}">${cartes}</ul>${t.note ? `<p class="vo-note">${e(t.note)}</p>` : ''}`);
+  const cartes = t.liste.map(c => `<li class="vo-px${c.vedette ? ' is-top' : ''}">${c.vedette ? `<span class="vo-top mk-mono">${th('voyage.populaire')}</span>` : ''}<h3>${e(c.nom)}</h3><p class="vo-prix"><b>${e(c.prix)}</b><small>${c.unite ? e(c.unite) : th('partage.par_personne')}</small></p>${c.details ? `<p>${e(c.details)}</p>` : ''}${pts(c).length ? `<ul class="vo-pts">${pts(c).map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${achat(d, c)}</li>`).join('');
+  const panier = enLigne(d) ? `<ul class="nav-links vo-cart" aria-label="${e(tt('voyage.panier'))}"></ul>` : '';
+  return section('vo-tf', 'prix', t.titre ? e(t.titre) : th('voyage.prix'), `${t.intro ? `<p class="vo-intro">${e(t.intro)}</p>` : ''}${panier}<ul class="vo-pxs${fini(d) ? ' is-fini' : ''}">${cartes}</ul>${t.note ? `<p class="vo-note">${e(t.note)}</p>` : ''}`);
 }
 
-const programme = d => (d.programme.length ? section('vo-pg', 'programme', 'How the <em>week looks.</em>',
-  `<ol class="vo-jours">${d.programme.map((j, i) => `<li><span class="vo-n mk-mono">Day ${i + 1}</span><div><p class="mk-mono vo-q">${e(j.quand)}</p><h3>${e(j.titre)}</h3><p>${e(j.texte)}</p></div></li>`).join('')}</ol>`) : '');
+const programme = d => (d.programme.length ? section('vo-pg', 'programme', th('voyage.semaine'),
+  `<ol class="vo-jours">${d.programme.map((j, i) => `<li><span class="vo-n mk-mono">${th('voyage.jour', { n: i + 1 })}</span><div><p class="mk-mono vo-q">${e(j.quand)}</p><h3>${e(j.titre)}</h3><p>${e(j.texte)}</p></div></li>`).join('')}</ol>`) : '');
 
-const inclus = d => (d.inclus.length ? section('vo-in', 'inclus', 'Everything\'s <em>covered.</em>',
-  `<ul class="vo-ok">${d.inclus.map(i => `<li>${e(i.texte)}</li>`).join('')}</ul>${d.non_inclus.length ? `<p class="mk-mono vo-nk-t">Not included</p><ul class="vo-nk">${d.non_inclus.map(i => `<li>${e(i.texte)}</li>`).join('')}</ul>` : ''}`) : '');
+const inclus = d => (d.inclus.length ? section('vo-in', 'inclus', th('voyage.inclus'),
+  `<ul class="vo-ok">${d.inclus.map(i => `<li>${e(i.texte)}</li>`).join('')}</ul>${d.non_inclus.length ? `<p class="mk-mono vo-nk-t">${th('voyage.non_inclus')}</p><ul class="vo-nk">${d.non_inclus.map(i => `<li>${e(i.texte)}</li>`).join('')}</ul>` : ''}`) : '');
 
 function interet(d) {
   const f = d.interet;
   if (!f || !f.trip || fini(d)) return '';
   const champ = (n, lib, type, o = '') => `<div class="vo-ch"><label for="vi-${n}">${lib}</label><input id="vi-${n}" name="${n}" type="${type}" ${o} aria-describedby="vi-${n}-err"><p class="vo-err" id="vi-${n}-err" aria-live="polite"></p></div>`;
-  const chambres = d.tarifs && d.tarifs.liste.length ? `<fieldset class="vo-ch vo-rm"><legend>Room preference</legend>${d.tarifs.liste.map((c, i) => `<label><input type="radio" name="roomPreference" value="${e(c.valeur)}"${c.vedette || (!d.tarifs.liste.some(x => x.vedette) && i === 0) ? ' checked' : ''}><span><b>${e(c.nom)}</b><small>${e(c.prix)}</small></span></label>`).join('')}</fieldset>` : '';
+  const chambres = d.tarifs && d.tarifs.liste.length ? `<fieldset class="vo-ch vo-rm"><legend>${th('voyage.chambre')}</legend>${d.tarifs.liste.map((c, i) => `<label><input type="radio" name="roomPreference" value="${e(c.valeur)}"${c.vedette || (!d.tarifs.liste.some(x => x.vedette) && i === 0) ? ' checked' : ''}><span><b>${e(c.nom)}</b><small>${e(c.prix)}</small></span></label>`).join('')}</fieldset>` : '';
   return `<section class="vo-it" id="interet"><div class="mk-wrap vo-it-g">
  <div><h2 class="fs-h2 fs-rv">${e(f.titre)}</h2>${f.texte ? `<p class="vo-intro">${e(f.texte)}</p>` : ''}</div>
  <div class="vo-carte">
  <form data-voyage-interet data-trip="${e(f.trip)}" novalidate>
-  <div class="vo-2">${champ('firstName', 'First name', 'text', 'autocomplete="given-name" required')}${champ('lastName', 'Last name (optional)', 'text', 'autocomplete="family-name"')}</div>
-  ${champ('email', 'Email', 'email', 'autocomplete="email" inputmode="email" required')}
-  ${champ('phone', 'Phone', 'tel', 'autocomplete="tel" inputmode="tel" required')}
-  <div class="vo-2"><div class="vo-ch"><label for="vi-country">Country</label><select id="vi-country" name="country" required aria-describedby="vi-country-err"><option value="">Select country</option>${PAYS.map(p => `<option>${e(p)}</option>`).join('')}</select><p class="vo-err" id="vi-country-err" aria-live="polite"></p></div>
-  <div class="vo-ch"><label for="vi-guests">How many people, you included?</label><select id="vi-guests" name="guests"><option value="1">Just me</option><option value="2">2 people</option><option value="3">3 people</option><option value="4">4+ people</option></select></div></div>
+  <div class="vo-2">${champ('firstName', th('formulaires.prenom'), 'text', 'autocomplete="given-name" required')}${champ('lastName', th('formulaires.nom_option'), 'text', 'autocomplete="family-name"')}</div>
+  ${champ('email', th('formulaires.email'), 'email', 'autocomplete="email" inputmode="email" required')}
+  ${champ('phone', th('formulaires.telephone'), 'tel', 'autocomplete="tel" inputmode="tel" required')}
+  <div class="vo-2"><div class="vo-ch"><label for="vi-country">${th('formulaires.pays')}</label><select id="vi-country" name="country" required aria-describedby="vi-country-err"><option value="">${th('formulaires.choisir_pays')}</option>${PAYS.map(p => `<option>${e(p)}</option>`).join('')}</select><p class="vo-err" id="vi-country-err" aria-live="polite"></p></div>
+  <div class="vo-ch"><label for="vi-guests">${th('voyage.combien')}</label><select id="vi-guests" name="guests"><option value="1">${th('voyage.seul')}</option><option value="2">${th('voyage.deux')}</option><option value="3">${th('voyage.trois')}</option><option value="4">${th('voyage.quatre')}</option></select></div></div>
   ${chambres}
   <button class="mk-btn mk-btn--org vo-envoi" type="submit">${e(f.bouton)}</button>
   <p class="vo-err" data-voyage-err aria-live="polite"></p>
   ${f.note ? `<p class="vo-note">${e(f.note)}</p>` : ''}
  </form>
- <div class="vo-ok-box" data-voyage-ok hidden tabindex="-1"><h3>${e(f.succes_titre)}</h3>${f.succes_texte ? `<p>${e(f.succes_texte)}</p>` : ''}${f.whatsapp ? `<a class="mk-btn mk-btn--line" href="${href(f.whatsapp)}" rel="noopener" target="_blank">Join the WhatsApp group</a>` : ''}</div>
+ <div class="vo-ok-box" data-voyage-ok hidden tabindex="-1"><h3>${e(f.succes_titre)}</h3>${f.succes_texte ? `<p>${e(f.succes_texte)}</p>` : ''}${f.whatsapp ? `<a class="mk-btn mk-btn--line" href="${href(f.whatsapp)}" rel="noopener" target="_blank">${th('voyage.whatsapp')}</a>` : ''}</div>
  </div></div></section>`;
 }
 
-const faq = d => (d.faq.length ? section('fs-fq', 'faq', 'Quick <em>answers.</em>', `<div class="fs-acc">${d.faq.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div>`) : '');
+const faq = d => (d.faq.length ? section('fs-fq', 'faq', th('partage.reponses'), `<div class="fs-acc">${d.faq.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div>`) : '');
 
 export function rendre(d, ctx) {
   const a = action(d), quand = periode(d.debut, d.fin);
   return {
-    titre: `${d.titre} · ${quand} | Makena Group Trips`,
+    titre: `${d.titre} · ${quand} | ${tt('voyage.suffixe')}`,
     description: `${d.accroche} ${quand}.`.slice(0, 300),
     image: imageSure(d.photo), image_alt: d.photo_alt,
     ld: {
@@ -146,7 +148,7 @@ export function rendre(d, ctx) {
       eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
       image: ctx.base + (imageSure(d.photo) || ''),
       location: { '@type': 'Place', name: `${d.lieu}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.lieu, addressCountry: d.code_pays || '' } },
-      organizer: { '@type': 'Organization', name: 'Makena Entertainment', url: ctx.base + '/' },
+      organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
     },
     tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/voyage.js" defer></script>${enLigne(d) ? '\n<link rel="stylesheet" href="/assets/site/achat.css">\n<script src="/script.js" defer></script>' : ''}`,
     classe: 'fs ev vo',

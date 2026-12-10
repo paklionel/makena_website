@@ -37,7 +37,7 @@ test('pages du site : socle CSP sur chaque réponse, aucun script inline exécut
     const csp = r.headers.get('content-security-policy') || '';
     for (const x of ["frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'"]) assert.ok(csp.includes(x), `${chemin} : ${x}`);
     const html = await r.text();
-    const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>/g)];
+    const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/(?:ld\+)?json)[^>]*>/g)];
     assert.deepEqual(inline.map(m => m[0]), [], `${chemin} : script inline`);
   }
   const s = entetes('/n-importe');

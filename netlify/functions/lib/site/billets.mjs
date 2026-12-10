@@ -12,6 +12,9 @@ export const SCHEMA_BILLETS = [{
     { cle: 'heure', type: 'texte', max: 80, libelle: L('Horaires affichés', 'Times shown'), aide: L('Ex. 10:00 PM - 3:00 AM', 'E.g. 10:00 PM - 3:00 AM') },
     { cle: 'lieu', type: 'texte', max: 200, libelle: L('Lieu', 'Venue') },
     { cle: 'actif', type: 'booleen', libelle: L('En vente', 'On sale'), aide: L('Décoché : le billet s’affiche « Sold out ».', 'Unchecked: the ticket shows “Sold out”.') },
+    { cle: 'inclut', type: 'liste', unique: 'billet', libelle: L('Pass : soirées incluses (vide : billet d’une seule soirée)', 'Pass: parties included (empty: single-party ticket)'),
+      aide: L('Au moins deux identifiants de billets d’une soirée (ex. dc_welcome_party ou site_…). L’acheteur reçoit un billet par soirée et le pass compte dans les commandes de chacune.', 'At least two single-party ticket ids (e.g. dc_welcome_party or site_…). The buyer gets one ticket per party and the pass counts in each party’s orders.'),
+      champs: [{ cle: 'billet', type: 'texte', requis: true, max: 65, motif: '^[a-z0-9_]{1,65}$', libelle: L('Identifiant du billet de la soirée', 'Party ticket id') }] },
     { cle: 'paliers', type: 'liste', requis: true, libelle: L('Paliers de prix (dans l’ordre de vente)', 'Price tiers (in selling order)'), champs: [
       { cle: 'id', type: 'texte', max: 40, motif: '^tier_[0-9]{1,6}$', libelle: L('Code du palier (automatique)', 'Tier code (automatic)'), aide: L('Rempli à l’enregistrement. Ne pas modifier : il relie le palier à ses ventes et à son prix.', 'Filled in on save. Do not edit: it links the tier to its sales and price.') },
       { cle: 'nom', type: 'texte', requis: true, max: 80, libelle: L('Nom du palier', 'Tier name') },

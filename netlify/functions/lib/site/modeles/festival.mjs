@@ -1,5 +1,6 @@
 // Modèle « festival » : une ville, une semaine d'événements (Portimão, D.C., Paris…).
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { tt, th, compte } from '../textes.mjs';
 import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS } from '../format.mjs';
 
 const L = (fr, en) => ({ fr, en });
@@ -60,7 +61,7 @@ export const schema = [
     T('ville', 'Ville', 'City', { requis: true }), T('dates', 'Dates', 'Dates', { requis: true }), { cle: 'lien', type: 'lien', libelle: L('Lien', 'Link'), requis: true }] },
 ];
 
-const NOM_TYPE = { jour: 'Day', nuit: 'Night', bateau: 'Boat' };
+const NOM_TYPE = { jour: () => tt('partage.type_jour'), nuit: () => tt('partage.type_nuit'), bateau: () => tt('partage.type_bateau') };
 const ICONES = {
   avion: '<path d="M2 16l20-6-20-6 3 6-3 6zM5 10h9"/>',
   carte: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.2"/><path d="M14 10h4M14 14h4"/>',
@@ -75,14 +76,14 @@ function haut(d) {
   const ed = d.edition_passee || {};
   return `<section class="fs-hero" id="top">
  <div class="fs-hg">
- <div class="fs-ph" style="background-image:url(${img(d.photo_haut)})" role="img" aria-label="${e('Makena party in ' + d.ville)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span>${d.etiquette ? `<span class="fs-chip">${e(d.etiquette)}</span>` : ''}</div></div>
+ <div class="fs-ph" style="background-image:url(${img(d.photo_haut)})" role="img" aria-label="${e(tt('festival.photo', { city: d.ville }))}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span>${d.etiquette ? `<span class="fs-chip">${e(d.etiquette)}</span>` : ''}</div></div>
  <div class="fs-ht mk-wrap">
-  <p class="mk-mono fs-k">Makena presents · ${e(d.ville)}, ${e(d.pays)}</p>
+  <p class="mk-mono fs-k">${th('festival.presente', { city: d.ville, country: d.pays })}</p>
   <h1>${e(d.titre)}</h1>
   <p class="fs-quand"><b>${e(periode(d.debut, d.fin))}</b> · ${e(d.ville)}, ${e(d.pays)}</p>
   <p class="fs-accroche">${e(d.accroche)}</p>
-  <div class="fs-cd" data-cible="${e(d.debut)}T00:00:00" aria-hidden="true" hidden><span class="fs-u"><span><b data-u="d">0</b><small>days</small></span><span><b data-u="h">0</b><small>hrs</small></span><span><b data-u="m">0</b><small>min</small></span></span><span class="fs-cl">until the first party</span></div>
-  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">Get notified</a>${(ed.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#recap">See ${e(ed.annee)}</a>` : ''}</div>
+  <div class="fs-cd" data-cible="${e(d.debut)}T00:00:00" aria-hidden="true" hidden>${compte('festival.avant')}</div>
+  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>${(ed.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#recap">${th('festival.voir', { year: ed.annee })}</a>` : ''}</div>
  </div></div>
 </section>`;
 }
@@ -90,8 +91,8 @@ function haut(d) {
 function carte(ev) {
   const lieu = [ev.lieu, ev.adresse].filter(Boolean).join(', ');
   return `<article class="fs-ev" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">`
-    + `<div class="fs-eb"><h4>${ev.page ? `<a href="${href(ev.page)}">${e(ev.nom)}</a>` : e(ev.nom)}</h4><p class="fs-m"><i aria-hidden="true"></i>${NOM_TYPE[ev.type] || ''} · ${e(horaire(ev))}</p>`
-    + (lieu ? `<p class="fs-lieu">${e(lieu)}</p>` : '') + (ev.tenue ? `<p class="fs-tag">Dress code: ${e(ev.tenue)}</p>` : '')
+    + `<div class="fs-eb"><h4>${ev.page ? `<a href="${href(ev.page)}">${e(ev.nom)}</a>` : e(ev.nom)}</h4><p class="fs-m"><i aria-hidden="true"></i>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</p>`
+    + (lieu ? `<p class="fs-lieu">${e(lieu)}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
     + `<p class="fs-ds">${e(ev.description)}</p></div></article>`;
 }
 
@@ -101,60 +102,60 @@ function recap(d) {
   if (!evs.length) return '';
   const jours = [];
   for (const ev of evs) { if (!jours.length || jours.at(-1)[0] !== ev.date) jours.push([ev.date, []]); jours.at(-1)[1].push(ev); }
-  const seg = [`<button type="button" data-j="" aria-pressed="true" aria-label="All days"><small>All</small><b>${evs.length}</b></button>`];
+  const seg = [`<button type="button" data-j="" aria-pressed="true" aria-label="${e(tt('festival.tous_jours'))}"><small>${th('festival.tous')}</small><b>${evs.length}</b></button>`];
   const grp = [];
   for (const [j, liste] of jours) {
     const t = jour(j), n = liste.length;
     seg.push(`<button type="button" data-j="${e(j)}" aria-pressed="false" aria-label="${MOIS_LONG[t.m - 1]} ${t.j}"><small>${MOIS[t.m - 1]}</small><b>${t.j}</b></button>`);
-    grp.push(`<div class="fs-jour" data-j="${e(j)}"><h3><span>${JOURS[t.js]} · ${MOIS[t.m - 1]} ${t.j}</span><span>${n} ${n === 1 ? 'event' : 'events'}</span></h3>${liste.map(carte).join('')}</div>`);
+    grp.push(`<div class="fs-jour" data-j="${e(j)}"><h3><span>${JOURS[t.js]} · ${MOIS[t.m - 1]} ${t.j}</span><span>${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</span></h3>${liste.map(carte).join('')}</div>`);
   }
   return `<section class="fs-rc" id="recap"><div class="mk-wrap">
- <h2 class="fs-h2 fs-rv">Last time in <em>${e(d.ville)}.</em></h2>
- <p class="mk-mono fs-sub">${e(periode(ed.debut, ed.fin))} · ${evs.length} events</p>
- <div class="fs-seg" role="group" aria-label="Filter the ${e(ed.annee)} events by day" hidden><span class="fs-bb" aria-hidden="true"></span>${seg.join('')}</div>
+ <h2 class="fs-h2 fs-rv">${th('festival.derniere', { city: d.ville })}</h2>
+ <p class="mk-mono fs-sub">${e(periode(ed.debut, ed.fin))} · ${th(evs.length === 1 ? 'festival.un' : 'festival.plusieurs', { n: evs.length })}</p>
+ <div class="fs-seg" role="group" aria-label="${e(tt('festival.filtre', { year: ed.annee }))}" hidden><span class="fs-bb" aria-hidden="true"></span>${seg.join('')}</div>
  <div class="fs-vue">${grp.join('')}</div>
 </div></section>`;
 }
 
 const section = (cls, id, titre, corps) => `<section class="${cls}" id="${id}"><div class="mk-wrap">\n <h2 class="fs-h2 fs-rv">${titre}</h2>\n ${corps}\n</div></section>`;
 
-const galerie = d => (d.galerie.length ? section('fs-gal', 'gal', 'The <em>vibe.</em>',
-  `<div class="fs-strip" tabindex="0" role="group" aria-label="Photos from Makena parties, scroll sideways">${d.galerie.map(g => `<img src="${img(g.photo)}" alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async">`).join('')}</div>`) : '');
+const galerie = d => (d.galerie.length ? section('fs-gal', 'gal', th('festival.ambiance'),
+  `<div class="fs-strip" tabindex="0" role="group" aria-label="${e(tt('festival.photos'))}">${d.galerie.map(g => `<img src="${img(g.photo)}" alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async">`).join('')}</div>`) : '');
 
-const infos = d => (d.infos.length ? section('fs-gk', 'know', 'Good to <em>know.</em>',
+const infos = d => (d.infos.length ? section('fs-gk', 'know', th('festival.savoir'),
   `<ul class="fs-gl">${d.infos.map(i => `<li class="fs-gi"><span class="fs-ico">${svg(i.icone)}</span><div><h3>${e(i.titre)}</h3><p>${e(i.texte)}</p></div></li>`).join('')}</ul>`) : '');
 
 function faq(d) {
   if (!d.faq.length) return '';
   const qs = d.faq.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}${q.lien && q.lien.href ? ` <a href="${href(q.lien.href)}">${e(q.lien.texte)}</a>` : ''}</p></details>`).join('');
   const plus = d.faq_lien && d.faq_lien.href ? `<a class="mk-btn mk-btn--line fs-plus" href="${href(d.faq_lien.href)}">${e(d.faq_lien.texte)} →</a>` : '';
-  return section('fs-fq', 'faq', 'Quick <em>answers.</em>', `<div class="fs-acc">${qs}</div>\n ${plus}`);
+  return section('fs-fq', 'faq', th('partage.reponses'), `<div class="fs-acc">${qs}</div>\n ${plus}`);
 }
 
-const guides = d => (d.guides.length ? section('fs-gu', 'guides', 'Plan your <em>week.</em>',
+const guides = d => (d.guides.length ? section('fs-gu', 'guides', th('festival.guides'),
   `<ul class="fs-gds">${d.guides.map(g => `<li><a class="fs-gd" href="${href(g.lien)}"><b>${e(g.titre)}</b><span>${e(g.texte)}</span></a></li>`).join('')}</ul>`) : '');
 
-const autres = d => (d.autres.length ? section('fs-mo', 'more', 'More with <em>Makena.</em>',
+const autres = d => (d.autres.length ? section('fs-mo', 'more', th('festival.autres'),
   `<ul class="fs-nxs">${d.autres.map(a => `<li><a class="fs-nx" href="${href(a.lien)}"><b>${e(a.ville)}</b><span>${e(a.dates)}</span><i aria-hidden="true">→</i></a></li>`).join('')}</ul>`) : '');
 
 export function rendre(d, ctx) {
   const quand = periode(d.debut, d.fin);
   return {
-    titre: `${d.titre} · ${quand} | Makena Events`,
+    titre: `${d.titre} · ${quand} | ${ctx.marque.nom}`,
     description: `${d.accroche} ${quand}.`,
     image: imageSure(d.image_partage) || imageSure(d.photo_haut),
-    image_alt: 'Makena party in ' + d.ville,
+    image_alt: tt('festival.photo', { city: d.ville }),
     ld: {
       '@context': 'https://schema.org', '@type': 'Event', name: d.titre, description: d.accroche,
       startDate: d.debut, endDate: d.fin, url: ctx.url,
       eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
       image: ctx.base + (imageSure(d.photo_haut) || ''),
       location: { '@type': 'Place', name: `${d.ville}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.ville, addressRegion: d.region || '', addressCountry: d.code_pays || '' } },
-      organizer: { '@type': 'Organization', name: 'Makena Entertainment', url: ctx.base + '/' },
+      organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
     },
     tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>`,
     classe: 'fs',
     corps: [haut, recap, galerie, infos, faq, guides, autres].map(f => f(d)).filter(Boolean).join('\n'),
-    barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.ville)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">Get notified</a></div>`,
+    barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.ville)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`,
   };
 }

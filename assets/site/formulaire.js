@@ -3,22 +3,24 @@
 (() => {
  const f = document.querySelector('[data-formulaire]');
  if (!f) return;
+ const TX = (() => { try { return JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { return {}; } })();
+ const T = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
  const type = f.dataset.formulaire;
  const ok = document.querySelector('[data-formulaire-ok]'), errG = f.querySelector('[data-formulaire-err]'), btn = f.querySelector('button[type="submit"]');
  const SHEET = 'https://script.google.com/macros/s/AKfycbx_OtILjzBuiIfS9UXeMK03KIgNYgyjyy2LxJSx5xjJapjGZyNzqZiPKHvYqv0bF8FH/exec';
  const val = n => (f.elements[n] ? String(f.elements[n].value || '').trim() : '');
- const courriel = v => (!v ? 'Enter your email.' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Enter an email like name@example.com.');
+ const courriel = v => (!v ? T('formulaires.erreur_email_vide', 'Enter your email.') : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : T('formulaires.erreur_email', 'Enter an email like name@example.com.'));
  const REGLES = {
-  firstName: v => (v ? '' : 'Enter your first name.'),
-  lastName: v => (v ? '' : 'Enter your last name.'),
+  firstName: v => (v ? '' : T('formulaires.erreur_prenom', 'Enter your first name.')),
+  lastName: v => (v ? '' : T('formulaires.erreur_nom', 'Enter your last name.')),
   email: courriel,
  };
  if (type === 'inscription') {
-  REGLES.phone = v => (/^[0-9]{6,15}$/.test(v.replace(/[\s.-]/g, '')) ? '' : 'Enter 6 to 15 digits, without the country code.');
-  REGLES.customCountryCode = v => (f.elements.countryCode.value !== 'other' || /^\+[0-9]{1,4}$/.test(v) ? '' : 'Enter your country code, like +212.');
+  REGLES.phone = v => (/^[0-9]{6,15}$/.test(v.replace(/[\s.-]/g, '')) ? '' : T('formulaires.erreur_tel', 'Enter 6 to 15 digits, without the country code.'));
+  REGLES.customCountryCode = v => (f.elements.countryCode.value !== 'other' || /^\+[0-9]{1,4}$/.test(v) ? '' : T('formulaires.erreur_indicatif', 'Enter your country code, like +212.'));
  } else {
-  REGLES.city = v => (v ? '' : 'Enter your city.');
-  REGLES.why = v => (v.length >= 20 ? '' : 'Tell us a bit more: 20 characters minimum.');
+  REGLES.city = v => (v ? '' : T('formulaires.erreur_ville', 'Enter your city.'));
+  REGLES.why = v => (v.length >= 20 ? '' : T('formulaires.erreur_pourquoi', 'Tell us a bit more: 20 characters minimum.'));
  }
  const montrer = (n, msg) => {
   const c = f.elements[n], p = document.getElementById(n + '-err');
@@ -54,7 +56,7 @@
   if (type === 'inscription') {
    const email = val('email').toLowerCase();
    const h = await empreinte(email);
-   if (h && lire().includes(h)) throw new Error('This email is already on the list. Use another email to sign up a friend.');
+   if (h && lire().includes(h)) throw new Error(T('formulaires.deja_inscrit', 'This email is already on the list. Use another email to sign up a friend.'));
    const indicatif = f.elements.countryCode.value === 'other' ? val('customCountryCode') : f.elements.countryCode.value;
    const corps = { firstName: val('firstName'), lastName: val('lastName'), email, phone: indicatif + val('phone').replace(/[\s.-]/g, ''), timestamp: new Date().toISOString() };
    await fetch(SHEET, { method: 'POST', mode: 'no-cors', body: JSON.stringify(corps) });
@@ -67,7 +69,7 @@
   const corps = { firstName: val('firstName'), lastName: val('lastName'), email: val('email'), instagram: val('instagram'), city: val('city'), howHeard: val('howHeard'), why: val('why') };
   const r = await fetch('/.netlify/functions/ambassador-apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || 'We could not send your application. Try again in a minute.');
+  if (!r.ok) throw new Error(d.error || T('formulaires.erreur_candidature', 'We could not send your application. Try again in a minute.'));
  }
 
  f.addEventListener('submit', async ev => {
@@ -76,13 +78,13 @@
   const fautes = Object.keys(REGLES).filter(n => f.elements[n]).map(n => [n, REGLES[n](val(n))]).filter(x => x[1]);
   fautes.forEach(([n, m]) => montrer(n, m));
   if (fautes.length) { f.elements[fautes[0][0]].focus(); return; }
-  const texte = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…';
+  const texte = btn.textContent; btn.disabled = true; btn.textContent = T('formulaires.envoi', 'Sending…');
   try {
    await envoyer();
    f.hidden = true; ok.hidden = false; ok.focus();
    try { if (typeof window.plausible === 'function') window.plausible(type === 'inscription' ? 'signup_sent' : 'ambassador_sent', { props: { page: f.dataset.s } }); } catch (e) { /* les statistiques ne bloquent jamais */ }
   } catch (e) {
-   errG.textContent = e && e.message && !/fetch|network/i.test(e.message) ? e.message : 'We could not send this. Check your connection and try again.';
+   errG.textContent = e && e.message && !/fetch|network/i.test(e.message) ? e.message : T('formulaires.erreur_reseau', 'We could not send this. Check your connection and try again.');
    btn.disabled = false; btn.textContent = texte;
   }
  });

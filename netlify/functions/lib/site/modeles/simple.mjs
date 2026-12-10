@@ -1,5 +1,6 @@
 // Modèle « simple » : titre, introduction, sections de texte, un bouton (404, mentions légales, remboursements…).
 import { echappe as e, lienSur } from '../echappe.mjs';
+import { tt, th } from '../textes.mjs';
 
 const L = (fr, en) => ({ fr, en });
 export const schema = [
@@ -42,19 +43,19 @@ const aide = c => (c && (c.titre || c.texte) ? `<aside class="pg-aide"><b>${e(c.
   + (c.href && c.bouton ? `<a class="mk-btn mk-btn--org" href="${e(lienSur(c.href) || '/')}">${e(c.bouton)}</a>` : '')
   + (c.lien && c.lien_texte ? `<a class="pg-l2" href="${e(lienSur(c.lien) || '/')}">${e(c.lien_texte)} →</a>` : '') + '</aside>' : '');
 
-export function rendre(d) {
+export function rendre(d, ctx) {
   const maj = d.maj ? (([a, m, j]) => `${MOIS[m - 1]} ${j}, ${a}`)(d.maj.split('-').map(Number)) : '';
   const bouton = d.bouton && d.bouton.href ? `<div class="pg-bt"><a class="mk-btn mk-btn--org" href="${e(lienSur(d.bouton.href) || '/')}">${e(d.bouton.texte)}</a></div>` : '';
   const titres = d.sections.filter(s => s.titre);
   const sommaire = titres.length >= 3
-    ? `<nav class="pg-som" aria-label="On this page"><p class="mk-mono">On this page</p><ol>${d.sections.map((s, i) => (s.titre ? `<li><a href="#s-${i + 1}">${e(s.titre)}</a></li>` : '')).join('')}</ol></nav>` : '';
+    ? `<nav class="pg-som" aria-label="${e(tt('pages.sommaire'))}"><p class="mk-mono">${th('pages.sommaire')}</p><ol>${d.sections.map((s, i) => (s.titre ? `<li><a href="#s-${i + 1}">${e(s.titre)}</a></li>` : '')).join('')}</ol></nav>` : '';
   const encart = aide(d.encart);
   const sections = d.sections.map((s, i) => `<section class="pg-s" id="s-${i + 1}">${s.titre ? `<h2>${e(s.titre)}</h2>` : ''}${paragraphes(s.texte)}</section>`).join('');
   const haut = `${d.etiquette ? `<p class="mk-mono pg-k">${e(d.etiquette)}</p>` : ''}<h1>${e(d.titre)}</h1>`
-    + (d.intro ? `<div class="pg-in">${paragraphes(d.intro)}</div>` : '') + (maj ? `<p class="mk-mono pg-maj">Last updated ${maj}</p>` : '') + bouton;
+    + (d.intro ? `<div class="pg-in">${paragraphes(d.intro)}</div>` : '') + (maj ? `<p class="mk-mono pg-maj">${th('pages.maj', { date: maj })}</p>` : '') + bouton;
   const grille = sommaire || encart;
   return {
-    titre: `${d.titre} | Makena Events`,
+    titre: `${d.titre} | ${ctx.marque.nom}`,
     description: d.intro ? String(d.intro).slice(0, 160) : d.titre,
     noindex: !d.indexer,
     tete: '<link rel="stylesheet" href="/assets/site/page.css">',

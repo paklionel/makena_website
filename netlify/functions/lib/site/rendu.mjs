@@ -5,6 +5,7 @@ import { completer } from './champs.mjs';
 import { entete, menu, pied, organisation } from './modeles/commun.mjs';
 import { MODELES } from './modeles/index.mjs';
 import { BASE } from './contenu.mjs';
+import { definirTextes, tt, textesClient } from './textes.mjs';
 
 const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/assets/socle/polices/bricolage-grotesque-400-700-latin.woff2" crossorigin>
 <link rel="stylesheet" href="/assets/socle/polices.css">
@@ -13,10 +14,11 @@ const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/asset
 
 const ld = o => JSON.stringify(o, null, 1).replace(/</g, '\\u003c');
 
-export function rendrePage(page, contenu, { apercu = false, commun } = {}) {
+export function rendrePage(page, contenu, { apercu = false, commun, textes = null } = {}) {
+  definirTextes(textes);
   const c = commun || completer(MODELES.commun.schema, DEFAUTS.commun);
   const url = BASE + (page.chemin === '/' ? '/' : page.chemin);
-  const r = MODELES[page.modele].rendre(contenu, { base: BASE, url, page });
+  const r = MODELES[page.modele].rendre(contenu, { base: BASE, url, page, marque: c.marque });
   const titre = contenu.seo_titre || r.titre;
   const desc = contenu.seo_description || r.description || '';
   const image = r.image ? BASE + r.image : BASE + '/images/partage-accueil.jpg';
@@ -49,9 +51,10 @@ ${[...(r.organisation ? [organisation(c, BASE)] : []), ...[].concat(r.ld || [])]
     <script defer data-domain="makenaevents.com" src="https://plausible.io/js/script.js"></script>
 ${SOCLE_HEAD}
 ${r.tete || ''}
+${textesClient()}
 </head>
 <body>
-<a class="mk-skip" href="#main">Skip to content</a>
+<a class="mk-skip" href="#main">${e(tt('commun.evitement'))}</a>
 ${entete(c)}
 ${menu(c)}
 <main id="main" class="${e(r.classe || '')}">

@@ -15,14 +15,14 @@ export const schema = [
   { cle: 'bouton', type: 'groupe', libelle: L('Bouton', 'Button'), champs: [T('texte', 'Texte', 'Text', { requis: true, max: 40 }), { cle: 'href', type: 'lien', requis: true, libelle: L('Lien', 'Link') }] },
 ];
 
-export function rendre(d) {
+export function rendre(d, ctx) {
   return {
-    titre: `${d.titre} | Makena Events`,
+    titre: `${d.titre} | ${ctx.marque.nom}`,
     description: d.sous_titre || d.titre,
     noindex: true,
     tete: '<link rel="stylesheet" href="/assets/site/commande.css"><script src="/assets/site/commande.js" defer></script>',
     classe: 'cmd',
-    corps: `<section class="cmd-c" data-commande="${e(d.type)}"><div class="mk-wrap">
+    corps: `<section class="cmd-c" data-commande="${e(d.type)}" data-contact="${e(ctx.marque.email)}"><div class="mk-wrap">
  ${d.etiquette ? `<p class="mk-mono cmd-k">${e(d.etiquette)}</p>` : ''}<h1 data-cmd-titre>${e(d.titre)}</h1>
  <p class="cmd-st" data-cmd-sous>${e(d.sous_titre || '')}</p>
  <p class="cmd-msg" data-cmd-message role="status" aria-live="polite"></p>
