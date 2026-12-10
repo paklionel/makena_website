@@ -149,6 +149,14 @@
         // Google Apps Script Web App URL
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx_OtILjzBuiIfS9UXeMK03KIgNYgyjyy2LxJSx5xjJapjGZyNzqZiPKHvYqv0bF8FH/exec';
 
+        // Reprend l'e-mail tapé dans la liste d'invités du pied de page, puis l'efface du stockage
+        try {
+            const glEmail = sessionStorage.getItem('mk-gl-email');
+            const emailField = document.getElementById('email');
+            if (glEmail && emailField && !emailField.value) emailField.value = glEmail.toLowerCase();
+            sessionStorage.removeItem('mk-gl-email');
+        } catch (e) { /* stockage refusé : le visiteur tape son e-mail */ }
+
         // Country code dropdown handler
         const countryCodeSelect = document.getElementById('countryCode');
         const customCountryCodeInput = document.getElementById('customCountryCode');
