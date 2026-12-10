@@ -90,7 +90,7 @@ function texte(d) {
 const regles = d => (d.regles ? `<p class="mk-wrap ev-rg">${e(d.regles)}</p>` : '');
 
 /* paliers en direct (lecture seule, montants en centimes) : prix du palier actif, places restantes si peu, prix suivant, complet — uniquement ce que renvoie ticket-availability */
-const SCRIPT_PALIERS = `<script>(()=>{const p=document.querySelector('.ev-pal');if(!p)return;const f=(a,c)=>new Intl.NumberFormat('en-US',{style:'currency',currency:(c||'usd').toUpperCase(),maximumFractionDigits:0}).format(a/100);fetch('/.netlify/functions/ticket-availability').then(r=>r.ok?r.json():null).then(d=>{const v=d&&(d.events||[]).find(x=>x.ticketId===p.dataset.ticketId);if(!v)return;if(v.soldOut){p.textContent='Sold out';p.classList.add('is-out');}else if(v.activeTier){const t=v.tiers||[],i=t.findIndex(x=>x.active),n=i>-1?t.slice(i+1).find(x=>!x.soldOut):null;p.textContent=(v.activeTier.name?v.activeTier.name+': ':'')+f(v.activeTier.amount,v.activeTier.currency)+(v.activeTier.lowInventory&&v.activeTier.remaining?' · only '+v.activeTier.remaining+' left at this price':'')+(n?' · then '+f(n.amount,n.currency):'');}else return;p.hidden=false;}).catch(()=>{});})();</script>`;
+const SCRIPT_PALIERS = '<script src="/assets/site/paliers.js" defer></script>';
 
 export function rendre(d, ctx) {
   const a = action(d), quand = dateLongue(d.date);

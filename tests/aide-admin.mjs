@@ -40,7 +40,7 @@ export async function ouvrirAdmin(b, srv, { largeur = 1280, connecte = true, jet
     r.fulfill({ status: rep.status, contentType: 'application/json', body: await rep.text() });
   });
   for (const [motif, f] of Object.entries(routes)) await p.route(motif, f);
-  await p.addInitScript(([j, l]) => { if (j) localStorage.setItem('makena_admin_token', j); if (l) localStorage.setItem('mk-admin-langue', l); }, [connecte ? (jeton || createAdminToken('lea')) : '', langue || '']);
+  await p.addInitScript(([j, l]) => { try { if (j) localStorage.setItem('makena_admin_token', j); if (l) localStorage.setItem('mk-admin-langue', l); } catch { /* iframe sandbox (aperçu) */ } }, [connecte ? (jeton || createAdminToken('lea')) : '', langue || '']);
   await p.goto(srv.url + '/admin');
   return p;
 }

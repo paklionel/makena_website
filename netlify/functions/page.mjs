@@ -26,8 +26,13 @@ const CDN = {
   durable: 'public, durable, s-maxage=31536000, stale-while-revalidate=86400',
   court: 'public, s-maxage=60',
 };
+// Socle CSP des pages rendues (les en-têtes de _headers ne s'appliquent pas aux réponses de fonction).
+export const CSP_SOCLE = "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
 const enTetes = (tag, mode) => ({
   'content-type': 'text/html; charset=utf-8',
+  'content-security-policy': CSP_SOCLE,
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
   'cache-control': mode === 'prive' ? 'private, no-store' : 'public, max-age=0, must-revalidate',
   'netlify-vary': 'query=apercu',
   ...(mode === 'prive' ? { 'netlify-cdn-cache-control': 'no-store' } : { 'netlify-cdn-cache-control': CDN[mode], 'netlify-cache-tag': tag }),
