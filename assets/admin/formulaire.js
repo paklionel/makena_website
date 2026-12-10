@@ -112,9 +112,18 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {} } = 
     return premier ? String(item[premier.cle]).slice(0, 60) : `${t('element')} ${i + 1}`;
   }
 
+  /** Résumé d'un élément replié : son nom, puis sa date s'il en a une. */
+  function resumeElement(c, item, i) {
+    const date = ['date', 'debut', 'quand', 'dates'].map(k => item?.[k]).find(v => typeof v === 'string' && v);
+    return date ? `${nomElement(c, item, i)} · ${date}` : nomElement(c, item, i);
+  }
+
+  const REPLIER_DES = 4; /* une liste de 4 éléments ou plus s'affiche repliée : on voit les titres, on ouvre celui à modifier */
   function liste(c, chemin) {
     if (!Array.isArray(lire(etat, chemin))) ecrire(etat, chemin, []);
     const boite = el('div', { class: 'ad-liste', 'data-liste': chemin });
+    const ouverts = new WeakSet(); /* éléments ouverts par l'utilisateur, gardés ouverts quand la liste se redessine */
+    const replier = lire(etat, chemin).length >= REPLIER_DES;
     const dessiner = () => {
       for (const k of [...champs.keys()]) if (k.startsWith(chemin + '[')) champs.delete(k);
       const items = lire(etat, chemin);
@@ -123,19 +132,33 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {} } = 
         const outils = el('div', { class: 'ad-el-outils' },
           el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-element-haut': true, disabled: i === 0, onclick: () => bouger(-1), texte: t('monter') }),
           el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-element-bas': true, disabled: i === items.length - 1, onclick: () => bouger(1), texte: t('descendre') }),
+          el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-element-dupliquer': true, texte: t('dupliquer'), onclick: () => {
+            const copie = structuredClone(item);
+            if (c.unique && copie && typeof copie === 'object') copie[c.unique] = ''; /* identifiant unique : à ressaisir */
+            items.splice(i + 1, 0, copie); ouverts.add(copie); surChangement(); dessiner();
+            boite.querySelector(`[data-element]:nth-child(${i + 2}) input, [data-element]:nth-child(${i + 2}) textarea`)?.focus();
+          } }),
           el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--danger', 'data-element-suppr': true, texte: t('supprimer'), onclick: () => {
             if (!window.confirm(t('confirmer_suppr', { n: nomElement(c, item, i) }))) return;
             items.splice(i, 1); surChangement(); dessiner();
+            /* le focus va à l'élément suivant (ou au précédent), sinon au bouton « Ajouter » */
+            const voisin = boite.querySelector(`[data-element]:nth-child(${Math.min(i + 1, items.length)})`);
+            (voisin ? voisin.querySelector(':scope > summary') || voisin.querySelector('input, textarea, select, button') : ajouter)?.focus();
           } }));
-        return el('fieldset', { class: 'ad-element', 'data-element': true },
-          el('legend', { texte: nomElement(c, item, i) }), outils, ...c.champs.map(s => champ(s, `${chemin}[${i}].${s.cle}`)));
+        const champsEl = c.champs.map(s => champ(s, `${chemin}[${i}].${s.cle}`));
+        if (!replier) return el('fieldset', { class: 'ad-element', 'data-element': true }, el('legend', { texte: nomElement(c, item, i) }), outils, ...champsEl);
+        const d = el('details', { class: 'ad-element ad-element--replie', 'data-element': true, open: ouverts.has(item) },
+          el('summary', { texte: resumeElement(c, item, i) }), outils, ...champsEl);
+        d.addEventListener('toggle', () => { if (d.open) ouverts.add(item); else ouverts.delete(item); });
+        return d;
       }));
     };
-    dessiner();
     const ajouter = el('button', { type: 'button', class: 'ad-bt', 'data-liste-ajout': chemin, texte: `${t('ajouter')} : ${lib(c.libelle).toLowerCase()}`, onclick: () => {
-      lire(etat, chemin).push(neuf({ type: 'groupe', champs: c.champs })); surChangement(); dessiner();
+      const nouveau = neuf({ type: 'groupe', champs: c.champs });
+      lire(etat, chemin).push(nouveau); ouverts.add(nouveau); surChangement(); dessiner();
       boite.lastElementChild?.querySelector('input, textarea, select')?.focus();
     } });
+    dessiner();
     return el('fieldset', { class: 'ad-groupe ad-groupe--liste' }, el('legend', { texte: lib(c.libelle) }), c.aide ? el('p', { class: 'ad-aide', texte: lib(c.aide) }) : null, boite, ajouter);
   }
 

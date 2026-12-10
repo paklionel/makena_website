@@ -87,3 +87,51 @@ test('liste des pages : « non publié » sur une page en ligne dont un brouillo
   await p.fill('#ad-cherche', 'terms');
   assert.doesNotMatch(await p.textContent('[data-ad-ligne="terms"]'), /non publiées/);
 });
+
+test('éditeur : les éléments des longues listes sont repliés (titre visible), la page devient bien plus courte', async () => {
+  const p = await ouvrirAdmin(b, srv, { largeur: 375 });
+  await p.goto(srv.url + '/admin#/page/portimao');
+  await p.waitForSelector('[data-liste="galerie"]');
+  const r = await p.evaluate(() => ({
+    fermes: document.querySelectorAll('[data-liste="faq"] > details[data-element]:not([open])').length,
+    titre: document.querySelector('[data-liste="faq"] > details[data-element] > summary')?.textContent || '',
+    hauteur: document.documentElement.scrollHeight,
+  }));
+  assert.equal(r.fermes, 4);
+  assert.ok(r.titre.trim().length > 3, r.titre);
+  assert.ok(r.hauteur < 15000, 'hauteur ' + r.hauteur);
+});
+
+test('éditeur : dupliquer un élément l’ajoute juste après, ouvert, avec les mêmes valeurs', async () => {
+  const p = await ouvrirAdmin(b, srv);
+  await p.goto(srv.url + '/admin#/page/portimao');
+  await p.waitForSelector('[data-liste="faq"]');
+  const avant = await p.$$eval('[data-liste="faq"] > [data-element]', l => l.length);
+  const q0 = await p.$eval('[data-chemin="faq[0].q"]', i => i.value);
+  await p.click('[data-liste="faq"] > [data-element]:nth-child(1) > summary');
+  await p.click('[data-liste="faq"] > [data-element]:nth-child(1) [data-element-dupliquer]');
+  assert.equal(await p.$$eval('[data-liste="faq"] > [data-element]', l => l.length), avant + 1);
+  assert.equal(await p.$eval('[data-liste="faq"] > [data-element]:nth-child(2)', d => d.open), true);
+  assert.equal(await p.inputValue('[data-chemin="faq[1].q"]'), q0);
+});
+
+test('éditeur : après une suppression, le focus reste dans la liste (pas perdu en haut de page)', async () => {
+  const p = await ouvrirAdmin(b, srv);
+  await p.goto(srv.url + '/admin#/page/portimao');
+  await p.waitForSelector('[data-liste="faq"]');
+  await p.click('[data-liste="faq"] > [data-element]:nth-child(1) > summary');
+  p.once('dialog', d => d.accept());
+  await p.click('[data-liste="faq"] > [data-element]:nth-child(1) [data-element-suppr]');
+  assert.equal(await p.evaluate(() => !!document.activeElement.closest('[data-liste="faq"]') || document.activeElement.matches('[data-liste-ajout="faq"]')), true);
+});
+
+test('375px : l’en-tête de l’admin défile avec la page (plus de place pour éditer), il reste collant sur grand écran', async () => {
+  for (const [largeur, colle] of [[375, false], [1280, true]]) {
+    const p = await ouvrirAdmin(b, srv, { largeur });
+    await p.goto(srv.url + '/admin#/page/portimao');
+    await p.waitForSelector('[data-liste="faq"]');
+    await p.evaluate(() => scrollTo(0, 1500)); await p.waitForTimeout(50);
+    const haut = await p.$eval('.ad-tete', t => t.getBoundingClientRect().top);
+    assert.equal(haut === 0, colle, `${largeur} : top ${haut}`);
+  }
+});
