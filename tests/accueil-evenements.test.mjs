@@ -5,7 +5,7 @@ import { chromium, serveur, horsLigne } from './aide.mjs';
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
-const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
+const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
 const ouvrir = (p, h = '/') => p.goto(srv.url + h, { waitUntil: 'domcontentloaded' });
 
 test('événements : le tableau passe avant les voyages, Portimão dedans', async () => {

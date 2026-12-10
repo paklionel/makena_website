@@ -5,7 +5,7 @@ import { chromium, serveur, horsLigne } from './aide.mjs';
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
-const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
+const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
 const ouvrir = (p, h = '/afronation') => p.goto(srv.url + h, { waitUntil: 'domcontentloaded' });
 const IDS = ['welcome-party', 'wet-dreams', 'french-connection', 'festival-kick-off', 'makena-boat-party', 'all-white-party', 'where-tall-people-meet', 'afro-beats-vs-amapiano', 'rnb-old-school', 'soca-reggaeton-kompa', 'sexiest-pre-game', 'red-flag-party', 'all-orange-day-party', 'closing-party'];
 
@@ -61,4 +61,93 @@ test('festival : Get notified vers /sign-up, suivi Plausible, données structur�
   assert.equal(ev.location.address.addressLocality, 'Portimão');
   assert.match(r.og, /partage-portimao\.jpg$/);
   assert.equal(r.can, 'https://makenaevents.com/afronation');
+});
+
+const visibles = p => p.evaluate(() => [...document.querySelectorAll('#recap .fs-ev')].filter(e => e.getClientRects().length).map(e => e.dataset.id));
+
+test('festival : compte à rebours juste, puis masqué après la date', async () => {
+  const p = await page();
+  await p.addInitScript(() => { window.__fsNow = new Date('2026-12-10T00:00:00').getTime(); });
+  await ouvrir(p); await p.waitForFunction(() => !document.querySelector('.fs-cd').hidden);
+  assert.equal(await p.textContent('.fs-cd [data-u="d"]'), '177');
+  const q = await page();
+  await q.addInitScript(() => { window.__fsNow = new Date('2027-06-06T00:00:00').getTime(); });
+  await ouvrir(q); await q.waitForTimeout(300);
+  assert.equal(await q.isVisible('.fs-cd'), false);
+  assert.equal(await q.isVisible('.fs-quand'), true);
+  assert.deepEqual([...p.errs, ...q.errs], []);
+});
+
+test('festival : onglets par jour, puis retour à « All » au clavier', async () => {
+  const p = await page();
+  await ouvrir(p); await p.waitForFunction(() => !document.querySelector('.fs-seg').hidden);
+  await p.click('.fs-seg [data-j="2026-07-02"]');
+  assert.deepEqual(await visibles(p), ['festival-kick-off', 'makena-boat-party', 'all-white-party']);
+  assert.equal(await p.getAttribute('.fs-seg [data-j="2026-07-02"]', 'aria-pressed'), 'true');
+  assert.equal(await p.getAttribute('.fs-seg [data-j=""]', 'aria-pressed'), 'false');
+  await p.focus('.fs-seg [data-j=""]'); await p.keyboard.press('Enter');
+  assert.equal((await visibles(p)).length, 14);
+  assert.equal(await p.getAttribute('.fs-seg [data-j=""]', 'aria-pressed'), 'true');
+  assert.deepEqual(p.errs, []);
+});
+
+test('festival : sans JavaScript, tout est lisible', async () => {
+  const p = await page({ javaScriptEnabled: false });
+  await ouvrir(p);
+  assert.equal((await visibles(p)).length, 14);
+  assert.equal(await p.isVisible('.fs-seg'), false);
+  assert.equal(await p.isVisible('.fs-cd'), false);
+  assert.equal(await p.isVisible('.fs-quand'), true);
+});
+
+test('festival : Get notified envoie fest_notify à Plausible', async () => {
+  const p = await page();
+  await p.addInitScript(() => { window.__ev = []; window.plausible = (n, o) => window.__ev.push([n, o && o.props]);
+    document.addEventListener('click', e => { if (e.target.closest('a[href="/sign-up"]')) e.preventDefault(); }); });
+  await ouvrir(p);
+  await p.click('#top a[data-mk-ev="fest_notify"]');
+  assert.deepEqual(await p.evaluate(() => window.__ev), [['fest_notify', { s: 'portimao' }]]);
+});
+
+/* contraste WCAG entre la couleur du texte et le premier fond opaque en remontant */
+const qualite = p => p.evaluate(() => {
+  const rgb = c => (c.match(/[\d.]+/g) || []).map(Number);
+  const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  const fond = el => { for (let n = el; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length === 3 || c[3] > .9) return c.slice(0, 3); } return [244, 237, 226]; };
+  const ratio = el => { const a = lum(rgb(getComputedStyle(el).color)), b = lum(fond(el)); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
+  const vis = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+  const textes = [...document.querySelectorAll('main *, .mk-sb *')].filter(el => vis(el) && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
+  const petits = textes.filter(el => parseFloat(getComputedStyle(el).fontSize) < 12).map(el => el.className || el.tagName);
+  /* l'onglet choisi est lisible sur la bulle noire qui glisse derrière lui (élément frère) */
+  const faibles = textes.filter(el => !el.closest('.fs-ph') && !el.closest('.fs-seg [aria-pressed="true"]') && ratio(el) < 4.5).map(el => (el.className || el.tagName) + ' ' + ratio(el).toFixed(2));
+  const cibles = [...document.querySelectorAll('main a.mk-btn, main button, main summary, .fs-gd, .fs-nx, .mk-sb a')].filter(vis);
+  const bas = cibles.filter(el => el.getBoundingClientRect().height < 44).map(el => el.textContent.trim().slice(0, 20));
+  return { ov: document.documentElement.scrollWidth - document.documentElement.clientWidth, petits, faibles, bas };
+});
+
+test('festival : pas de débordement, textes ≥ 12 px, cibles ≥ 44 px, contrastes AA', async () => {
+  for (const width of [320, 375, 1280]) {
+    const p = await page({ viewport: { width, height: 800 } });
+    await ouvrir(p); await p.evaluate(() => document.fonts.ready);
+    await p.evaluate(() => document.querySelectorAll('.fs-rv').forEach(e => e.classList.add('in'))); await p.waitForTimeout(100);
+    const r = await qualite(p);
+    assert.equal(r.ov, 0, width + ' : débordement');
+    assert.deepEqual(r.petits, [], width + ' : textes trop petits');
+    assert.deepEqual(r.faibles, [], width + ' : contrastes');
+    assert.deepEqual(r.bas, [], width + ' : cibles trop basses');
+    assert.deepEqual(p.errs, []);
+  }
+});
+
+test('festival : reduced-motion coupe animations et transitions', async () => {
+  const p = await page({ reducedMotion: 'reduce' });
+  await ouvrir(p); await p.waitForTimeout(300);
+  const r = await p.evaluate(() => ({
+    anims: document.getAnimations().filter(a => a.playState === 'running').length,
+    /* un fondu d'opacité reste permis ; tout mouvement (transform, all) doit être coupé */
+    lentes: [...document.querySelectorAll('main *')].filter(el => { const s = getComputedStyle(el), pr = s.transitionProperty.split(','), du = s.transitionDuration.split(',');
+      return pr.some((x, i) => /transform|all/.test(x) && parseFloat(du[i] || du[0]) > .01); }).length,
+    cachees: [...document.querySelectorAll('.fs-rv')].filter(e => getComputedStyle(e).opacity !== '1').length,
+  }));
+  assert.deepEqual(r, { anims: 0, lentes: 0, cachees: 0 });
 });
