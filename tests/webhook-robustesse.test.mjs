@@ -82,3 +82,28 @@ test('billets : deux envois simultanés (webhook + page de succès) → un seul 
     assert.equal(base.tables.event_orders[0].ticket_email_sent_at, null, 'échec : la réservation de l’envoi est libérée, un nouvel essai pourra envoyer');
   } finally { globalThis.fetch = vrai; nettoyer(); }
 });
+
+test('vente ambassadeur : écriture en échec → erreur journalisée (plus de perte silencieuse)', async () => {
+  env();
+  const { recordAmbassadorSale } = require('../netlify/functions/lib/process-checkout-session.js');
+  utiliserBase(fausseBase({ ambassador_applications: [{ id: 'a1', status: 'approved', discount_code: 'KOFI10' }], ambassador_sales: [] }, { erreurs: { 'ambassador_sales:upsert': { message: 'panne' } } }));
+  const session = { id: 'cs_amb', amount_total: 1000, created: 1700000000, metadata: { referral_code: 'kofi10' }, customer_details: { email: 'a@x.com' } };
+  try {
+    await assert.rejects(recordAmbassadorSale({}, session, { tickets: [{ event_name: 'X' }] }), /ambassador sale/i);
+    for (const code of ['', 'PROMO1']) {
+      const s2 = { ...session, metadata: {}, total_details: { breakdown: { discounts: [{ amount: 200, discount: { promotion_code: { code: code || 'KOFI10' } } }] } } };
+      await assert.rejects(recordAmbassadorSale({}, s2, { tickets: [] }), /ambassador sale/i);
+    }
+  } finally { nettoyer(); }
+});
+
+test('billets : places réservées non passées à « payé » → 500 (Stripe réessaie)', async () => {
+  env();
+  utiliserBase(fausseBase({ event_orders: [], event_tickets: [], event_ticket_reservations: [{ stripe_session_id: 'cs_places', status: 'pending' }] }, { erreurs: { 'event_ticket_reservations:update': { message: 'panne' } } }));
+  const ev = evenement({ id: 'cs_places', created: 1700000000, amount_total: 5000, metadata: {}, customer_details: { email: 'a@x.com', name: 'Ada' }, line_items: { data: [{ quantity: 1, description: 'Welcome Party', amount_total: 5000, price: { product: { metadata: {} } } }] } });
+  try {
+    const [r, notes] = await muet(() => webhook(ev));
+    assert.equal(r.statusCode, 500);
+    assert.ok(notes.some(n => /saveTicketsToSupabase/.test(n)), notes.join('\n'));
+  } finally { nettoyer(); }
+});

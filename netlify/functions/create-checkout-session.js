@@ -24,6 +24,22 @@ function getBaseUrl(event) {
     return host ? `${proto}://${host}` : '';
 }
 
+/** Soirées choisies pour un pass « au choix » → métadonnées Stripe (500 caractères par valeur).
+ *  Jamais coupé : une liste tronquée serait illisible et donnerait les billets de toutes les soirées. */
+function metaPacks(packageEvents) {
+    const meta = {};
+    if (!packageEvents || typeof packageEvents !== 'object') return { meta };
+    for (const [ticketId, eventIds] of Object.entries(packageEvents)) {
+        if (!Array.isArray(eventIds)) continue;
+        const ids = eventIds.filter(x => typeof x === 'string' && x);
+        if (!ids.length) continue;
+        const valeur = JSON.stringify(ids);
+        if (valeur.length > 500) return { erreur: 'Too many events selected for one pass. Please choose fewer events.' };
+        meta[`pkg_events_${String(ticketId).slice(0, 30)}`] = valeur;
+    }
+    return { meta };
+}
+
 exports.handler = async function(event) {
     await chargerBilletsSite();
     if (event.httpMethod !== 'POST') {
@@ -136,14 +152,9 @@ exports.handler = async function(event) {
         }
 
         // Attach solo mode selected events for picker passes
-        if (payload.packageEvents && typeof payload.packageEvents === 'object') {
-            for (const [ticketId, eventIds] of Object.entries(payload.packageEvents)) {
-                if (Array.isArray(eventIds) && eventIds.length > 0) {
-                    const safeId = String(ticketId).slice(0, 30);
-                    sessionMetadata[`pkg_events_${safeId}`] = JSON.stringify(eventIds).slice(0, 480);
-                }
-            }
-        }
+        const packs = metaPacks(payload.packageEvents);
+        if (packs.erreur) return json(400, { error: packs.erreur });
+        Object.assign(sessionMetadata, packs.meta);
     } else {
         // Buy Now — single ticket
         const quantity = Number.parseInt(payload.quantity, 10);
@@ -254,3 +265,5 @@ exports.handler = async function(event) {
         return json(500, { error: 'Unable to start checkout.' });
     }
 };
+
+exports.metaPacks = metaPacks;

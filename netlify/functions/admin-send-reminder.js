@@ -79,10 +79,11 @@ exports.handler = async function(event) {
             try {
                 await sendAbandonedBookingEmail(booking);
 
-                await supabase
+                const { error: marque } = await supabase
                     .from('trip_bookings')
                     .update({ reminder_sent_at: new Date().toISOString() })
                     .eq('id', booking.id);
+                if (marque) console.error('admin-send-reminder: reminder sent but not recorded for', booking.id, marque);
 
                 sent++;
             } catch (err) {

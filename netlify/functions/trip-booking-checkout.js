@@ -131,7 +131,11 @@ async function handleBooking(event, supabase, payload) {
         .insert(guestRows);
 
     if (guestError) {
+        // Sans invités, pas d'e-mails ni de liste : on retire la réservation plutôt que d'encaisser une réservation incomplète.
         console.error('Trip guests insert error:', guestError);
+        const { error: retrait } = await supabase.from('trip_bookings').delete().eq('id', booking.id);
+        if (retrait) console.error('Trip booking cleanup error (booking left pending):', booking.id, retrait);
+        return json(500, { error: 'Unable to create booking. Please try again.' });
     }
 
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -212,10 +216,12 @@ async function handleBooking(event, supabase, payload) {
             }
         });
 
-        await supabase
+        const { error: lienSession } = await supabase
             .from('trip_bookings')
             .update({ stripe_session_id: session.id, updated_at: new Date().toISOString() })
             .eq('id', booking.id);
+        // Le paiement reste rattaché par booking_id dans les métadonnées Stripe : on continue, mais on le note.
+        if (lienSession) console.error('Trip booking: session id not saved for', bookingRef, session.id, lienSession);
 
         return json(200, {
             clientSecret: session.client_secret,

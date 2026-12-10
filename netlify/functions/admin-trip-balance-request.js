@@ -49,13 +49,17 @@ exports.handler = async function (event) {
     if (fetchError || !booking) return json(404, { error: 'Booking not found.' });
     if (booking.payment_status !== 'paid') return json(400, { error: 'Deposit has not been paid for this booking.' });
 
-    const fullBalance = (booking.price_per_person * booking.guest_count) - booking.deposit_total;
+    if (booking.balance_payment_status === 'paid') return json(400, { error: 'This booking is already fully paid.' });
+    // Reste à payer : prix total − acompte − soldes déjà versés.
+    const fullBalance = (booking.price_per_person * booking.guest_count) - (booking.deposit_total || 0) - (booking.balance_paid_total || 0);
+    if (fullBalance <= 0) return json(400, { error: 'This booking is already fully paid.' });
     const customAmountDollars = parseFloat(payload.customAmount);
     const balanceTotal = (!isNaN(customAmountDollars) && customAmountDollars > 0)
         ? Math.round(customAmountDollars * 100)
         : fullBalance;
 
     if (balanceTotal <= 0) return json(400, { error: 'Amount must be greater than $0.' });
+    if (balanceTotal > fullBalance) return json(400, { error: `Amount is more than the remaining balance ($${(fullBalance / 100).toFixed(2)}).` });
 
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     const baseUrl = getBaseUrl(event);
@@ -97,7 +101,7 @@ exports.handler = async function (event) {
         return json(500, { error: 'Unable to create payment link. Please try again.' });
     }
 
-    await supabase
+    const { error: majErreur } = await supabase
         .from('trip_bookings')
         .update({
             balance_total: balanceTotal,
@@ -105,6 +109,8 @@ exports.handler = async function (event) {
             updated_at: new Date().toISOString()
         })
         .eq('id', booking.id);
+    // Le lien reste valable (le paiement est rattaché par booking_id) : on le renvoie, mais l'écart est journalisé.
+    if (majErreur) console.error('admin-trip-balance-request: booking not updated for', booking.booking_ref, majErreur);
 
     console.log('admin-trip-balance-request: link generated for', booking.booking_ref, 'by admin', admin.username);
 

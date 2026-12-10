@@ -19,9 +19,35 @@ function getRoomLabel(config, roomType, isRoommate) {
     return labelFn(isRoommate);
 }
 
+/** Le service d'e-mail doit être configuré : sinon l'envoi échoue au lieu d'être compté comme fait. */
+function exigerEnvoi() {
+    if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) throw new Error('Email sending is not configured (RESEND_API_KEY / TICKET_FROM_EMAIL).');
+}
+
+async function envoyerUn(to, subject, html) {
+    const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: process.env.TICKET_FROM_EMAIL, to, subject, html })
+    });
+    if (!res.ok) {
+        const errBody = await res.text().catch(() => '');
+        throw new Error(`Resend API error ${res.status} (${to}): ${errBody}`);
+    }
+}
+
+/** Envoie à chaque destinataire ; un refus n'empêche pas les suivants, puis l'échec est signalé avec les adresses concernées. */
+async function envoyerATous(destinataires, subject, html) {
+    const echecs = [];
+    for (const to of destinataires) {
+        try { await envoyerUn(to, subject, html); } catch (err) { echecs.push(err.message); }
+    }
+    if (echecs.length) throw new Error(`${echecs.length}/${destinataires.length} email(s) not sent: ${echecs.join(' | ')}`);
+}
+
 async function sendTripConfirmationEmail(supabase, bookingId) {
     await Promise.all([chargerSejours(), mails.chargerEmails()]);
-    if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) return;
+    exigerEnvoi();
 
     const { data: booking } = await supabase
         .from('trip_bookings')
@@ -29,7 +55,7 @@ async function sendTripConfirmationEmail(supabase, bookingId) {
         .eq('id', bookingId)
         .single();
 
-    if (!booking) return;
+    if (!booking) throw new Error('Trip booking not found: ' + bookingId);
 
     const config = getTripConfig(booking.trip_id);
     const bookingRef = booking.booking_ref;
@@ -200,33 +226,14 @@ async function sendTripConfirmationEmail(supabase, bookingId) {
             .map(e => e.toLowerCase().trim())
     )];
 
-    for (const recipientEmail of allEmails) {
-        const res = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                from: process.env.TICKET_FROM_EMAIL,
-                to: recipientEmail,
-                subject,
-                html
-            })
-        });
-
-        if (!res.ok) {
-            const errBody = await res.text().catch(() => '');
-            throw new Error(`Resend API error ${res.status} (${recipientEmail}): ${errBody}`);
-        }
-    }
+    await envoyerATous(allEmails, subject, html);
 
     console.log('trip-emails: trip confirmation email sent to', allEmails.join(', '));
 }
 
 async function sendAbandonedBookingEmail(booking) {
     await Promise.all([chargerSejours(), mails.chargerEmails()]);
-    if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) return;
+    exigerEnvoi();
 
     const config = getTripConfig(booking.trip_id);
     const firstName = booking.primary_first_name || booking.first_name || 'there';
@@ -325,31 +332,14 @@ async function sendAbandonedBookingEmail(booking) {
 
     const subject = mails.texte(mails.emails().relance.sujet, rv);
 
-    const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-            'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            from: process.env.TICKET_FROM_EMAIL,
-            to: booking.primary_email,
-            subject,
-            html
-        })
-    });
-
-    if (!res.ok) {
-        const errBody = await res.text().catch(() => '');
-        throw new Error(`Resend API error ${res.status}: ${errBody}`);
-    }
+    await envoyerUn(booking.primary_email, subject, html);
 
     console.log('trip-emails: abandoned booking reminder sent to', booking.primary_email);
 }
 
 async function sendBalanceConfirmationEmail(supabase, bookingId) {
     await Promise.all([chargerSejours(), mails.chargerEmails()]);
-    if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) return;
+    exigerEnvoi();
 
     const { data: booking } = await supabase
         .from('trip_bookings')
@@ -357,7 +347,7 @@ async function sendBalanceConfirmationEmail(supabase, bookingId) {
         .eq('id', bookingId)
         .single();
 
-    if (!booking) return;
+    if (!booking) throw new Error('Trip booking not found: ' + bookingId);
 
     const config = getTripConfig(booking.trip_id);
     const bookingRef = booking.booking_ref;
@@ -504,26 +494,7 @@ async function sendBalanceConfirmationEmail(supabase, bookingId) {
             .map(e => e.toLowerCase().trim())
     )];
 
-    for (const recipientEmail of allEmails) {
-        const res = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                from: process.env.TICKET_FROM_EMAIL,
-                to: recipientEmail,
-                subject,
-                html
-            })
-        });
-
-        if (!res.ok) {
-            const errBody = await res.text().catch(() => '');
-            throw new Error(`Resend API error ${res.status} (${recipientEmail}): ${errBody}`);
-        }
-    }
+    await envoyerATous(allEmails, subject, html);
 
     console.log('trip-emails: balance confirmation email sent to', allEmails.join(', '));
 }

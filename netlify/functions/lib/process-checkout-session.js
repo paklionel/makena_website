@@ -197,10 +197,12 @@ async function saveTicketsToSupabase(session, lineItems) {
 
     if (ticketsError) throw ticketsError;
 
-    await supabase
+    // Places réservées non passées à « payé » : elles expireraient et seraient revendues → erreur (Stripe réessaie, écritures idempotentes).
+    const { error: placesErreur } = await supabase
         .from('event_ticket_reservations')
         .update({ status: 'paid', updated_at: new Date().toISOString() })
         .eq('stripe_session_id', session.id);
+    if (placesErreur) throw placesErreur;
 
     const { data: tickets, error: readError } = await supabase
         .from('event_tickets')
@@ -315,7 +317,7 @@ async function recordAmbassadorSale(stripe, session, storage) {
         const amountBeforeDiscount = amountPaid + discountAmount;
         const eventNames = [...new Set((storage.tickets || []).map(t => t.event_name).filter(Boolean))].join(', ');
 
-        await supabase
+        const { error: venteErreur } = await supabase
             .from('ambassador_sales')
             .upsert({
                 ambassador_id: ambassador.id,
@@ -330,6 +332,7 @@ async function recordAmbassadorSale(stripe, session, storage) {
                 discount_amount_cents: discountAmount,
                 purchased_at: new Date(session.created * 1000).toISOString()
             }, { onConflict: 'stripe_session_id,discount_code' });
+        if (venteErreur) throw new Error('Unable to record the ambassador sale for ' + session.id + ': ' + (venteErreur.message || venteErreur));
         return;
     }
 
@@ -350,7 +353,7 @@ async function recordAmbassadorSale(stripe, session, storage) {
     const amountPaid = session.amount_total || 0;
     const eventNames = [...new Set((storage.tickets || []).map(t => t.event_name).filter(Boolean))].join(', ');
 
-    await supabase
+    const { error: venteErreur } = await supabase
         .from('ambassador_sales')
         .upsert({
             ambassador_id: ambassador.id,
@@ -365,6 +368,7 @@ async function recordAmbassadorSale(stripe, session, storage) {
             discount_amount_cents: 0,
             purchased_at: new Date(session.created * 1000).toISOString()
         }, { onConflict: 'stripe_session_id,discount_code' });
+    if (venteErreur) throw new Error('Unable to record the ambassador sale for ' + session.id + ': ' + (venteErreur.message || venteErreur));
 }
 
 module.exports = {
