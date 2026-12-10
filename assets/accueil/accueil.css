@@ -1,7 +1,7 @@
 /* Accueil Makena — tiré de maquettes/accueil (outils/accueil/css.py), limité à <main class="ac">. */
 .ac{--p-hero:url(/images/accueil/hero.webp);--p-ski:url(/images/accueil/ski.webp);--p-boat:url(/images/accueil/boat.webp);--p-white:url(/images/accueil/white.webp);--p-wet:url(/images/accueil/wet.webp);--p-orange:url(/images/accueil/orange.webp);--p-roof:url(/images/accueil/roof.webp);--p-villa:url(/images/accueil/villa.webp);--p-paris:url(/images/accueil/paris.webp);--p-fete:url(/images/accueil/fete.webp);--p-soca:url(/images/accueil/soca.webp);--p-red:url(/images/accueil/red.webp);--p-kamer:url(/images/accueil/kamer.webp);--p-amap:url(/images/accueil/amap.webp);--p-tall:url(/images/accueil/tall.webp);--p-dc:url(/images/accueil/dc.webp);--p-afro:url(/images/accueil/afro.webp);--p-night:url(/images/accueil/night.webp);--p-allacc:url(/images/accueil/allacc.webp);}
 .ac{--sand:#F4EDE2;--sand2:#EADFCF;--ink:#1A1410;--ink2:#2A1F18;--pink:#FF2E93;--org:#FF8A1F;--teal:#10B5B0;--tide:#07788A;--mut:#6B5B4E;--line:rgba(26,20,16,.18);--lineL:rgba(244,237,226,.22);
---rib:linear-gradient(95deg,#FF2E93,#FF8A1F 52%,#10B5B0);--dsp:'Bricolage Grotesque',system-ui,sans-serif;--ser:'Fraunces',Georgia,serif;--body:'Instrument Sans',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--e:cubic-bezier(.22,1,.36,1);--pad:clamp(18px,5vw,64px)}
+--rib:linear-gradient(95deg,#FF2E93,#FF8A1F 52%,#10B5B0);--dsp:'Bricolage Grotesque',system-ui,sans-serif;--ser:'Fraunces',Georgia,serif;--body:'Instrument Sans',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--e:cubic-bezier(.22,1,.36,1);--pad:clamp(18px,5vw,80px)}
 .ac *{box-sizing:border-box;margin:0}
 .ac{background:var(--sand);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 .ac{background:var(--sand);color:var(--ink);font:400 16px/1.55 var(--body);overflow-x:clip;position:relative}
@@ -10,7 +10,7 @@
 .ac :focus-visible{outline:2.5px solid var(--ink);outline-offset:3px;border-radius:8px}
 .ac .dk :focus-visible,.ac .hero :focus-visible,.ac footer :focus-visible{outline-color:var(--sand)}
 .ac .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.ac .wrap{padding-inline:var(--pad);max-width:1320px;margin-inline:auto;position:relative;z-index:3}
+.ac .wrap{padding-inline:var(--pad);max-width:var(--mk-max);margin-inline:auto;position:relative;z-index:3}
 .ac .mono{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .ac .d{font-family:var(--dsp);font-weight:700;letter-spacing:-.05em;line-height:.92}
 .ac .it{font-style:normal}
@@ -48,7 +48,7 @@
 .ac .menu .ft{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#C9B9A8;font-size:14px}
 /* hero */
 .ac .hero{position:relative;padding:70px 0 24px;overflow:clip;background:var(--sand)}
-.ac .tri{display:block;max-width:1500px;margin-inline:auto}
+.ac .tri{display:block;max-width:var(--mk-max);margin-inline:auto}
 .ac .tb{display:block;position:relative;height:clamp(136px,20svh,250px);margin-bottom:-12px;container-type:inline-size;overflow:hidden;color:#fff;clip-path:polygon(0 7%,100% 0,100% 93%,0 100%)}
 .ac .tb:nth-child(even){clip-path:polygon(0 0,100% 7%,100% 100%,0 93%)}
 .ac .tb .bi{position:absolute;inset:-8% -9%;will-change:transform}
@@ -737,3 +737,20 @@ html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
 @media (max-width:767.98px){.ac .hero .nx{align-self:center;margin-inline:auto}
 .ac .hero .nx .nm .mono{display:none}}
 @media (max-width:359.98px){.ac .hero .nx .nth{display:none}.ac .hero .nx{padding-left:6px;gap:6px}.ac .hero .nx .cd{gap:4px;padding-left:6px}}
+
+/* PC (1100 px et plus) : toute la largeur utile, colonnes alignées sur la grille du socle. */
+@media(min-width:1100px){
+ .ac .stm{font-size:clamp(88px,8.2vw,132px);max-width:none}
+ .ac .stm i{display:block;text-align:right}
+ .ac .faq .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);column-gap:clamp(32px,4vw,72px);align-items:start}
+ .ac .faq .wrap > .h2{margin:12px 0 0!important;font-size:clamp(64px,6vw,112px)}
+ .ac .chat{max-width:none;padding:22px}
+ .ac .chat .qa{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+ .ac .join .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,5vw,96px)}
+ .ac .join .h2{font-size:clamp(72px,7vw,140px)}
+ .ac .wb{max-width:none}
+ .ac .tks{margin-inline:0;padding-inline:0}
+ .ac .cup{margin-inline:0}
+ .ac .cup .cfl{margin-left:0}
+ .ac .pb{margin-inline:0}
+}
