@@ -10,6 +10,7 @@ import { afficherScan, quitterScan, extraireCode } from './scan.js';
 import { afficherVentes } from './ventes.js';
 import { afficherVoyages } from './voyages.js';
 import { afficherAmbassadeurs } from './ambassadeurs.js';
+import { afficherReglages } from './reglages.js';
 
 const JETON = 'makena_admin_token';
 const API = '/.netlify/functions/admin-site';
@@ -25,7 +26,7 @@ const jeton = () => { try { return localStorage.getItem(JETON); } catch { return
 function moi() {
   try { const p = JSON.parse(atob(jeton().split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); return { nom: p.username, role: p.role || 'proprietaire' }; } catch { return { nom: '', role: '' }; }
 }
-const PEUT = { proprietaire: ['pages', 'billets', 'scan', 'ventes', 'voyages', 'ambassadeurs', 'comptes'], editeur: ['pages'], accueil: ['scan'] };
+const PEUT = { proprietaire: ['pages', 'billets', 'scan', 'ventes', 'voyages', 'ambassadeurs', 'reglages', 'comptes'], editeur: ['pages'], accueil: ['scan'] };
 const ACCUEIL = { proprietaire: '#/', editeur: '#/', accueil: '#/scan' };
 const peut = ecran => (PEUT[moi().role] || []).includes(ecran);
 function el(tag, attrs = {}, ...enfants) {
@@ -114,6 +115,7 @@ function coque() {
       peut('ventes') ? el('a', { href: '#/ventes', 'aria-current': ecranCourant() === 'ventes' ? 'page' : null, texte: t('ventes') }) : null,
       peut('voyages') ? el('a', { href: '#/voyages', 'aria-current': ecranCourant() === 'voyages' ? 'page' : null, texte: t('voyages') }) : null,
       peut('ambassadeurs') ? el('a', { href: '#/ambassadeurs', 'aria-current': ecranCourant() === 'ambassadeurs' ? 'page' : null, texte: t('ambassadeurs') }) : null,
+      peut('reglages') ? el('a', { href: '#/reglages', 'aria-current': ecranCourant() === 'reglages' ? 'page' : null, texte: t('reglages') }) : null,
       peut('comptes') ? el('a', { href: '#/comptes', 'aria-current': ecranCourant() === 'comptes' ? 'page' : null, texte: t('comptes') }) : null,),
     boutonsLangue(),
     el('button', { type: 'button', class: 'ad-bt ad-bt--discret', texte: t('deconnexion'), onclick: () => { try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; afficherConnexion(); } }),
@@ -328,6 +330,7 @@ function ecranCourant() {
   if (location.hash.startsWith('#/ventes')) return 'ventes';
   if (location.hash.startsWith('#/voyages')) return 'voyages';
   if (location.hash.startsWith('#/ambassadeurs')) return 'ambassadeurs';
+  if (location.hash.startsWith('#/reglages')) return 'reglages';
   return 'pages';
 }
 let navigation = 0;
@@ -355,6 +358,7 @@ function route() {
   if (ecran === 'ventes') { coque(); annoncer(''); return afficherVentes(main, { fonction, annoncer, signaler }); }
   if (ecran === 'voyages') { coque(); annoncer(''); return afficherVoyages(main, { fonction, annoncer, signaler }); }
   if (ecran === 'ambassadeurs') { coque(); annoncer(''); return afficherAmbassadeurs(main, { fonction, annoncer, signaler, actif: gardien() }); }
+  if (ecran === 'reglages') { coque(); annoncer(''); return afficherReglages(main, { api, actif: gardien(), annoncer, signaler, surChangement: v => { sale = v !== false; } }, location.hash.split('/')[2] || 'sejours'); }
   if (ecran === 'comptes') { coque(); annoncer(''); return afficherComptes(main, { api, annoncer, signaler, moi: moi().nom }); }
   return afficherListe();
 }

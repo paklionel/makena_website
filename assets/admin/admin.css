@@ -348,3 +348,9 @@ kbd{font:500 var(--t-meta) ui-monospace,monospace;border:1px solid var(--ligne2)
 .ad-filtres--seul .ad-champ:first-child{flex:0 1 280px}
 .ad-actions--bas{align-items:flex-end}.ad-actions--bas .ad-champ{margin:0}
 .ad-bi-lieu{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--ligne);border-top:0;border-radius:0 0 var(--r) var(--r);background:var(--papier)}.ad-bi-lieu .ad-champ{flex:1 1 320px;margin:0}.ad-bi-lieu .ad-aide{margin:0}.ad-bi-lieu .ad-bt{min-height:44px}
+
+/* Réglages : onglets (un document de réglages par onglet) */
+.ad-onglets{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--ligne);margin:0 0 24px;scrollbar-width:none}
+.ad-onglets a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;white-space:nowrap;text-decoration:none;color:var(--encre2,var(--encre));font-weight:500;font-size:var(--t-sec);border-bottom:2px solid transparent;margin-bottom:-1px}
+.ad-onglets a[aria-current=page]{color:var(--accent2);border-bottom-color:var(--accent2)}
+@media (hover:hover) and (pointer:fine){.ad-onglets a:hover{color:var(--encre)}}

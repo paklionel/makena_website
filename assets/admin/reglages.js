@@ -1,0 +1,54 @@
+// Écran « Réglages » (propriétaire) : séjours, e-mails, ambassadeurs, textes du site. Chaque onglet est un document
+// app_settings « site:… » édité avec le formulaire généré par son schéma (admin-site ?action=reglage).
+import { t, etendre } from './i18n.js';
+import { el, remplir } from './dom.js';
+import { creerFormulaire } from './formulaire.js';
+
+etendre({
+  reglages: ['Réglages', 'Settings'],
+  rg_titre: ['Réglages', 'Settings'],
+  rg_intro: ['Ce que le site, le paiement et les e-mails utilisent. Rien ne passe par le code.', 'What the site, checkout and emails use. Nothing goes through code.'],
+  rg_onglets: ['Réglages', 'Settings'],
+  rg_sejours: ['Séjours', 'Trips'],
+  rg_sejours_aide: ['Prix, acompte, chambres et textes des e-mails de chaque séjour. Pour vendre un nouveau séjour : ajoutez-le ici, puis créez sa page voyage et sa page de réservation.', 'Prices, deposit, rooms and email texts for each trip. To sell a new trip: add it here, then create its trip page and its booking page.'],
+  rg_emails: ['E-mails', 'Emails'],
+  rg_emails_aide: ['Sujets et textes des e-mails envoyés aux clients. Les mots entre accolades sont remplacés à l’envoi.', 'Subjects and texts of the emails sent to customers. Words in braces are replaced when sending.'],
+  rg_ambassadeurs: ['Ambassadeurs', 'Ambassadors'],
+  rg_ambassadeurs_aide: ['Remise des codes promo créés à l’approbation et commissions.', 'Discount of the codes created on approval, and commissions.'],
+  rg_textes: ['Textes du site', 'Site texts'],
+  rg_textes_aide: ['Boutons, libellés et messages communs à toutes les pages.', 'Buttons, labels and messages shared by every page.'],
+  rg_enregistrer: ['Enregistrer les réglages', 'Save settings'],
+  rg_ok: ['Réglages enregistrés. Le site les utilise d’ici une minute.', 'Settings saved. The site uses them within a minute.'],
+});
+
+export const ONGLETS = ['sejours'];
+
+export async function afficherReglages(main, ctx, nom = 'sejours') {
+  const { api, annoncer, signaler, surChangement, actif = () => true } = ctx;
+  if (!ONGLETS.includes(nom)) nom = 'sejours';
+  main.className = 'ad-main ad-main--reglages';
+  const onglets = el('nav', { class: 'ad-onglets', 'aria-label': t('rg_onglets') },
+    ...ONGLETS.map(o => el('a', { href: '#/reglages/' + o, 'aria-current': o === nom ? 'page' : null, 'data-rg-onglet': o, texte: t('rg_' + o) })));
+  const entete = [el('h1', { texte: t('rg_titre') }), el('p', { class: 'ad-sous', texte: t('rg_intro') }), onglets];
+  remplir(main, ...entete, el('p', { class: 'ad-sous', texte: t('chargement') }));
+  let r;
+  try { r = await api('?action=reglage&nom=' + nom); } catch (e) { if (actif()) signaler(e, () => afficherReglages(main, ctx, nom)); return; }
+  if (!actif()) return;
+  let version = r.version;
+  const f = creerFormulaire(r.schema, r.contenu, { surChangement });
+  const bouton = el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-action': 'reglage', texte: t('rg_enregistrer'), onclick: async () => {
+    if (!f.verifier()) { annoncer(t('err_champs'), { ton: 'erreur' }); return; }
+    bouton.disabled = true;
+    try {
+      const res = await api('', { action: 'reglage', nom, contenu: f.valeurs(), version });
+      version = res.version; surChangement(false);
+      annoncer(t('rg_ok'), { ton: 'ok' });
+    } catch (e) {
+      if (e.statut === 400 && e.corps?.erreurs) { f.erreursServeur(e.corps.erreurs); annoncer(t('err_champs'), { ton: 'erreur' }); }
+      else signaler(e, () => afficherReglages(main, ctx, nom));
+    } finally { bouton.disabled = false; }
+  } });
+  remplir(main, ...entete,
+    el('section', { class: 'ad-section', 'data-rg': nom }, el('h2', { texte: t('rg_' + nom) }), el('p', { class: 'ad-aide', texte: t('rg_' + nom + '_aide') }), f.element),
+    el('div', { class: 'ad-barre' }, bouton));
+}

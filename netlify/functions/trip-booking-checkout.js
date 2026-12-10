@@ -17,7 +17,7 @@ function getBaseUrl(event) {
     return host ? `${proto}://${host}` : '';
 }
 
-const { TRIP_CONFIGS } = require('./lib/trips');
+const { TRIP_CONFIGS, chargerSejours } = require('./lib/trips');
 
 exports.handler = async function (event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
@@ -49,9 +49,11 @@ async function handleBooking(event, supabase, payload) {
     const currency = sanitizeCurrency(rawCurrency);
     const fxRates = await fetchRates();
 
-    // Select the right trip config — default to PC2026 for backwards compat
-    const tripKey = tripId === 'AS2027' ? 'AS2027' : 'PC2026';
-    const tripConfig = TRIP_CONFIGS[tripKey];
+    // Séjours : valeurs du code + écran « Séjours » de l'admin. Sans tripId : Punta Cana (anciennes pages).
+    await chargerSejours();
+    const tripKey = tripId ? String(tripId) : 'PC2026';
+    const tripConfig = Object.prototype.hasOwnProperty.call(TRIP_CONFIGS, tripKey) ? TRIP_CONFIGS[tripKey] : null;
+    if (!tripConfig) return json(400, { error: 'Unknown trip.' });
 
     const roomConfig = tripConfig.rooms[roomType];
     if (!roomConfig) {
@@ -59,10 +61,11 @@ async function handleBooking(event, supabase, payload) {
         return json(400, { error: `Invalid room type for ${tripKey}. Must be: ${valid}.` });
     }
 
-    // AS2027 Snow Escape: guest count is sent explicitly (1-4 people)
-    const effectiveGuestCount = tripKey === 'AS2027'
-        ? Math.max(1, Math.min(4, parseInt(explicitGuestCount) || 1))
-        : (needsRoommate ? 1 : roomConfig.guestCount);
+    // Nombre choisi par le client (ex. Snow Escape, 1 à N) ; sinon celui de la chambre, ou 1 en colocation.
+    const wantsRoommate = tripConfig.roommate && !!needsRoommate;
+    const effectiveGuestCount = tripConfig.guestChoice
+        ? Math.max(1, Math.min(tripConfig.maxGuests, parseInt(explicitGuestCount) || 1))
+        : (wantsRoommate ? 1 : (roomConfig.guestCount || 1));
 
     if (!Array.isArray(guests) || guests.length !== effectiveGuestCount) {
         return json(400, { error: `${effectiveGuestCount} guest(s) required for this booking.` });
@@ -95,7 +98,7 @@ async function handleBooking(event, supabase, payload) {
             deposit_per_person: depositAmountPerPerson,
             deposit_total: depositTotal,
             balance_total: isFullPayment ? 0 : balanceTotal,
-            needs_roommate: tripKey === 'PC2026' && needsRoommate ? true : false,
+            needs_roommate: wantsRoommate,
             payment_type: isFullPayment ? 'full' : 'deposit',
             payment_status: 'pending',
             primary_first_name: String(primaryGuest.firstName).trim(),
@@ -202,7 +205,7 @@ async function handleBooking(event, supabase, payload) {
                 booking_ref: bookingRef,
                 room_type: roomType,
                 guest_count: String(effectiveGuestCount),
-                needs_roommate: needsRoommate ? 'true' : 'false',
+                needs_roommate: wantsRoommate ? 'true' : 'false',
                 payment_type: isFullPayment ? 'full' : 'deposit',
                 currency
             }

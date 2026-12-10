@@ -1,5 +1,5 @@
 // Modèle « réservation » : réserver un séjour (acompte ou paiement complet) en quatre étapes.
-// Textes, chambres affichées et étapes se modifient dans l'admin ; les prix viennent de lib/trips.js,
+// Textes, chambres affichées et étapes se modifient dans l'admin ; les prix viennent de lib/trips.js (écran « Séjours »),
 // la même source que trip-booking-checkout, pour afficher exactement ce que Stripe facturera.
 import trips from '../../trips.js';
 import currency from '../../currency.js';
@@ -11,13 +11,11 @@ const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ..
 const TL = (cle, fr, en, o = {}) => ({ cle, type: 'texte_long', libelle: L(fr, en), ...o });
 const LIEN = (cle, fr, en, o = {}) => ({ cle, type: 'lien', libelle: L(fr, en), ...o });
 
-const SEJOURS = Object.keys(trips.TRIP_CONFIGS);
-const CHAMBRES = [...new Set(Object.values(trips.TRIP_CONFIGS).flatMap(t => Object.keys(t.rooms)))];
 
 export const schema = [
   T('slug', 'Code statistiques', 'Analytics code', { requis: true, max: 40 }),
-  { cle: 'sejour', type: 'choix', requis: true, valeurs: SEJOURS, libelle: L('Séjour vendu (prix fixés par le paiement)', 'Trip sold (prices set by checkout)'),
-    aide: L('Les prix, l’acompte et les frais viennent du paiement : ils ne se changent pas ici.', 'Prices, deposit and fees come from checkout: they cannot be changed here.') },
+  { cle: 'sejour', type: 'texte', requis: true, max: 12, motif: '^[A-Z0-9]{2,12}$', libelle: L('Code du séjour vendu (écran Séjours)', 'Code of the trip sold (Trips setup screen)'),
+    aide: L('Ex. PC2026. Les prix, l’acompte et les chambres se changent dans l’écran « Séjours ».', 'E.g. PC2026. Prices, deposit and rooms are changed in the “Trips setup” screen.') },
   T('etiquette', 'Petit texte au-dessus du titre', 'Small line above the title', { requis: true, max: 80 }),
   T('titre', 'Grand titre', 'Main title', { requis: true, max: 40 }),
   T('titre_accent', 'Fin du titre en couleur', 'Coloured end of the title', { max: 30 }),
@@ -30,7 +28,7 @@ export const schema = [
   T('solde_avant', 'Solde à payer avant le', 'Balance due by', { requis: true, max: 40 }),
   { cle: 'retour', type: 'groupe', libelle: L('Lien retour', 'Back link'), champs: [T('texte', 'Texte', 'Text', { requis: true, max: 40 }), LIEN('href', 'Lien', 'Link', { requis: true })] },
   { cle: 'chambres', type: 'liste', requis: true, libelle: L('Chambres proposées', 'Rooms offered'), champs: [
-    { cle: 'type', type: 'choix', requis: true, valeurs: CHAMBRES, libelle: L('Chambre (du paiement)', 'Room (from checkout)') },
+    { cle: 'type', type: 'texte', requis: true, max: 30, motif: '^[a-z0-9_]{1,30}$', libelle: L('Code de la chambre (écran Séjours)', 'Room code (Trips setup screen)') },
     T('nom', 'Nom affiché', 'Name shown', { requis: true, max: 60 }),
     TL('inclus', 'Inclus (une ligne par élément)', 'Included (one line per item)', { max: 600 }),
     { cle: 'personnes_max', type: 'nombre', defaut: 2, libelle: L('Personnes par réservation (chambre partagée)', 'People per booking (shared room)') },

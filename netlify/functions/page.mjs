@@ -3,6 +3,7 @@
 import auth from './lib/admin-auth.js';
 import { chargerPage, chargerCommun, normaliser, ancienneAdresse } from './lib/site/contenu.mjs';
 import { rendrePage } from './lib/site/rendu.mjs';
+import trips from './lib/trips.js';
 
 const DELAI_BASE_MS = 2500;
 
@@ -55,6 +56,10 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
   const [trouve, commun] = await Promise.all([chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage: base.lire }), chargerCommun(base.lire)]);
   const mode = ok => (apercu ? 'prive' : ok && !base.echec ? 'durable' : 'court');
   if (trouve) {
+    if (trouve.page.modele === 'reservation') {
+      // Prix et chambres du séjour : écran « Séjours » de l'admin (la même source que le paiement).
+      try { trips.appliquerSejours(JSON.parse((await base.lire(trips.CLE)) || 'null')); } catch { /* base en panne : derniers séjours connus */ }
+    }
     return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true)) });
   }
   const nouvelle = await ancienneAdresse(u.pathname, base.lire);

@@ -1,0 +1,66 @@
+// Réglages de l'admin (séjours, e-mails, ambassadeurs, textes) : lus avec leur schéma et les valeurs du code,
+// enregistrés validés dans une clé « site: », réservés au propriétaire.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { traiter } from '../netlify/functions/lib/site/admin.mjs';
+import { baseMemoire, createAdminToken } from './aide-admin.mjs';
+
+const purges = [];
+const appel = (base, { methode = 'GET', query = '', corps, jeton = createAdminToken('lea') } = {}) => traiter(
+  new Request('https://makenaevents.com/.netlify/functions/admin-site' + query, {
+    method: methode, headers: { authorization: 'Bearer ' + jeton, 'content-type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined,
+  }), { base, purger: async t => { purges.push(t); return true; } });
+
+test('séjours : schéma et valeurs du code tant que rien n’est enregistré', async () => {
+  const r = await appel(baseMemoire(), { query: '?action=reglage&nom=sejours' });
+  assert.equal(r.status, 200);
+  const c = await r.json();
+  assert.ok(Array.isArray(c.schema));
+  assert.deepEqual(c.contenu.sejours.map(s => s.code), ['PC2026', 'AS2027']);
+  assert.equal(c.contenu.sejours[0].chambres.find(x => x.id === 'double').prix, 799);
+  assert.equal(c.version, null);
+});
+
+test('séjours : enregistrement validé dans site:sejours, pages purgées', async () => {
+  const b = baseMemoire();
+  const { contenu } = await (await appel(b, { query: '?action=reglage&nom=sejours' })).json();
+  contenu.sejours[0].chambres[1].prix = 850;
+  const r = await appel(b, { methode: 'POST', corps: { action: 'reglage', nom: 'sejours', contenu, version: null } });
+  assert.equal(r.status, 200, await r.clone().text());
+  assert.equal(JSON.parse(b.m.get('site:sejours').value).sejours[0].chambres[1].prix, 850);
+  assert.deepEqual(purges.at(-1), ['site']);
+});
+
+test('séjours : prix sous l’acompte refusé avec le champ en cause', async () => {
+  const b = baseMemoire();
+  const { contenu } = await (await appel(b, { query: '?action=reglage&nom=sejours' })).json();
+  contenu.sejours[1].chambres[0].prix = 100;
+  const r = await appel(b, { methode: 'POST', corps: { action: 'reglage', nom: 'sejours', contenu, version: null } });
+  assert.equal(r.status, 400);
+  assert.ok((await r.json()).erreurs.some(e => e.champ.startsWith('sejours[1]')));
+  assert.equal(b.m.has('site:sejours'), false);
+});
+
+test('réglage inconnu : 400 ; éditeur : 403', async () => {
+  assert.equal((await appel(baseMemoire(), { query: '?action=reglage&nom=inconnu' })).status, 400);
+  assert.equal((await appel(baseMemoire(), { query: '?action=reglage&nom=sejours', jeton: createAdminToken('ed', { role: 'editeur' }) })).status, 403);
+});
+
+test('écran Réglages › Séjours : prix modifié puis enregistré dans site:sejours', async () => {
+  const { serveur, chromium } = await import('./aide.mjs');
+  const { ouvrirAdmin } = await import('./aide-admin.mjs');
+  const srv = await serveur(); const nav = await chromium.launch();
+  try {
+    const base = baseMemoire();
+    const p = await ouvrirAdmin(nav, srv, { base });
+    await p.goto(srv.url + '/admin#/reglages');
+    await p.waitForSelector('[data-rg="sejours"] [data-chemin="sejours[0].chambres[1].prix"]');
+    assert.equal(await p.getAttribute('[data-rg-onglet="sejours"]', 'aria-current'), 'page');
+    await p.fill('[data-chemin="sejours[0].chambres[1].prix"]', '899');
+    await p.click('[data-ad-action="reglage"]');
+    await p.waitForFunction(() => /enregistr/i.test(document.querySelector('.ad-etat')?.textContent || ''));
+    assert.equal(JSON.parse(base.m.get('site:sejours').value).sejours[0].chambres[1].prix, 899);
+    assert.deepEqual(p.errs, []);
+    await p.context().close();
+  } finally { await nav.close(); srv.close(); }
+});

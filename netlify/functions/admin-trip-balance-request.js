@@ -17,11 +17,7 @@ function getBaseUrl(event) {
     return host ? `${proto}://${host}` : '';
 }
 
-const ROOM_LABELS = {
-    triple: 'Triple Share Room',
-    double: 'Double Share Room',
-    single: 'Single Private Room'
-};
+const { TRIP_CONFIGS, chargerSejours } = require('./lib/trips');
 
 exports.handler = async function (event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
@@ -63,7 +59,11 @@ exports.handler = async function (event) {
 
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     const baseUrl = getBaseUrl(event);
-    const roomLabel = ROOM_LABELS[booking.room_type] || booking.room_type;
+    await chargerSejours();
+    const sejour = TRIP_CONFIGS[booking.trip_id] || TRIP_CONFIGS.PC2026;
+    const roomLabel = sejour?.rooms[booking.room_type]?.label || booking.room_type;
+    const produit = String(sejour?.balanceProductName || '{room} (Balance)').split('{room}').join(roomLabel);
+    const pageSolde = sejour?.balancePage || 'trips.html';
     const guestName = [booking.primary_first_name, booking.primary_last_name].filter(Boolean).join(' ');
 
     let session;
@@ -76,7 +76,7 @@ exports.handler = async function (event) {
                     price_data: {
                         currency: 'usd',
                         product_data: {
-                            name: `Punta Cana 2026 — ${roomLabel} (Balance)`,
+                            name: produit,
                             description: `Remaining balance for booking ${booking.booking_ref}. $${(booking.deposit_total / 100).toFixed(0)} deposit already paid.`
                         },
                         unit_amount: balanceTotal
@@ -84,8 +84,8 @@ exports.handler = async function (event) {
                     quantity: 1
                 }
             ],
-            success_url: `${baseUrl}/trips.html?balance=success&ref=${booking.booking_ref}`,
-            cancel_url: `${baseUrl}/trips.html`,
+            success_url: `${baseUrl}/${pageSolde}?balance=success&ref=${booking.booking_ref}`,
+            cancel_url: `${baseUrl}/${pageSolde}`,
             metadata: {
                 booking_type: 'trip_balance',
                 booking_id: booking.id,

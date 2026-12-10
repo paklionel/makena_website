@@ -7,6 +7,7 @@ import { DEFAUTS, STATIQUES } from './defauts.gen.mjs';
 import { valider, completer } from './champs.mjs';
 import { cle, lireIndex, normaliser } from './contenu.mjs';
 import { SCHEMA_BILLETS } from './billets.mjs';
+import { REGLAGES } from './reglages.mjs';
 import billetsSite from '../site-tickets.js';
 import catalogue from '../ticket-catalog.js';
 
@@ -217,6 +218,30 @@ async function archiver(base, purger, qui, { id, versionIndex }) {
   return json(200, { ok: true, version: r.version, purge });
 }
 
+const reglage = nom => (typeof nom === 'string' && Object.hasOwn(REGLAGES, nom) ? REGLAGES[nom] : null);
+
+/** Réglage (séjours, e-mails…) : schéma, contenu enregistré ou valeurs du code, version. */
+async function lireReglageAdmin(base, nom) {
+  const r = reglage(nom);
+  if (!r) return json(400, { erreur: 'reglage' });
+  const l = await base.lire(r.cle);
+  const v = valeur(l);
+  return json(200, { schema: r.schema, contenu: completer(r.schema, v && typeof v === 'object' ? v : r.defauts()), version: l?.updated_at ?? null });
+}
+
+async function enregistrerReglage(base, purger, qui, { nom, contenu, version }) {
+  const r = reglage(nom);
+  if (!r) return json(400, { erreur: 'reglage' });
+  const c = contenu && typeof contenu === 'object' && !Array.isArray(contenu) ? contenu : {};
+  const v = valider(r.schema, c);
+  const erreurs = [...v.erreurs, ...(v.ok && r.erreurs ? r.erreurs(c) : [])];
+  if (erreurs.length) return json(400, { erreur: 'validation', erreurs });
+  const e = await base.ecrire(garde(r.cle), JSON.stringify(c), { version: version ?? null, qui });
+  if (e.conflit) return conflit(e.conflit);
+  const purge = r.purge ? await purgerSansEchec(purger, r.purge) : null;
+  return json(200, { ok: true, version: e.version, purge });
+}
+
 /** Comptes : ceux de l'environnement (propriétaires, non modifiables ici) puis les comptes stockés, sans empreinte. */
 async function listeComptes(base) {
   const ligne = await base.lire(comptes.CLE);
@@ -261,6 +286,7 @@ async function ecrireCompte(base, admin, corps, supprimer = false) {
 function permission(methode, action) {
   if (action === 'moi') return null;
   if (action === 'billets') return 'billets';
+  if (action === 'reglage') return 'reglages';
   if (action === 'comptes' || action === 'compte' || action === 'compte-supprimer') return 'comptes';
   return 'pages';
 }
@@ -283,6 +309,7 @@ export async function traiter(req, { base, purger }) {
       if (action === 'liste') return await liste(base);
       if (action === 'page') return await page(base, u.searchParams.get('id'), langue);
       if (action === 'billets') return await lireBillets(base);
+      if (action === 'reglage') return await lireReglageAdmin(base, u.searchParams.get('nom'));
       if (action === 'historique') return await historique(base, u.searchParams.get('id'), langue);
       return json(400, { erreur: 'action' });
     }
@@ -297,6 +324,7 @@ export async function traiter(req, { base, purger }) {
     if (corps.action === 'compte') return await ecrireCompte(base, admin, corps);
     if (corps.action === 'compte-supprimer') return await ecrireCompte(base, admin, corps, true);
     if (corps.action === 'billets') return await enregistrerBillets(base, admin.username, corps);
+    if (corps.action === 'reglage') return await enregistrerReglage(base, purger, admin.username, corps);
     if (!LANGUES.includes(langue) || (corps.action !== 'creer' && typeof corps.id !== 'string')) return json(400, { erreur: 'requete' });
     const args = { ...corps, langue };
     if (corps.action === 'brouillon' || corps.action === 'publier') return await enregistrer(base, purger, admin.username, args);

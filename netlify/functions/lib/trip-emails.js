@@ -1,47 +1,15 @@
-const TRIP_EMAIL_CONFIG = {
-    PC2026: {
-        tripName: 'Punta Cana 2026',
-        destination: 'Punta Cana, Dominican Republic',
-        resort: 'Adults-Only 5-Star All-Inclusive',
-        dates: 'Nov 11–15, 2026 · 5 Days',
-        closingEmoji: '🌴',
-        closingText: 'See you in Punta Cana.',
-        whatsappLink: 'https://chat.whatsapp.com/JNc6URa4lsh5qwROm2Inxn?mode=gi_t',
-        whatsappConfirmText: 'Join the official Makena Punta Cana group chat. All trip updates, logistics, balance payment info, and coordination happen here.',
-        whatsappRoommateText: 'Join the official group chat now. This is where your roommate intro will happen, plus all trip updates, logistics, and balance payment info.',
-        whatsappBalanceText: 'All trip updates, itinerary details, and logistics will be shared in the WhatsApp group. Make sure you\'re in there.',
-        returnPage: 'trips.html',
-        roomLabels: {
-            triple: (isRoommate) => isRoommate ? 'Triple Share Room (Roommate Matching)' : 'Triple Share Room (3 guests)',
-            double: (isRoommate) => isRoommate ? 'Double Share Room (Roommate Matching)' : 'Double Share Room (2 guests)',
-            single: () => 'Single Private Room'
-        },
-        depositPerPerson: 250,
-        depositFee: 7.77
-    },
-    AS2027: {
-        tripName: 'Stay & Slay 2027 · Afriskii x Makena',
-        destination: 'Tannersville, PA',
-        resort: 'Private Airbnb',
-        dates: 'Feb 4–8, 2027 · 5 Days',
-        closingEmoji: '❄️',
-        closingText: 'See you at Camelback.',
-        whatsappLink: null,
-        whatsappConfirmText: 'All Stay & Slay trip updates, logistics, and balance payment details will be sent directly to this email. We\'ll share the group chat link soon.',
-        whatsappRoommateText: 'All Stay & Slay trip updates, logistics, and balance payment details will be sent directly to this email. We\'ll share the group chat link soon.',
-        whatsappBalanceText: 'All trip updates, itinerary details, and logistics will be sent directly to this email. We\'ll be in touch with everything you need.',
-        returnPage: 'afriskii-snow-escape.html',
-        roomLabels: {
-            shared: () => 'Stay & Slay — Shared King Room',
-            private: () => 'Stay & Slay Solo — Private Room'
-        },
-        depositPerPerson: 200,
-        depositFee: 6.29
-    }
-};
+// Textes et chiffres des séjours : lib/trips.js (valeurs du code + écran « Séjours » de l'admin).
+const { configEmail, chargerSejours } = require('./trips');
 
+const echapper = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** Config d'e-mail du séjour, textes échappés pour le HTML ; `brut` garde les textes pour les sujets. */
 function getTripConfig(tripId) {
-    return TRIP_EMAIL_CONFIG[tripId] || TRIP_EMAIL_CONFIG.PC2026;
+    const brut = configEmail(tripId) || configEmail('PC2026');
+    const c = { brut };
+    for (const [k, v] of Object.entries(brut)) c[k] = typeof v === 'string' ? echapper(v) : v;
+    c.roomLabels = Object.fromEntries(Object.entries(brut.roomLabels).map(([k, f]) => [k, r => echapper(f(r))]));
+    return c;
 }
 
 function getRoomLabel(config, roomType, isRoommate) {
@@ -51,6 +19,7 @@ function getRoomLabel(config, roomType, isRoommate) {
 }
 
 async function sendTripConfirmationEmail(supabase, bookingId) {
+    await chargerSejours();
     if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) return;
 
     const { data: booking } = await supabase
@@ -223,8 +192,8 @@ async function sendTripConfirmationEmail(supabase, bookingId) {
 </html>`;
 
     const subject = isRoommate
-        ? `🤝 You're on the List — ${config.tripName} · ${bookingRef}`
-        : `🎉 Deposit Confirmed — ${config.tripName} · ${bookingRef}`;
+        ? `🤝 You're on the List — ${config.brut.tripName} · ${bookingRef}`
+        : `🎉 Deposit Confirmed — ${config.brut.tripName} · ${bookingRef}`;
 
     const allEmails = [...new Set(
         [booking.primary_email, ...(guests || []).map(g => g.email)]
@@ -257,6 +226,7 @@ async function sendTripConfirmationEmail(supabase, bookingId) {
 }
 
 async function sendAbandonedBookingEmail(booking) {
+    await chargerSejours();
     if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) return;
 
     const config = getTripConfig(booking.trip_id);
@@ -353,7 +323,7 @@ async function sendAbandonedBookingEmail(booking) {
 </body>
 </html>`;
 
-    const subject = `${firstName}, your ${config.tripName} spot isn't reserved yet`;
+    const subject = `${firstName}, your ${config.brut.tripName} spot isn't reserved yet`;
 
     const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
@@ -378,6 +348,7 @@ async function sendAbandonedBookingEmail(booking) {
 }
 
 async function sendBalanceConfirmationEmail(supabase, bookingId) {
+    await chargerSejours();
     if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) return;
 
     const { data: booking } = await supabase
@@ -525,7 +496,7 @@ async function sendBalanceConfirmationEmail(supabase, bookingId) {
 </body>
 </html>`;
 
-    const subject = `🎊 You're Fully Paid — ${config.tripName} · ${bookingRef}`;
+    const subject = `🎊 You're Fully Paid — ${config.brut.tripName} · ${bookingRef}`;
 
     const allEmails = [...new Set(
         [booking.primary_email, ...(guests || []).map(g => g.email)]
