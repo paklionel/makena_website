@@ -21,7 +21,7 @@ etendre({
   rg_ok: ['Réglages enregistrés. Le site les utilise d’ici une minute.', 'Settings saved. The site uses them within a minute.'],
 });
 
-export const ONGLETS = ['sejours'];
+export const ONGLETS = ['sejours', 'emails', 'ambassadeurs'];
 
 export async function afficherReglages(main, ctx, nom = 'sejours') {
   const { api, annoncer, signaler, surChangement, actif = () => true } = ctx;

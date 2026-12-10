@@ -1,3 +1,4 @@
+const mails = require('./lib/emails-site');
 const { requireRole } = require('./lib/admin-auth');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { getSupabase } = require('./lib/supabase');
@@ -25,7 +26,7 @@ function buildBlastEmailHtml({ name, subject, body }) {
             <hr style="border:none;border-top:1px solid #e5e7eb;margin:12px 0 20px">
             ${lines}
             <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0 12px">
-            <p style="font-size:12px;color:#9ca3af;margin:0">You received this email because you purchased a ticket through Makena Events. Questions? Email <a href="mailto:admin@makenaevents.com">admin@makenaevents.com</a></p>
+            <p style="font-size:12px;color:#9ca3af;margin:0">You received this email because you purchased a ticket through Makena Events. Questions? Email ${escapeHtml(mails.emails().contact)}</p>
         </div>
     `;
 }
@@ -96,6 +97,7 @@ exports.handler = async function(event) {
         try { payload = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Invalid JSON.' }); }
 
         const { subject, body } = payload;
+        await mails.chargerEmails();
         if (!subject || !body) return json(400, { error: 'subject and body are required.' });
 
         const buyers = await getBuyers(supabase, ticketId);

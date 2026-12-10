@@ -14,12 +14,12 @@ etendre({
   am_insta: ['Instagram', 'Instagram'], am_ville: ['Ville', 'City'], am_pourquoi: ['Pourquoi', 'Why'],
   am_connu: ['Nous a connus par', 'Heard about us via'], am_parrain: ['Code de parrainage', 'Referral code'], am_le: ['Candidature du', 'Applied on'],
   am_niveau: ['Niveau', 'Tier'], am_ca: ['Ventes', 'Sales'],
-  am_code: ['Code promo', 'Discount code'], am_code_aide: ['Créez d’abord ce code dans Stripe : l’approbation ne le crée pas et n’envoie pas d’e-mail.', 'Create this code in Stripe first: approving does not create it or send an email.'],
+  am_code: ['Code promo', 'Discount code'], am_code_aide: ['Vide : un code est proposé à partir du prénom. L’approbation crée le code promo dans Stripe (remise de Réglages › Ambassadeurs) et envoie l’e-mail de bienvenue.', 'Empty: a code is made from the first name. Approving creates the discount code in Stripe (discount from Settings › Ambassadors) and sends the welcome email.'],
   am_notes: ['Notes internes', 'Internal notes'],
   am_approuver: ['Approuver', 'Approve'], am_refuser: ['Refuser', 'Reject'], am_enr_notes: ['Enregistrer les notes', 'Save notes'],
-  am_err_code: ['Ajoutez le code promo avant d’approuver.', 'Add the discount code before approving.'],
+  am_err_code: ['Code refusé : 3 à 30 lettres, chiffres, « - » ou « _ ».', 'Code refused: 3 to 30 letters, digits, “-” or “_”.'],
   am_confirmer_refus: ['Refuser la candidature de {n} ?', 'Reject {n}’s application?'],
-  am_ok_approuve: ['{n} approuvé·e.', '{n} approved.'], am_ok_refuse: ['Candidature de {n} refusée.', '{n}’s application rejected.'], am_ok_notes: ['Notes enregistrées.', 'Notes saved.'],
+  am_ok_approuve: ['{n} approuvé·e : code {c} créé dans Stripe, e-mail de bienvenue envoyé.', '{n} approved: code {c} created in Stripe, welcome email sent.'], am_ok_approuve_sans: ['{n} approuvé·e : code {c} créé dans Stripe. L’e-mail de bienvenue n’est pas parti : prévenez la personne.', '{n} approved: code {c} created in Stripe. The welcome email was not sent: tell the person.'], am_ok_refuse: ['Candidature de {n} refusée.', '{n}’s application rejected.'], am_ok_notes: ['Notes enregistrées.', 'Notes saved.'],
   am_ventes: ['Ventes', 'Sales'], am_ventes_vide: ['Aucune vente pour l’instant.', 'No sales yet.'],
   am_col_soiree: ['Soirée', 'Event'], am_col_client: ['Client', 'Customer'], am_col_billets: ['Billets', 'Tickets'], am_col_montant: ['Payé', 'Paid'], am_col_date: ['Date', 'Date'],
   am_vente: ['Ajouter une vente hors ligne', 'Add an offline sale'], am_soiree: ['Soirée', 'Event'], am_nb: ['Billets', 'Tickets'], am_montant: ['Montant payé ($)', 'Amount paid ($)'],
@@ -54,7 +54,7 @@ export async function afficherAmbassadeurs(main, ctx, filtre = '') {
     const err = el('p', { class: 'ad-err', role: 'alert' });
     const poster = async (corps, ok) => {
       err.textContent = '';
-      try { await fonction('admin-ambassadors', { methode: 'POST', corps: { id: a.id, ...corps } }); await recharger(); annoncer(ok, { ton: 'ok' }); }
+      try { const r = await fonction('admin-ambassadors', { methode: 'POST', corps: { id: a.id, ...corps } }); await recharger(); annoncer(typeof ok === 'function' ? ok(r || {}) : ok, { ton: 'ok' }); }
       catch (e) { err.textContent = e.corps?.error || t('err_reseau'); }
     };
     const idc = s => `am-${s}-${String(a.id).replace(/[^a-z0-9]/gi, '')}`;
@@ -65,8 +65,8 @@ export async function afficherAmbassadeurs(main, ctx, filtre = '') {
     const valeur = s => main.querySelector('#' + idc(s))?.value.trim() || '';
     const boutons = [];
     if (a.status !== 'approved') boutons.push(action(t('am_approuver'), 'data-am-approuver', async () => {
-      if (!valeur('code')) { err.textContent = t('am_err_code'); main.querySelector('#' + idc('code')).focus(); return; }
-      await poster({ action: 'approve', discountCode: valeur('code'), notes: valeur('notes') }, t('am_ok_approuve', { n: nom }));
+      if (valeur('code') && !/^[A-Z0-9_-]{3,30}$/i.test(valeur('code'))) { err.textContent = t('am_err_code'); main.querySelector('#' + idc('code')).focus(); return; }
+      await poster({ action: 'approve', discountCode: valeur('code'), notes: valeur('notes') }, r => t(r.emailSent ? 'am_ok_approuve' : 'am_ok_approuve_sans', { n: nom, c: r.discountCode || '' }));
     }, 'ad-bt--principal'));
     if (a.status !== 'rejected') boutons.push(action(t('am_refuser'), 'data-am-refuser', async () => {
       if (!window.confirm(t('am_confirmer_refus', { n: nom }))) return;

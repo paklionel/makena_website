@@ -37,7 +37,7 @@ etendre({
   vo_relancer_tout: ['Envoyer les relances ({n})', 'Send the reminders ({n})'], vo_confirmer_relances: ['Envoyer un e-mail de relance à chaque réservation non payée ({n}) ?', 'Send a reminder email to each unpaid booking ({n})?'],
   vo_ok_relances: ['Relances envoyées : {s} sur {t}.', 'Reminders sent: {s} of {t}.'],
   vo_colocs: ['Colocations à organiser', 'Roommates to match'], vo_colocs_vide: ['Personne ne cherche de colocataire.', 'Nobody is looking for a roommate.'],
-  vo_interet: ['Liste d’intérêt', 'Interest list'], vo_interet_aide: ['Personnes qui ont demandé à être prévenues : {n}. L’e-mail « We’re live » est fixe (Punta Cana 2026).', 'People who asked to be told: {n}. The “We’re live” email is fixed (Punta Cana 2026).'],
+  vo_interet: ['Liste d’intérêt', 'Interest list'], vo_interet_aide: ['Personnes qui ont demandé à être prévenues : {n}. Ses textes se changent dans Réglages › E-mails › Annonce.', 'People who asked to be told: {n}. Its texts are changed in Settings › Emails › Announcement.'],
   vo_interet_envoyer: ['Envoyer l’e-mail ({n})', 'Send the email ({n})'],
   vo_confirmer_interet: ['Envoyer l’e-mail « We’re live » à la liste ({n}) ? Chacune le recevra, même si elle l’a déjà reçu.', 'Send the “We’re live” email to the list ({n})? Everyone gets it, even if they already did.'],
   vo_reessayer: ['Réessayer les échecs ({n})', 'Retry the failures ({n})'], vo_voir_contacts: ['Voir les contacts', 'See contacts'],

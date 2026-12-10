@@ -64,3 +64,25 @@ test('écran Réglages › Séjours : prix modifié puis enregistré dans site:s
     await p.context().close();
   } finally { await nav.close(); srv.close(); }
 });
+
+test('e-mails : textes du code par défaut ; adresse de contact invalide refusée ; enregistrement dans site:emails', async () => {
+  const b = baseMemoire();
+  const { contenu } = await (await appel(b, { query: '?action=reglage&nom=emails' })).json();
+  assert.equal(contenu.billet.sujet, 'Your Makena ticket: {event}');
+  assert.equal(contenu.annonce.programme.length, 5);
+  const r1 = await appel(b, { methode: 'POST', corps: { action: 'reglage', nom: 'emails', contenu: { ...contenu, contact: 'pas-une-adresse' }, version: null } });
+  assert.equal(r1.status, 400);
+  contenu.billet.sujet = '🎟 {event}';
+  const r2 = await appel(b, { methode: 'POST', corps: { action: 'reglage', nom: 'emails', contenu, version: null } });
+  assert.equal(r2.status, 200, await r2.clone().text());
+  assert.equal(JSON.parse(b.m.get('site:emails').value).billet.sujet, '🎟 {event}');
+});
+
+test('ambassadeurs : remise 10 % par défaut ; remise hors 1–100 refusée', async () => {
+  const b = baseMemoire();
+  const { contenu } = await (await appel(b, { query: '?action=reglage&nom=ambassadeurs' })).json();
+  assert.equal(contenu.pourcentage, 10);
+  const r = await appel(b, { methode: 'POST', corps: { action: 'reglage', nom: 'ambassadeurs', contenu: { ...contenu, pourcentage: 150 }, version: null } });
+  assert.equal(r.status, 400);
+  assert.ok((await r.json()).erreurs.some(e => e.champ === 'pourcentage'));
+});

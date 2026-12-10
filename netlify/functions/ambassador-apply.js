@@ -1,4 +1,5 @@
 const { getSupabase } = require('./lib/supabase');
+const mails = require('./lib/emails-site');
 
 function json(statusCode, body) {
     return {
@@ -23,7 +24,8 @@ function generateReferralCode(firstName, lastName) {
 async function sendAdminNotification({ firstName, lastName, email, instagram, city, why, howHeard, referralCode }) {
     if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) return;
 
-    const adminEmail = 'admin@makenaevents.com';
+    await mails.chargerEmails();
+    const adminEmail = mails.emails().candidature.destinataire;
 
     const howHeardLabel = {
         instagram: 'Instagram',
@@ -136,8 +138,8 @@ exports.handler = async function(event) {
         return json(500, { error: 'Unable to submit application. Please try again.' });
     }
 
-    // Notify admin — fire and forget, don't block the response
-    sendAdminNotification({ firstName, lastName, email, instagram, city, why, howHeard, referralCode })
+    // Prévenir l'équipe : attendu (une fonction arrêtée après la réponse perdrait l'e-mail), une erreur ne bloque pas
+    await sendAdminNotification({ firstName, lastName, email, instagram, city, why, howHeard, referralCode })
         .catch(err => console.error('Ambassador admin notification error:', err));
 
     return json(200, {

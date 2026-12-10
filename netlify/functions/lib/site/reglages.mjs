@@ -1,6 +1,8 @@
 // Réglages du site modifiables dans l'admin : un document app_settings « site:… » par réglage, son schéma
 // (même format que les pages, d'où le formulaire généré) et ses valeurs par défaut (celles du code).
 import trips from '../trips.js';
+import mails from '../emails-site.js';
+import amb from '../ambassadeurs-site.js';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -44,6 +46,50 @@ const SCHEMA_SEJOURS = [{
   ],
 }];
 
+const MAIL = '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$';
+const AIDE_MOTS = (fr, en) => L('Mots remplacés à l’envoi : ' + fr + '. **texte** : en gras.', 'Words replaced when sending: ' + en + '. **text**: bold.');
+const groupeMail = (cle, fr, en, mots, champs) => ({ cle, type: 'groupe', libelle: L(fr, en), aide: AIDE_MOTS(mots, mots), champs });
+const SUJET = T('sujet', 'Sujet', 'Subject', { requis: true, max: 200 });
+const TITRE = T('titre', 'Titre', 'Heading', { max: 160 });
+const INTRO = TL('intro', 'Texte principal', 'Main text', { max: 1500 });
+
+const SCHEMA_EMAILS = [
+  T('contact', 'Adresse de contact affichée', 'Contact address shown', { requis: true, max: 120, motif: MAIL, aide: L('Remplace {contact} dans les e-mails.', 'Replaces {contact} in emails.') }),
+  T('pied', 'Pied des e-mails de voyage', 'Footer of the trip emails', { max: 200 }),
+  groupeMail('billet', 'Billet (une soirée)', 'Ticket (one party)', '{event}, {name}, {contact}', [SUJET, TITRE, INTRO, T('aide', 'Aide sous le QR code', 'Help under the QR code', { max: 300 })]),
+  groupeMail('pass', 'Pass (plusieurs soirées)', 'Pass (several parties)', '{name}, {count}, {contact}', [SUJET, TITRE, INTRO, T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
+  groupeMail('acompte', 'Séjour : acompte payé', 'Trip: deposit paid', '{trip}, {ref}, {name}', [SUJET, TITRE, INTRO]),
+  groupeMail('colocation', 'Séjour : acompte en colocation', 'Trip: deposit with roommate matching', '{trip}, {ref}, {name}', [SUJET, TITRE, INTRO]),
+  groupeMail('relance', 'Séjour : réservation non terminée', 'Trip: unfinished booking', '{name}, {trip}', [SUJET, TITRE, INTRO, T('urgence', 'Encadré « attention »', '“Heads up” box', { max: 300 }), T('bouton', 'Bouton', 'Button', { max: 60 })]),
+  groupeMail('solde', 'Séjour : solde payé', 'Trip: balance paid', '{trip}, {ref}, {name}', [SUJET, TITRE, INTRO]),
+  groupeMail('annonce', 'Annonce « réservations ouvertes » (liste d’intérêt)', '“Bookings are open” announcement (interest list)', '{name}', [
+    SUJET, T('etiquette', 'Petit texte au-dessus du titre', 'Small line above the heading', { max: 80 }), TITRE, INTRO,
+    T('bouton', 'Bouton principal', 'Main button', { max: 60 }), T('lien', 'Lien du bouton (/page ou https://)', 'Button link (/page or https://)', { max: 300 }),
+    T('programme_titre', 'Titre du programme', 'Programme heading', { max: 60 }),
+    { cle: 'programme', type: 'liste', libelle: L('Programme', 'Programme'), champs: [T('jour', 'Jour', 'Day', { requis: true, max: 12 }), T('titre', 'Titre', 'Title', { requis: true, max: 120 }), T('texte', 'Détail', 'Detail', { max: 300 })] },
+    T('prix_titre', 'Titre des prix', 'Prices heading', { max: 60 }),
+    { cle: 'prix', type: 'liste', libelle: L('Prix', 'Prices'), champs: [T('nom', 'Chambre', 'Room', { requis: true, max: 80 }), T('note', 'Mention', 'Note', { max: 40 }), T('prix', 'Prix affiché', 'Price shown', { requis: true, max: 20 })] },
+    T('prix_note', 'Note sous les prix', 'Line under the prices', { max: 300 }),
+    T('inclus_titre', 'Titre « inclus »', '“Included” heading', { max: 60 }), TL('inclus', 'Inclus (un élément par ligne)', 'Included (one item per line)', { max: 1500 }),
+    T('second_bouton', 'Second bouton', 'Second button', { max: 60 }), T('second_lien', 'Lien du second bouton', 'Second button link', { max: 300 }),
+    T('whatsapp_bouton', 'Bouton WhatsApp', 'WhatsApp button', { max: 60 }), { cle: 'whatsapp', type: 'lien', libelle: L('Lien WhatsApp', 'WhatsApp link') },
+    T('pied', 'Raison de l’envoi (bas de l’e-mail)', 'Why they get it (bottom of the email)', { max: 200 }),
+  ]),
+  groupeMail('ambassadeur', 'Ambassadeur approuvé (bienvenue)', 'Ambassador approved (welcome)', '{name}, {code}, {percent}, {contact}', [SUJET, TITRE, INTRO, T('code_titre', 'Titre au-dessus du code', 'Heading above the code', { max: 60 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
+  { cle: 'candidature', type: 'groupe', libelle: L('Candidatures d’ambassadeurs', 'Ambassador applications'), champs: [
+    T('destinataire', 'Adresse qui reçoit les candidatures', 'Address that receives applications', { requis: true, max: 120, motif: MAIL })] },
+];
+
+const SCHEMA_AMBASSADEURS = [
+  N('pourcentage', 'Remise des codes promo (%)', 'Discount of the codes (%)', { requis: true, aide: L('Utilisée pour les codes créés à l’approbation (coupon Stripe « makena-ambassador-<remise> », créé s’il manque).', 'Used for the codes created on approval (Stripe coupon “makena-ambassador-<discount>”, created if missing).') }),
+  T('coupon', 'Coupon Stripe existant (facultatif)', 'Existing Stripe coupon (optional)', { max: 80, motif: '^[A-Za-z0-9_-]{1,80}$', aide: L('Identifiant d’un coupon déjà créé dans Stripe : il remplace la remise ci-dessus.', 'Id of a coupon already created in Stripe: it replaces the discount above.') }),
+  N('commission_scout', 'Commission Scout (% des ventes)', 'Scout commission (% of sales)', { requis: true }),
+  N('commission_elite', 'Commission Elite (% des ventes)', 'Elite commission (% of sales)', { requis: true }),
+  N('seuil_elite', 'Billets vendus pour passer Elite', 'Tickets sold to become Elite', { requis: true }),
+];
+const bornes = (c, regles) => regles.flatMap(([cle, min, max]) => (typeof c[cle] === 'number' && (c[cle] < min || c[cle] > max)
+  ? [{ champ: cle, code: 'bornes', message: L(`entre ${min} et ${max}`, `between ${min} and ${max}`) }] : []));
+
 /** Refus métier d'un séjour (prix sous l'acompte, nombre de personnes…), en plus du schéma. */
 function erreursSejours(c) {
   return (c.sejours || []).flatMap((s, i) => (trips.convertir(s) ? [] : [{ champ: `sejours[${i}].chambres`, code: 'sejour',
@@ -52,4 +98,7 @@ function erreursSejours(c) {
 
 export const REGLAGES = {
   sejours: { cle: trips.CLE, schema: SCHEMA_SEJOURS, defauts: () => ({ sejours: structuredClone(trips.DEFAUTS_SEJOURS) }), erreurs: erreursSejours, purge: ['site'] },
+  emails: { cle: mails.CLE, schema: SCHEMA_EMAILS, defauts: () => structuredClone(mails.DEFAUTS_EMAILS) },
+  ambassadeurs: { cle: amb.CLE, schema: SCHEMA_AMBASSADEURS, defauts: () => ({ ...amb.DEFAUTS_AMBASSADEURS }),
+    erreurs: c => bornes(c, [['pourcentage', 1, 100], ['commission_scout', 0, 100], ['commission_elite', 0, 100], ['seuil_elite', 1, 100000]]) },
 };

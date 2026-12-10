@@ -22,7 +22,7 @@ test('ambassadeurs : filtre, approbation, refus confirmé, vente manuelle, notes
     const p = await ouvrirAdmin(b, srv, { largeur, routes: {
       '**/.netlify/functions/admin-ambassadors*': r => {
         if (r.request().method() === 'GET') { gets.push(r.request().url()); const st = new URL(r.request().url()).searchParams.get('status'); return r.fulfill(json(200, { ambassadors: st ? AMB.filter(a => a.status === st) : AMB })); }
-        posts.push(JSON.parse(r.request().postData())); return r.fulfill(json(200, { ok: true }));
+        const c = JSON.parse(r.request().postData()); posts.push(c); return r.fulfill(json(200, c.action === 'approve' ? { ok: true, discountCode: String(c.discountCode).toUpperCase(), emailSent: true } : { ok: true }));
       },
     } });
     await p.goto(srv.url + '/admin#/ambassadeurs');
@@ -35,14 +35,15 @@ test('ambassadeurs : filtre, approbation, refus confirmé, vente manuelle, notes
     await p.selectOption('#am-statut', '');
     await p.waitForSelector('[data-amb="a1"]');
 
-    // Approbation : le code est obligatoire, mis en majuscules par la fonction.
+    // Approbation : code facultatif (proposé par la fonction) mais au bon format ; la fonction crée le code Stripe et envoie l'e-mail.
     await p.click('[data-amb="a1"] summary');
+    await p.fill('[data-amb="a1"] input[name=code]', 'a!');
     await p.click('[data-amb="a1"] [data-am-approuver]');
     assert.match(await p.textContent('[data-amb="a1"] .ad-err'), /code/i);
     await p.fill('[data-amb="a1"] input[name=code]', 'ama15');
     await p.fill('[data-amb="a1"] textarea[name=notes]', 'Good fit');
     await p.click('[data-amb="a1"] [data-am-approuver]');
-    await p.waitForFunction(() => /ama/i.test(document.querySelector('.ad-etat')?.textContent || ''));
+    await p.waitForFunction(() => /AMA15/.test(document.querySelector('.ad-etat')?.textContent || ''));
     assert.deepEqual(posts.at(-1), { id: 'a1', action: 'approve', discountCode: 'ama15', notes: 'Good fit' });
 
     // Refus : confirmation refusée → rien d'envoyé.
