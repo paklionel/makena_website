@@ -7,7 +7,7 @@ Aucun fichier existant du site n'est modifié.
 - `sources/src.html` : gabarit avec le marqueur `/*ASSETS*/` ; `sources/assets.py` génère `assets.css` (images en variables CSS) à partir de `images/`.
 - `qa/` : scripts Playwright de contrôle (captures 390 et 1440 px, débordement, erreurs de page).
 
-v24 : mentions « non remboursable, pas de revente sur Makena » dans la fenêtre de réservation, le chat FAQ et le pied de page.
+v24 : « non remboursable, pas de revente sur Makena » est dit dans le chat FAQ et le pied de page (plus de petite ligne dans la fenêtre de réservation).
 Les anciennes versions et leurs scripts de modification ont été retirés ; ils restent dans l'historique git.
 
 Reconstruire : `python3 assets.py` puis remplacer `/*ASSETS*/` dans `src.html` par le contenu de `assets.css`.
