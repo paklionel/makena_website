@@ -1,0 +1,348 @@
+{
+ "slug": "portimao",
+ "page": "afronation.html",
+ "url": "https://makenaevents.com/afronation",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "region": "Faro",
+ "titre": "Makena returns in Portimão",
+ "accroche": "Afronation week, the Makena way: pool parties, a boat party, day and night parties.",
+ "debut": "2027-06-05",
+ "fin": "2027-06-13",
+ "statut": "annonce",
+ "age_min": 18,
+ "photo_haut": "images/accueil/boat.webp",
+ "image_partage": "images/partage-portimao.jpg",
+ "inscription": "/sign-up",
+ "edition_passee": {
+  "annee": 2026,
+  "debut": "2026-06-30",
+  "fin": "2026-07-06",
+  "evenements": [
+   {
+    "id": "welcome-party",
+    "nom": "Welcome Party",
+    "date": "2026-06-30",
+    "debut": "22:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": null,
+    "adresse": "R. de Areias dos Moinhos 4, 8400 Carvoeiro, Portugal",
+    "description": "Kick off your Afronation experience with our official welcome celebration.",
+    "tenue": null,
+    "photo": "images/festival/portimao/welcome-party.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "wet-dreams",
+    "nom": "Wet Dreams Pool Party",
+    "date": "2026-07-01",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": null,
+    "adresse": null,
+    "description": "Dive into the ultimate pool party experience with summer vibes and great music.",
+    "tenue": null,
+    "photo": "images/festival/portimao/wet-dreams.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "french-connection",
+    "nom": "French Connection",
+    "date": "2026-07-01",
+    "debut": "22:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": null,
+    "adresse": null,
+    "description": "A late-night French Connection party with global sounds and Portimão energy.",
+    "tenue": null,
+    "photo": "images/festival/portimao/french-connection.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "festival-kick-off",
+    "nom": "Festival Kick OFF",
+    "date": "2026-07-02",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": null,
+    "adresse": null,
+    "description": "Start your festival journey right with this energetic day party celebration.",
+    "tenue": null,
+    "photo": "images/festival/portimao/festival-kick-off.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "makena-boat-party",
+    "nom": "Makena Boat Party",
+    "date": "2026-07-02",
+    "debut": "12:00",
+    "fin": "16:00",
+    "type": "bateau",
+    "lieu": null,
+    "adresse": null,
+    "description": "Set sail for the ultimate party experience on the water with stunning views and amazing vibes.",
+    "tenue": null,
+    "photo": "images/festival/portimao/makena-boat-party.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "all-white-party",
+    "nom": "All White Party",
+    "date": "2026-07-02",
+    "debut": "22:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": null,
+    "adresse": null,
+    "description": "Dress to impress in all white for this elegant celebration.",
+    "tenue": "All white",
+    "photo": "images/festival/portimao/all-white-party.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "where-tall-people-meet",
+    "nom": "Where Tall People Meet",
+    "date": "2026-07-03",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": null,
+    "adresse": null,
+    "description": "Brunch and day party for the tall crowd. Food, cocktails, and sunset energy.",
+    "tenue": null,
+    "photo": "images/festival/portimao/where-tall-people-meet.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "afro-beats-vs-amapiano",
+    "nom": "Afro Beats vs Amapiano",
+    "date": "2026-07-03",
+    "debut": "22:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": null,
+    "adresse": null,
+    "description": "The ultimate sound clash: Afrobeats vs Amapiano, 10 PM till late.",
+    "tenue": null,
+    "photo": "images/festival/portimao/afro-beats-vs-amapiano.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "rnb-old-school",
+    "nom": "RnB & Old School Day Party",
+    "date": "2026-07-04",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": null,
+    "adresse": null,
+    "description": "R&B 2000s day party. Old school vibes, limited crowd.",
+    "tenue": null,
+    "photo": "images/festival/portimao/rnb-old-school.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "soca-reggaeton-kompa",
+    "nom": "Soca X Reggaeton X Kompa Caribbean Energy",
+    "date": "2026-07-04",
+    "debut": "22:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": null,
+    "adresse": null,
+    "description": "Soca x Reggaeton x Kompa. Limited crowd, real vibes.",
+    "tenue": null,
+    "photo": "images/festival/portimao/soca-reggaeton-kompa.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "sexiest-pre-game",
+    "nom": "SEXIEST PRE GAME",
+    "date": "2026-07-05",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": null,
+    "adresse": null,
+    "description": "The ultimate warm-up: exclusive pre-party energy before the main event.",
+    "tenue": null,
+    "photo": "images/festival/portimao/sexiest-pre-game.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "red-flag-party",
+    "nom": "Red Flag Party",
+    "date": "2026-07-05",
+    "debut": "22:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": null,
+    "adresse": null,
+    "description": "Flag Day finale. Limited crowd, real vibes.",
+    "tenue": "Red flag",
+    "photo": "images/festival/portimao/red-flag-party.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "all-orange-day-party",
+    "nom": "All Orange Day Party",
+    "date": "2026-07-06",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": null,
+    "adresse": null,
+    "description": "All Orange brunch party.",
+    "tenue": "All orange",
+    "photo": "images/festival/portimao/all-orange-day-party.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "closing-party",
+    "nom": "Makena Closing Party in Style",
+    "date": "2026-07-06",
+    "debut": "22:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": null,
+    "adresse": null,
+    "description": "The last Makena party of the week. Dress to kill, vibe to thrill.",
+    "tenue": null,
+    "photo": "images/festival/portimao/closing-party.webp",
+    "page": null,
+    "billets": null
+   }
+  ]
+ },
+ "galerie": [
+  {
+   "photo": "images/accueil/boat.webp",
+   "alt": "Makena boat party on the water in Portimão"
+  },
+  {
+   "photo": "images/accueil/white.webp",
+   "alt": "All White Party crowd"
+  },
+  {
+   "photo": "images/accueil/wet.webp",
+   "alt": "Wet Dreams pool party"
+  },
+  {
+   "photo": "images/accueil/orange.webp",
+   "alt": "All Orange day party"
+  },
+  {
+   "photo": "images/accueil/red.webp",
+   "alt": "Red Flag party"
+  },
+  {
+   "photo": "images/accueil/tall.webp",
+   "alt": "Where Tall People Meet day party"
+  }
+ ],
+ "infos": [
+  {
+   "icone": "avion",
+   "titre": "Fly into Faro",
+   "texte": "Faro Airport is the closest airport to Portimão."
+  },
+  {
+   "icone": "carte",
+   "titre": "18+ with photo ID",
+   "texte": "Checked at the door of every event."
+  },
+  {
+   "icone": "tshirt",
+   "titre": "Dress codes",
+   "texte": "Some parties have a theme: All White, All Orange, Red Flag."
+  },
+  {
+   "icone": "lune",
+   "titre": "Day and night",
+   "texte": "Day parties run in the afternoon. Night parties start at 10 PM."
+  }
+ ],
+ "faq": [
+  {
+   "q": "When is the next edition?",
+   "r": "June 5–13, 2027, in Portimão, during Afronation week. Tap Get notified to hear first when tickets open."
+  },
+  {
+   "q": "How old do I need to be?",
+   "r": "18 or older. Bring a photo ID: it is checked at the door."
+  },
+  {
+   "q": "What happened in 2026?",
+   "r": "14 events in 7 days: pool parties, a boat party, day parties and night parties."
+  },
+  {
+   "q": "Can I get a refund?",
+   "r": "Read our refund policy before you buy.",
+   "lien": {
+    "texte": "Refund policy",
+    "href": "/refunds"
+   }
+  }
+ ],
+ "faq_lien": {
+  "texte": "All Portimão answers",
+  "href": "/afronation-portimao-faq"
+ },
+ "guides": [
+  {
+   "titre": "Afronation after parties",
+   "texte": "Night-by-night after party guide.",
+   "lien": "/afronation-after-parties-portimao"
+  },
+  {
+   "titre": "Best Afronation after party",
+   "texte": "Our top after party picks on one page.",
+   "lien": "/afronation-after-party-portimao"
+  },
+  {
+   "titre": "Pool parties in Portimão",
+   "texte": "Top daytime and pool events during festival week.",
+   "lien": "/pool-parties-portimao"
+  },
+  {
+   "titre": "Boat parties in Portimão",
+   "texte": "Plan your boat day.",
+   "lien": "/boat-parties-portimao"
+  }
+ ],
+ "autres": [
+  {
+   "ville": "Berlin",
+   "dates": "May 14–17",
+   "lien": "/#ev-berlin"
+  },
+  {
+   "ville": "Paris",
+   "dates": "Jun 18–22",
+   "lien": "/#ev-paris"
+  },
+  {
+   "ville": "Washington D.C.",
+   "dates": "Sep 02–06",
+   "lien": "/#ev-dc"
+  }
+ ]
+}
