@@ -21,6 +21,7 @@
  /* révélations au défilement */
  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
  $$('.rv', main).forEach(r => io.observe(r));
+ main.addEventListener('focusin', e => { const r = e.target.closest('.rv'); if (r) r.classList.add('in'); }); /* clavier : un bloc apparaît dès qu'un de ses éléments a le focus */
 
  /* billets « On sale » : points de position, talon à déchirer */
  const tks = $('#ac-tks');
@@ -50,7 +51,8 @@
    const step = () => { t.classList.remove('fl'); void t.offsetWidth; t.classList.add('fl'); if (n++ < steps) { t.textContent = ALPH[Math.random() * 26 | 0]; setTimeout(step, 60); } else t.textContent = f; };
    setTimeout(step, i * 45); });
   if (!RM) { const fo = new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); flip(e.target); } }), { threshold: .5 }); rows.forEach(r => fo.observe(r)); }
-  board.addEventListener('click', e => { const b = e.target.closest('.bk2'); if (!b) return; const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o); });
+  $$('.dtl', board).forEach(x => { x.inert = !x.classList.contains('open'); }); /* lien « Get notified » hors du parcours clavier tant que la ligne est fermée */
+  board.addEventListener('click', e => { const b = e.target.closest('.bk2'); if (!b) return; const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o); b.nextElementSibling.inert = !o; });
   cfl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const feat = b.dataset.f === 'feat';
    $$('button', cfl).forEach(x => x.setAttribute('aria-pressed', x === b)); cfl.dataset.v = feat ? 1 : 0; rows.forEach(r => { r.hidden = feat && !r.hasAttribute('data-ft'); }); cscr.scrollTop = 0; size(); });
   cscr.addEventListener('scroll', () => cscr.classList.toggle('end', cscr.scrollTop + cscr.clientHeight >= cscr.scrollHeight - 4), { passive: true });
@@ -61,10 +63,11 @@
  const bands = $$('.bt2', main);
  if (bands.length && !RM) {
   bands.forEach(b => { b.x = -Math.random() * 200; });
-  let lastY = scrollY, sv = 0;
-  (function f() { const dy = scrollY - lastY; lastY = scrollY; sv += (dy - sv) * .12;
+  let lastY = scrollY, sv = 0, vu = false, rq = 0;
+  const f = () => { rq = 0; if (!vu) return; const dy = scrollY - lastY; lastY = scrollY; sv += (dy - sv) * .12;
    bands.forEach(b => { const s = +b.dataset.s; b.x -= s * .7 + sv * .5 * s; const w = b.scrollWidth / 4; if (b.x < -w) b.x += w; if (b.x > 0) b.x -= w; b.style.transform = `translate3d(${b.x}px,0,0)`; });
-   requestAnimationFrame(f); })();
+   rq = requestAnimationFrame(f); };
+  new IntersectionObserver(es => { vu = es.some(e => e.isIntersecting); lastY = scrollY; if (vu && !rq) rq = requestAnimationFrame(f); }).observe(bands[0].closest('.bandw') || bands[0]); /* pause hors de l'écran */
  }
 
  /* chiffres : compteurs et petites visualisations, rejouables au toucher */
@@ -134,11 +137,13 @@
   if (RM) { L.forEach(l => l.classList.add('on')); const q = pos(0); hb.style.setProperty('--x', (q[0] * 100) + '%'); hb.style.setProperty('--y', (q[1] * 100) + '%'); }
   else {
    setInterval(() => { if (vis && performance.now() > manual) light((idx + 1) % 3); }, 2800);
-   (function f() { if (vis) { if (performance.now() > manual) [tx, ty] = pos(idx); x += (tx - x) * .06; y += (ty - y) * .06; hb.style.setProperty('--x', (x * 100).toFixed(2) + '%'); hb.style.setProperty('--y', (y * 100).toFixed(2) + '%'); } requestAnimationFrame(f); })();
+   let rq = 0;
+   const f = () => { rq = 0; if (!vis) return; if (performance.now() > manual) [tx, ty] = pos(idx); x += (tx - x) * .06; y += (ty - y) * .06; hb.style.setProperty('--x', (x * 100).toFixed(2) + '%'); hb.style.setProperty('--y', (y * 100).toFixed(2) + '%'); rq = requestAnimationFrame(f); };
+   rq = requestAnimationFrame(f);
    const mv = e => { if (e.target.closest('a,button')) return; const r = hero.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height; manual = performance.now() + 3500;
     let b = 0, bd = 1e9; L.forEach((l, i) => { const q = l.getBoundingClientRect(), dd = Math.abs(e.clientY - (q.top + q.height / 2)); if (dd < bd) { bd = dd; b = i; } }); if (b !== idx) light(b); };
    hero.addEventListener('pointermove', mv); hero.addEventListener('pointerdown', mv);
-   new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(hero);
+   new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !rq) rq = requestAnimationFrame(f); }).observe(hero); /* pause hors de l'écran */
   }
  }
 

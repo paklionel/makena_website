@@ -203,3 +203,38 @@ for (const width of [390, 1440]) test(`accueil : boutons du haut alignés sur le
   assert.ok(Math.abs(r.bt.left - r.titre) <= 2, 'aligné sur le titre : ' + r.bt.left + ' / ' + r.titre);
   assert.ok(r.vw - r.bt.right >= 16, 'marge droite ' + (r.vw - r.bt.right));
 });
+
+test('contraste : petits textes des billets et légendes ≥ 4,5:1', async () => {
+  const p = await page();
+  await ouvrir(p); await p.waitForTimeout(300);
+  const r = await p.evaluate(() => {
+    const lum = c => { let m = c.match(/[\d.]+/g).map(Number); if (c.startsWith('color(srgb')) m = m.map(v => v * 255); const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]); };
+    const fond = e => { while (e) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)/.test(c)) return c; e = e.parentElement; } };
+    return [...document.querySelectorAll('.ac .pm .bd .mono, .ac .nmb .cap')].map(e => { const a = lum(getComputedStyle(e).color), b = lum(fond(e)); return [e.textContent.trim().slice(0, 20), +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2)]; });
+  });
+  assert.ok(r.length >= 6, 'éléments trouvés');
+  assert.deepEqual(r.filter(([, c]) => c < 4.5), []);
+});
+
+test('clavier : Tab ne s\'arrête jamais sur un élément invisible', async () => {
+  const p = await page({ viewport: { width: 1280, height: 800 }, hasTouch: false });
+  await ouvrir(p); await p.waitForTimeout(300);
+  const invisibles = [];
+  for (let i = 0; i < 45; i++) {
+    await p.keyboard.press('Tab'); await p.waitForTimeout(300);
+    const v = await p.evaluate(() => { const e = document.activeElement; const b = e.getBoundingClientRect(); let x = e, vis = b.width > 0 && b.height > 0; while (x && vis) { const s = getComputedStyle(x); if (s.visibility === 'hidden' || +s.opacity === 0 || s.display === 'none') vis = false; x = x.parentElement; }
+      const d = e.closest('.dtl'); if (d && !d.classList.contains('open')) vis = false; return vis ? '' : (e.textContent.trim().slice(0, 20) || e.tagName); });
+    if (v) invisibles.push(v);
+  }
+  assert.deepEqual(invisibles, []);
+});
+
+test('animations en pause quand elles sont hors de l\'écran', async () => {
+  const p = await page();
+  await p.addInitScript(() => { window.__raf = 0; const o = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => o(t => { window.__raf++; f(t); }); });
+  await ouvrir(p); await p.waitForTimeout(500);
+  await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(1200);
+  await p.evaluate(() => { window.__raf = 0; }); await p.waitForTimeout(1000);
+  const n = await p.evaluate(() => window.__raf);
+  assert.ok(n < 10, n + ' images/s en bas de page');
+});

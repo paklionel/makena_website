@@ -680,3 +680,6 @@ html.ac-chat .ac .qa{display:none}
 .ac a.ps{-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .ac .pm .adm{font-size:12px}
 .ac .hero .bt{margin-inline:var(--pad)}
+/* audit : contraste des petits textes (≥ 4,5:1) */
+.ac .pm .bd .mono{color:#6B5B4E}
+.ac .nmb .cap{color:#5C4C40}
