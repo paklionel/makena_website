@@ -1,0 +1,82 @@
+<header class="top" id="hdr"><a class="logo" href="#" aria-label="Makena home"></a><div class="tr"><a class="pill f" href="#" data-ev="header_events">Events</a><button class="pill" id="mb" aria-expanded="false" aria-controls="menu">Menu</button></div></header>
+<div class="menu" id="menu"><nav aria-label="Main"><a href="#">Events</a><a href="#">Festival</a><a href="#">Trips</a><a href="#">FAQ</a></nav><div class="ft"><span>admin@makenaevents.com</span><span>@makena_entertainment</span></div></div>
+<main>
+<section class="nf" id="top"><div class="wrap nfw">
+ <p class="mono k">Error 404</p>
+ <p class="dgt" aria-hidden="true"><span>4</span><span>0</span><span>4</span></p>
+ <h1>Wrong door. The party’s <span>this way.</span></h1>
+ <p class="nfl">There’s nothing at <code id="pth"></code>. The page may have moved, or the link has a typo.</p>
+ <a class="dym" id="dym" href="#" hidden data-ev="404_suggestion"><span><span class="mono">Did you mean</span><b id="dyt"></b><small id="dys"></small></span><span class="ar" aria-hidden="true">→</span></a>
+ <div class="nfa"><a class="btn" href="#" data-ev="404_home">Back to the homepage</a></div>
+</div>SEP1</section>
+<section class="nx2"><div class="wrap nx2w">
+ <div>
+  <p class="mono k2">While you’re here · next party</p>
+  <article class="evc">
+   <div class="evd"><span class="cal"><span><small>May</small><b>22</b></span></span><div><h2>Welcome Party</h2><p>Washington, D.C. · Fri, 10 pm</p></div></div>
+   <div class="evp"><span class="epr">From <b>$35</b></span><a class="btn r" href="#" data-ev="404_next_event">Get tickets</a></div>
+  </article>
+ </div>
+ <div class="gt">
+  <h2>Or go straight to</h2>
+  <nav class="tls" aria-label="Main pages">
+   <a class="t0" href="#" data-ev="404_tile" data-t="events"><b>Events</b><small>Every party, D.C. and Portimão</small></a>
+   <a class="t1" href="#" data-ev="404_tile" data-t="festival"><b>Festival</b><small>Afro Nation week</small></a>
+   <a class="t2" href="#" data-ev="404_tile" data-t="trips"><b>Trips</b><small>Ski, Jamaica and more</small></a>
+   <a class="t3" href="#" data-ev="404_tile" data-t="tickets"><b>My tickets</b><small>Find your QR codes</small></a>
+  </nav>
+  <p class="hlpx">Still lost? <a href="#">Read the FAQ</a> or <a href="mailto:admin@makenaevents.com" data-ev="contact_email">email the team</a>.</p>
+ </div>
+</div>SEP2</section>
+</main>
+<footer><div class="wrap">
+ <div class="f1"><a class="logo" href="#" aria-label="Makena home"></a><a class="tp2" href="#top">Back to top ↑</a></div>
+ <div class="fc"><div><h4>Explore</h4><a href="#">Events</a><a href="#">Festival</a><a href="#">Trips</a><a href="#">Ambassadors</a></div><div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Eventbrite</a><a href="#">WhatsApp</a><a href="mailto:admin@makenaevents.com">Email</a></div></div>
+ <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Refund policy</a></span></div>
+</div></footer>
+<div class="sb" id="sb"><span class="l"><span class="mono">Next party · May 22</span><b>Welcome Party</b></span><a class="btn r" href="#" data-ev="sticky_bar">Get tickets</a></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+document.documentElement.classList.add('js');
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
+const track=(event,d={})=>{(window.dataLayer=window.dataLayer||[]).push({event,...d})};
+/* Real pages of makenaevents.com: [path, name, what it is]. Keep in sync when pages are added. */
+const PAGES=[
+ ['/','Homepage','Makena Entertainment'],['/trips','Group trips','Every trip in one place'],
+ ['/afriskii-snow-escape','Afriskii Snow Escape','Ski trip'],['/afriskii','Afriskii x Makena','Ski trip'],['/jamaica','Jamaica 2027','Group trip'],
+ ['/afronation','Afro Nation Portimão','Festival week'],['/afronation-portimao-faq','Afro Nation FAQ','Questions about Portimão'],
+ ['/pool-parties-portimao','Pool parties, Portimão','Festival week'],['/boat-parties-portimao','Boat parties, Portimão','Festival week'],
+ ['/welcome-party-portimao','Welcome Party, Portimão','Festival week'],['/afronation-after-parties-portimao','After parties, Portimão','Festival week'],
+ ['/dc-welcome-party','Welcome Party, D.C.','Party'],['/dc-all-white-boat-party','All White Boat Party, D.C.','Party'],
+ ['/dc-all-white-closing-party','All White Closing Party, D.C.','Party'],['/dc-brunch-day-party','Brunch Day Party, D.C.','Party'],
+ ['/dc-rnb-day-party','R&B Day Party, D.C.','Party'],['/dc-amapiano-vs-afrobeat','Amapiano vs Afrobeat, D.C.','Party'],
+ ['/dc-dancehall-soca-kompa','Dancehall, Soca & Kompa, D.C.','Party'],['/dc-last-last-after-party','Last Last After Party, D.C.','Party'],
+ ['/dc-packages','D.C. packages','Bundles of parties'],['/fete-de-la-musique','Fête de la Musique','Party'],
+ ['/ticket','My tickets','Find your QR codes'],['/sign-up','Get 10% off','Join the Makena list'],['/ambassador','Become an ambassador','Earn on every ticket'],
+ ['/privacy','Privacy policy','Legal'],['/terms','Terms & conditions','Legal'],['/refunds','Refund policy','Legal']];
+/* closest page: edit distance on the slug, plus a bonus for shared words (dc, white, boat…) */
+const norm=s=>decodeURIComponent(s).toLowerCase().replace(/\.html?$/,'').replace(/\/+$/,'').replace(/[^a-z0-9/-]/g,'').split('/').filter(Boolean).pop()||'';
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function closest(path){const s=norm(path);if(s.length<2)return null;const w=s.split('-');let best=null;
+ for(const p of PAGES){const t=norm(p[0]);if(!t)continue;const tw=t.split('-');
+  const sim=1-lev(s,t)/Math.max(s.length,t.length),shared=w.filter(x=>x.length>1&&tw.includes(x)).length/Math.max(w.length,tw.length);
+  const sc=Math.max(sim,shared*.9+sim*.3);if(!best||sc>best.sc)best={p,sc}}
+ return best&&best.sc>=.55?best.p:null}
+/* In the mockup the address isn't a real dead link: #p=/some-path simulates one. */
+const hp=new URLSearchParams(location.hash.slice(1)).get('p');
+const path=hp||(/\.html?$|^\/$/.test(location.pathname)||location.protocol==='file:'?'/afriskii-snow-trip':location.pathname);
+$('#pth').textContent=path.length>60?path.slice(0,57)+'…':path;
+const hit=closest(path);
+if(hit){const a=$('#dym');a.hidden=false;a.href=hit[0];a.dataset.to=hit[0];$('#dyt').textContent=hit[1];$('#dys').textContent=hit[2]+' · makenaevents.com'+(hit[0]==='/'?'':hit[0])}
+track('404_view',{path,suggestion:hit?hit[0]:null});
+/* mockup: links don't leave the page */
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.dataset.ev)track(a.dataset.ev,a.dataset.to?{to:a.dataset.to}:a.dataset.t?{to:a.dataset.t}:{});
+ const h=a.getAttribute('href');if(h==='#'||(h&&h.startsWith('/'))){e.preventDefault();toast('Opens '+(a.id==='dym'?$('#dyt').textContent:a.textContent.trim().split('\n')[0])+' (mockup)')}});
+let ly=0;const hdr=$('#hdr'),sb=$('#sb'),ev=$('.evc');
+addEventListener('scroll',()=>{const y=scrollY;hdr.classList.toggle('sc',y>30);hdr.classList.toggle('hid',y>ly&&y>300&&!$('#menu').classList.contains('on'));ly=y;
+ const r=ev.getBoundingClientRect();sb.classList.toggle('on',r.bottom<0)},{passive:true});
+$('#mb').addEventListener('click',()=>{const mn=$('#menu'),o=!mn.classList.contains('on');mn.classList.toggle('on',o);$('#mb').setAttribute('aria-expanded',o);$('#mb').textContent=o?'Close':'Menu'});
+$$('#menu a').forEach(a=>a.addEventListener('click',()=>{$('#menu').classList.remove('on');$('#mb').textContent='Menu';$('#mb').setAttribute('aria-expanded',false)}));
+</script>
+</body></html>
