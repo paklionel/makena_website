@@ -1,0 +1,293 @@
+// Admin du site : connexion, liste des pages (#/), éditeur d'une page (#/page/<id>), aperçu du brouillon.
+import { t, lib, langue, changerLangue } from './i18n.js';
+import { creerFormulaire } from './formulaire.js';
+
+const JETON = 'makena_admin_token';
+const API = '/.netlify/functions/admin-site';
+const PAR_PAGE = 25;
+const $ = s => document.querySelector(s);
+const main = $('#ad-main');
+const etat = $('[data-ad-etat]');
+let sale = false; // modifications non enregistrées
+let filtre = { q: '', type: '', page: 0 };
+
+const jeton = () => { try { return localStorage.getItem(JETON); } catch { return null; } };
+function el(tag, attrs = {}, ...enfants) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k === 'texte') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const x of enfants.flat()) if (x != null && x !== false) e.append(x);
+  return e;
+}
+
+/** Message d'état (zone annoncée aux lecteurs d'écran) ; `action` ajoute un bouton. */
+function annoncer(texte, { ton = 'info', action } = {}) {
+  etat.className = 'ad-etat ad-etat--' + ton;
+  etat.replaceChildren(...(texte ? [el('span', { texte }), action ? el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: action.texte, onclick: action.faire }) : null] : []));
+}
+
+class Erreur extends Error { constructor(statut, corps) { super(corps?.erreur || String(statut)); this.statut = statut; this.corps = corps; } }
+
+async function api(query, corps) {
+  let r;
+  try {
+    r = await fetch(API + (query || ''), { method: corps ? 'POST' : 'GET', headers: { Authorization: `Bearer ${jeton()}`, 'Content-Type': 'application/json' }, body: corps ? JSON.stringify({ langue: 'en', ...corps }) : undefined });
+  } catch { throw new Erreur(0, { erreur: 'reseau' }); }
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; afficherConnexion(); throw new Erreur(401, d); }
+  if (!r.ok) throw new Erreur(r.status, d);
+  return d;
+}
+
+function heure(iso) {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? (iso || '') : d.toLocaleString(langue === 'en' ? 'en-GB' : 'fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+}
+
+/** Erreur courante → message clair. */
+function signaler(e, recharger) {
+  if (e.statut === 401) return;
+  if (e.statut === 409) return annoncer(t('err_conflit', { p: e.corps.par || t('quelquun'), h: heure(e.corps.maj) }), { ton: 'erreur', action: { texte: t('recharger'), faire: () => { sale = false; recharger(); } } });
+  if (e.statut === 503) return annoncer(t('err_base'), { ton: 'erreur', action: recharger ? { texte: t('recharger'), faire: recharger } : null });
+  if (e.statut === 404) return annoncer(t('err_inconnue'), { ton: 'erreur' });
+  if (e.statut === 400 && e.corps?.erreurs) return annoncer(t('err_champs'), { ton: 'erreur' });
+  annoncer(t('err_reseau'), { ton: 'erreur', action: recharger ? { texte: t('recharger'), faire: recharger } : null });
+}
+
+/* ───────── Coque ───────── */
+function boutonsLangue() {
+  return el('div', { class: 'ad-langue', role: 'group', 'aria-label': t('langue') }, ...['fr', 'en'].map(l => el('button', {
+    type: 'button', class: 'ad-langue-bt', 'data-ad-langue': l, 'aria-pressed': String(langue === l), texte: l.toUpperCase(),
+    onclick: () => { if (langue !== l) { changerLangue(l); route(); } },
+  })));
+}
+function coque() {
+  document.documentElement.lang = langue;
+  $('.ad-saut').textContent = t('saut');
+  const tete = $('.ad-tete');
+  tete.hidden = false;
+  tete.replaceChildren(
+    el('a', { class: 'ad-logo', href: '#/' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') })),
+    el('nav', { class: 'ad-nav', 'aria-label': t('admin') }, el('a', { href: '#/', 'aria-current': location.hash.startsWith('#/page/') ? null : 'page', texte: t('pages') }), el('a', { href: '/admin/outils', texte: t('outils') })),
+    boutonsLangue(),
+    el('button', { type: 'button', class: 'ad-bt ad-bt--discret', texte: t('deconnexion'), onclick: () => { try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; afficherConnexion(); } }),
+  );
+}
+
+/* ───────── Connexion (formulaire d'authentification) ───────── */
+function afficherConnexion() {
+  document.documentElement.lang = langue;
+  $('.ad-tete').hidden = true;
+  annoncer('');
+  const err = el('p', { class: 'ad-err', id: 'ad-login-err', role: 'alert' });
+  const form = el('form', { id: 'ad-login', class: 'ad-carte ad-login', novalidate: true },
+    el('p', { class: 'ad-logo ad-logo--grand' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') })),
+    el('h1', { texte: t('connexion_titre') }),
+    el('p', { class: 'ad-sous', texte: t('connexion_texte') }),
+    el('div', { class: 'ad-champ' }, el('label', { for: 'ad-user', texte: t('identifiant') }), el('input', { id: 'ad-user', name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true })),
+    el('div', { class: 'ad-champ' }, el('label', { for: 'ad-pass', texte: t('mot_de_passe') }), el('input', { id: 'ad-pass', name: 'password', type: 'password', autocomplete: 'current-password', required: true })),
+    err,
+    el('button', { type: 'submit', class: 'ad-bt ad-bt--principal ad-bt--plein', texte: t('se_connecter') }),
+    boutonsLangue(),
+  );
+  form.addEventListener('input', () => { err.textContent = ''; });
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const bt = form.querySelector('[type=submit]'); bt.disabled = true;
+    try {
+      const r = await fetch('/.netlify/functions/admin-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: form.username.value, password: form.password.value }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.token) { err.textContent = r.status === 401 || r.status === 400 ? t('connexion_echec') : t('connexion_reseau'); form.password.select(); return; }
+      localStorage.setItem(JETON, d.token);
+      route();
+    } catch { err.textContent = t('connexion_reseau'); } finally { bt.disabled = false; }
+  });
+  main.className = 'ad-main ad-main--centre';
+  main.replaceChildren(form);
+  form.username.focus();
+}
+
+/* ───────── Liste des pages (index) ───────── */
+async function afficherListe() {
+  coque();
+  main.className = 'ad-main';
+  main.setAttribute('aria-busy', 'true');
+  main.replaceChildren(el('h1', { texte: t('pages') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  let d;
+  try { d = await api('?action=liste'); } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, afficherListe); } finally { main.removeAttribute('aria-busy'); }
+  annoncer('');
+  const pages = d.pages.map(p => ({ ...p, titre: p.id === 'commun' ? t('commun_titre') : p.titre })).sort((a, b) => a.titre.localeCompare(b.titre));
+  const types = [...new Set(pages.map(p => p.modele))].sort();
+  const corps = el('tbody');
+  const pied = el('div', { class: 'ad-pagination' });
+  const cherche = el('input', { id: 'ad-cherche', type: 'search', placeholder: t('chercher_aide'), autocomplete: 'off', value: filtre.q });
+  const type = el('select', { id: 'ad-type' }, el('option', { value: '', texte: t('tous') }), ...types.map(m => el('option', { value: m, texte: t('modeles.' + m) })));
+  type.value = filtre.type;
+
+  const dessiner = () => {
+    const q = filtre.q.trim().toLowerCase();
+    const vus = pages.filter(p => (!filtre.type || p.modele === filtre.type) && (!q || `${p.titre} ${p.chemin || ''} ${p.id}`.toLowerCase().includes(q)));
+    const n = Math.max(1, Math.ceil(vus.length / PAR_PAGE));
+    filtre.page = Math.min(filtre.page, n - 1);
+    const tranche = vus.slice(filtre.page * PAR_PAGE, (filtre.page + 1) * PAR_PAGE);
+    corps.replaceChildren(...(tranche.length ? tranche.map(p => el('tr', { 'data-ad-ligne': p.id },
+      el('th', { scope: 'row' }, el('a', { href: '#/page/' + encodeURIComponent(p.id), class: 'ad-lien-ligne' }, el('span', {}, el('span', { texte: p.titre }), el('span', { class: 'ad-ligne-sous ad-mono', texte: p.chemin || t('modeles.' + p.modele) })), el('span', { class: 'ad-chevron', 'aria-hidden': 'true', texte: '›' }))),
+      el('td', { class: 'ad-mono', texte: p.chemin || '—' }),
+      el('td', { texte: t('modeles.' + p.modele) }),
+      el('td', {}, el('span', { class: 'ad-statut ad-statut--' + p.statut, texte: t(p.statut) })),
+      el('td', { class: 'ad-meta', texte: p.maj ? `${heure(p.maj)}${p.par ? ' · ' + p.par : ''}` : t('jamais') }),
+    )) : [el('tr', {}, el('td', { colspan: 5, class: 'ad-vide', texte: t('aucune') }))]));
+    const debut = vus.length ? filtre.page * PAR_PAGE + 1 : 0;
+    pied.replaceChildren(
+      el('p', { class: 'ad-meta', texte: `${debut}–${filtre.page * PAR_PAGE + tranche.length} ${t('sur')} ${vus.length}` }),
+      el('div', { class: 'ad-pag-bts' },
+        el('button', { type: 'button', class: 'ad-bt ad-bt--petit', disabled: filtre.page === 0, texte: t('precedent'), onclick: () => { filtre.page--; dessiner(); } }),
+        el('button', { type: 'button', class: 'ad-bt ad-bt--petit', disabled: filtre.page >= n - 1, texte: t('suivant'), onclick: () => { filtre.page++; dessiner(); } })),
+    );
+  };
+  cherche.addEventListener('input', () => { filtre.q = cherche.value; filtre.page = 0; dessiner(); });
+  type.addEventListener('change', () => { filtre.type = type.value; filtre.page = 0; dessiner(); });
+  dessiner();
+  main.replaceChildren(
+    el('div', { class: 'ad-titre' }, el('h1', { texte: t('pages') })),
+    el('p', { class: 'ad-sous', texte: t('liste_texte') }),
+    el('div', { class: 'ad-outils' },
+      el('div', { class: 'ad-champ ad-champ--cherche' }, el('label', { for: 'ad-cherche' }, t('chercher'), el('kbd', { texte: '/' })), cherche),
+      el('div', { class: 'ad-champ' }, el('label', { for: 'ad-type', texte: t('type') }), type)),
+    el('div', { class: 'ad-cadre' }, el('table', { class: 'ad-table' },
+      el('thead', {}, el('tr', {}, ...['col_titre', 'col_adresse', 'col_type', 'col_statut', 'col_maj'].map((k, i) => el('th', { scope: 'col', 'aria-sort': i === 0 ? 'ascending' : null, texte: t(k) })))),
+      corps)),
+    pied,
+  );
+}
+
+/* ───────── Éditeur d'une page (formulaire) ───────── */
+async function afficherPage(id) {
+  coque();
+  main.className = 'ad-main ad-main--form';
+  main.setAttribute('aria-busy', 'true');
+  main.replaceChildren(el('p', { class: 'ad-sous', texte: t('chargement') }));
+  let d;
+  try { d = await api('?action=page&id=' + encodeURIComponent(id)); } catch (e) { main.removeAttribute('aria-busy'); main.replaceChildren(el('a', { href: '#/', class: 'ad-retour', 'data-ad-retour': true, texte: '‹ ' + t('retour') })); return signaler(e, () => afficherPage(id)); } finally { main.removeAttribute('aria-busy'); }
+  annoncer('');
+  sale = false;
+  const versions = { ...d.versions };
+  let versionIndex = d.versionIndex;
+  const nom = d.page.id === 'commun' ? t('commun_titre') : d.page.titre;
+  const source = el('span', { class: 'ad-statut ad-statut--' + (d.source === 'brouillon' ? 'brouillon' : 'publie'), texte: t('source_' + d.source) });
+  const f = creerFormulaire(d.schema, d.contenu, { surChangement: () => { sale = true; } });
+  const boutons = {};
+  const occupe = v => Object.values(boutons).forEach(b => { b.disabled = v; });
+
+  async function envoyer(action) {
+    if (!f.verifier()) { annoncer(t('err_champs'), { ton: 'erreur' }); return null; }
+    const cle = action === 'publier' ? 'publie' : 'brouillon';
+    occupe(true);
+    try {
+      const r = await api('', { action, id, contenu: f.valeurs(), version: versions[cle] });
+      versions[cle] = r.version;
+      if (action === 'publier') { versions.brouillon = null; source.className = 'ad-statut ad-statut--publie'; source.textContent = t('source_publie'); }
+      else { source.className = 'ad-statut ad-statut--brouillon'; source.textContent = t('source_brouillon'); }
+      sale = false;
+      return r;
+    } catch (e) {
+      if (e.statut === 400 && e.corps?.erreurs) f.erreursServeur(e.corps.erreurs);
+      signaler(e, () => afficherPage(id));
+      return null;
+    } finally { occupe(false); }
+  }
+
+  const bt = (cle, classe, faire) => (boutons[cle] = el('button', { type: 'button', class: 'ad-bt ' + classe, 'data-ad-action': cle, texte: t(cle === 'brouillon' ? 'enregistrer' : cle), onclick: faire }));
+  bt('brouillon', '', async () => { if (await envoyer('brouillon')) annoncer(t('ok_brouillon'), { ton: 'ok' }); });
+  if (d.page.chemin) bt('apercu', '', async () => { if (sale || versions.brouillon === null) { if (!(await envoyer('brouillon'))) return; } ouvrirApercu(d.page.chemin); });
+  bt('publier', 'ad-bt--principal', async () => { const r = await envoyer('publier'); if (r) annoncer(r.purge ? t('ok_publie') : t('ok_publie_lent'), { ton: 'ok' }); });
+
+  const plus = el('div', { class: 'ad-plus' },
+    el('button', { type: 'button', class: 'ad-bt ad-bt--discret', 'data-ad-action': 'retablir', texte: t('retablir'), onclick: async () => {
+      if (!window.confirm(t('confirmer_retablir', { n: nom }))) return;
+      try { await api('', { action: 'retablir', id }); sale = false; await afficherPage(id); annoncer(t('ok_retabli'), { ton: 'ok' }); } catch (e) { signaler(e, () => afficherPage(id)); }
+    } }),
+    ['accueil', '404', 'commun'].includes(id) ? null : el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-bt--danger', 'data-ad-action': 'archiver', texte: t('archiver'), onclick: async () => {
+      if (!window.confirm(t('confirmer_archiver', { n: nom }))) return;
+      try { const r = await api('', { action: 'archiver', id, versionIndex }); versionIndex = r.version; sale = false; location.hash = '#/'; annoncer(t('ok_archive'), { ton: 'ok' }); } catch (e) { signaler(e, () => afficherPage(id)); }
+    } }));
+
+  main.replaceChildren(
+    el('a', { href: '#/', class: 'ad-retour', 'data-ad-retour': true, texte: '‹ ' + t('retour') }),
+    el('div', { class: 'ad-titre' }, el('h1', { texte: nom })),
+    el('p', { class: 'ad-meta-ligne' }, source, el('span', { class: 'ad-meta', texte: t('modeles.' + d.page.modele) }),
+      d.page.chemin ? el('a', { href: d.page.chemin, target: '_blank', rel: 'noopener', class: 'ad-mono', texte: d.page.chemin + ' ↗' }) : null),
+    el('div', { class: 'ad-edit' }, sommaire(f.element), el('div', { class: 'ad-edit-corps' }, f.element, plus)),
+    el('div', { class: 'ad-barre' }, ...Object.values(boutons)),
+  );
+}
+
+/** Sommaire des sections du formulaire (colonne de gauche sur grand écran). */
+function sommaire(form) {
+  const liens = [...form.querySelectorAll(':scope > .ad-section')].map((s, i) => {
+    s.id = 'sec-' + (i + 1);
+    const titre = s.querySelector(':scope > h2, :scope > fieldset > legend')?.textContent || '';
+    return el('li', {}, el('a', { href: '#' + s.id, 'data-som': true, texte: titre, onclick: ev => { ev.preventDefault(); s.scrollIntoView({ block: 'start' }); s.querySelector('input, textarea, select, button')?.focus({ preventScroll: true }); } }));
+  });
+  return el('nav', { class: 'ad-som', 'aria-label': t('sections') }, el('p', { class: 'ad-som-t', texte: t('sections') }), el('ol', {}, ...liens));
+}
+
+/* ───────── Aperçu du brouillon (panneau) ───────── */
+let retourFocus = null;
+async function ouvrirApercu(chemin) {
+  const p = $('#ad-apercu');
+  retourFocus = document.activeElement;
+  let html;
+  try {
+    const r = await fetch(chemin + '?apercu=1', { headers: { Authorization: `Bearer ${jeton()}` } });
+    if (r.status === 401) { afficherConnexion(); return; }
+    html = await r.text();
+  } catch { annoncer(t('err_reseau'), { ton: 'erreur' }); return; }
+  const cadre = el('iframe', { title: t('apercu_titre'), class: 'ad-apercu-cadre' });
+  cadre.srcdoc = html;
+  const choix = l => el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'aria-pressed': String(l === 'ordinateur'), texte: t(l), onclick: ev => {
+    cadre.classList.toggle('ad-apercu-cadre--mobile', l === 'mobile');
+    ev.currentTarget.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === ev.currentTarget)));
+  } });
+  p.replaceChildren(el('div', { class: 'ad-apercu-tete' },
+    el('h2', { id: 'ad-apercu-t', texte: t('apercu_titre') }),
+    el('div', { class: 'ad-apercu-taille', role: 'group' }, choix('mobile'), choix('ordinateur')),
+    el('button', { type: 'button', class: 'ad-bt', 'data-ad-fermer': true, texte: t('fermer'), onclick: fermerApercu })), cadre);
+  p.hidden = false;
+  document.body.classList.add('ad-bloque');
+  p.querySelector('[data-ad-fermer]').focus();
+}
+function fermerApercu() {
+  const p = $('#ad-apercu');
+  if (p.hidden) return;
+  p.hidden = true; p.replaceChildren();
+  document.body.classList.remove('ad-bloque');
+  retourFocus?.focus();
+}
+
+/* ───────── Navigation ───────── */
+let hashPrecedent = location.hash;
+function route() {
+  fermerApercu();
+  if (!jeton()) return afficherConnexion();
+  const m = location.hash.match(/^#\/page\/(.+)$/);
+  if (m) return afficherPage(decodeURIComponent(m[1]));
+  return afficherListe();
+}
+window.addEventListener('hashchange', () => {
+  if (sale && !window.confirm(t('quitter'))) { history.replaceState(null, '', hashPrecedent); return; }
+  sale = false; hashPrecedent = location.hash; route(); window.scrollTo(0, 0);
+});
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('[data-ad-retour]');
+  if (a && sale && !window.confirm(t('quitter'))) ev.preventDefault();
+  else if (a) sale = false;
+});
+window.addEventListener('beforeunload', ev => { if (sale) { ev.preventDefault(); ev.returnValue = ''; } });
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') fermerApercu();
+  if (ev.key === '/' && !ev.target.closest('input, textarea, select') && $('#ad-cherche')) { ev.preventDefault(); $('#ad-cherche').focus(); }
+});
+route();

@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Makena Check-In</title>
-    <meta http-equiv="refresh" content="0; url=admin.html">
+    <meta http-equiv="refresh" content="0; url=/admin/outils">
     <script src="theme-init.js"></script>
     <script defer data-domain="makenaevents.com" src="https://plausible.io/js/script.js"></script>
 </head>
 <body>
     <script>
         const params = new URLSearchParams(window.location.search);
-        const target = params.toString() ? `admin.html?${params.toString()}` : 'admin.html';
+        const target = params.toString() ? `/admin/outils?${params.toString()}` : '/admin/outils';
         window.location.replace(target);
     </script>
     <p>Redirecting to Makena admin check-in...</p>

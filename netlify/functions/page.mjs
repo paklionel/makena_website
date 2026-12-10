@@ -46,5 +46,5 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
 export const config = {
   path: '/*',
   preferStatic: true,
-  excludedPath: ['/.netlify/*', '/assets/*', '/images/*', '/maquettes/*', '/docs/*', '/outils/*', '/tests/*', '/.claude/*', '/.superpowers/*', '/donnees/*'],
+  excludedPath: ['/.netlify/*', '/admin', '/admin/*', '/assets/*', '/images/*', '/maquettes/*', '/docs/*', '/outils/*', '/tests/*', '/.claude/*', '/.superpowers/*', '/donnees/*'],
 };

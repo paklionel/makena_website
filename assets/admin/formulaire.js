@@ -1,0 +1,176 @@
+// Formulaire généré depuis le schéma d'un modèle : un champ par entrée du schéma, groupes et listes compris.
+// Chaque saisie met à jour `etat` ; la validation suit les mêmes règles que le serveur (obligatoire, longueur, format).
+import { t, lib } from './i18n.js';
+
+const MAX = { texte: 300, texte_long: 5000 };
+const vide = v => v === undefined || v === null || v === '';
+const idDe = chemin => chemin.replace(/[^a-zA-Z0-9]+/g, '-').replace(/-$/, '');
+const cles = chemin => chemin.split(/\.|\[(\d+)\]/).filter(x => x !== undefined && x !== '').map(x => (/^\d+$/.test(x) ? Number(x) : x));
+
+function lire(o, chemin) { return cles(chemin).reduce((a, k) => (a == null ? undefined : a[k]), o); }
+function ecrire(o, chemin, v) {
+  const k = cles(chemin); let a = o;
+  for (let i = 0; i < k.length - 1; i++) { if (a[k[i]] == null) a[k[i]] = typeof k[i + 1] === 'number' ? [] : {}; a = a[k[i]]; }
+  a[k[k.length - 1]] = v;
+}
+
+/** Valeur vide d'un champ (nouvel élément de liste). */
+function neuf(c) {
+  if (c.type === 'liste') return [];
+  if (c.type === 'groupe') return Object.fromEntries(c.champs.map(s => [s.cle, neuf(s)]));
+  if (c.type === 'booleen') return 'defaut' in c ? c.defaut : false;
+  if ('defaut' in c) return structuredClone(c.defaut);
+  return c.type === 'nombre' || c.type === 'date' || c.type === 'heure' ? null : '';
+}
+
+function el(tag, attrs = {}, ...enfants) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k === 'texte') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const x of enfants.flat()) if (x) e.append(x);
+  return e;
+}
+
+/** Erreur d'un champ simple selon les règles du schéma ; '' si correct. */
+export function erreurChamp(c, v) {
+  if (vide(v)) return c.requis ? t('msg.requis') : '';
+  if (c.type === 'texte' || c.type === 'texte_long') {
+    if (v.length > (c.max || MAX[c.type])) return t('msg.long');
+    if (c.motif && !new RegExp(c.motif).test(v)) return t('msg.motif');
+  }
+  return '';
+}
+
+export function creerFormulaire(schema, contenu, { surChangement = () => {} } = {}) {
+  const etat = structuredClone(contenu);
+  const racine = el('div', { class: 'ad-form' });
+  const champs = new Map(); // chemin → { c, input }
+
+  const montrer = (chemin, message) => {
+    const x = champs.get(chemin); const err = document.getElementById('err-' + idDe(chemin));
+    if (err) err.textContent = message || '';
+    if (x) { if (message) x.input.setAttribute('aria-invalid', 'true'); else x.input.removeAttribute('aria-invalid'); }
+  };
+  const changer = (chemin, v) => { ecrire(etat, chemin, v); surChangement(); };
+
+  function champSimple(c, chemin) {
+    const id = 'c-' + idDe(chemin);
+    const v = lire(etat, chemin);
+    const commun = { id, 'data-chemin': chemin, 'aria-describedby': `err-${idDe(chemin)}${c.aide ? ' aide-' + idDe(chemin) : ''}`, required: !!c.requis };
+    let input;
+    if (c.type === 'texte_long') input = el('textarea', { ...commun, rows: 4, maxlength: c.max || MAX.texte_long });
+    else if (c.type === 'choix') input = el('select', commun, ...(c.requis ? [] : [el('option', { value: '', texte: '—' })]), ...c.valeurs.map(x => el('option', { value: x, texte: x })));
+    else if (c.type === 'booleen') input = el('input', { ...commun, type: 'checkbox' });
+    else {
+      const type = { date: 'date', heure: 'time', nombre: 'number' }[c.type] || 'text';
+      input = el('input', { ...commun, type, ...(type === 'text' ? { maxlength: c.max || MAX.texte } : {}), ...(c.type === 'nombre' ? { step: 'any', inputmode: 'decimal' } : {}), ...(c.type === 'lien' ? { inputmode: 'url', autocapitalize: 'none', spellcheck: 'false' } : {}) });
+    }
+    if (c.type === 'booleen') input.checked = !!v; else input.value = v ?? '';
+    const valeur = () => (c.type === 'booleen' ? input.checked : c.type === 'nombre' ? (input.value === '' ? null : Number(input.value)) : (c.type === 'date' || c.type === 'heure') && input.value === '' ? null : input.value);
+    input.addEventListener(c.type === 'booleen' || c.type === 'choix' ? 'change' : 'input', () => { changer(chemin, valeur()); montrer(chemin, ''); });
+    input.addEventListener('blur', () => montrer(chemin, erreurChamp(c, valeur())));
+    champs.set(chemin, { c, input, valeur });
+    const libelle = el('label', { for: id }, lib(c.libelle), c.requis ? el('span', { class: 'ad-req', 'aria-hidden': 'true', texte: ' *' }) : null);
+    const aide = c.aide ? el('p', { class: 'ad-aide', id: 'aide-' + idDe(chemin), texte: lib(c.aide) }) : null;
+    const apercu = c.type === 'image' ? el('img', { class: 'ad-vignette', alt: '', src: v ? '/' + String(v).replace(/^\//, '') : null, loading: 'lazy' }) : null;
+    if (apercu) input.addEventListener('change', () => { apercu.src = input.value ? '/' + input.value.replace(/^\//, '') : ''; });
+    const err = el('p', { class: 'ad-err', id: 'err-' + idDe(chemin) });
+    if (c.type === 'booleen') return el('div', { class: 'ad-champ ad-champ--case' }, el('div', { class: 'ad-case' }, input, libelle), aide, err);
+    return el('div', { class: 'ad-champ' + (c.type === 'texte_long' ? ' ad-champ--large' : '') }, libelle, aide, apercu, input, err);
+  }
+
+  function groupe(c, chemin) {
+    if (lire(etat, chemin) == null) ecrire(etat, chemin, neuf(c));
+    return el('fieldset', { class: 'ad-groupe' }, el('legend', { texte: lib(c.libelle) }), c.aide ? el('p', { class: 'ad-aide', texte: lib(c.aide) }) : null, ...c.champs.map(s => champ(s, `${chemin}.${s.cle}`)));
+  }
+
+  function nomElement(c, item, i) {
+    const premier = c.champs.find(s => s.type === 'texte' && !vide(item?.[s.cle]));
+    return premier ? String(item[premier.cle]).slice(0, 60) : `${t('element')} ${i + 1}`;
+  }
+
+  function liste(c, chemin) {
+    if (!Array.isArray(lire(etat, chemin))) ecrire(etat, chemin, []);
+    const boite = el('div', { class: 'ad-liste', 'data-liste': chemin });
+    const dessiner = () => {
+      for (const k of [...champs.keys()]) if (k.startsWith(chemin + '[')) champs.delete(k);
+      const items = lire(etat, chemin);
+      boite.replaceChildren(...items.map((item, i) => {
+        const bouger = (d) => { const j = i + d; [items[i], items[j]] = [items[j], items[i]]; surChangement(); dessiner(); boite.querySelector(`[data-element]:nth-child(${j + 1}) [data-element-${d < 0 ? 'haut' : 'bas'}]`)?.focus(); };
+        const outils = el('div', { class: 'ad-el-outils' },
+          el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-element-haut': true, disabled: i === 0, onclick: () => bouger(-1), texte: t('monter') }),
+          el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-element-bas': true, disabled: i === items.length - 1, onclick: () => bouger(1), texte: t('descendre') }),
+          el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--danger', 'data-element-suppr': true, texte: t('supprimer'), onclick: () => {
+            if (!window.confirm(t('confirmer_suppr', { n: nomElement(c, item, i) }))) return;
+            items.splice(i, 1); surChangement(); dessiner();
+          } }));
+        return el('fieldset', { class: 'ad-element', 'data-element': true },
+          el('legend', { texte: nomElement(c, item, i) }), outils, ...c.champs.map(s => champ(s, `${chemin}[${i}].${s.cle}`)));
+      }));
+    };
+    dessiner();
+    const ajouter = el('button', { type: 'button', class: 'ad-bt', 'data-liste-ajout': chemin, texte: `${t('ajouter')} : ${lib(c.libelle).toLowerCase()}`, onclick: () => {
+      lire(etat, chemin).push(neuf(c)); surChangement(); dessiner();
+      boite.lastElementChild?.querySelector('input, textarea, select')?.focus();
+    } });
+    return el('fieldset', { class: 'ad-groupe ad-groupe--liste' }, el('legend', { texte: lib(c.libelle) }), c.aide ? el('p', { class: 'ad-aide', texte: lib(c.aide) }) : null, boite, ajouter);
+  }
+
+  function champ(c, chemin) {
+    if (c.type === 'groupe') return groupe(c, chemin);
+    if (c.type === 'liste') return liste(c, chemin);
+    return champSimple(c, chemin);
+  }
+
+  /* Sections : champs simples d'abord, puis un bloc par groupe ou liste, Google à la fin. */
+  const seo = schema.filter(c => c.cle.startsWith('seo_'));
+  const simples = schema.filter(c => !seo.includes(c) && c.type !== 'groupe' && c.type !== 'liste');
+  const blocs = schema.filter(c => c.type === 'groupe' || c.type === 'liste');
+  const section = (titre, ...contenu) => el('section', { class: 'ad-section' }, el('h2', { texte: titre }), ...contenu);
+  if (simples.length) racine.append(section(t('section_page'), ...simples.map(c => champ(c, c.cle))));
+  for (const c of blocs) racine.append(el('section', { class: 'ad-section' }, champ(c, c.cle)));
+  if (seo.length) racine.append(section(t('section_seo'), ...seo.map(c => champ(c, c.cle))));
+
+  /** Contenu à envoyer : groupes facultatifs entièrement vides → null. */
+  function valeurs() {
+    const net = (sch, o) => {
+      const r = { ...o };
+      for (const c of sch) {
+        const v = o?.[c.cle];
+        if (c.type === 'groupe' && v) {
+          const g = net(c.champs, v);
+          r[c.cle] = !c.requis && c.champs.every(s => vide(g[s.cle]) || s.type === 'booleen' || (Array.isArray(g[s.cle]) && !g[s.cle].length)) ? null : g;
+        } else if (c.type === 'liste' && Array.isArray(v)) r[c.cle] = v.map(x => net(c.champs, x));
+      }
+      return r;
+    };
+    return net(schema, etat);
+  }
+
+  /** Vérifie tous les champs visibles ; place le focus sur le premier en erreur. */
+  function verifier() {
+    let premier = null;
+    const net = valeurs();
+    for (const [chemin, x] of champs) {
+      const m = chemin.match(/^(.*)\.[^.[\]]+$/);
+      const groupeVide = m && !lire(net, m[1]);
+      const e = groupeVide ? '' : erreurChamp(x.c, x.valeur());
+      montrer(chemin, e);
+      if (e && !premier) premier = x.input;
+    }
+    premier?.focus();
+    return !premier;
+  }
+
+  /** Erreurs renvoyées par le serveur : [{ champ, message: {fr, en} }]. */
+  function erreursServeur(erreurs) {
+    let premier = null;
+    for (const e of erreurs) { montrer(e.champ, lib(e.message)); premier = premier || champs.get(e.champ)?.input; }
+    premier?.focus();
+    return erreurs.filter(e => !champs.has(e.champ));
+  }
+
+  return { element: racine, valeurs, verifier, erreursServeur };
+}

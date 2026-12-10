@@ -6,7 +6,7 @@
 /sign-up.html /sign-up 301
 /checkout-test.html /checkout-test 301
 /check-in.html /check-in 301
-/admin.html /admin 301
+/admin.html /admin/outils 301
 /ticket.html /ticket 301
 /welcome-party-portimao.html /events/portimao-welcome-party 301
 /afronation-after-parties-portimao.html /afronation-after-parties-portimao 301
@@ -46,5 +46,4 @@
 # Clean URL rewrites to static HTML files
 /checkout-test /checkout-test.html 200
 /check-in /check-in.html 200
-/admin /admin.html 200
 

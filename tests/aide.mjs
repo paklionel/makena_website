@@ -13,10 +13,12 @@ export function serveur() {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
     else if (!extname(p)) p += '.html'; /* adresses propres, comme _redirects sur Netlify */
-    const f = normalize(join(RACINE, p));
+    let f = normalize(join(RACINE, p));
     if (!f.startsWith(RACINE)) { res.writeHead(403).end(); return; }
     let body;
-    try { body = await readFile(f); } catch {
+    /* /admin → admin/index.html quand admin.html n'existe pas (dossier servi comme sur Netlify) */
+    try { body = await readFile(f); } catch { if (f.endsWith('.html')) { try { f = f.slice(0, -5) + '/index.html'; body = await readFile(f); } catch { body = null; } } }
+    if (!body) {
       /* pas de fichier statique : comme sur Netlify (preferStatic), la fonction de rendu répond */
       const { default: page } = await import('../netlify/functions/page.mjs');
       const r = await page(new Request('http://x' + req.url, { headers: req.headers }), {}, async () => null);
