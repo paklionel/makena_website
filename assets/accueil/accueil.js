@@ -163,6 +163,19 @@
    setTimeout(() => { t.className = 'bub b'; t.textContent = q[1]; }, RM ? 0 : 900); track('home_faq', { s: 'q' + (+b.dataset.i + 1) }); });
  }
 
+ /* « Get on the list » : contrôle à la sortie du champ et à l'envoi, effacé pendant la saisie, puis suite sur sign-up */
+ const jf = $('#ac-jf'), je = $('#ac-je'), jm = $('#ac-jm');
+ if (jf && je && jm) {
+  const bad = v => !v.trim() ? 'Enter your email to get on the list.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? 'Check the email: it looks incomplete.' : '';
+  const show = msg => { jm.textContent = msg; if (msg) je.setAttribute('aria-invalid', 'true'); else je.removeAttribute('aria-invalid'); };
+  je.addEventListener('blur', () => { if (je.value) show(bad(je.value)); });
+  je.addEventListener('input', () => { if (je.getAttribute('aria-invalid')) show(''); });
+  jf.addEventListener('submit', e => { e.preventDefault(); const msg = bad(je.value); show(msg); if (msg) { je.focus(); return; }
+   try { sessionStorage.setItem('mk-gl-email', je.value.trim()); } catch (err) { /* stockage refusé : sign-up redemandera l'e-mail */ }
+   const s = $$('#ac-chips button[aria-pressed="true"]').map(b => b.textContent.trim()).filter(t => ['Events', 'Group trips', 'Festivals'].includes(t)).join(', ');
+   track('home_signup', s ? { s } : undefined); location.assign('/sign-up'); });
+ }
+
  /* puces du formulaire */
  const chips = $('#ac-chips');
  if (chips) chips.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });

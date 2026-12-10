@@ -129,3 +129,51 @@ test('Tear to reserve : glisser le talon mène à /afriskii', async () => {
   for (let i = 1; i <= 10; i++) await p.mouse.move(bb.x + 30 + i * 22, bb.y + bb.height / 2);
   await Promise.all([p.waitForURL(/\/afriskii$/, { waitUntil: 'commit' }), p.mouse.up()]);
 });
+
+const auFormulaire = async p => { await p.locator('#ac-jf').scrollIntoViewIfNeeded(); await p.waitForTimeout(700); };
+
+test('liste : vide, incomplet, puis sign-up avec l\'e-mail repris', async () => {
+  const p = await page();
+  await ouvrir(p); await auFormulaire(p);
+  await p.click('#ac-jf button[type="submit"]');
+  assert.equal((await p.textContent('#ac-jm')).trim(), 'Enter your email to get on the list.');
+  assert.equal(await p.getAttribute('#ac-je', 'aria-invalid'), 'true');
+  await p.fill('#ac-je', 'a@b'); await p.locator('#ac-je').blur();
+  assert.equal((await p.textContent('#ac-jm')).trim(), 'Check the email: it looks incomplete.');
+  await p.fill('#ac-je', 'keisha@mail.com');
+  assert.equal((await p.textContent('#ac-jm')).trim(), '', 'message effacé pendant la saisie');
+  await Promise.all([p.waitForURL(/\/sign-up$/), p.click('#ac-jf button[type="submit"]')]);
+  assert.equal(await p.inputValue('#email'), 'keisha@mail.com');
+});
+
+test('liste : sans JavaScript → /sign-up sans e-mail dans l\'adresse', async () => {
+  const p = await page({ javaScriptEnabled: false });
+  await ouvrir(p); await auFormulaire(p);
+  await p.fill('#ac-je', 'a@b.co');
+  await Promise.all([p.waitForURL(u => u.pathname !== '/', { waitUntil: 'commit' }), p.click('#ac-jf button[type="submit"]')]);
+  const u = new URL(p.url());
+  assert.equal(u.pathname, '/sign-up');
+  assert.ok(!decodeURIComponent(u.href).includes('@'));
+});
+
+test('liste : stockage interdit → navigation sans erreur', async () => {
+  const p = await page();
+  await p.addInitScript(() => Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('denied'); } }));
+  await ouvrir(p); await auFormulaire(p);
+  await p.fill('#ac-je', 'keisha@mail.com');
+  await Promise.all([p.waitForURL(/\/sign-up$/, { waitUntil: 'commit' }), p.click('#ac-jf button[type="submit"]')]);
+  assert.deepEqual(p.errs.filter(e => !/plausible|fetch|network/i.test(e)), []);
+});
+
+test('liste : aucun e-mail envoyé à Plausible', async () => {
+  const p = await page();
+  const appels = [];
+  await p.exposeFunction('__pl', a => appels.push(a));
+  await p.addInitScript(() => { window.plausible = (...a) => window.__pl(JSON.stringify(a)); Object.defineProperty(window, 'plausible', { writable: false, value: window.plausible }); });
+  await ouvrir(p); await auFormulaire(p);
+  await p.click('#ac-chips button:nth-child(2)');
+  await p.fill('#ac-je', 'keisha@mail.com');
+  await Promise.all([p.waitForURL(/\/sign-up$/, { waitUntil: 'commit' }), p.click('#ac-jf button[type="submit"]')]);
+  assert.ok(appels.some(a => a.includes('home_signup')), 'événement envoyé : ' + appels.join(' | '));
+  assert.ok(appels.every(a => !a.includes('@')), appels.join(' | '));
+});
