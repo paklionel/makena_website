@@ -140,3 +140,15 @@ for (const width of [375, 1280]) test(`lisibilité et zones cliquables à ${widt
   assert.deepEqual(r.petits, [], 'texte sous 12 px');
   assert.deepEqual(r.cibles, [], 'cible sous 44 px');
 });
+
+test('liste d\'invités sans JavaScript : mène à sign-up sans e-mail dans l\'adresse', async () => {
+  const p = await page({ javaScriptEnabled: false });
+  await p.goto(srv.url + DEMO);
+  await p.locator('#vyglform').scrollIntoViewIfNeeded();
+  await p.waitForTimeout(900);
+  await p.fill('#vyglm', 'a@b.co');
+  await Promise.all([p.waitForURL(u => !u.pathname.startsWith('/maquettes/'), { waitUntil: 'commit' }), p.click('#vyglform button')]);
+  const u = new URL(p.url());
+  assert.equal(u.pathname, '/sign-up');
+  assert.ok(!decodeURIComponent(u.href).includes('@'));
+});
