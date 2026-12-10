@@ -692,3 +692,11 @@ html:not(.ac-js) .ac .dt,html:not(.ac-js) .ac .stg2 .ph,html:not(.ac-js) .ac .st
 .ac .stm .it{color:#D11A72}
 /* clavier : un bloc qui contient le focus est visible tout de suite */
 html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
+/* choix par ville : une rangée de puces qui défile dans son propre cadre */
+.ac .cities{display:flex;gap:8px;overflow-x:auto;margin:16px 0 0;padding:2px var(--pad) 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ac .cities::-webkit-scrollbar{display:none}
+.ac .cities a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:rgba(244,237,226,.16);box-shadow:inset 0 0 0 1px rgba(244,237,226,.5);color:var(--sand);font:600 15px/1 var(--body);text-decoration:none;white-space:nowrap;touch-action:manipulation}
+.ac .cities a.alt{background:transparent;box-shadow:inset 0 0 0 1px rgba(244,237,226,.3);font-weight:500}
+.ac .cities a:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.ac .cities a:hover{background:rgba(244,237,226,.28)}}
+.ac .rowb{scroll-margin:96px 0 24px}

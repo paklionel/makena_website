@@ -57,6 +57,15 @@
    $$('button', cfl).forEach(x => x.setAttribute('aria-pressed', x === b)); cfl.dataset.v = feat ? 1 : 0; rows.forEach(r => { r.hidden = feat && !r.hasAttribute('data-ft'); }); cscr.scrollTop = 0; size(); });
   cscr.addEventListener('scroll', () => cscr.classList.toggle('end', cscr.scrollTop + cscr.clientHeight >= cscr.scrollHeight - 4), { passive: true });
   size(); addEventListener('resize', size); if (d.fonts) d.fonts.ready.then(size);
+  /* choix par ville : remet « All » si besoin, ouvre la ligne (sans la refermer), y amène la vue et le focus */
+  const openRow = (id, now) => { const row = id && d.getElementById(id); if (!row || !board.contains(row)) return false;
+   if (row.hidden) { const all = $('[data-f="all"]', cfl); if (all) all.click(); }
+   const b = $('.bk2', row); if (b.getAttribute('aria-expanded') !== 'true') b.click();
+   row.scrollIntoView({ behavior: RM || now ? 'auto' : 'smooth', block: 'nearest' }); b.focus({ preventScroll: true }); return true; };
+  $$('.cities a[data-city]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href').slice(1);
+   const row = d.getElementById(id); if (!row) return; e.preventDefault(); row.closest('section').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
+   setTimeout(() => openRow(id), RM ? 0 : 350); track('home_city', { s: a.dataset.city }); }));
+  if (/^#ev-[a-z]+$/.test(location.hash)) { const id = location.hash.slice(1); openRow(id, true); /* les hauteurs bougent au chargement des polices : on recale */ (d.fonts ? d.fonts.ready : Promise.resolve()).then(() => openRow(id, true)); }
  }
 
  /* bandeau des genres : défile, accélère avec le défilement de la page */

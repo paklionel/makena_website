@@ -109,7 +109,7 @@ test('aucun e-mail envoyé à Plausible', async () => {
   await p.exposeFunction('__pl', a => appels.push(a));
   await p.addInitScript(() => { window.plausible = (...a) => window.__pl(JSON.stringify(a)); });
   await p.goto(srv.url + DEMO); await enBas(p);
-  await p.click('#vytrk a[href="/trips"]', { noWaitAfter: true }).catch(() => {});
+  await Promise.all([p.waitForURL(/\/trips$/, { waitUntil: 'commit' }).catch(() => {}), p.click('#vytrk a[href="/trips"]', { noWaitAfter: true }).catch(() => {})]); /* attendre la navigation avant d'en lancer une autre */
   await p.goto(srv.url + DEMO); await enBas(p);
   await p.fill('#vyglm', 'keisha@mail.com');
   await Promise.all([p.waitForURL(/\/sign-up$/), p.click('#vyglform button')]);

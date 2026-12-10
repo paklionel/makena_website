@@ -51,3 +51,53 @@ test('haut de page : événements d\'abord, voyages en second, rien vers Afriski
   assert.deepEqual(r.k, ['/afronation', 'Get your spot · Portimão →']);
   assert.match(r.cd2, /Jun 5–13 · starts in/);
 });
+
+const ouvert = (p, id) => p.evaluate(id => { const r = document.getElementById(id), b = r.querySelector('.bk2'), q = r.getBoundingClientRect();
+  return { vue: q.top < innerHeight && q.bottom > 0, exp: b.getAttribute('aria-expanded'), inert: r.querySelector('.dtl').inert, focus: document.activeElement === b, cache: r.hidden }; }, id);
+
+test('villes : puces dans le haut, dans l\'ordre, assez grandes, sans débordement', async () => {
+  const p = await page({ viewport: { width: 320, height: 700 } });
+  await ouvrir(p); await p.waitForTimeout(300);
+  const r = await p.evaluate(() => { const n = document.querySelector('.hero nav.cities[aria-label="Choose a city"]');
+    return { l: [...n.querySelectorAll('a')].map(a => [a.textContent.trim(), a.getAttribute('href'), a.classList.contains('alt')]), h: Math.min(...[...n.querySelectorAll('a')].map(a => a.getBoundingClientRect().height)), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+  assert.deepEqual(r.l, [['Portimão', '#ev-portimao', false], ['Paris', '#ev-paris', false], ['D.C.', '#ev-dc', false], ['Berlin', '#ev-berlin', false], ['London', '#ev-london', false], ['Albania', '#ev-albania', false], ['Group trips', '#trips', true]]);
+  assert.ok(r.h >= 44, 'hauteur ' + r.h);
+  assert.equal(r.ov, 0);
+});
+
+test('villes : un clic ouvre la ligne de la ville, un second clic la laisse ouverte, Plausible reçoit la ville', async () => {
+  const p = await page();
+  await p.addInitScript(() => { window.__ev = []; window.plausible = (n, o) => window.__ev.push([n, o && o.props]); });
+  await ouvrir(p); await p.waitForTimeout(300);
+  await p.click('.cities a[href="#ev-paris"]'); await p.waitForTimeout(900);
+  assert.deepEqual(await ouvert(p, 'ev-paris'), { vue: true, exp: 'true', inert: false, focus: true, cache: false });
+  await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200);
+  await p.click('.cities a[href="#ev-paris"]'); await p.waitForTimeout(900);
+  assert.equal((await ouvert(p, 'ev-paris')).exp, 'true');
+  assert.deepEqual(await p.evaluate(() => window.__ev.filter(e => e[0] === 'home_city')), [['home_city', { s: 'paris' }], ['home_city', { s: 'paris' }]]);
+  assert.deepEqual(p.errs, []);
+});
+
+test('villes : une ville cachée par « Featured » réapparaît', async () => {
+  const p = await page();
+  await ouvrir(p); await p.waitForTimeout(300);
+  await p.locator('#ac-cfl [data-f="feat"]').scrollIntoViewIfNeeded(); await p.click('#ac-cfl [data-f="feat"]');
+  await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200);
+  await p.click('.cities a[href="#ev-berlin"]'); await p.waitForTimeout(900);
+  const r = await ouvert(p, 'ev-berlin');
+  assert.equal(r.cache, false); assert.equal(r.exp, 'true'); assert.equal(r.vue, true);
+  assert.equal(await p.getAttribute('#ac-cfl [data-f="all"]', 'aria-pressed'), 'true');
+});
+
+test('villes : l\'adresse /#ev-paris ouvre Paris ; sans JavaScript elle y mène', async () => {
+  const p = await page();
+  await ouvrir(p, '/#ev-paris');
+  const dansVue = () => { const q = document.getElementById('ev-paris').getBoundingClientRect(); return q.top < innerHeight && q.bottom > 0; };
+  assert.ok(await p.waitForFunction(dansVue, null, { timeout: 3000 }).then(() => true, () => false), 'Paris dans la vue');
+  assert.equal((await ouvert(p, 'ev-paris')).exp, 'true');
+  const q = await page({ javaScriptEnabled: false });
+  await q.goto(srv.url + '/#ev-paris', { waitUntil: 'load' }); /* sans JS, le navigateur saute à l'ancre une fois la page chargée */
+  let vu = false; /* waitForFunction ne tourne pas sans JS : on interroge à intervalles */
+  for (let i = 0; i < 30 && !vu; i++) { vu = await q.evaluate(dansVue); if (!vu) await q.waitForTimeout(100); }
+  assert.ok(vu, 'Paris dans la vue sans JS');
+});
