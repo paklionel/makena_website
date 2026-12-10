@@ -154,6 +154,27 @@ test('premier écran : boutons et villes visibles sans défiler', async () => {
     await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
     const r = await p.evaluate(() => ({ bas: document.querySelector('.hero .cities').getBoundingClientRect().bottom, h: innerHeight, h1: document.querySelector('.hero h1').getBoundingClientRect().height }));
     assert.ok(r.bas <= r.h, `${width}×${height} : villes à ${Math.round(r.bas)} px pour ${r.h}`);
-    assert.ok(r.h1 > height * .18, 'le titre reste grand : ' + Math.round(r.h1));
+    assert.ok(r.h1 > height * .12, 'le titre reste visible : ' + Math.round(r.h1)); /* taille réduite à la demande du propriétaire */
+  }
+});
+
+const mesures = p => p.evaluate(() => { const nx = document.querySelector('.hero .nx'), r = nx.getBoundingClientRect();
+  return { nxH: r.height, nxW: r.width, cdFs: Math.max(...[...nx.querySelectorAll('.cd b')].map(b => parseFloat(getComputedStyle(b).fontSize))), sec: nx.querySelectorAll('[data-u="s"]').length,
+    point: getComputedStyle(nx.querySelector('.nth'), '::after').content, ln: Math.max(...[...document.querySelectorAll('.hero .ln')].map(l => parseFloat(getComputedStyle(l).fontSize))),
+    bt: [...document.querySelectorAll('.hero .bt a')].map(a => { const q = a.getBoundingClientRect(); return [Math.round(q.top), Math.round(q.height)]; }), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+
+test('haut de page sobre : carte « Next » discrète, titre réduit, boutons sur une ligne en mobile', async () => {
+  for (const [w, h, lnMax, lnMin] of [[320, 640, 44, 30], [390, 844, 54, 38], [1280, 800, 100, 64], [1440, 900, 115, 80]]) {
+    const p = await page({ viewport: { width: w, height: h }, hasTouch: w < 768 });
+    await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
+    const m = await mesures(p);
+    assert.ok(m.nxH <= 48, `${w} : carte Next ${m.nxH} px de haut`);
+    assert.ok(m.cdFs <= 13, `${w} : chiffres ${m.cdFs} px`);
+    assert.equal(m.sec, 0, 'pas de secondes qui défilent');
+    assert.ok(m.point === 'none' || m.point === 'normal', 'pas de point rose clignotant');
+    assert.ok(m.ln <= lnMax && m.ln >= lnMin, `${w} : titre ${m.ln} px`);
+    assert.equal(m.bt[0][0], m.bt[1][0], `${w} : boutons sur la même ligne`);
+    assert.ok(m.bt.every(([, hh]) => hh >= 44 && hh <= 56), `${w} : boutons sur une seule ligne de texte`);
+    assert.equal(m.ov, 0);
   }
 });

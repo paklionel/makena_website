@@ -707,3 +707,21 @@ html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
 @media (prefers-reduced-motion:reduce){.ac .hb .hs{transition:none}}
 /* premier écran : sur grand écran, le titre se limite à la hauteur pour laisser voir boutons et villes */
 @media (min-width:768px){.ac .ln{font-size:min(calc(100cqw / var(--k)),calc((100svh - 440px) / 2.7))}}
+/* haut de page sobre : carte « Next » discrète sur une ligne */
+.ac .hero .nx{display:inline-flex;align-self:flex-start;gap:10px;min-height:44px;max-width:calc(100% - 2 * var(--pad));margin:0 var(--pad) 16px;padding:6px 14px 6px 6px;border-radius:99px;background:rgba(26,20,16,.55);box-shadow:inset 0 0 0 1px rgba(244,237,226,.22);color:var(--sand);white-space:nowrap}
+.ac .hero .nx .nth{width:32px;height:32px;border-radius:50%}
+.ac .hero .nx .nth::after{content:none}
+.ac .hero .nx .nm{flex-direction:row;align-items:baseline;gap:8px;flex:none}
+.ac .hero .nx .nm b{font:600 15px/1 var(--body);letter-spacing:0}
+.ac .hero .nx .nm .mono,.ac .hero .nx .cd span{color:rgba(244,237,226,.75)}
+.ac .hero .nx .cd{gap:6px;padding-left:10px;box-shadow:inset 1px 0 0 rgba(244,237,226,.25)}
+.ac .hero .nx .cd span{flex-direction:row;align-items:baseline;min-width:0;font:400 12px/1 var(--mono);letter-spacing:0}
+.ac .hero .nx .cd b{font:500 13px/1 var(--mono);color:var(--sand)}
+/* titre plus petit, sur les deux écrans */
+.ac .ln{font-size:calc(100cqw / var(--k) * .7)}
+@media (min-width:768px){.ac .ln{font-size:min(calc(100cqw / var(--k) * .6),calc((100svh - 440px) / 4.2))}}
+/* mobile : les deux boutons du haut sur une seule ligne */
+@media (max-width:767.98px){.ac .hero .bt{flex-wrap:nowrap;gap:8px}
+.ac .hero .bt .btn{flex:1 1 auto;min-width:0;padding:0 16px;font-size:15px;white-space:nowrap}
+.ac .hero .bt .btn.o{flex:0 0 auto}}
+@media (max-width:359.98px){.ac .hero .bt .btn{padding:0 12px;font-size:14px}}
