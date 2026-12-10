@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MAKENA — Accueil v23</title>
+<title>MAKENA — Accueil v24</title>
 <meta name="claude:search" content="Maquette mobile de l'accueil MAKENA v12 : barre Next live, trois piliers, billets à déchirer, calendrier, chiffres clés animés, paquet de photos, manifeste.">
 <meta name="theme-color" content="#1A1410">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -461,13 +461,13 @@ footer .fb a{color:#1A1410;text-decoration:underline;text-decoration-thickness:1
  <div class="fg"><div><h2 class="d fcta">See you on <span class="gt it">the dance floor.</span></h2>
   <div class="fbt"><button class="btn r" data-reserve>Reserve Afriskii →</button><a class="btn o" href="#cal">2027 calendar</a></div></div>
  <div><div class="fc"><div><h4>Explore</h4><a href="#cal">2027 calendar</a><a href="#faq">FAQ</a><a href="#arc">Archive</a><a href="#join">Newsletter</a></div><div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Eventbrite</a><a href="#">WhatsApp</a><a href="mailto:admin@makenaevents.com">Email</a></div></div></div></div>
- <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span><a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Refunds</a></span></div>
+ <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>All sales final · Tickets are non-refundable and can't be resold on Makena.</span><span><a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Refunds</a></span></div>
 </div></footer>
 <div class="sb" id="sb"><div><span class="mono">On sale</span><b>Afriskii · Feb 4–7</b></div><button class="btn" data-reserve>Reserve</button></div>
 <div class="bk" id="bk"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="gp"></div><button class="cl" id="shx" aria-label="Close">✕</button><p class="mono" id="shev" style="color:var(--mut)">Afriskii ski trip · Feb 4–7, 2027 · Makena</p><h2 id="sht" class="d" style="margin-top:8px">Pick your <span class="gt it">room.</span></h2>
  <div class="rm" id="rm" role="group" aria-label="Room type"></div><div class="tot"><b id="tot">$750</b><span>deposit for the room today</span></div>
- <ul><li id="l1"></li><li>$250 non-refundable deposit per person — or pay in full</li></ul><a class="btn r" style="width:100%" href="#">Continue to booking →</a></div>
+ <ul><li id="l1"></li><li>$250 non-refundable deposit per person — or pay in full</li><li>All sales final · no resale on Makena</li></ul><a class="btn r" style="width:100%" href="#">Continue to booking →</a></div>
 
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -564,7 +564,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-reserve]')
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#sheet').classList.contains('on'))closeSheet();else if(menuOpen)$('#bg').click()}if(e.key==='Tab'&&$('#sheet').classList.contains('on')){const f=$$('button,a[href]',$('#sheet')).filter(x=>x.offsetParent),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
 $('#jf').addEventListener('submit',e=>{e.preventDefault();const m=$('#jm');if(!mail($('#je').value)){m.textContent='Please enter a valid email.';return}$('#wn').textContent='Wristband № '+String(Math.floor(Math.random()*9000)+1000);$('#jf').classList.add('ok');$('#jf').style.rotate='0deg'});
-const QA=[['What is Makena?','A premier event company for Afrobeats, Amapiano, Dancehall, Soca and R&B events across the United States and Europe. One Life, Good Vibe, Party Hard.'],['Where are the events?','Washington D.C. with the AfroPlusFest DC series, and Portimão, Portugal, during Afro Nation week: pool parties, boat parties and night events along the Algarve coast.'],['How do I book a trip?','Choose your room type, enter guest details, then pay a $250 non-refundable deposit per person or in full through Stripe. You get an email confirmation and join the WhatsApp group.'],['How can I reach you?','Email admin@makenaevents.com, message @makena_entertainment on Instagram, or write to us on WhatsApp.']];
+const QA=[['What is Makena?','A premier event company for Afrobeats, Amapiano, Dancehall, Soca and R&B events across the United States and Europe. One Life, Good Vibe, Party Hard.'],['Where are the events?','Washington D.C. with the AfroPlusFest DC series, and Portimão, Portugal, during Afro Nation week: pool parties, boat parties and night events along the Algarve coast.'],['How do I book a trip?','Choose your room type, enter guest details, then pay a $250 non-refundable deposit per person or in full through Stripe. You get an email confirmation and join the WhatsApp group.'],['Can I get a refund or resell?','No refunds: every ticket and deposit is final. Resale isn\'t possible on Makena. If you want to pass a ticket on, you arrange it yourself, outside the site.'],['How can I reach you?','Email admin@makenaevents.com, message @makena_entertainment on Instagram, or write to us on WhatsApp.']];
 $('#qs').innerHTML=QA.map((q,i)=>`<button type="button" data-i="${i}">${q[0]}</button>`).join('');
 $('#qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;b.disabled=true;const q=QA[+b.dataset.i],box=$('#msgs'),u=document.createElement('div');u.className='bub u';u.textContent=q[0];box.append(u);const t=document.createElement('div');t.className='bub b t';t.innerHTML='<i></i><i></i><i></i>';box.append(t);setTimeout(()=>{t.className='bub b';t.textContent=q[1]},RM?0:900)});
 onS();

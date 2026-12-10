@@ -1,12 +1,14 @@
-# Maquette accueil (v23)
+# Maquette accueil (v24)
 
 Maquette HTML autonome, mobile first (390 px), de la page d'accueil. Les images sont intégrées dans `index.html`.
 Aucun fichier existant du site n'est modifié.
 
-- `index.html` : maquette finale (v23), à ouvrir dans un navigateur.
+- `index.html` : maquette finale (v24), à ouvrir dans un navigateur.
 - `sources/src.html` : gabarit avec le marqueur `/*ASSETS*/` ; `sources/assets.py` génère `assets.css` (images en variables CSS) à partir de `images/`.
-- `scripts/patchN.py` : chaîne de modifications, chacune lit la version précédente et écrit la suivante (les premières versions v2 à v9 n'ont pas de script conservé).
 - `qa/` : scripts Playwright de contrôle (captures 390 et 1440 px, débordement, erreurs de page).
+
+v24 : mentions « non remboursable, pas de revente sur Makena » dans la fenêtre de réservation, le chat FAQ et le pied de page.
+Les anciennes versions et leurs scripts de modification ont été retirés ; ils restent dans l'historique git.
 
 Reconstruire : `python3 assets.py` puis remplacer `/*ASSETS*/` dans `src.html` par le contenu de `assets.css`.
 
