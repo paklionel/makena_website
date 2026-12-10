@@ -1,0 +1,107 @@
+<header class="top" id="hdr"><a class="logo" href="#" aria-label="Makena home"></a><div class="tr"><a class="pill f" href="#join" data-ev="header_cta">Get 10% off</a><button class="pill" id="mb" aria-expanded="false" aria-controls="menu">Menu</button></div></header>
+<div class="menu" id="menu"><nav aria-label="Main"><a href="#">Events</a><a href="#">Festival</a><a href="#">Trips</a><a href="#faq">FAQ</a></nav><div class="ft"><span>admin@makenaevents.com</span><span>@makena_entertainment</span></div></div>
+<main>
+<section class="hero sg" id="top"><div class="wrap sgw">
+ <div class="sgh">
+  <p class="mono k">The Makena list · Free</p>
+  <h1>Get <span>10% off</span> your first party.</h1>
+  <p class="lead">Join 12,400 people who hear first: new parties, ticket drops and trips.</p>
+  <div class="pf"><span class="avs" aria-hidden="true"><i style="background:#FF8A1F">K</i><i style="background:#10B5B0">D</i><i style="background:#FF2E93">A</i></span><span>12,400 on the list</span></div>
+ </div>
+ <div class="sgf" id="join" aria-live="polite">
+  <form id="sf" novalidate>
+   <div class="fld"><label for="fn">First name</label><input id="fn" type="text" autocomplete="given-name" autocapitalize="words" aria-describedby="er-fn"><p class="er" id="er-fn" role="alert"></p></div>
+   <div class="fld"><label for="em">Email</label><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you@email.com" aria-describedby="er-em"><p class="er" id="er-em" role="alert"></p></div>
+   <fieldset class="chs"><legend>Where do you party? <span>Optional</span></legend>
+    <label><input type="checkbox" name="city" value="dc"><span>Washington D.C.</span></label>
+    <label><input type="checkbox" name="city" value="portimao"><span>Portimão</span></label>
+    <label><input type="checkbox" name="city" value="trips"><span>Trips abroad</span></label>
+   </fieldset>
+   <button class="btn r" type="submit" id="sbt">Send me my 10% code</button>
+   <p class="cns">About 2 emails a month. Unsubscribe in one tap. <a href="#">Privacy</a></p>
+  </form>
+ </div>
+</div>SEP1</section>
+
+<section class="bn" id="get"><div class="wrap">
+ <h2 class="h2 rv">What you <em>get.</em></h2>
+ <ol class="bnl">
+  <li><span class="bph" style="background-image:var(--p-night)"></span><div><b>First access</b><p>Tickets open to the list 48 hours before everyone else. The cheapest tier goes first.</p></div></li>
+  <li><span class="bph" style="background-image:var(--p-pboat)"></span><div><b>10% off your first party</b><p>One code, any Makena event. It arrives by email the second you join.</p></div></li>
+  <li><span class="bph" style="background-image:var(--p-ski)"></span><div><b>Trip drops</b><p>Dates and prices for Afriskii, Jamaica and the next trip before they go public.</p></div></li>
+ </ol>
+ <a class="btn r bnc" href="#join" data-ev="benefits_cta">Get my 10% code</a>
+</div>SEP2</section>
+
+<section class="rvs" id="reviews"><div class="wrap">
+ <h2 class="h2 rv">From <em>the list.</em></h2>
+ <div class="rvl" id="rvl"></div>
+</div>SEP3</section>
+
+<section class="fq" id="faq"><div class="wrap"><h2 class="h2 rv">Quick <em>answers.</em></h2>
+ <div class="acc" id="acc"></div>
+</div>SEP4</section>
+</main>
+<footer><div class="wrap">
+ <div class="f1"><a class="logo" href="#" aria-label="Makena home"></a><a class="tp2" href="#top">Back to top ↑</a></div>
+ <div class="fc"><div><h4>Explore</h4><a href="#">Events</a><a href="#">Festival</a><a href="#">Trips</a><a href="#faq">FAQ</a></div><div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Eventbrite</a><a href="#">WhatsApp</a><a href="mailto:admin@makenaevents.com">Email</a></div></div>
+ <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>All sales final · Tickets and deposits are non-refundable and can't be resold on Makena.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Ticket policy</a></span></div>
+</div></footer>
+<div class="sb" id="sb"><span class="l"><span class="mono">The Makena list</span><b>10% off your first party</b></span><a class="btn r" href="#join" data-ev="sticky_bar">Get my code</a></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+document.documentElement.classList.add('js');
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mask=m=>{const[u,d]=String(m).split('@');return u.slice(0,1)+'•••@'+d};
+/* Funnel tracking: each key action pushes one event. Wire to real analytics later. */
+const track=(event,d={})=>{(window.dataLayer=window.dataLayer||[]).push({event,...d})};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ev]');if(a)track(a.dataset.ev)});
+const CODE='WELCOME10',UNTIL='Oct 31, 2027';
+/* Next events, to use the code right away. Shown by chosen city (all if none). */
+const EVN=[{c:'dc',k:'D.C. · Sat, Sep 4',t:'All White Boat Party',p:'From $65',img:'white',href:'../evenement/index.html?city=dc&e=7'},
+ {c:'dc',k:'D.C. · Fri, Sep 3',t:'Amapiano vs Afrobeats',p:'From $25',img:'night',href:'../evenement/index.html?city=dc&e=3'},
+ {c:'portimao',k:'Portimão · Jul 8',t:'Pool Party',p:'From €30',img:'wet',href:'../evenement/index.html?city=portimao&e=2'},
+ {c:'trips',k:'Trip · Feb 4–8, 2027',t:'Afriskii Snow Weekend',p:'From $425',img:'ski',href:'../voyage/index.html?trip=afriskii'}];
+const isMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+function check(inp){const v=inp.value.trim(),fn=inp.id==='fn';
+ const m=fn?(v?'':'Add your first name so we know who to write to.'):(!v?'Add your email to get your code.':isMail(v)?'':'This email looks incomplete. Check the part after @.');
+ inp.setAttribute('aria-invalid',!!m);$('#er-'+inp.id).textContent=m;return!m}
+$$('#sf input:not([type=checkbox])').forEach(i=>{i.addEventListener('blur',()=>{if(i.value.trim())check(i)});i.addEventListener('input',()=>{if(i.getAttribute('aria-invalid')==='true'){i.removeAttribute('aria-invalid');$('#er-'+i.id).textContent=''}})});
+let done=false;
+$('#sf').addEventListener('submit',e=>{e.preventDefault();const ok=[$('#fn'),$('#em')].map(check);
+ if(!ok.every(Boolean)){track('signup_error');$('#sf [aria-invalid=true]').focus();return}
+ const b=$('#sbt');b.disabled=true;b.textContent='Sending…';
+ const name=$('#fn').value.trim(),mail=$('#em').value.trim(),cities=$$('#sf [name=city]:checked').map(c=>c.value);
+ /* Real site: POST {firstName,email,cities} to the sign-up function, then show the code. */
+ setTimeout(()=>{done=true;track('signup_submit',{cities:cities.join(',')||'none'});success(name,mail,cities)},700)});
+function success(name,mail,cities){const ev=EVN.filter(x=>!cities.length||cities.includes(x.c)).slice(0,3);
+ $('#join').innerHTML=`<div class="okw"><p class="mono k">You're on the list</p><h2 class="okh" tabindex="-1">Welcome, ${esc(name)}.</h2>
+  <div class="cdb"><span class="mono">Your code · 10% off</span><div class="cde"><b id="cd">${CODE}</b><button class="btn w" type="button" id="cpy" aria-label="Copy the code ${CODE}">Copy</button></div><p>Any Makena ticket, first order. Valid until ${UNTIL}. Also sent to <b>${esc(mask(mail))}</b>.</p></div>
+  <a class="cc wa" href="#" id="wac"><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/></svg></span><span class="cx"><b>Join the WhatsApp community</b><small>Ticket drops land here first, 48 h early</small></span><span class="ca" aria-hidden="true">→</span></a>
+  <h3 class="evh">Use your code now</h3>
+  <div class="evl">${ev.map(x=>`<a class="evc" href="${x.href}" data-ev="event_after_signup"><span class="evp" style="background-image:var(--p-${x.img})"></span><span class="evt"><span class="mono">${x.k}</span><b>${x.t}</b><small>${x.p} · <span class="off">−10% with ${CODE}</span></small></span><span class="ca" aria-hidden="true">→</span></a>`).join('')}</div></div>`;
+ $('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(CODE)}catch(e){}toast('Code copied');track('code_copy')};
+ $('#wac').onclick=e=>{e.preventDefault();track('whatsapp_after_signup');toast('Opens the WhatsApp community (mockup)')};
+ $('#hdr .pill.f').textContent='My code';$('#sb').classList.remove('on');
+ const h=$('.okh');h.focus({preventScroll:true});$('#join').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+const REV=[['I joined for the code and stayed for the drops. Got boat tickets before they went public.','Danielle','D.C. · on the list since 2025'],
+ ['The emails are short and only when something is actually happening. Exactly what I want.','Kofi','Portimão · Afro Nation week'],
+ ['Heard about Afriskii on the list, booked the same day, best weekend of the year.','Amara','Afriskii 2026']];
+const AV=['#FF8A1F','#10B5B0','#FF2E93'];
+$('#rvl').innerHTML=REV.map((r,i)=>`<figure class="rq rv"><blockquote>“${r[0]}”</blockquote><figcaption><i style="background:${AV[i%3]}" aria-hidden="true">${r[1][0]}</i><span><b>${r[1]}</b><small>${r[2]}</small></span></figcaption></figure>`).join('');
+const FQ=[['How do I use the code?','Type it in the promo code box at checkout. It takes 10% off your first Makena order, any event.'],
+ ['How many emails will I get?','About 2 a month: new parties, ticket drops and trips. Unsubscribe with one tap at the bottom of any email.'],
+ ['I already bought a ticket. Can I still join?','Yes. You get first access and trip drops. The 10% code works on a first order only.'],
+ ['Do you share my email?','No. Makena uses it to write to you, nothing else. Details in the privacy policy.']];
+$('#acc').innerHTML=FQ.map((q,i)=>`<button type="button" aria-expanded="false" aria-controls="a${i}" id="q${i}">${q[0]}</button><div class="a" id="a${i}" role="region" aria-labelledby="q${i}"><div><p>${q[1]}</p></div></div>`).join('');
+$('#acc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);b.nextElementSibling.classList.toggle('on',o)});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});$$('.rv:not(.in)').forEach(r=>io.observe(r));
+let ly=0;const hdr=$('#hdr'),sb=$('#sb');
+addEventListener('scroll',()=>{const y=scrollY;hdr.classList.toggle('sc',y>30);hdr.classList.toggle('hid',y>ly&&y>300&&!$('#menu').classList.contains('on'));ly=y;
+ const r=$('#join').getBoundingClientRect();sb.classList.toggle('on',!done&&r.bottom<0)},{passive:true});
+$('#mb').addEventListener('click',()=>{const mn=$('#menu'),o=!mn.classList.contains('on');mn.classList.toggle('on',o);$('#mb').setAttribute('aria-expanded',o);$('#mb').textContent=o?'Close':'Menu'});
+$$('#menu a').forEach(a=>a.addEventListener('click',()=>{$('#menu').classList.remove('on');$('#mb').textContent='Menu';$('#mb').setAttribute('aria-expanded',false)}));
+</script>
+</body></html>
