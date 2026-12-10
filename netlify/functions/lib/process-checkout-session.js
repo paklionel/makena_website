@@ -216,10 +216,25 @@ async function saveTicketsToSupabase(session, lineItems) {
 async function markOrderEmailStatus(orderId, values) {
     const supabase = getSupabase();
     if (!supabase) return;
-    await supabase
+    const { error } = await supabase
         .from('event_orders')
         .update({ ...values, updated_at: new Date().toISOString() })
         .eq('id', orderId);
+    if (error) throw new Error('Unable to update the order email status: ' + (error.message || error));
+}
+
+/** Réserve l'envoi des billets d'une commande : une seule des requêtes simultanées (webhook, page de succès) l'obtient. */
+async function reserverEnvoi(orderId) {
+    const supabase = getSupabase();
+    if (!supabase) return true;
+    const { data, error } = await supabase
+        .from('event_orders')
+        .update({ ticket_email_sent_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq('id', orderId)
+        .is('ticket_email_sent_at', null)
+        .select('id');
+    if (error) throw new Error('Unable to reserve the ticket email: ' + (error.message || error));
+    return Boolean(data && data.length);
 }
 
 async function sendTicketsAutomatically(netlifyEvent, order, tickets) {
@@ -233,21 +248,29 @@ async function sendTicketsAutomatically(netlifyEvent, order, tickets) {
         return { sent: true, reason: 'Tickets were already emailed.' };
     }
 
+    if (!(await reserverEnvoi(order.id))) {
+        return { sent: true, reason: 'Tickets were already emailed.' };
+    }
+
     const uniqueEvents = new Set(tickets.map(t => t.event_name));
     const isPackage = uniqueEvents.size > 1;
 
-    if (isPackage) {
-        await sendBundleTicketEmail({ event: netlifyEvent, tickets, to: order.customer_email });
-    } else {
-        for (const ticket of tickets) {
-            await sendTicketEmail({ event: netlifyEvent, ticket, to: order.customer_email });
+    try {
+        if (isPackage) {
+            await sendBundleTicketEmail({ event: netlifyEvent, tickets, to: order.customer_email });
+        } else {
+            for (const ticket of tickets) {
+                await sendTicketEmail({ event: netlifyEvent, ticket, to: order.customer_email });
+            }
         }
+    } catch (err) {
+        // Envoi raté : on libère la réservation pour qu'un nouvel essai (Stripe, page de succès) puisse renvoyer.
+        try { await markOrderEmailStatus(order.id, { ticket_email_sent_at: null, ticket_email_error: err.message || 'Unable to send ticket email.' }); }
+        catch (e) { console.error('ticket email: could not release the send reservation for order', order.id, e.message); }
+        throw err;
     }
 
-    await markOrderEmailStatus(order.id, {
-        ticket_email_sent_at: new Date().toISOString(),
-        ticket_email_error: null
-    });
+    await markOrderEmailStatus(order.id, { ticket_email_error: null });
 
     return { sent: true };
 }

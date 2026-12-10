@@ -13,14 +13,16 @@ export function fauxModule(nom, exports) {
   require.cache['faux:' + nom] = { id: 'faux:' + nom, filename: 'faux:' + nom, loaded: true, exports };
 }
 
-/** Fausse base : `tables` = { nom: [lignes] }. Note chaque requête dans `journal` ; select/eq/not/like/order/limit/in/update/insert/upsert/delete. */
-export function fausseBase(tables = {}) {
+/** Fausse base : `tables` = { nom: [lignes] }. Note chaque requête dans `journal` ; select/eq/not/like/order/limit/in/update/insert/upsert/delete.
+ *  `erreurs` = { 'table:op': { message } } : cette opération échoue (comme une panne Supabase). */
+export function fausseBase(tables = {}, { erreurs = {} } = {}) {
   const journal = [];
   const requete = nom => {
     const q = { table: nom, op: 'select', filtres: [], valeur: null };
     journal.push(q);
     const lignes = () => (tables[nom] || []).filter(l => q.filtres.every(f => f(l)));
     const fin = () => {
+      if (erreurs[`${nom}:${q.op}`]) return { data: null, error: erreurs[`${nom}:${q.op}`] };
       if (q.op === 'select') return { data: lignes(), error: null, count: lignes().length };
       if (q.op === 'update') { const l = lignes(); l.forEach(x => Object.assign(x, q.valeur)); return { data: l, error: null }; }
       if (q.op === 'delete') { const l = lignes(); tables[nom] = (tables[nom] || []).filter(x => !l.includes(x)); return { data: l, error: null }; }
@@ -32,10 +34,10 @@ export function fausseBase(tables = {}) {
       eq(k, v) { q.filtres.push(l => l[k] === v); return c; }, neq(k, v) { q.filtres.push(l => l[k] !== v); return c; },
       in(k, v) { q.filtres.push(l => v.includes(l[k])); return c; },
       not(k, op, v) { q.filtres.push(l => !(op === 'like' && new RegExp('^' + v.replace(/%/g, '.*') + '$').test(l[k]))); return c; },
-      ilike() { return c; }, like() { return c; }, gte() { return c; }, lte() { return c; }, or() { return c; }, is() { return c; },
+      ilike() { return c; }, like() { return c; }, gte() { return c; }, lte() { return c; }, or() { return c; }, is(k, v) { q.filtres.push(l => (l[k] ?? null) === v); return c; },
       order() { return c; }, limit() { return c; }, range() { return c; },
-      single() { const r = fin(); return Promise.resolve({ data: r.data[0] || null, error: r.data[0] ? null : { message: 'none' } }); },
-      maybeSingle() { const r = fin(); return Promise.resolve({ data: r.data[0] || null, error: null }); },
+      single() { const r = fin(); if (r.error) return Promise.resolve(r); return Promise.resolve({ data: r.data[0] || null, error: r.data[0] ? null : { message: 'none' } }); },
+      maybeSingle() { const r = fin(); if (r.error) return Promise.resolve(r); return Promise.resolve({ data: r.data[0] || null, error: null }); },
       then(ok, ko) { return Promise.resolve(fin()).then(ok, ko); },
     };
     return c;
