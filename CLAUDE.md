@@ -1,0 +1,34 @@
+# CLAUDE.md — Makena Entertainment (makenaevents.com)
+
+Site d'événements et de voyages Makena : soirées, festivals, voyages de groupe, billets QR.
+
+**Stack** : pages HTML statiques + `styles.css` / `script.js`, Netlify Functions (`netlify/functions`), Stripe, Supabase, `qrcode`. Pas de framework.
+
+## Garde-fous
+
+- Ne jamais committer dans `main` ni fusionner sans demande explicite du propriétaire. Une branche de travail par tâche.
+- Pas de déploiement de prévisualisation : voir `.claude/rules/no-preview-deploys.md`. Chaque build Netlify coûte des crédits ; on vérifie en local (`npm run serve`, navigateur, captures).
+- Ne pas casser l'existant : paiement Stripe, billets et check-in, formulaire de réduction, pages admin.
+- Aucun secret dans le code : clés dans les variables d'environnement Netlify uniquement.
+- Âge minimum 18 ans partout. Remboursements selon `refunds.html` : billets remboursés seulement si Makena annule ou reporte ; acompte de voyage non remboursable ; pas de revente sur Makena.
+
+## Design (maquettes validées dans `maquettes/`)
+
+- Thème clair. Couleurs : sable `#F4EDE2`, sable 2 `#EADFCF`, papier `#FBF7EF`, rose `#FF2E93`, orange `#FF8A1F`, soleil `#C93F0A`, turquoise `#10B5B0`, marée `#07788A`, encre `#1A1410`.
+- Polices : Bricolage Grotesque (titres), Instrument Sans (texte), DM Mono (étiquettes), Unbounded (chiffres).
+- Interdits : sections sombres, dégradés sur boutons ou textes, italiques à empattement, visuels de flyers avec du texte, design générique.
+- Formes arrondies, séparateurs SVG courbes, halo orange pour l'élément mis en avant, sélecteurs à bulle qui glisse.
+- Une animation par section, `prefers-reduced-motion` respecté. Mobile d'abord (390 px), zones cliquables ≥ 44 px, aucun débordement.
+- Textes du site en anglais. Aucune information répétée : les petites lignes de règles vont dans la FAQ et la politique de remboursement.
+- Pied de page partagé « le vinyle » : source unique dans `maquettes/_pied/` (voir son README).
+
+## Skills (`.claude/skills/`, index dans `.claude/skills/SKILLS.md`)
+
+- **Superpowers** : `using-superpowers` d'abord, puis `brainstorming` avant une fonctionnalité, `writing-plans` pour une tâche à plusieurs étapes, `test-driven-development` pour le code, `systematic-debugging` pour un bug, `verification-before-completion` avant de dire « terminé ».
+- **Interface (VectorLab UX)** : `page-patterns` avant un nouvel écran, puis `forms`, `labels`, `verbs`, `errors`, `typography`, `colour-palette`, `spacing`, `motion`, `reduced-motion`… selon le cas ; `ux-audit` avant de finir un travail d'interface.
+- **Mobile et animation** : `mobile-native`, `animation-performance`, `review-animations`, `remove-animations`, `break-ui`.
+- **Plateforme** : `netlify-*` (functions, forms, blobs, config, caching, image-cdn…), `supabase`, `supabase-postgres-best-practices`, `postgres-patterns`.
+- **Ponytail** : `ponytail` (la plus petite modification complète), `ponytail-review` et `ponytail-audit` (relecture qualité), `ponytail-debt` (raccourcis `shortcut:` à reprendre).
+- **Tests navigateur** : `playwright-cli`.
+
+En cas de conflit : ce fichier, puis les demandes du propriétaire, priment sur les skills.
