@@ -1,11 +1,11 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, serveur } from './aide.mjs';
+import { chromium, serveur, horsLigne } from './aide.mjs';
 
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
-const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
+const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
 const ouvrir = (p, h = '/') => p.goto(srv.url + h, { waitUntil: 'domcontentloaded' });
 const dansVue = (p, s) => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }, s);
 
@@ -101,9 +101,11 @@ test('FAQ : une question affiche sa réponse', async () => {
   const p = await page();
   await ouvrir(p); await p.waitForTimeout(300);
   /* au centre de l'écran : hors de la zone où la barre du bas glisse */
-  await p.evaluate(() => document.querySelector('#ac-qs button').scrollIntoView({ block: 'center' })); await p.waitForTimeout(400);
+  await p.evaluate(() => document.querySelector('#ac-qs button').scrollIntoView({ block: 'center' }));
+  /* la discussion glisse en apparaissant : cliquer seulement une fois l'animation finie, sinon le clic peut tomber à côté */
+  await p.waitForFunction(() => { const s = getComputedStyle(document.getElementById('ac-faq')); return s.opacity === '1' && s.transform === 'none'; });
   await p.locator('#ac-qs button').first().click();
-  await p.waitForFunction(() => /A premier event company/.test(document.getElementById('ac-msgs').textContent), null, { timeout: 3000 });
+  await p.waitForFunction(() => /A premier event company/.test(document.getElementById('ac-msgs').textContent), null, { timeout: 10000 });
   assert.ok(!(await p.isVisible('#ac-faq .qa')), 'liste sans JS cachée');
   assert.deepEqual(p.errs, []);
 });

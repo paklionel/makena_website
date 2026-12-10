@@ -22,3 +22,6 @@ export function serveur() {
   return new Promise(r => s.listen(0, '127.0.0.1', () => r({ url: `http://127.0.0.1:${s.address().port}`, close: () => s.close() })));
 }
 export const DEMO = '/maquettes/socle/index.html';
+/* Les tests tournent hors ligne : toute requête externe (Plausible, polices, API) est coupée tout de suite,
+   sinon l'événement load peut attendre le réseau du bac à sable et dépasser les délais des tests. */
+export const horsLigne = ctx => ctx.route(u => u.hostname !== '127.0.0.1', r => r.abort());
