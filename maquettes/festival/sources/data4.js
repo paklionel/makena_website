@@ -1,5 +1,5 @@
 const CITIES={
-dc:{lb:'D.C.',name:'Washington D.C.',start:'2027-09-02',cur:['$',''],h24:0,hero:['hero','center 22%'],venue:'Spectrum Lounge',addr:'1920 14th St NW, Washington D.C.',boatV:'The Wharf, Pier 4',age:21,doors:'1:30 AM',tier:78,
+dc:{lb:'D.C.',name:'Washington D.C.',start:'2027-09-02',cur:['$',''],h24:0,hero:['hero','center 22%'],venue:'Spectrum Lounge',addr:'1920 14th St NW, Washington D.C.',boatV:'The Wharf, Pier 4',boatA:'950 Wharf St SW, Washington D.C.',age:21,doors:'1:30 AM',tier:78,
  sky:'M0 50H22V44H46V52H70V46H88V50H112L116 10L118 2L120 10L124 50H140V42H162V48H196V40H220V36C228 34 233 26 237 22V18H240V14H242V8H244V14H246V18H249V22C253 26 258 34 266 36V40H290V46H318V38H340V48H366V42H386V50H400',hole:'',
  map:['U ST NW','14TH ST NW','METRO'],
  gk:[['metro','Metro: U Street','Green and Yellow lines, 3 minutes on foot. Rideshare drop-off on 14th St.'],['id','21+ with photo ID','Checked at the door for every party, the boat included.'],['dress','All white on Monday','Dress code for the boat and the closing party.'],['boat','Boarding at The Wharf','Pier 4, 11:30 AM. Exact berth sent to ticket holders.']],
