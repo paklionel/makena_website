@@ -194,3 +194,12 @@ for (const width of [375, 1280]) test(`accueil : textes ≥ 12 px et cibles ≥ 
   assert.deepEqual(r.petits, [], 'texte sous 12 px');
   assert.deepEqual(r.cibles, [], 'cible sous 44 px');
 });
+
+for (const width of [390, 1440]) test(`accueil : boutons du haut alignés sur le titre, pas collés au bord à ${width} px`, async () => {
+  const p = await page({ viewport: { width, height: 900 } });
+  await ouvrir(p); await p.waitForTimeout(300);
+  const r = await p.evaluate(() => ({ titre: document.querySelector('.hero h1').getBoundingClientRect().left, bt: document.querySelector('.hero .bt').getBoundingClientRect(), vw: document.documentElement.clientWidth }));
+  assert.ok(r.bt.left >= 16, 'marge gauche ' + r.bt.left);
+  assert.ok(Math.abs(r.bt.left - r.titre) <= 2, 'aligné sur le titre : ' + r.bt.left + ' / ' + r.titre);
+  assert.ok(r.vw - r.bt.right >= 16, 'marge droite ' + (r.vw - r.bt.right));
+});
