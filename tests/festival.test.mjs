@@ -151,3 +151,20 @@ test('festival : reduced-motion coupe animations et transitions', async () => {
   }));
   assert.deepEqual(r, { anims: 0, lentes: 0, cachees: 0 });
 });
+
+test('festival : questions de la FAQ en encre, galerie qui laisse voir la photo suivante, pas de photo en double', async () => {
+  const p = await page();
+  await ouvrir(p); await p.evaluate(() => document.querySelectorAll('.fs-rv').forEach(e => e.classList.add('in')));
+  const r = await p.evaluate(() => {
+    const s = document.querySelector('#gal .fs-strip'), im = s.querySelectorAll('img');
+    return {
+      q: getComputedStyle(document.querySelector('#faq summary')).color,
+      largeur: im[0].getBoundingClientRect().width / s.clientWidth, suivante: im[1].getBoundingClientRect().left < s.getBoundingClientRect().right,
+      galerie: [...im].map(i => i.getAttribute('src')), haut: getComputedStyle(document.querySelector('.fs-ph')).backgroundImage,
+    };
+  });
+  assert.equal(r.q, 'rgb(26, 20, 16)');
+  assert.ok(r.largeur < .7, 'largeur ' + r.largeur.toFixed(2));
+  assert.ok(r.suivante, 'photo suivante visible');
+  assert.ok(!r.galerie.some(src => r.haut.includes(src)), 'photo du haut répétée dans la galerie');
+});

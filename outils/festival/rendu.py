@@ -66,7 +66,7 @@ def bloc_haut(d):
   <p class="mk-mono fs-k">Makena presents · %(ville)s, %(pays)s</p>
   <h1>%(titre)s</h1>
   <p class="fs-quand"><b>%(quand)s</b> · %(ville)s, %(pays)s</p>
-  <p class="fs-acc">%(accroche)s</p>
+  <p class="fs-accroche">%(accroche)s</p>
   <div class="fs-cd" data-cible="%(debut)sT00:00:00" aria-hidden="true" hidden><span class="fs-u"><span><b data-u="d">0</b><small>days</small></span><span><b data-u="h">0</b><small>hrs</small></span><span><b data-u="m">0</b><small>min</small></span></span><span class="fs-cl">until the first party</span></div>
   <div class="fs-bt"><a class="mk-btn mk-btn--org" href="%(insc)s" data-mk-ev="fest_notify" data-s="%(slug)s">Get notified</a><a class="mk-btn mk-btn--line" href="#recap">See %(annee)d</a></div>
  </div></div>
