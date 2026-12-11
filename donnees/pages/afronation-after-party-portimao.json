@@ -13,21 +13,24 @@
      "quand": "Jul 1, 2026 · 10 PM",
      "type": "nuit",
      "texte": "A late-night French Connection party with global sounds and Portimão energy.",
-     "photo": "images/festival/portimao/french-connection.webp"
+     "photo": "images/festival/portimao/french-connection.webp",
+     "lien": "/events/portimao-french-connection"
     },
     {
      "nom": "All White Party",
      "quand": "Jul 2, 2026 · 10 PM",
      "type": "nuit",
      "texte": "Dress in all white for the most photographed night of the week.",
-     "photo": "images/festival/portimao/all-white-party.webp"
+     "photo": "images/festival/portimao/all-white-party.webp",
+     "lien": "/events/portimao-all-white-party"
     },
     {
      "nom": "Soca X Reggaeton X Kompa Caribbean Energy",
      "quand": "Jul 4, 2026 · 10 PM",
      "type": "nuit",
      "texte": "Soca x Reggaeton x Kompa. Limited crowd, real vibes.",
-     "photo": "images/festival/portimao/soca-reggaeton-kompa.webp"
+     "photo": "images/festival/portimao/soca-reggaeton-kompa.webp",
+     "lien": "/events/portimao-soca-reggaeton-kompa"
     }
    ]
   }

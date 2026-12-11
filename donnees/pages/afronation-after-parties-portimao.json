@@ -21,42 +21,48 @@
      "quand": "Jul 1, 2026 · 10 PM",
      "type": "nuit",
      "texte": "A late-night French Connection party with global sounds and Portimão energy.",
-     "photo": "images/festival/portimao/french-connection.webp"
+     "photo": "images/festival/portimao/french-connection.webp",
+     "lien": "/events/portimao-french-connection"
     },
     {
      "nom": "All White Party",
      "quand": "Jul 2, 2026 · 10 PM",
      "type": "nuit",
      "texte": "Dress to impress in all white for this elegant celebration.",
-     "photo": "images/festival/portimao/all-white-party.webp"
+     "photo": "images/festival/portimao/all-white-party.webp",
+     "lien": "/events/portimao-all-white-party"
     },
     {
      "nom": "Afro Beats vs Amapiano",
      "quand": "Jul 3, 2026 · 10 PM",
      "type": "nuit",
      "texte": "The ultimate sound clash: Afrobeats vs Amapiano, 10 PM till late.",
-     "photo": "images/festival/portimao/afro-beats-vs-amapiano.webp"
+     "photo": "images/festival/portimao/afro-beats-vs-amapiano.webp",
+     "lien": "/events/portimao-afro-beats-vs-amapiano"
     },
     {
      "nom": "Soca X Reggaeton X Kompa Caribbean Energy",
      "quand": "Jul 4, 2026 · 10 PM",
      "type": "nuit",
      "texte": "Soca x Reggaeton x Kompa. Limited crowd, real vibes.",
-     "photo": "images/festival/portimao/soca-reggaeton-kompa.webp"
+     "photo": "images/festival/portimao/soca-reggaeton-kompa.webp",
+     "lien": "/events/portimao-soca-reggaeton-kompa"
     },
     {
      "nom": "Red Flag Party",
      "quand": "Jul 5, 2026 · 10 PM",
      "type": "nuit",
      "texte": "Flag Day finale. Limited crowd, real vibes.",
-     "photo": "images/festival/portimao/red-flag-party.webp"
+     "photo": "images/festival/portimao/red-flag-party.webp",
+     "lien": "/events/portimao-red-flag-party"
     },
     {
      "nom": "Makena Closing Party in Style",
      "quand": "Jul 6, 2026 · 10 PM",
      "type": "nuit",
      "texte": "The last Makena party of the week. Dress to kill, vibe to thrill.",
-     "photo": "images/festival/portimao/closing-party.webp"
+     "photo": "images/festival/portimao/closing-party.webp",
+     "lien": "/events/portimao-closing-party"
     }
    ]
   }

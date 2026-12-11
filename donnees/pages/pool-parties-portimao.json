@@ -13,42 +13,48 @@
      "quand": "Jul 1, 2026 · 12 PM – 6 PM",
      "type": "jour",
      "texte": "Dive into the ultimate pool party experience with summer vibes and great music.",
-     "photo": "images/festival/portimao/wet-dreams.webp"
+     "photo": "images/festival/portimao/wet-dreams.webp",
+     "lien": "/events/portimao-wet-dreams"
     },
     {
      "nom": "Festival Kick Off",
      "quand": "Jul 2, 2026 · 12 PM – 6 PM",
      "type": "jour",
      "texte": "Start your festival journey right with this energetic day party celebration.",
-     "photo": "images/festival/portimao/festival-kick-off.webp"
+     "photo": "images/festival/portimao/festival-kick-off.webp",
+     "lien": "/events/portimao-festival-kick-off"
     },
     {
      "nom": "Where Tall People Meet",
      "quand": "Jul 3, 2026 · 12 PM – 6 PM",
      "type": "jour",
      "texte": "Brunch and day party for the tall crowd. Food, cocktails, and sunset energy.",
-     "photo": "images/festival/portimao/where-tall-people-meet.webp"
+     "photo": "images/festival/portimao/where-tall-people-meet.webp",
+     "lien": "/events/portimao-where-tall-people-meet"
     },
     {
      "nom": "RnB & Old School Day Party",
      "quand": "Jul 4, 2026 · 12 PM – 6 PM",
      "type": "jour",
      "texte": "R&B 2000s day party. Old school vibes, limited crowd.",
-     "photo": "images/festival/portimao/rnb-old-school.webp"
+     "photo": "images/festival/portimao/rnb-old-school.webp",
+     "lien": "/events/portimao-rnb-old-school"
     },
     {
      "nom": "Sexiest Pre Game",
      "quand": "Jul 5, 2026 · 12 PM – 6 PM",
      "type": "jour",
      "texte": "The ultimate warm-up: exclusive pre-party energy before the main event.",
-     "photo": "images/festival/portimao/sexiest-pre-game.webp"
+     "photo": "images/festival/portimao/sexiest-pre-game.webp",
+     "lien": "/events/portimao-sexiest-pre-game"
     },
     {
      "nom": "All Orange Day Party",
      "quand": "Jul 6, 2026 · 12 PM – 6 PM",
      "type": "jour",
      "texte": "All Orange brunch party.",
-     "photo": "images/festival/portimao/all-orange-day-party.webp"
+     "photo": "images/festival/portimao/all-orange-day-party.webp",
+     "lien": "/events/portimao-all-orange-day-party"
     }
    ]
   }

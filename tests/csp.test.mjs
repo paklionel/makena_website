@@ -80,3 +80,11 @@ test('/admin sous CSP : écrans et aperçu sans violation', async () => {
   assert.deepEqual(p.errs, []);
   await p.context().close();
 });
+
+test('cache navigateur : polices, CSS/JS du site et images gardés ; admin jamais figé', () => {
+  for (const c of ['/assets/socle/socle.css', '/assets/socle/polices/x.woff2', '/assets/accueil/accueil.js', '/assets/festival/festival.css', '/assets/site/a.js']) {
+    assert.match(entetes(c)['cache-control'] || '', /public, max-age=\d+, stale-while-revalidate=\d+/, c);
+  }
+  assert.match(entetes('/images/accueil/boat.webp')['cache-control'] || '', /max-age=604800/);
+  assert.doesNotMatch(entetes('/assets/admin/admin.js')['cache-control'] || '', /max-age=[1-9]/, 'admin : modules toujours frais');
+});

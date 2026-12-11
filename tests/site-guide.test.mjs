@@ -45,3 +45,17 @@ for (const w of [320, 375, 1280]) {
     await ctx.close();
   });
 }
+
+test('guides Portimão : chaque carte de soirée mène à sa page /events/portimao-*', async () => {
+  const { readFileSync } = await import('node:fs');
+  const sans = [];
+  for (const f of ['afronation-after-parties-portimao', 'afronation-after-party-portimao', 'pool-parties-portimao', 'boat-parties-portimao']) {
+    const d = JSON.parse(readFileSync(join(RACINE, 'donnees/pages', f + '.json'), 'utf8'));
+    for (const s of d.sections || []) for (const c of s.cartes || []) {
+      if (!c.lien || !chemins.has(c.lien) || !c.lien.startsWith('/events/portimao-')) sans.push(f + ' : ' + c.nom);
+    }
+    const h = await rendu('/' + f);
+    for (const s of d.sections || []) for (const c of s.cartes || []) if (c.lien) assert.ok(h.includes(`href="${c.lien}"`), f + ' rend ' + c.lien);
+  }
+  assert.deepEqual(sans, []);
+});

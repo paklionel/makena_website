@@ -36,3 +36,18 @@ test('base en panne : menu du dépôt avec ses destinations, sans erreur', async
   const c = await chargerCommun(async () => { throw new Error('down'); }, 'en', { maintenant: new Date('2026-12-10') });
   assert.equal(groupe(c).sous.length, 4);
 });
+
+test('téléphone : les photos de survol du menu ne sont pas téléchargées', async () => {
+  const { serveur, chromium, horsLigne } = await import('./aide.mjs');
+  const srv = await serveur(); const nav = await chromium.launch();
+  try {
+    const ctx = await nav.newContext({ viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true });
+    await horsLigne(ctx);
+    const p = await ctx.newPage(); const vues = [];
+    p.on('request', r => { if (r.resourceType() === 'image') vues.push(r.url()); });
+    await p.goto(srv.url + '/privacy'); await p.waitForLoadState('load'); await p.waitForTimeout(300);
+    const photos = await p.evaluate(() => [...document.querySelectorAll('.mk-menu-ph')].map(i => new URL(i.src).pathname));
+    assert.ok(photos.length > 0, 'des photos de menu existent');
+    assert.deepEqual(vues.filter(u => photos.includes(new URL(u).pathname)), []);
+  } finally { await nav.close(); srv.close(); }
+});
