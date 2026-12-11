@@ -48,3 +48,24 @@ test('un code de parrainage « % » ou « _ » ne crédite aucun ambassadeur (jo
   await recordAmbassadorSale({}, session({ referral_code: 'ama10' }), { tickets: [] });
   assert.equal(base.tables.ambassador_sales.length, 1, 'le vrai code, sans tenir compte de la casse, reste reconnu');
 });
+
+// Pass « au choix » déclaré dans le catalogue (aucun aujourd'hui) : choix honoré, mais plafonné et limité à ses soirées.
+async function avecChoix(f) {
+  const def = require('../netlify/functions/lib/ticket-catalog.js').getTicketDefinition('dc_party_pass');
+  def.choix = { nombre: 2, soirees: ['dc_welcome_party', 'dc_rnb_day_party', 'dc_brunch_day_party'] };
+  try { return await f(); } finally { delete def.choix; }
+}
+
+test('pass au choix : groupe plafonné au nombre payé, soirée hors du pass refusée, sans métadonnées pas d’erreur', async () => {
+  await avecChoix(async () => {
+    const g = await billets({ group_mode_dc_party_pass: 'true', group_event_dc_party_pass: 'dc_rnb_day_party', group_count_dc_party_pass: '500' }, [ligne('dc_party_pass')]);
+    assert.equal(g.length, 2);
+    const s = await billets({ pkg_events_dc_party_pass: JSON.stringify(['dc_all_white_boat_party', 'dc_rnb_day_party', 'dc_rnb_day_party', 'dc_brunch_day_party', 'dc_welcome_party']) }, [ligne('dc_party_pass')]);
+    assert.ok(s.length <= 2 && s.length > 0, `au plus 2 billets (${s.length})`);
+    assert.ok(!JSON.stringify(s).includes('All White Boat'), 'aucune soirée hors du pass');
+    env(); utiliserBase(fausseBase({ event_orders: [], event_tickets: [] }));
+    const { saveTicketsToSupabase } = require('../netlify/functions/lib/process-checkout-session.js');
+    const l = console.log; console.log = () => {};
+    try { await saveTicketsToSupabase({ ...session({}), metadata: undefined }, [ligne('dc_party_pass')]); } finally { console.log = l; }
+  });
+});

@@ -100,7 +100,7 @@ async function saveTicketsToSupabase(session, lineItems) {
         const choix = ticketId ? choixDuPass(ticketId) : null;
         const groupModeKey = `group_mode_${ticketId}`;
         const groupEventId = session.metadata && session.metadata[`group_event_${ticketId}`];
-        if (choix && session.metadata[groupModeKey] === 'true' && choix.soirees.includes(groupEventId)) {
+        if (choix && session.metadata && session.metadata[groupModeKey] === 'true' && choix.soirees.includes(groupEventId)) {
             const groupCount = Math.min(Math.max(parseInt(session.metadata[`group_count_${ticketId}`], 10) || 1, 1), choix.nombre * lineItem.quantity);
             const groupEventDef = groupEventId ? getTicketDefinition(groupEventId) : null;
             return Array.from({ length: groupCount }, () => ({
@@ -123,7 +123,7 @@ async function saveTicketsToSupabase(session, lineItems) {
 
         // Solo mode: use the events the buyer actually selected in the picker
         const pkgEventsKey = `pkg_events_${String(ticketId).slice(0, 30)}`;
-        if (choix && session.metadata[pkgEventsKey]) {
+        if (choix && session.metadata && session.metadata[pkgEventsKey]) {
             try {
                 const selectedIds = [...new Set(JSON.parse(session.metadata[pkgEventsKey]))].filter(id => choix.soirees.includes(id)).slice(0, choix.nombre);
                 if (Array.isArray(selectedIds) && selectedIds.length > 0) {
