@@ -497,6 +497,16 @@
   ]
  },
  {
+  "id": "contact",
+  "modele": "formulaire",
+  "chemin": "/contact",
+  "titre": "Contact",
+  "statut": "publie",
+  "anciens": [
+   "/contact.html"
+  ]
+ },
+ {
   "id": "checkout-success",
   "modele": "commande",
   "chemin": "/checkout-success",

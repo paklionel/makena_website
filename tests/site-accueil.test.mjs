@@ -46,7 +46,8 @@ test('accueil : titre animé, 6 villes, compte à rebours vers le prochain évé
 test('accueil : JSON-LD Organization et 3 événements (voyages puis festival avec page)', async () => {
   const t = ld(await accueil());
   const org = t.find(x => x['@type'] === 'Organization');
-  assert.equal(org.email, 'admin@makenaevents.com');
+  assert.equal(org.email, undefined, 'aucune adresse publiée');
+  assert.match(org.contactPoint.url, /\/contact$/);
   assert.deepEqual(org.sameAs, ['https://www.instagram.com/makena_entertainment', 'https://www.eventbrite.com/o/makena-entertainment-110594774951']);
   const ev = t.filter(x => x['@type'] === 'Event');
   assert.deepEqual(ev.map(e => [e.name, e.startDate, e.endDate, e.url]), [
@@ -75,17 +76,17 @@ test('accueil : texte du manifeste échappé deux fois dans data-t (le script le
   assert.ok(t.includes('&lt;i&gt;'), 'balise <i> voulue');
 });
 
-test('commun : menu, e-mail et réseaux viennent du contenu commun', async () => {
+test('commun : menu, lien « écrire un message » et réseaux viennent du contenu commun', async () => {
   const c = structuredClone(DEFAUTS.commun);
   c.menu = [{ texte: 'Parties', href: '/#events' }];
-  c.marque.email = 'hello@makenaevents.com';
   const html = await accueil({ 'site:page:en:commun': c });
   assert.match(html, /<nav aria-label="Main">\s*<a href="\/#events"><span class="mk-menu-n" aria-hidden="true">01<\/span><span class="mk-menu-l">Parties<\/span><\/a>\s*<\/nav>/);
   c.menu = [{ texte: 'Cities', href: '/#events', sous: [{ texte: 'Lagos', info: 'Dec 20–23', href: '/lagos', image: 'images/accueil/boat.webp' }] }];
   const h2 = await accueil({ 'site:page:en:commun': c });
   assert.match(h2, /<details class="mk-menu-grp" open><summary><span class="mk-menu-n" aria-hidden="true">01<\/span><span class="mk-menu-l">Cities<\/span>/);
   assert.match(h2, /<a href="\/lagos"><span class="mk-menu-c">Lagos<\/span><span class="mk-menu-i">Dec 20–23<\/span><img class="mk-menu-ph" src="\/images\/accueil\/boat\.webp"/);
-  assert.match(html, /href="mailto:hello@makenaevents\.com"/);
+  assert.match(html, /class="mk-menu-ft"><a href="\/contact">Write us a message<\/a>/);
+  assert.ok(!/mailto:/.test(html), 'aucun mailto');
   assert.ok(!/admin@makenaevents\.com/.test(html.split('<main')[0].split('</head>')[1] || ''));
 });
 

@@ -13,7 +13,7 @@ const BOUTON = [T('texte', 'Texte', 'Text', { requis: true }), LIEN('href', 'Lie
 export const schema = [
   { cle: 'marque', type: 'groupe', requis: true, libelle: L('Marque', 'Brand'), champs: [
     T('nom', 'Nom', 'Name', { requis: true }), T('nom_long', 'Nom complet', 'Full name', { requis: true }),
-    T('email', 'E-mail de contact', 'Contact email', { requis: true }), { cle: 'logo', type: 'image', libelle: L('Logo (Google)', 'Logo (Google)'), requis: true },
+{ cle: 'logo', type: 'image', libelle: L('Logo (Google)', 'Logo (Google)'), requis: true },
     { cle: 'logo_entete', type: 'image', libelle: L('Logo de l’en-tête (facultatif)', 'Header logo (optional)'), aide: L('Image large et basse, affichée en 58 × 52 px. Vide : le logo actuel.', 'Wide, short image shown at 58 × 52 px. Empty: the current logo.') },
     { cle: 'icone', type: 'image', libelle: L('Icône d’onglet (facultatif)', 'Tab icon (optional)'), aide: L('Image carrée (PNG 180 × 180 px conseillé). Vide : l’icône actuelle.', 'Square image (PNG 180 × 180 px recommended). Empty: the current icon.') }] },
   { cle: 'reseaux', type: 'groupe', requis: true, libelle: L('Réseaux', 'Social'), champs: [
@@ -62,7 +62,7 @@ ${c.menu.map((m, i) => lienMenu(m, i)).join('\n')}
  </nav>
  <a class="mk-menu-cta" href="${href(c.entete_bouton.href)}" data-mk-ev="menu_tickets">${e(c.entete_bouton.texte)}<span aria-hidden="true">→</span></a>
  <fieldset class="mk-theme"><legend class="mk-menu-t">${e(tt('commun.theme'))}</legend>${[['auto', 'theme_auto'], ['light', 'theme_clair'], ['dark', 'theme_sombre']].map(([v, k]) => `<label><input type="radio" name="mk-theme" value="${v}"${v === 'auto' ? ' checked' : ''}><span>${e(tt('commun.' + k))}</span></label>`).join('')}</fieldset>
- <div class="mk-menu-ft"><a href="mailto:${e(c.marque.email)}">${e(c.marque.email)}</a>${c.reseaux.instagram ? `<a href="${href(c.reseaux.instagram)}" target="_blank" rel="noopener">${e(c.reseaux.instagram_nom || 'Instagram')}</a>` : ''}</div>
+ <div class="mk-menu-ft"><a href="/contact">${th('commun.ecrire')}</a>${c.reseaux.instagram ? `<a href="${href(c.reseaux.instagram)}" target="_blank" rel="noopener">${e(c.reseaux.instagram_nom || 'Instagram')}</a>` : ''}</div>
  <span class="mk-menu-disc" aria-hidden="true"></span>
 </div>`;
 
@@ -93,7 +93,7 @@ ${sansListe ? '' : ` <section class="vy-gl3" aria-labelledby="vyglt"><h2 id="vyg
 
 export const organisation = (c, base) => ({
   '@context': 'https://schema.org', '@type': 'Organization', name: c.marque.nom, alternateName: c.marque.nom_long,
-  url: base + '/', logo: absolue(base, imageSure(c.marque.logo) || ''), email: c.marque.email,
+  url: base + '/', logo: absolue(base, imageSure(c.marque.logo) || ''), contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: base + '/contact' },
   sameAs: [c.reseaux.instagram, c.reseaux.eventbrite].filter(x => lienSur(x)),
 });
 

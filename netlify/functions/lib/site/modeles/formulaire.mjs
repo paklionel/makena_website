@@ -11,7 +11,7 @@ const LIEN = (cle, fr, en, o = {}) => ({ cle, type: 'lien', libelle: L(fr, en), 
 const IMG = (cle, fr, en, o = {}) => ({ cle, type: 'image', libelle: L(fr, en), ...o });
 
 export const schema = [
-  { cle: 'type', type: 'choix', requis: true, valeurs: ['inscription', 'ambassadeur'], libelle: L('Formulaire', 'Form'), aide: L('Inscription : liste d’invités. Ambassadeur : candidature.', 'Sign-up: guest list. Ambassador: application.') },
+  { cle: 'type', type: 'choix', requis: true, valeurs: ['inscription', 'ambassadeur', 'contact'], libelle: L('Formulaire', 'Form'), aide: L('Inscription : liste d’invités. Ambassadeur : candidature. Contact : message envoyé à l’adresse réglée dans Réglages → E-mails (jamais affichée).', 'Sign-up: guest list. Ambassador: application. Contact: message sent to the address set in Settings → Emails (never shown).') },
   T('slug', 'Code statistiques', 'Analytics code', { max: 40 }),
   T('etiquette', 'Petit texte au-dessus du titre', 'Small line above the title', { max: 60 }),
   T('titre', 'Grand titre', 'Main title', { requis: true, max: 80 }),
@@ -54,7 +54,13 @@ const CHAMPS = {
   <div class="vo-2">${champ('instagram', th('formulaires.instagram'), 'text', `autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="${e(tt('formulaires.instagram_exemple'))}"`)}${champ('city', th('formulaires.ville'), 'text', 'autocomplete="address-level2" required')}</div>
   ${choix('howHeard', th('formulaires.connu'), CONNU())}
   <div class="vo-ch"><label for="why">${th('formulaires.pourquoi')}</label><textarea id="why" name="why" rows="4" required aria-describedby="why-hint why-err"></textarea><p class="fo-aide" id="why-hint">${th('formulaires.pourquoi_aide')}</p>${err('why')}</div>`,
+  contact: () => `${champ('name', th('formulaires.nom_complet'), 'text', 'autocomplete="name" maxlength="80" required')}
+  ${champ('email', th('formulaires.email'), 'email', 'autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" required')}
+  ${choix('topic', th('formulaires.sujet'), SUJETS())}
+  <div class="vo-ch"><label for="message">${th('formulaires.message')}</label><textarea id="message" name="message" rows="5" maxlength="3000" required aria-describedby="message-hint message-err"></textarea><p class="fo-aide" id="message-hint">${th('formulaires.message_aide')}</p>${err('message')}</div>
+  <div class="fo-pot" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>`,
 };
+const SUJETS = () => [['tickets', tt('formulaires.sujet_billets')], ['trips', tt('formulaires.sujet_voyages')], ['refunds', tt('formulaires.sujet_remboursement')], ['partnership', tt('formulaires.sujet_partenariat')], ['other', tt('formulaires.sujet_autre')]];
 
 const COCHE = '<svg class="fo-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".16"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 

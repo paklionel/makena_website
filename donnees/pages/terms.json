@@ -33,14 +33,14 @@
   },
   {
    "titre": "Contact Us",
-   "texte": "Got a question about these terms or just want to get in touch? We're always happy to help — reach out at [admin@makenaevents.com](mailto:admin@makenaevents.com)."
+   "texte": "Got a question about these terms or just want to get in touch? We're always happy to help — [write us a message](/contact)."
   }
  ],
  "encart": {
   "titre": "Questions before you buy?",
   "texte": "We answer every message. Check the refund policy too: ticket sales are final unless we cancel.",
-  "bouton": "Email us",
-  "href": "mailto:admin@makenaevents.com",
+  "bouton": "Write us a message",
+  "href": "/contact",
   "lien_texte": "Read the refund policy",
   "lien": "/refunds"
  },

@@ -18,6 +18,9 @@
  if (type === 'inscription') {
   REGLES.phone = v => (/^[0-9]{6,15}$/.test(v.replace(/[\s.-]/g, '')) ? '' : T('formulaires.erreur_tel', 'Enter 6 to 15 digits, without the country code.'));
   REGLES.customCountryCode = v => (f.elements.countryCode.value !== 'other' || /^\+[0-9]{1,4}$/.test(v) ? '' : T('formulaires.erreur_indicatif', 'Enter your country code, like +212.'));
+ } else if (type === 'contact') {
+  REGLES.name = v => (v ? '' : T('formulaires.erreur_nom_complet', 'Enter your name.'));
+  REGLES.message = v => (v.length >= 10 ? '' : T('formulaires.erreur_message', 'Write at least 10 characters.'));
  } else {
   REGLES.city = v => (v ? '' : T('formulaires.erreur_ville', 'Enter your city.'));
   REGLES.why = v => (v.length >= 20 ? '' : T('formulaires.erreur_pourquoi', 'Tell us a bit more: 20 characters minimum.'));
@@ -66,6 +69,13 @@
    } catch (e) { /* stockage interdit : l'inscription est faite quand même */ }
    return;
   }
+  if (type === 'contact') {
+   const corps = { name: val('name'), email: val('email').toLowerCase(), topic: val('topic'), message: val('message'), website: f.elements.website ? f.elements.website.value : '' };
+   const r = await fetch('/.netlify/functions/contact-message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+   const d = await r.json().catch(() => ({}));
+   if (!r.ok) throw new Error(d.error || T('formulaires.erreur_message_envoi', 'We could not send your message. Try again in a minute.'));
+   return;
+  }
   const corps = { firstName: val('firstName'), lastName: val('lastName'), email: val('email'), instagram: val('instagram'), city: val('city'), howHeard: val('howHeard'), why: val('why') };
   const r = await fetch('/.netlify/functions/ambassador-apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
   const d = await r.json().catch(() => ({}));
@@ -82,7 +92,7 @@
   try {
    await envoyer();
    f.hidden = true; ok.hidden = false; ok.focus();
-   try { if (typeof window.plausible === 'function') window.plausible(type === 'inscription' ? 'signup_sent' : 'ambassador_sent', { props: { page: f.dataset.s } }); } catch (e) { /* les statistiques ne bloquent jamais */ }
+   try { if (typeof window.plausible === 'function') window.plausible(type === 'inscription' ? 'signup_sent' : type === 'contact' ? 'contact_sent' : 'ambassador_sent', { props: { page: f.dataset.s } }); } catch (e) { /* les statistiques ne bloquent jamais */ }
   } catch (e) {
    errG.textContent = e && e.message && !/fetch|network/i.test(e.message) ? e.message : T('formulaires.erreur_reseau', 'We could not send this. Check your connection and try again.');
    btn.disabled = false; btn.textContent = texte;

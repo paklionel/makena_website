@@ -53,8 +53,9 @@
 }
 /* Téléphone, liste d'invités : le formulaire passe avant le compte à rebours pour agir sans défiler. */
 @media (max-width:1099.98px){
- .fo--inscription .fo-g{display:flex;flex-direction:column;gap:0}
- .fo--inscription .fo-main{display:contents}
- .fo--inscription .fo-side{order:1;margin-top:24px}
+ .fo--inscription .fo-g,.fo--contact .fo-g{display:flex;flex-direction:column;gap:0}
+ .fo--inscription .fo-main,.fo--contact .fo-main{display:contents}
+ .fo--inscription .fo-side,.fo--contact .fo-side{order:1;margin-top:24px}
  .fo--inscription .fo-next{order:2;margin-top:24px}
 }
+.fo .fo-pot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}

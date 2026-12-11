@@ -79,6 +79,7 @@ const DEFAUTS_EMAILS = {
         fin: 'Questions? Reply to this email or contact {contact}.'
     },
     candidature: { destinataire: 'admin@makenaevents.com' },
+    messages: { destinataire: 'admin@makenaevents.com' },
     pied: '© {year} Makena Entertainment · makenaevents.com'
 };
 

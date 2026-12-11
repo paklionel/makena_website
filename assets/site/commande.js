@@ -9,7 +9,7 @@
  const $ = s => racine.querySelector(s);
  const titre = $('[data-cmd-titre]'), sous = $('[data-cmd-sous]'), msg = $('[data-cmd-message]'), resume = $('[data-cmd-resume]'), grille = $('[data-cmd-billets]');
  const params = new URLSearchParams(location.search);
- const AIDE = T('commande.aide', 'If you do not receive the QR code, email {contact}.', { contact: racine.dataset.contact || 'admin@makenaevents.com' });
+ const AIDE = T('commande.aide', 'If you do not receive the QR code, write us a message: {contact}.', { contact: location.origin + '/contact' });
  const x = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
  const ligne = (k, v) => (v ? `<p><span class="mk-mono">${x(k)}</span>${x(v)}</p>` : '');
  const carte = (t, qr, lien) => `<article class="cmd-b">

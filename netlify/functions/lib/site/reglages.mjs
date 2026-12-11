@@ -79,6 +79,8 @@ const SCHEMA_EMAILS = [
   groupeMail('ambassadeur', 'Ambassadeur approuvé (bienvenue)', 'Ambassador approved (welcome)', '{name}, {code}, {percent}, {contact}', [SUJET, TITRE, INTRO, T('code_titre', 'Titre au-dessus du code', 'Heading above the code', { max: 60 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
   { cle: 'candidature', type: 'groupe', libelle: L('Candidatures d’ambassadeurs', 'Ambassador applications'), champs: [
     T('destinataire', 'Adresse qui reçoit les candidatures', 'Address that receives applications', { requis: true, max: 120, motif: MAIL })] },
+  { cle: 'messages', type: 'groupe', libelle: L('Messages de la page Contact', 'Contact page messages'), champs: [
+    T('destinataire', 'Adresse qui reçoit les messages (jamais affichée sur le site)', 'Address that receives messages (never shown on the site)', { requis: true, max: 120, motif: MAIL })] },
 ];
 
 const SCHEMA_AMBASSADEURS = [

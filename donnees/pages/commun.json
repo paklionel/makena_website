@@ -2,7 +2,6 @@
  "marque": {
   "nom": "Makena Events",
   "nom_long": "Makena Entertainment",
-  "email": "admin@makenaevents.com",
   "logo": "images/logo-makena-2026.png"
  },
  "reseaux": {
@@ -80,7 +79,7 @@
   },
   {
    "texte": "Contact us",
-   "href": "mailto:admin@makenaevents.com"
+   "href": "/contact"
   },
   {
    "texte": "Ambassadors",

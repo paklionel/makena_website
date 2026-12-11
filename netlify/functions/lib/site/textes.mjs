@@ -9,7 +9,7 @@ export const CLE = 'site:textes';
 export const GROUPES = [
   { cle: 'commun', fr: 'En-tête, menu et pied de page', en: 'Header, menu and footer', champs: [
     ['evitement', 'Skip to content'], ['barre', 'Quick booking'], ['logo', '{name} home'], ['menu', 'Menu', 1], ['en_lecture', 'Now playing'],
-    ['face_a', 'Side A'], ['face_b', 'Side B'], ['email', 'Your email'], ['email_exemple', 'your@email.com'],
+    ['face_a', 'Side A'], ['face_b', 'Side B'], ['ecrire', 'Write us a message'], ['email', 'Your email'], ['email_exemple', 'your@email.com'],
     ['haut', 'Back to top ↑'], ['nouvel_onglet', '{name} (opens a new tab)'], ['whatsapp', 'WhatsApp community'],
     ['nav_principale', 'Main'], ['nav_pied', 'Footer'], ['nav_aide', 'Help'], ['fermer', 'Close', 1], ['liste_vide', 'Enter your email to get the code.', 1], ['liste_invalide', 'Check the email: it looks incomplete.', 1],
     ['panier', 'Cart', 1], ['panier_n', 'Cart, {n} tickets', 1], ['panier_titre', 'Your cart'], ['finaliser', 'Checkout'], ['theme', 'Theme'], ['theme_auto', 'Auto'], ['theme_clair', 'Light'], ['theme_sombre', 'Dark'],
@@ -81,6 +81,9 @@ export const GROUPES = [
     ['deja_inscrit', 'This email is already on the list. Use another email to sign up a friend.', 1],
     ['erreur_candidature', 'We could not send your application. Try again in a minute.', 1],
     ['erreur_reseau', 'We could not send this. Check your connection and try again.', 1],
+    ['nom_complet', 'Your name'], ['sujet', 'Topic'], ['sujet_billets', 'Tickets'], ['sujet_voyages', 'Group trips'], ['sujet_remboursement', 'Refunds'],
+    ['sujet_partenariat', 'Partnership / press'], ['sujet_autre', 'Something else'], ['message', 'Your message'], ['message_aide', 'Add your ticket or booking code if you have one.'],
+    ['erreur_nom_complet', 'Enter your name.', 1], ['erreur_message', 'Write at least 10 characters.', 1], ['erreur_message_envoi', 'We could not send your message. Try again in a minute.', 1],
   ] },
   { cle: 'accueil', fr: 'Page d’accueil', en: 'Home page', champs: [
     ['a_la_une', 'Featured'], ['afficher', 'Show'], ['tous', 'All'], ['a_venir', 'Upcoming events, scroll'],
@@ -91,7 +94,7 @@ export const GROUPES = [
     ['guide', 'Makena guide'], ['prochaine', 'Next edition'], ['lire', 'Read *next.*'], ['sommaire', 'On this page'], ['maj', 'Last updated {date}'], ['voir_soiree', 'See the party →'],
   ] },
   { cle: 'commande', fr: 'Paiement réussi et page billet', en: 'Payment success and ticket page', champs: [
-    ['aide', 'If you do not receive the QR code, email {contact}.', 1], ['billet', 'Makena ticket', 1], ['palier', 'Tier', 1],
+    ['aide', 'If you do not receive the QR code, write us a message: {contact}.', 1], ['billet', 'Makena ticket', 1], ['palier', 'Tier', 1],
     ['date', 'Date', 1], ['heure', 'Time', 1], ['lieu', 'Location', 1], ['qr', 'QR code for {code}', 1], ['code', 'Ticket code', 1],
     ['ouvrir', 'Open ticket page', 1], ['aucune', 'No order found', 1],
     ['sans_session', 'No session ID found. If you completed a purchase, check your email for your tickets.', 1],
