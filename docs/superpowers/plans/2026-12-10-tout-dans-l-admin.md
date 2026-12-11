@@ -39,6 +39,10 @@
 20. **Une seule saisie des dates** (fait) — une carte de l'accueil dont le bouton mène à une page destination ou voyage publiée reprend ses dates ; publier une page voyage vide aussi le cache du site.
 21. **Marque** (fait) — logo de l'en-tête et icône d'onglet facultatifs dans « commun » ; vides, les fichiers d'origine.
 22. **Aperçu de l'en-tête, du menu et du pied** (fait) — bouton Aperçu sur « commun », qui ouvre l'accueil avec le brouillon (réservé aux comptes « pages »).
+23. **Vitesse du site public** (fait) — cache navigateur des assets (1 h, images 1 semaine) ; photos du menu non chargées sur téléphone ; fonds de l'accueil posés en approchant (`data-bg`/`data-bgi`, section observée) ; logo 120 px ; page voyage : `assets/site/panier.js` au lieu de l'ancien `script.js` (supprimé). Tests : `csp`, `menu-destinations`, `accueil`, `site-accueil`, `site-afriskii`.
+24. **Contenu** (fait) — cartes des guides Portimão reliées aux pages `/events/portimao-*` ; Afriskii « Arrive Thursday, leave Monday » ; acompte affiché « $200.00 to reserve + $6.29 card fee » (texte `reservation.frais_carte`). Tests : `site-guide`, `sejour`.
+25. **Fichiers privés** (fait) — `publish = "."` servait le zip du code, le playbook, `supabase/`, `netlify/`, `docs/`, `tests/`… : 404 forcé en tête de `_redirects`. Test : `fichiers-prives`.
+26. **Laissés de côté** (décision) — `priority` du sitemap pour les soirées passées (l'index n'a pas les dates, Google ignore ce champ) ; fuseau des heures de début (heure locale acceptée) ; image Afriskii 1600 px (justifiée : 720×560 en cover sur écran retina) ; ordre de focus de /sign-up sur téléphone (écart mineur entre deux blocs secondaires). À signaler : hébergement Afriskii contradictoire (Camelback Resort sur /afriskii, Airbnb privé sur /afriskii-snow-escape), à trancher par le propriétaire.
 
 ## Points de vigilance (Review Focus)
 - Réglage illisible ou base en panne : le site et le paiement continuent avec les valeurs du code.
