@@ -1,5 +1,6 @@
 /* MAKENA panier — panier et paiement Stripe intégré des pages voyage (extrait de l'ancien script.js, sans thème, devise ni préchargements tiers). */
 (() => {
+if (window.MakenaCart) return; /* déjà chargé (page voyage + chargement à la demande par l'en-tête) */
 // Sold-out/completed ticket notice
 const ticketModal = document.getElementById('ticketModal');
 const ticketModalTitle = document.getElementById('ticketModalTitle');
@@ -127,6 +128,7 @@ document.addEventListener('keydown', (e) => {
     function saveCart(cart) {
         try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); memoire = null; } catch (e) { memoire = cart; }
         syncCartUI();
+        document.dispatchEvent(new CustomEvent('makena:cart'));
     }
 
     function addToCart(ticketId) {
@@ -196,6 +198,22 @@ document.addEventListener('keydown', (e) => {
         var badge = document.getElementById('makena-cart-badge');
         if (badge) { var n = cartCount(); badge.textContent = n; badge.hidden = n === 0; }
         renderCartItems();
+        renderMenuCart();
+    }
+
+    /* section panier en tête du menu (socle) : lignes, total ; masquée quand le panier est vide */
+    function renderMenuCart() {
+        var sec = document.getElementById('mk-mcart');
+        if (!sec) return;
+        var cart = getCart().filter(function (item) { return TICKETS[item.ticketId]; });
+        sec.hidden = cart.length === 0;
+        if (!cart.length) return;
+        sec.querySelector('.mk-mcart-l').innerHTML = cart.map(function (item) {
+            var t = TICKETS[item.ticketId];
+            return '<li><span>' + escapeHtml(t.name) + '<small>× ' + item.quantity + '</small></span><b>' + fmt(t.price * item.quantity, t.currency) + '</b></li>';
+        }).join('');
+        var sub = cartTotal();
+        sec.querySelector('.mk-mcart-tot b').textContent = fmt(sub + calcProcessingFee(sub), getCartCurrency(cart));
     }
 
     function renderCartItems() {
@@ -205,7 +223,7 @@ document.addEventListener('keydown', (e) => {
         var cart = getCart();
 
         if (cart.length === 0) {
-            list.innerHTML = '<p class="cart-panel__empty">Your cart is empty.<br>Add events to get started.</p>';
+            list.innerHTML = '<p class="cart-panel__empty">Your cart is empty.<br>Tickets and group trips are on sale now.</p><a class="btn btn-primary cart-panel__checkout-btn" href="/#events">See events on sale</a>';
             if (footer) footer.hidden = true;
             return;
         }
@@ -562,7 +580,13 @@ document.addEventListener('keydown', (e) => {
     syncCartUI();
     loadTicketAvailability();
 
-    // Expose addToCart for the event picker
+    /* utilisé par l'en-tête et le menu du socle (bouton panier, « Checkout » du menu, intention de sortie) */
+    window.MakenaCart = {
+        open: openCartPanel,
+        sync: syncCartUI,
+        count: cartCount,
+        checkout: function () { var items = getCart(); if (items.length) openCheckout(null, null, items); else openCartPanel(); }
+    };
 
     // ── Bundle nudge (individual DC event pages only) ─────────────────────────
     var DC_INDIVIDUAL_IDS = new Set([

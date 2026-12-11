@@ -34,6 +34,31 @@
   top.addEventListener('focusin', () => top.classList.remove('hid')); /* clavier : l'en-tête revient dès qu'un de ses liens a le focus */
   onScroll();
  }
+ /* panier : pastille de l'en-tête lue dans localStorage ; le script du panier (panier.js + achat.css) n'est chargé
+    qu'au besoin (panier non vide, ou toucher le bouton). Sur les pages voyage il est déjà là : on le réutilise. */
+ const cartBtn = d.getElementById('mk-cart'), mcart = d.getElementById('mk-mcart');
+ const lirePanier = () => { try { const c = JSON.parse(localStorage.getItem('makena_cart')); return Array.isArray(c) ? c : []; } catch (e) { return []; } };
+ const nbBillets = () => lirePanier().reduce((n, x) => n + (+x.quantity || 0), 0);
+ let dernierNb = -1;
+ const majPastille = () => { if (!cartBtn) return; const n = nbBillets(), b = cartBtn.querySelector('.mk-cart-n');
+  b.textContent = n; b.hidden = !n; cartBtn.setAttribute('aria-label', n ? T('commun.panier_n', 'Cart, {n} tickets', { n }) : T('commun.panier', 'Cart'));
+  if (dernierNb >= 0 && n > dernierNb && !RM) { cartBtn.classList.remove('mk-cart--pop'); void cartBtn.offsetWidth; cartBtn.classList.add('mk-cart--pop'); }
+  dernierNb = n; };
+ let chargement = null;
+ const chargerPanier = () => window.MakenaCart ? Promise.resolve(window.MakenaCart) : (chargement = chargement || new Promise((ok, ko) => {
+  if (!d.querySelector('link[href="/assets/site/achat.css"]')) { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/site/achat.css'; d.head.appendChild(l); }
+  let sc = d.querySelector('script[src="/assets/site/panier.js"]');
+  if (!sc) { sc = d.createElement('script'); sc.src = '/assets/site/panier.js'; sc.async = true; d.head.appendChild(sc); }
+  sc.addEventListener('load', () => window.MakenaCart ? ok(window.MakenaCart) : ko(new Error('panier indisponible')));
+  sc.addEventListener('error', () => { chargement = null; ko(new Error('panier indisponible')); });
+ }));
+ if (cartBtn) {
+  majPastille();
+  addEventListener('storage', e => { if (e.key === 'makena_cart') majPastille(); });
+  d.addEventListener('makena:cart', majPastille);
+  cartBtn.addEventListener('click', () => { track('header_cart', { n: String(nbBillets()) }); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
+ }
+ window.MK = Object.assign(window.MK || {}, { chargerPanier, nbBillets });
  /* menu : la page (#mk-page) devient une carte qui glisse à gauche, le panneau du menu apparaît à droite.
     La page est figée à sa position de lecture (position fixe + scrollTop), rendue inerte, puis restituée à la fermeture. */
  if (menu && mb) {
@@ -53,9 +78,27 @@
     if (!open) tm = setTimeout(liberer, 600);
    }
    root.classList.toggle('mk-menu-on', open);
+   if (open && mcart) { mcart.hidden = !nbBillets(); if (!mcart.hidden) chargerPanier().then(c => c.sync(), () => { mcart.hidden = true; }); }
    if (open) menu.querySelector('nav a, nav summary').focus({ preventScroll: true });
   };
   const fermer = () => { set(false); mb.focus({ preventScroll: true }); };
+  if (mcart) mcart.querySelector('.mk-mcart-go').addEventListener('click', () => { track('menu_checkout'); set(false); chargerPanier().then(c => c.checkout()); });
+  /* Destinations et autres groupes : pliage animé de la hauteur (le <details> reste natif sans JS) */
+  menu.querySelectorAll('details.mk-menu-grp').forEach(g => {
+   const sm = g.querySelector('summary'), sub = g.querySelector('.mk-menu-sub'); let an = null;
+   sm.setAttribute('aria-expanded', g.open);
+   sm.addEventListener('click', e => {
+    e.preventDefault(); const ouvrir = !g.open || !!(an && an.ouvre === false);
+    sm.setAttribute('aria-expanded', ouvrir);
+    if (RM || !sub.animate) { g.open = ouvrir; return; }
+    const de = g.open ? sub.getBoundingClientRect().height : 0; if (an) an.cancel();
+    if (ouvrir) g.open = true;
+    const a = ouvrir ? sub.scrollHeight : 0;
+    an = sub.animate([{ height: de + 'px', opacity: ouvrir ? .2 : 1 }, { height: a + 'px', opacity: ouvrir ? 1 : 0 }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+    an.ouvre = ouvrir;
+    an.onfinish = () => { if (!ouvrir) g.open = false; an = null; };
+   });
+  });
   mb.addEventListener('click', e => { e.preventDefault(); set(!menu.classList.contains('on')); });
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('on')) fermer(); });
   menu.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.classList.contains('mk-menu-x')) { e.preventDefault(); fermer(); return; }
@@ -67,7 +110,7 @@
   d.addEventListener('click', e => { if (menu.classList.contains('on') && !e.target.closest('#mk-menu,#mk-mb')) fermer(); });
   /* garde le focus dans le menu tant qu'il est ouvert */
   d.addEventListener('keydown', e => { if (e.key !== 'Tab' || !menu.classList.contains('on')) return;
-   const f = [...(pg ? [] : [mb]), ...menu.querySelectorAll('a, summary')].filter(x => x.offsetParent !== null || x.tagName === 'SUMMARY'), i = f.indexOf(d.activeElement);
+   const f = [...(pg ? [] : [mb]), ...menu.querySelectorAll('a, summary, button')].filter(x => x.offsetParent !== null || x.tagName === 'SUMMARY'), i = f.indexOf(d.activeElement);
    if (i === -1 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); } });
  }
  /* barre collante : visible après 60 % d'écran, sauf si la page la pilote elle-même (data-mk-manual) */

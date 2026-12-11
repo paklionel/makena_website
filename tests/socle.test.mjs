@@ -170,7 +170,7 @@ test('en-tête : reste visible quand un de ses liens a le focus clavier', async 
   const cls = () => p.evaluate(() => document.getElementById('mk-top').className);
   await p.evaluate(() => scrollTo(0, 700)); await p.waitForTimeout(120);
   assert.match(await cls(), /\bhid\b/);
-  await p.focus('#mk-top .mk-pill--ink'); await p.waitForTimeout(50);
+  await p.focus('#mk-top #mk-mb'); /* « Tickets » quitte l'en-tête sur téléphone */ await p.waitForTimeout(50);
   assert.doesNotMatch(await cls(), /\bhid\b/, 'le focus fait revenir l\'en-tête');
   await p.evaluate(() => scrollTo(0, 1400)); await p.waitForTimeout(120);
   assert.doesNotMatch(await cls(), /\bhid\b/, 'pas caché tant que le focus est dedans');

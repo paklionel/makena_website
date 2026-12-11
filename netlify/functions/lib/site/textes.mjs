@@ -12,6 +12,7 @@ export const GROUPES = [
     ['face_a', 'Side A'], ['face_b', 'Side B'], ['email', 'Your email'], ['email_exemple', 'your@email.com'],
     ['haut', 'Back to top ↑'], ['nouvel_onglet', '{name} (opens a new tab)'], ['whatsapp', 'WhatsApp community'],
     ['nav_principale', 'Main'], ['nav_pied', 'Footer'], ['nav_aide', 'Help'], ['fermer', 'Close', 1], ['liste_vide', 'Enter your email to get the code.', 1], ['liste_invalide', 'Check the email: it looks incomplete.', 1],
+    ['panier', 'Cart', 1], ['panier_n', 'Cart, {n} tickets', 1], ['panier_titre', 'Your cart'], ['finaliser', 'Checkout'],
   ] },
   { cle: 'partage', fr: 'Repris sur plusieurs pages', en: 'Used on several pages', champs: [
     ['inscrire', 'Get notified'], ['reponses', 'Quick *answers.*'], ['prochain', 'Next: {title}'],

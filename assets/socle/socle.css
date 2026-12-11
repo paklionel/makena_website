@@ -212,3 +212,32 @@ footer.vy{background:var(--vy-sand2);padding:14px 0 calc(18px + var(--vy-pb,0px)
 .mk-sb .mk-sb-l{display:flex;flex-direction:column;min-width:0;line-height:1.15}.mk-sb .mk-sb-l .mk-mono{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mk-sb .mk-sb-l b{font:700 18px var(--dsp);letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mk-sb .mk-btn{min-height:48px;padding:0 20px;flex:none}
 @media(prefers-reduced-motion:reduce){.mk-sb{transition:none}}
+
+/* ---------- panier de l'en-tête ----------
+   Icône ronde de 48 px entre « Tickets » et « Menu » ; la pastille compte les billets. Sur téléphone, « Tickets »
+   quitte l'en-tête (il reste en tête du menu et dans la barre collante) : logo, panier, menu. */
+.mk-cart{position:relative;display:inline-grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--sand);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .2s var(--e)}
+.mk-cart:active{transform:scale(.94)}
+.mk-cart-n{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--pink,#FF2E93);color:#fff;font:700 12px/20px var(--body,system-ui);text-align:center;box-shadow:0 0 0 2px var(--sand)}
+.mk-cart-n[hidden]{display:none}
+.mk-cart.mk-cart--pop .mk-cart-n{animation:mk-pop .45s var(--e)}
+@keyframes mk-pop{40%{transform:scale(1.35)}}
+@media (max-width:767.98px){.mk-top .mk-pill--ink{display:none}.mk-tr{gap:6px}.mk-pill{padding:0 18px}}
+@media (hover:hover) and (pointer:fine){.mk-cart:hover{transform:translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){.mk-cart,.mk-cart.mk-cart--pop .mk-cart-n,.mk-mcart-go span{transition:none;animation:none}}
+
+/* ---------- panier en tête du menu : lignes, total, finaliser ---------- */
+.mk-mcart{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:18px;background:rgba(244,237,226,.06);box-shadow:inset 0 0 0 1px rgba(244,237,226,.14)}
+.mk-mcart[hidden]{display:none}
+.mk-mcart-t{margin:0;font:500 12px/1.4 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:rgba(244,237,226,.7)}
+.mk-mcart-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.mk-mcart-l li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid rgba(244,237,226,.1);font-size:14px}
+.mk-mcart-l li span{min-width:0;overflow-wrap:anywhere}.mk-mcart-l li b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mk-mcart-l li small{color:rgba(244,237,226,.6);font-size:12px;margin-left:6px;white-space:nowrap}
+.mk-mcart-tot{display:flex;justify-content:space-between;margin:2px 0 4px;font-size:15px}.mk-mcart-tot b{font-weight:700;font-variant-numeric:tabular-nums}
+.mk-mcart-go{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 20px;border:0;border-radius:99px;background:var(--pink,#FF2E93);color:#fff;font:600 15px var(--body,system-ui);cursor:pointer;touch-action:manipulation}
+.mk-mcart-go span{transition:transform .35s var(--e)}
+@media (hover:hover) and (pointer:fine){.mk-mcart-go:hover span{transform:translateX(4px)}}
+/* groupes du menu : la hauteur est animée par socle.js ; rien ne déborde pendant le pliage */
+.mk-menu-grp .mk-menu-sub{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.mk-mcart-go span{transition:none}}
