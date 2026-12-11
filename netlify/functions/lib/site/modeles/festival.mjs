@@ -228,6 +228,13 @@ function cartePass({ p, b }, d, top) {
 </article>`;
 }
 
+/* icône du type de soirée dans la feuille de choix */
+const ICONE_TYPE = {
+  jour: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>',
+  nuit: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M17 3.5v3M15.5 5h3"/></svg>',
+  bateau: '<svg viewBox="0 0 24 24"><path d="M3 16l1.5 3.5h15L21 16H3z"/><path d="M12 3v13M12 4l6 9h-6"/><path d="M2.5 21.5c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0"/></svg>',
+};
+
 /** Feuille de choix : soirées des pass au choix, groupées par jour ; le script n'affiche que celles du pass ouvert. */
 function feuille(d, ps) {
   const ids = new Set(ps.flatMap(({ p }) => (catalogue.choixDuPass(p.billet_id) || { soirees: [] }).soirees));
@@ -236,9 +243,9 @@ function feuille(d, ps) {
   const jours = [];
   for (const ev of evs) { if (!jours.length || jours.at(-1)[0] !== ev.date) jours.push([ev.date, []]); jours.at(-1)[1].push(ev); }
   const opt = ev => { const bd = catalogue.getTicketDefinition(ev.billet_id); const t = bd && catalogue.getTicketTiers(bd)[0];
-    return `<div class="pk-o" data-e="${e(ev.billet_id)}" data-type="${e(ev.type)}" data-prix="${e(t ? t.amount : 0)}" data-nom="${e(ev.nom)}"><span class="pk-ot"><b>${e(ev.nom)}</b><small>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</small></span><span class="pk-stp"><button type="button" class="pk-mi" aria-label="${e(tt('passes.moins', { name: ev.nom }))}" disabled>−</button><output aria-live="off">0</output><button type="button" class="pk-pl" aria-label="${e(tt('passes.plus', { name: ev.nom }))}">+</button></span></div>`; };
+    return `<div class="pk-o" data-e="${e(ev.billet_id)}" data-type="${e(ev.type)}" data-prix="${e(t ? t.amount : 0)}" data-nom="${e(ev.nom)}"><span class="pk-oi" aria-hidden="true">${ICONE_TYPE[ev.type] || ICONE_TYPE.nuit}</span><span class="pk-ot"><b>${e(ev.nom)}</b><small>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</small></span><span class="pk-stp"><button type="button" class="pk-mi" aria-label="${e(tt('passes.moins', { name: ev.nom }))}" disabled>−</button><output aria-live="off">0</output><button type="button" class="pk-pl" aria-label="${e(tt('passes.plus', { name: ev.nom }))}">+</button></span></div>`; };
   const corps = jours.map(([j, l]) => { const t = jour(j); return `<div class="pk-j"><h4>${JOURS[t.js]} · ${MOIS[t.m - 1]} ${t.j}</h4>${l.map(opt).join('')}</div>`; }).join('');
-  return `<dialog id="pk-sheet" class="pk-sh" aria-labelledby="pk-t">
+  return `<dialog id="pk-sheet" class="pk-sh mk-glisse" aria-labelledby="pk-t">
   <div class="pk-hd"><div><p class="pk-k2 mk-mono"></p><h3 id="pk-t"></h3></div><button type="button" class="pk-x" aria-label="${e(tt('commun.fermer'))}">×</button><div class="pk-prog" aria-hidden="true"></div></div>
   <div class="pk-bd"><p class="pk-hi">${th('passes.aide')}</p>${corps}</div>
   <div class="pk-ft"><p><b class="pk-n">0 / 0</b><span class="pk-st" aria-live="polite"></span></p><button type="button" class="mk-btn mk-btn--org pk-ok" disabled>${th('passes.valider')}</button></div>

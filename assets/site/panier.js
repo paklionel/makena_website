@@ -495,10 +495,16 @@ document.addEventListener('keydown', (e) => {
         modal.querySelector('.checkout-modal__close').addEventListener('click', closeCheckoutModal);
     }
 
+    var sortie = 0;
     function closeCheckoutModal() {
         var modal = document.getElementById('makena-checkout-modal');
-        if (!modal || !modal.classList.contains('checkout-modal--open')) return;
-        modal.classList.remove('checkout-modal--open');
+        if (!modal || !modal.classList.contains('checkout-modal--open') || modal.classList.contains('checkout-modal--sort')) return;
+        /* la fenêtre redescend avant de disparaître (tout de suite en mouvement réduit) */
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) modal.classList.remove('checkout-modal--open');
+        else {
+            modal.classList.add('checkout-modal--sort');
+            sortie = setTimeout(function () { modal.classList.remove('checkout-modal--open', 'checkout-modal--sort'); sortie = 0; }, 340);
+        }
         fermerCouche();
         document.body.classList.remove('checkout-modal-open');
         if (embeddedCheckout) { embeddedCheckout.destroy(); embeddedCheckout = null; }
@@ -523,6 +529,7 @@ document.addEventListener('keydown', (e) => {
         if (!document.getElementById('makena-checkout-modal')) buildCheckoutModal();
         checkoutOpenedAt = Date.now();
         var modalEl = document.getElementById('makena-checkout-modal');
+        if (sortie) { clearTimeout(sortie); sortie = 0; modalEl.classList.remove('checkout-modal--open', 'checkout-modal--sort'); }
         if (!modalEl.classList.contains('checkout-modal--open')) {
             modalEl.classList.add('checkout-modal--open');
             ouvrirCouche(modalEl.querySelector('.checkout-modal__dialog'), 'Secure checkout', modalEl.querySelector('.checkout-modal__close'));

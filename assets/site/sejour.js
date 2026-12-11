@@ -93,7 +93,7 @@
   }
 
   function ouvrir() { if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } }
-  function fermer() { if (paiement) { paiement.destroy(); paiement = null; } if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); bouton.focus(); }
+  function fermer() { if (paiement) { paiement.destroy(); paiement = null; } if (window.MK && window.MK.fermer && dlg.open) window.MK.fermer(dlg); else if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); bouton.focus(); }
 
   bouton.addEventListener('click', function () {
     if (bouton.disabled) return;

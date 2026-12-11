@@ -93,7 +93,7 @@ function choix(d, ch) {
 
 function dialogue(d) {
   const ch = (i, n, lib, type, o = '') => `<div class="vo-ch"><label for="sj-${i}-${n}">${lib}</label><input id="sj-${i}-${n}" data-champ="${n}" type="${type}" ${o}></div>`;
-  return `<dialog class="sj-dlg" data-sj-dialogue aria-labelledby="sj-dlg-t">
+  return `<dialog class="sj-dlg mk-glisse" data-sj-dialogue aria-labelledby="sj-dlg-t">
  <div class="sj-dlg-t"><p class="mk-mono" id="sj-dlg-t">${th('reservation.titre')}</p><ol class="sj-pts" aria-hidden="true"><li></li><li></li><li></li><li></li></ol><button class="sj-x" type="button" data-sj-fermer aria-label="${e(tt('commun.fermer'))}">×</button></div>
  <section class="sj-et" data-sj-etape="1"><h3>${th('reservation.confirmer')}</h3><p class="sj-sous">${e(d.lieu)} · ${e(d.dates)} · ${e(d.age_min)}+</p><div class="sj-recap" data-sj-resume></div>
   <div class="sj-nav"><button class="mk-btn mk-btn--org" type="button" data-sj-aller="2">${th('reservation.details')}</button></div></section>

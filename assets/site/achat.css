@@ -65,5 +65,7 @@ body.checkout-modal-open{overflow:hidden}
 .btn-cart:focus-visible,.cart-nav-btn:focus-visible,.cart-panel button:focus-visible,.checkout-modal__close:focus-visible{outline:2px solid var(--org,#ff8a1f);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){.cart-item__qty-btn:hover,.cart-item__remove:hover,.cart-panel__close:hover{background:color-mix(in srgb,var(--ink,#1a1410) 9%,transparent)}.checkout-modal__close:hover{background:rgba(0,0,0,.06)}}
 @media (max-width:600px){.checkout-modal{align-items:flex-end}.checkout-modal__dialog{width:100%;max-height:92dvh;border-radius:24px 24px 0 0;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}}
+/* fenêtre de paiement : monte du bas, redescend à la fermeture (images clés mk-monte / mk-descend de socle.css) */
+@media (prefers-reduced-motion:no-preference){.checkout-modal--open .checkout-modal__dialog{animation:mk-monte .42s cubic-bezier(.2,.8,.2,1)}.checkout-modal--open .checkout-modal__backdrop{animation:mk-voile .3s ease-out}.checkout-modal--sort .checkout-modal__dialog{animation:mk-descend .34s cubic-bezier(.5,0,.9,.4) forwards}.checkout-modal--sort .checkout-modal__backdrop{animation:mk-voile-out .34s ease-in forwards}}
 @media (prefers-reduced-motion:reduce){.cart-panel,.cart-panel--open,.cart-overlay{transition:none}.cart-item__qty-btn:active,.cart-item__remove:active,.cart-panel__checkout-btn:active{transform:none}}
 .cart-item__detail{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--mut,#6B5B4E)}

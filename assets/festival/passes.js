@@ -7,6 +7,8 @@
   const fmt = (a, c) => new Intl.NumberFormat('en-US', { style: 'currency', currency: (c || 'eur').toUpperCase(), maximumFractionDigits: 0 }).format(a / 100);
   const cartes = [...sec.querySelectorAll('.pk-c')];
   const sh = d.getElementById('pk-sheet');
+  const fermer = () => (window.MK && window.MK.fermer ? window.MK.fermer(sh) : sh.close());
+  const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const g = sec.querySelector('.pk-g'), top = sec.querySelector('.pk-top');
   if (g && top && g.scrollWidth > g.clientWidth) g.scrollLeft = top.offsetLeft - (g.clientWidth - top.offsetWidth) / 2;
   const SEL = {}; /* soirées choisies par pass (identifiants, répétés pour plusieurs billets) */
@@ -69,6 +71,7 @@
       if (o.hidden) return;
       const k = s.filter(x => x === o.dataset.e).length;
       o.classList.toggle('on', k > 0);
+      if (k) o.dataset.q = Math.min(k, 4); else delete o.dataset.q;
       o.querySelector('output').textContent = k;
       o.querySelector('.pk-mi').disabled = !k;
       o.querySelector('.pk-pl').setAttribute('aria-disabled', String(plein));
@@ -80,6 +83,24 @@
     st.textContent = msg || (s.length < n ? T('reste', '{n} left to place', { n: n - s.length }) : sv >= 100 ? T('epargne', 'Save {price} vs single tickets', { price: fmt(sv, C.dataset.devise) }) : T('pret', 'All set'));
     const ok = sh.querySelector('.pk-ok'); ok.disabled = !plein;
     ok.textContent = T('valider', 'Add to cart') + ' · ' + fmt(PRIX[id] || +C.dataset.prix, C.dataset.devise);
+  }
+  /* « + » : autant de billets que de places pour cette soirée volent du bouton jusqu'au nom, qui rebondit à l'arrivée */
+  function voler(b, o, k) {
+    if (RM() || !b.animate) return;
+    const nom = o.querySelector('.pk-ot b'), a = b.getBoundingClientRect(), z = nom.getBoundingClientRect();
+    const dx = z.left + 12 - (a.left + a.width / 2), dy = z.top + z.height / 2 - (a.top + a.height / 2), nb = Math.min(k, 4);
+    for (let i = 0; i < nb; i++) {
+      const v = d.createElement('i'); v.className = 'pk-vol'; v.setAttribute('aria-hidden', 'true');
+      v.style.left = (a.left + a.width / 2) + 'px'; v.style.top = (a.top + a.height / 2) + 'px';
+      sh.append(v);
+      const an = v.animate([
+        { transform: 'translate(-50%,-50%) rotate(0) scale(1)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx * 0.5}px),calc(-50% + ${dy * 0.5 - 36 - i * 6}px)) rotate(-14deg) scale(1.15)`, opacity: 1, offset: 0.5 },
+        { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) rotate(-24deg) scale(.5)`, opacity: 0 },
+      ], { duration: 560, delay: i * 80, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'both' });
+      an.onfinish = () => v.remove(); an.oncancel = () => v.remove();
+    }
+    nom.animate([{ transform: 'none' }, { transform: 'scale(1.07)' }, { transform: 'none' }], { duration: 300, delay: 480 + (nb - 1) * 80, easing: 'ease-out' });
   }
   function ouvrir(c) {
     C = c; const id = c.dataset.pass, n = +c.dataset.nombre, ok = new Set(c.dataset.soirees.split(' '));
@@ -94,20 +115,20 @@
   }
   if (sh) {
     sh.addEventListener('click', ev => {
-      if (ev.target === sh) { sh.close(); return; } /* toucher le voile ferme */
-      if (ev.target.closest('.pk-x')) { sh.close(); return; }
+      if (ev.target === sh) { fermer(); return; } /* toucher le voile ferme */
+      if (ev.target.closest('.pk-x')) { fermer(); return; }
       const b = ev.target.closest('.pk-mi, .pk-pl'); if (!b || !C) return;
       const id = b.closest('.pk-o').dataset.e, s = SEL[C.dataset.pass], n = +C.dataset.nombre;
       if (b.classList.contains('pk-mi')) { const k = s.lastIndexOf(id); if (k >= 0) s.splice(k, 1); }
       else if (s.length >= n) { sync(T('plein', 'All {n} placed. Remove one to swap it.', { n })); return; }
-      else s.push(id);
+      else { s.push(id); voler(b, b.closest('.pk-o'), s.filter(x => x === id).length); }
       const ordre = opts().map(o => o.dataset.e); s.sort((x, y) => ordre.indexOf(x) - ordre.indexOf(y));
       sync(); carteChoix(C);
     });
     sh.addEventListener('close', () => { if (C) { carteChoix(C); const b = C.querySelector('.pk-ch'); if (b) b.focus(); } });
     sh.querySelector('.pk-ok').addEventListener('click', () => {
       const c = C, s = SEL[c.dataset.pass].slice();
-      ajouter(c, s).then(fait => { if (fait) sh.close(); });
+      ajouter(c, s).then(fait => { if (fait) fermer(); });
     });
   }
 

@@ -134,7 +134,7 @@ export const sortie = c => {
   const sugg = ((x.suggestions || []).length ? x.suggestions : (c.menu || []).flatMap(m => m.sous || [])).filter(s => s && s.href && s.texte).slice(0, 3);
   const ligne = s => { const im = imageSure(s.image); return `<li><a class="mk-exit-s" href="${href(s.href)}" data-mk-ev="exit_suggestion">${im ? `<img src="${e(im)}" alt="" width="56" height="56" loading="lazy" decoding="async">` : ''}<span><b>${e(s.texte)}</b>${s.info ? `<small>${e(s.info)}</small>` : ''}</span><i aria-hidden="true">→</i></a></li>`; };
   const texteP = e(x.texte_panier || '').replace('{n}', '<b class="mk-exit-n">0</b>');
-  return `<dialog class="mk-exit" aria-labelledby="mk-exit-tv">
+  return `<dialog class="mk-exit mk-glisse" aria-labelledby="mk-exit-tv">
  <button type="button" class="mk-exit-x"><span class="mk-vh">${th('commun.fermer')}</span><span aria-hidden="true">×</span></button>
  <div class="mk-exit-panier" hidden><h2 id="mk-exit-tp">${e(x.titre_panier || '')}</h2><p>${texteP}</p><button type="button" class="mk-btn mk-btn--org mk-exit-go">${e(x.bouton_panier || '')}<span aria-hidden="true"> →</span></button></div>
  <div class="mk-exit-vide" hidden><h2 id="mk-exit-tv">${e(x.titre_vide || '')}</h2>${x.texte_vide ? `<p>${e(x.texte_vide)}</p>` : ''}${sugg.length ? `<ul>${sugg.map(ligne).join('')}</ul>` : ''}</div>

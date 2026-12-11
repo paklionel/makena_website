@@ -59,7 +59,18 @@
   d.addEventListener('makena:cart', majPastille);
   cartBtn.addEventListener('click', () => { track('header_cart', { n: String(nbBillets()) }); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
  }
- window.MK = Object.assign(window.MK || {}, { chargerPanier, nbBillets });
+ /* fenêtres qui glissent (mk-glisse) : elles redescendent avant de se fermer, Échap compris ; sans glissement en mouvement réduit */
+ const fermer = dlg => {
+  if (!dlg || !dlg.open || dlg.classList.contains('mk-sort')) return;
+  if (!dlg.classList.contains('mk-glisse') || matchMedia('(prefers-reduced-motion: reduce)').matches) { dlg.close(); return; }
+  dlg.classList.add('mk-sort');
+  let fini = false;
+  const fin = () => { if (fini) return; fini = true; dlg.classList.remove('mk-sort'); dlg.close(); };
+  dlg.addEventListener('animationend', ev => { if (ev.target === dlg) fin(); });
+  setTimeout(fin, 500);
+ };
+ d.addEventListener('cancel', ev => { const t = ev.target; if (t.classList && t.classList.contains('mk-glisse')) { ev.preventDefault(); fermer(t); } }, true);
+ window.MK = Object.assign(window.MK || {}, { chargerPanier, nbBillets, fermer });
  /* fenêtre de sortie : une fois par visite, après quelques secondes ; souris vers le haut (PC) ou remontée rapide (mobile).
     Panier rempli : rappel du panier ; panier vide : suggestions (rien à proposer : rien ne s'ouvre). */
  const ex = d.querySelector('.mk-exit');
@@ -82,9 +93,9 @@
   addEventListener('scroll', () => { const y = scrollY, t = Date.now(); my = Math.max(my, y);
    vu.push([t, y]); while (vu.length && t - vu[0][0] > 500) vu.shift();
    if (mobile.matches && my > innerHeight * 1.5 && Math.max(...vu.map(v => v[1])) - y > innerHeight * 0.6) montrer('remontee'); }, { passive: true });
-  ex.querySelector('.mk-exit-x').addEventListener('click', () => ex.close());
-  ex.addEventListener('click', ev => { if (ev.target === ex) ex.close(); });
-  ex.querySelector('.mk-exit-go').addEventListener('click', () => { ex.close(); track('exit_checkout'); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
+  ex.querySelector('.mk-exit-x').addEventListener('click', () => fermer(ex));
+  ex.addEventListener('click', ev => { if (ev.target === ex) fermer(ex); });
+  ex.querySelector('.mk-exit-go').addEventListener('click', () => { fermer(ex); track('exit_checkout'); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
  }
  /* menu : la page (#mk-page) devient une carte qui glisse à gauche, le panneau du menu apparaît à droite.
     La page est figée à sa position de lecture (position fixe + scrollTop), rendue inerte, puis restituée à la fermeture. */

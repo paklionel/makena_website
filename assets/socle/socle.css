@@ -321,7 +321,17 @@ html.mk[data-theme=dark] footer.vy{--vy-sand2:#1D1815;--vy-paper:#2A221E;--vy-pi
 .mk-exit-s i{font-style:normal;color:var(--org)}
 @media(hover:hover) and (pointer:fine){.mk-exit-s:hover{box-shadow:inset 0 0 0 1px var(--org)}.mk-exit-x:hover{background:var(--line)}}
 @media(min-width:900px){.mk-exit{margin:auto;border-radius:22px;padding:30px 28px 26px}}
-@media(prefers-reduced-motion:no-preference){.mk-exit[open]{animation:mk-exit-in .32s cubic-bezier(.2,.8,.2,1)}@keyframes mk-exit-in{from{opacity:0;transform:translateY(24px)}}}
+/* fenêtres qui glissent : montent du bas à l'ouverture, redescendent à la fermeture (classe mk-sort posée par socle.js) */
+@media(prefers-reduced-motion:no-preference){
+dialog.mk-glisse[open]{animation:mk-monte .42s cubic-bezier(.2,.8,.2,1)}
+dialog.mk-glisse[open]::backdrop{animation:mk-voile .3s ease-out}
+dialog.mk-glisse.mk-sort{animation:mk-descend .34s cubic-bezier(.5,0,.9,.4) forwards}
+dialog.mk-glisse.mk-sort::backdrop{animation:mk-voile-out .34s ease-in forwards}
+@keyframes mk-monte{from{transform:translateY(100%);opacity:.6}}
+@keyframes mk-descend{to{transform:translateY(100%);opacity:0}}
+@keyframes mk-voile{from{opacity:0}}
+@keyframes mk-voile-out{to{opacity:0}}
+}
 
 
 /* liens dans le texte (pages légales, surtitre et lieu d'une soirée, titre d'une soirée du programme) : zone de toucher de 44 px.
