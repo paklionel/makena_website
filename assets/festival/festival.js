@@ -86,6 +86,17 @@
   }, 3200);
  }
 
+ /* « Good to know » : bande de cartes à glisser à la souris (le doigt et le clavier défilent nativement) et barre de progression */
+ const gl = d.querySelector('#know .fs-gl'), gb = d.querySelector('#know .fs-gb i');
+ if (gl) {
+  const barre = () => { if (gb) gb.style.width = Math.min(100, (gl.scrollLeft + gl.clientWidth) / gl.scrollWidth * 100) + '%'; };
+  gl.addEventListener('scroll', barre, { passive: true }); addEventListener('resize', barre); barre();
+  let gx = null, g0 = 0;
+  gl.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; gx = e.clientX; g0 = gl.scrollLeft; gl.classList.add('is-glisse'); e.preventDefault(); });
+  addEventListener('pointermove', e => { if (gx != null) gl.scrollLeft = g0 - (e.clientX - gx); });
+  addEventListener('pointerup', () => { if (gx == null) return; gx = null; gl.classList.remove('is-glisse'); barre(); });
+ }
+
  /* apparitions au défilement (aucune avec reduced-motion) */
  const blocs = [...d.querySelectorAll('.fs-rv')];
  if (RM || !('IntersectionObserver' in window)) blocs.forEach(b => b.classList.add('in'));

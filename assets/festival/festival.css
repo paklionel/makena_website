@@ -76,10 +76,6 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 
 /* ---------- bon à savoir ---------- */
 .fs .fs-gk{background:var(--sand2)}
-.fs-gl{list-style:none;padding:0;margin-top:10px}
-.fs-gi{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
-.fs-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
-.fs-gi h3{font:700 19px/1.15 var(--dsp);letter-spacing:-.03em}.fs-gi p{margin-top:2px;color:var(--mut);font-size:15px}
 
 /* ---------- FAQ ---------- */
 .fs .fs-fq{background:var(--sand)}
@@ -113,7 +109,6 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
  .fs-ht.mk-wrap{padding-inline:0;margin:0}
  .fs-vue{grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}
  .fs-strip{gap:14px}.fs-gp{flex-basis:calc((100% - 3 * 14px) / 3.4)}
- .fs-gl{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
  .fs-gds,.fs-nxs{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 }
 
@@ -126,9 +121,6 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 @media(min-width:1100px){
 
  .fs-accroche{font-size:18px}
- .fs-gl{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:20px}
- .fs-gi{grid-template-columns:1fr;gap:12px;padding:22px;border:0;border-radius:24px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
- .fs-gi h3{font-size:21px}
  .fs-fq .mk-wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);column-gap:clamp(32px,4vw,72px);align-items:start}
  .fs-fq .fs-h2{grid-row:1/3}
  .fs-acc{margin-top:0;border-top:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
@@ -169,10 +161,6 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-tout{margin-top:18px}
 .fs-tout[hidden]{display:none}
 /* Good to know : des cartes, chaque icône dans une couleur de la charte */
-.fs-gl{display:grid;gap:10px}
-.fs-gi{padding:16px;border:0;border-radius:20px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
-.fs-gi .fs-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:#fff;background:var(--pink,#FF2E93)}
-.fs-gi:nth-child(4n+2) .fs-ico{background:var(--org,#FF8A1F);color:var(--noir)}.fs-gi:nth-child(4n+3) .fs-ico{background:var(--teal,#10B5B0)}.fs-gi:nth-child(4n+4) .fs-ico{background:var(--inv);color:var(--inv-t);box-shadow:inset 0 0 0 1px var(--line)}
 /* Plan your week : des cartes visiblement cliquables (« Read the guide → ») */
 .fs-gd{position:relative;padding:16px 18px 14px 20px;overflow:hidden}
 .fs-gd::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--c1)}
@@ -180,8 +168,6 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-go{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:600 14px var(--body,inherit);color:var(--fs-sun,#C93F0A)}
 .fs-go i{font-style:normal;transition:transform .3s var(--e)}
 @media(hover:hover) and (pointer:fine){.fs-gd:hover .fs-go i{transform:translateX(4px)}}
-@media(min-width:900px){.fs-gl{grid-template-columns:1fr 1fr;gap:14px}}
-@media(min-width:1100px){.fs-gl{grid-template-columns:repeat(4,minmax(0,1fr))}.fs-gi{padding:22px}}
 @media(prefers-reduced-motion:reduce){.fs-fomo-pt{animation:none}}
 .fs-k{letter-spacing:max(0px,min(.1em,calc((100vw - 300px) * .02)))}
 @media(min-width:900px){.fs-court .fs-vue{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}}
@@ -333,3 +319,26 @@ html.mk[data-theme=dark] .fs-bp{background:#F4EDE2;color:#1A1410;--bp:#A83208;--
 @media(max-width:359px){.fs-u>span{min-width:50px}}
 .fs .fs-hero{padding-bottom:12px}
 .fs .pk{padding-top:26px}
+
+/* Good to know (maquette 2) : cartes à faire défiler, icônes duotone numérotées, barre de progression.
+   Clair : orange, puis rose, puis cyan ; sombre : cyan d'abord, puis rose, puis orange. */
+.fs-gw{margin-top:18px}
+.fs-gl{list-style:none;margin:0;padding:4px 2px 10px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:2px;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;outline-offset:4px}
+.fs-gl::-webkit-scrollbar{display:none}
+.fs-gl.is-glisse{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.fs-gi{flex:0 0 min(78vw,290px);scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:24px;background:var(--paper);border:1px solid var(--line)}
+.fs-gh{display:flex;align-items:center;justify-content:space-between}
+.fs-ico{--t:var(--org);display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--t) 16%,var(--paper));color:var(--t);border:1px solid color-mix(in srgb,var(--t) 35%,transparent)}
+.fs-ico svg .a{fill:currentColor;stroke:none;opacity:.22}
+.fs-gi:nth-child(3n+2) .fs-ico{--t:var(--pink)}.fs-gi:nth-child(3n+3) .fs-ico{--t:var(--tide)}
+.fs-gn{font-size:12px;color:var(--mut);letter-spacing:.08em}
+.fs-gi h3{font:700 20px/1.15 var(--dsp);letter-spacing:-.03em;margin:4px 0 0}
+.fs-gi p{margin:0;color:var(--mut);font-size:15px;line-height:1.5}
+.fs-gb{height:4px;margin:8px 2px 0;border-radius:4px;background:var(--line);overflow:hidden}
+.fs-gb i{display:block;height:100%;width:30%;border-radius:4px;background:var(--org);transition:width .25s ease-out}
+html.mk[data-theme=dark] .fs-ico{--t:var(--teal)}html.mk[data-theme=dark] .fs-gi:nth-child(3n+2) .fs-ico{--t:var(--pink)}html.mk[data-theme=dark] .fs-gi:nth-child(3n+3) .fs-ico{--t:var(--org)}html.mk[data-theme=dark] .fs-gb i{background:var(--teal)}
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .fs-ico{--t:var(--teal)}html.mk:not([data-theme=light]) .fs-gi:nth-child(3n+2) .fs-ico{--t:var(--pink)}html.mk:not([data-theme=light]) .fs-gi:nth-child(3n+3) .fs-ico{--t:var(--org)}html.mk:not([data-theme=light]) .fs-gb i{background:var(--teal)}}
+/* apparition décalée (le mouvement réduit coupe toute transition plus haut) */
+.fs-gi.fs-rv:nth-child(2){transition-delay:.07s}.fs-gi.fs-rv:nth-child(3){transition-delay:.14s}.fs-gi.fs-rv:nth-child(4){transition-delay:.21s}.fs-gi.fs-rv:nth-child(5){transition-delay:.28s}.fs-gi.fs-rv:nth-child(n+6){transition-delay:.35s}
+@media(hover:hover) and (pointer:fine){.fs-gi{transition:transform .25s ease-out,opacity .8s var(--e)}.fs-gi:hover{transform:translateY(-3px)}}
+@media(min-width:1100px){.fs-gi{flex:1 0 300px;padding:24px}.fs-gi h3{font-size:22px}}

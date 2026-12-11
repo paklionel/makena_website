@@ -77,7 +77,7 @@ export const schema = [
   { cle: 'galerie', type: 'liste', libelle: L('Galerie', 'Gallery'), champs: [
     { cle: 'photo', type: 'image', libelle: L('Photo', 'Photo'), requis: true }, T('alt', 'Description de la photo', 'Photo description', { requis: true }), { cle: 'video', type: 'video', libelle: L('Vidéo courte et muette (facultative, remplace la photo ; MP4 ou WebM, 4 Mo max)', 'Short muted video (optional, replaces the photo; MP4 or WebM, 4 MB max)') }] },
   { cle: 'infos', type: 'liste', libelle: L('Bon à savoir', 'Good to know'), champs: [
-    { cle: 'icone', type: 'choix', libelle: L('Icône', 'Icon'), requis: true, valeurs: ['avion', 'carte', 'tshirt', 'lune'] },
+    { cle: 'icone', type: 'choix', libelle: L('Icône', 'Icon'), requis: true, valeurs: ['avion', 'carte', 'tshirt', 'lune', 'calendrier', 'horloge', 'billet', 'soleil'] },
     T('titre', 'Titre', 'Title', { requis: true }), TL('texte', 'Texte', 'Text', { requis: true })] },
   { cle: 'faq', type: 'liste', libelle: L('Questions', 'Questions'), champs: [
     T('q', 'Question', 'Question', { requis: true }), TL('r', 'Réponse', 'Answer', { requis: true }),
@@ -90,13 +90,18 @@ export const schema = [
 ];
 
 const NOM_TYPE = { jour: () => tt('partage.type_jour'), nuit: () => tt('partage.type_nuit'), bateau: () => tt('partage.type_bateau') };
+/* icônes « premium » : un aplat léger (couleur du texte à 22 %) sous le trait, même dessin partout */
 const ICONES = {
-  avion: '<path d="M2 16l20-6-20-6 3 6-3 6zM5 10h9"/>',
-  carte: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.2"/><path d="M14 10h4M14 14h4"/>',
-  tshirt: '<path d="M8 3l-5 3 2 4 3-1v12h8V9l3 1 2-4-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/>',
-  lune: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  avion: '<path class="a" d="M3 15.5l18-5.2c1.2-.4 1.2-2.1 0-2.4L3 3.4l2.6 6.1z"/><path d="M3 15.5l18-5.2c1.2-.4 1.2-2.1 0-2.4L3 3.4l2.6 6.1L3 15.5zM5.6 9.5H13M4 21h16"/>',
+  carte: '<rect class="a" x="3" y="5" width="18" height="14" rx="3"/><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.4 1.8-2.1 3.2-2.1s2.6.7 3.2 2.1M14.5 10h3.5M14.5 13.5h3.5"/>',
+  tshirt: '<path class="a" d="M8 3l-5 3 2 4 3-1v12h8V9l3 1 2-4-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/><path d="M8 3l-5 3 2 4 3-1v12h8V9l3 1 2-4-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/>',
+  lune: '<path class="a" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5zM16 3.5v3M14.5 5h3"/>',
+  calendrier: '<rect class="a" x="3.5" y="5" width="17" height="15.5" rx="3"/><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9.5 14.8l1.8 1.8 3.4-3.6"/>',
+  horloge: '<circle class="a" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+  billet: '<path class="a" d="M3.5 9V7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M3.5 9V7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6zM14 5v2.5M14 10.8v2.4M14 16.5V19"/>',
+  soleil: '<circle class="a" cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
 };
-const svg = n => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[n] || ICONES.lune}</svg>`;
+const svg = n => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[n] || ICONES.lune}</svg>`;
 const img = p => e(imageSure(p) || '/images/accueil/boat.webp');
 const href = l => e(lienSur(l) || '#');
 
@@ -340,8 +345,10 @@ const section = (cls, id, titre, corps) => `<section class="${cls}" id="${id}"><
 const galerie = d => (d.galerie.length ? section('fs-gal', 'gal', th('festival.ambiance'),
   `<div class="fs-strip" tabindex="0" role="group" aria-label="${e(tt('festival.photos'))}">${d.galerie.map(g => `<figure class="fs-gp"><img src="${img(g.photo)}" alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async">${videoMuette(g.video, imageSure(g.photo), g.alt)}</figure>`).join('')}</div>`) : '');
 
+/* Good to know : cartes à faire défiler (doigt, souris, clavier), numérotées, barre de progression dessous */
 const infos = d => (d.infos.length ? section('fs-gk', 'know', th('festival.savoir'),
-  `<ul class="fs-gl">${d.infos.map(i => `<li class="fs-gi"><span class="fs-ico">${svg(i.icone)}</span><div><h3>${e(i.titre)}</h3><p>${e(i.texte)}</p></div></li>`).join('')}</ul>`) : '');
+  `<div class="fs-gw"><ul class="fs-gl" tabindex="0" role="group" aria-label="${e(tt('festival.savoir_liste'))}">${d.infos.map((i, n) => `<li class="fs-gi fs-rv"><div class="fs-gh"><span class="fs-ico">${svg(i.icone)}</span><span class="fs-gn mk-mono">${String(n + 1).padStart(2, '0')}</span></div><h3>${e(i.titre)}</h3><p>${e(i.texte)}</p></li>`).join('')}</ul>
+ <div class="fs-gb" aria-hidden="true"><i></i></div></div>`) : '');
 
 function faq(d) {
   if (!d.faq.length) return '';

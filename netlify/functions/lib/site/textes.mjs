@@ -31,7 +31,7 @@ export const GROUPES = [
     ['presente', 'Makena presents · {country}'], ['photo', 'Makena party in {city}'], ['avant', 'until the first party'], ['bp_debut', 'First party'], ['bp_fin', 'Last party'], ['bp_jour', 'One day only'],
     ['voir', 'See {year}'], ['derniere', 'Last time in *{city}.*'], ['un', '{n} event'], ['plusieurs', '{n} events'],
     ['filtre', 'Filter the {year} events by day'], ['tous_jours', 'All days'], ['tous', 'All'], ['tenue', 'Dress code: {dress}'],
-    ['ambiance', 'The *vibe.*'], ['photos', 'Photos from Makena parties, scroll sideways'], ['savoir', 'Good to *know.*'],
+    ['ambiance', 'The *vibe.*'], ['photos', 'Photos from Makena parties, scroll sideways'], ['savoir', 'Good to *know.*'], ['savoir_liste', 'Good to know, swipe sideways'],
     ['guides', 'Plan your *week.*'], ['autres', 'More with *Makena.*'],
     ['programme', 'The *programme.*'], ['voir_programme', 'See the programme'], ['des', 'From {price}'], ['vente_le', 'Tickets on sale {date}'], ['commander', 'Get tickets'], ['commander_n', 'Get tickets for {name}'], ['lineup', 'Line-up: {names}'], ['bientot', 'On sale {date}'], ['passee', 'See all {n} parties of {year}'], ['lire_guide', 'Read the guide'],
   ] },
