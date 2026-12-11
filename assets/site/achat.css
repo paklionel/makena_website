@@ -4,7 +4,7 @@
 .vo-cart .theme-toggle-item,.vo-cart .currency-selector-item{display:none}
 .cart-nav-btn{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--bord,rgba(0,0,0,.2));background:var(--paper,#fff);color:var(--ink,#1a1410);font:600 15px/1 var(--txt,inherit);cursor:pointer}
 .cart-nav-btn::after{content:"Cart"}
-.cart-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--org,#ff8a1f);color:#1a1410;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cart-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--c1,#ff8a1f);color:#1a1410;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .cart-badge[hidden]{display:none}
 .vo .vo-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .vo .vo-acts .mk-btn,.vo .vo-acts .btn-cart{flex:1 1 140px}
@@ -15,7 +15,7 @@
 .ticket-tier-summary{display:grid;gap:6px;margin-top:14px}
 .ticket-tier-summary__row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;padding:10px 12px;border-radius:14px;border:1px solid rgba(0,0,0,.1);font-size:15px}
 .is-top .ticket-tier-summary__row{border-color:rgba(244,237,226,.25)}
-.ticket-tier-summary__row.is-active{border-color:var(--org,#ff8a1f);box-shadow:0 0 0 1px var(--org,#ff8a1f)}
+.ticket-tier-summary__row.is-active{border-color:var(--c1,#ff8a1f);box-shadow:0 0 0 1px var(--c1,#ff8a1f)}
 .ticket-tier-summary__row.is-sold-out{opacity:.55}
 .ticket-tier-summary__row.is-sold-out span:first-child,.ticket-tier-summary__row.is-sold-out strong{text-decoration:line-through}
 .ticket-tier-summary__status{grid-column:1/-1;font-size:13px;font-weight:600}
@@ -51,7 +51,7 @@
 .cart-panel__referral-notice{margin:0 0 8px;font-size:14px;line-height:1.45;color:var(--mut,#6B5B4E)}
 .cart-panel__referral-input{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--bord,rgba(0,0,0,.2));background:var(--champ,#fff);color:var(--ink,#1a1410);font:inherit;font-size:16px;text-transform:uppercase;letter-spacing:.05em}
 .cart-panel__referral-input::placeholder{color:var(--mut,#6B5B4E);text-transform:none;letter-spacing:0}
-.cart-panel__checkout-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:999px;background:var(--org,#ff8a1f);color:#1a1410;font:700 17px/1 inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}
+.cart-panel__checkout-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:999px;background:var(--c1,#ff8a1f);color:#1a1410;font:700 17px/1 inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}
 .cart-panel__checkout-btn:active{transform:scale(.98)}
 .checkout-modal{display:none;position:fixed;inset:0;z-index:9000;align-items:center;justify-content:center}
 .checkout-modal--open{display:flex}
@@ -62,7 +62,7 @@
 .checkout-modal__loading,.checkout-modal__error{margin:0;padding:40px 12px;text-align:center;font-size:16px}
 .checkout-modal__error{color:#b42318}
 body.checkout-modal-open{overflow:hidden}
-.btn-cart:focus-visible,.cart-nav-btn:focus-visible,.cart-panel button:focus-visible,.checkout-modal__close:focus-visible{outline:2px solid var(--org,#ff8a1f);outline-offset:2px}
+.btn-cart:focus-visible,.cart-nav-btn:focus-visible,.cart-panel button:focus-visible,.checkout-modal__close:focus-visible{outline:2px solid var(--c1,#ff8a1f);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){.cart-item__qty-btn:hover,.cart-item__remove:hover,.cart-panel__close:hover{background:color-mix(in srgb,var(--ink,#1a1410) 9%,transparent)}.checkout-modal__close:hover{background:rgba(0,0,0,.06)}}
 @media (max-width:600px){.checkout-modal{align-items:flex-end}.checkout-modal__dialog{width:100%;max-height:92dvh;border-radius:24px 24px 0 0;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}}
 /* fenêtre de paiement : monte du bas, redescend à la fermeture (images clés mk-monte / mk-descend de socle.css) */

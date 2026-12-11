@@ -47,7 +47,7 @@ html.mk :focus-visible{outline:2.5px solid var(--ink);outline-offset:3px;border-
 /* ---------- boutons ---------- */
 .mk-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;font-size:15px;border-radius:99px;background:var(--ink);color:var(--sand);font-weight:700;text-decoration:none;white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .3s var(--e)}
 .mk-btn:active{transform:scale(.97)}
-.mk-btn--org{background:var(--org);color:var(--noir)}
+.mk-btn--org{background:var(--c1);color:var(--noir)}
 .mk-btn--line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
 .mk-btn--paper{background:var(--paper);color:var(--ink)}
 @media(hover:hover) and (pointer:fine){.mk-btn:hover{transform:translateY(-2px)}}
@@ -318,8 +318,8 @@ html.mk[data-theme=dark] footer.vy{--vy-sand2:#1D1815;--vy-paper:#2A221E;--vy-pi
 .mk-exit-s span{flex:1;min-width:0;display:flex;flex-direction:column}
 .mk-exit-s b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mk-exit-s small{font-size:13px;color:var(--mut)}
-.mk-exit-s i{font-style:normal;color:var(--org)}
-@media(hover:hover) and (pointer:fine){.mk-exit-s:hover{box-shadow:inset 0 0 0 1px var(--org)}.mk-exit-x:hover{background:var(--line)}}
+.mk-exit-s i{font-style:normal;color:var(--c1)}
+@media(hover:hover) and (pointer:fine){.mk-exit-s:hover{box-shadow:inset 0 0 0 1px var(--c1)}.mk-exit-x:hover{background:var(--line)}}
 @media(min-width:900px){.mk-exit{margin:auto;border-radius:22px;padding:30px 28px 26px}}
 /* fenêtres qui glissent : montent du bas à l'ouverture, redescendent à la fermeture (classe mk-sort posée par socle.js) */
 @media(prefers-reduced-motion:no-preference){

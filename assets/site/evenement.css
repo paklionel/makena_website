@@ -20,7 +20,7 @@
 .ev .ev-p{font-size:17px;line-height:1.6;max-width:62ch;margin:14px 0 0}
 .ev .ev-pts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .ev .ev-pts li{position:relative;padding:14px 16px 14px 44px;border-radius:16px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.07);font-size:16px;line-height:1.5}
-.ev .ev-pts li::before{content:"";position:absolute;left:18px;top:21px;width:10px;height:10px;border-radius:50%;background:var(--org,#ff8a1f)}
+.ev .ev-pts li::before{content:"";position:absolute;left:18px;top:21px;width:10px;height:10px;border-radius:50%;background:var(--c1)}
 .ev .ev-lu{margin-top:22px}
 .ev .ev-lu h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 10px}
 .ev .ev-lu ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
