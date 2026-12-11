@@ -265,8 +265,12 @@ test('téléphone : les photos de fond hors écran ne se téléchargent qu’en 
   await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.waitForTimeout(600);
   const auDebut = vues.size;
   assert.ok(auDebut <= 9, `au chargement : ${auDebut} images (attendu ≤ 9 : héros + section suivante)`);
-  await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } });
-  await p.waitForFunction(() => !document.querySelector('[data-bg], [data-bgi]'), null, { timeout: 8000 });
+  const sections = await p.$$eval('section', l => l.map((x, i) => i));
+  for (const i of sections) {
+    await p.evaluate(i => document.querySelectorAll('section')[i].scrollIntoView({ behavior: 'instant' }), i);
+    await p.waitForFunction(i => !document.querySelectorAll('section')[i].querySelector('[data-bg], [data-bgi]'), i, { timeout: 8000 });
+  }
+  assert.equal(await p.locator('[data-bg], [data-bgi]').count(), 0, 'toutes les photos de fond posées');
   await p.waitForLoadState('networkidle');
   assert.ok(vues.size >= auDebut + 4, `après défilement : ${vues.size} images`);
   assert.deepEqual(p.errs, []);
