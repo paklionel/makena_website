@@ -145,7 +145,7 @@ test('festival : reduced-motion coupe animations et transitions', async () => {
   const r = await p.evaluate(() => ({
     anims: document.getAnimations().filter(a => a.playState === 'running').length,
     /* un fondu d'opacité reste permis ; tout mouvement (transform, all) doit être coupé */
-    lentes: [...document.querySelectorAll('main *')].filter(el => { const s = getComputedStyle(el), pr = s.transitionProperty.split(','), du = s.transitionDuration.split(',');
+    lentes: [...document.querySelectorAll('body *')].filter(el => { const s = getComputedStyle(el), pr = s.transitionProperty.split(','), du = s.transitionDuration.split(',');
       return pr.some((x, i) => /transform|all/.test(x) && parseFloat(du[i] || du[0]) > .01); }).length,
     cachees: [...document.querySelectorAll('.fs-rv')].filter(e => getComputedStyle(e).opacity !== '1').length,
   }));

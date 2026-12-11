@@ -243,3 +243,11 @@ test('publier une destination purge tout le site (le menu liste ses dates)', asy
   assert.equal(r.status, 200);
   assert.deepEqual(purges.at(-1), ['site']);
 });
+
+test('page : adresses des pages en ligne proposées pour les champs lien', async () => {
+  const { corps } = await lire(await appel(baseMemoire(), { query: '?action=page&id=accueil' }));
+  assert.ok(Array.isArray(corps.liens));
+  const portimao = corps.liens.find(l => l.chemin === '/afronation');
+  assert.ok(portimao && typeof portimao.titre === 'string');
+  assert.ok(corps.liens.every(l => l.chemin.startsWith('/')));
+});

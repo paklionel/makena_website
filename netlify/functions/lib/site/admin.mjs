@@ -65,13 +65,15 @@ async function liste(base) {
 async function page(base, id, langue) {
   const p = await trouver(base, id);
   if (!p || !MODELES[p.modele]) return json(404, { erreur: 'introuvable' });
-  const [brouillon, publie, ligneIndex] = await Promise.all([base.lire(cle.brouillon(langue, id)), base.lire(cle.page(langue, id)), base.lire(cle.index)]);
+  const [brouillon, publie, ligneIndex, index] = await Promise.all([base.lire(cle.brouillon(langue, id)), base.lire(cle.page(langue, id)), base.lire(cle.index), lireIndex(async k => (await base.lire(k))?.value ?? null)]);
+  /* adresses proposées dans les champs « lien » : les pages en ligne */
+  const liens = index.filter(x => x.chemin && x.statut === 'publie').map(x => ({ chemin: x.chemin, titre: x.titre }));
   const b = valeur(brouillon), pub = valeur(publie);
   const source = b ? 'brouillon' : pub ? 'publie' : 'defaut';
   const schema = MODELES[p.modele].schema;
   return json(200, {
     page: p, schema, source, contenu: completer(schema, b || pub || DEFAUTS[id] || {}),
-    versions: { brouillon: brouillon?.updated_at ?? null, publie: publie?.updated_at ?? null }, versionIndex: ligneIndex?.updated_at ?? null,
+    versions: { brouillon: brouillon?.updated_at ?? null, publie: publie?.updated_at ?? null }, versionIndex: ligneIndex?.updated_at ?? null, liens,
   });
 }
 

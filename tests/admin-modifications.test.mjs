@@ -135,3 +135,22 @@ test('375px : l’en-tête de l’admin défile avec la page (plus de place pour
     assert.equal(haut === 0, colle, `${largeur} : top ${haut}`);
   }
 });
+
+test('éditeur : les champs lien proposent les adresses des pages (datalist)', async () => {
+  const { serveur, chromium } = await import('./aide.mjs');
+  const { ouvrirAdmin } = await import('./aide-admin.mjs');
+  const srv = await serveur(); const nav = await chromium.launch();
+  try {
+    const p = await ouvrirAdmin(nav, srv, {});
+    await p.goto(srv.url + '/admin#/page/accueil');
+    await p.waitForSelector('[data-chemin]');
+    const r = await p.evaluate(() => {
+      const champ = [...document.querySelectorAll('input[list]')][0];
+      const dl = champ && document.getElementById(champ.getAttribute('list'));
+      return { champ: !!champ, options: dl ? [...dl.options].map(o => o.value) : [] };
+    });
+    assert.ok(r.champ, 'un champ lien relié à une datalist');
+    assert.ok(r.options.includes('/afronation'));
+    await p.context().close();
+  } finally { await nav.close(); srv.close(); }
+});

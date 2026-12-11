@@ -242,7 +242,7 @@ async function afficherPage(id, { restaurer = null } = {}) {
   const source = el('span', { class: 'ad-statut ad-statut--' + (d.source === 'brouillon' ? 'brouillon' : 'publie'), texte: t('source_' + d.source) });
   let reprise = null;
   if (!restaurer) { try { reprise = JSON.parse(localStorage.getItem(REPRISE + id) || 'null'); } catch { /* copie illisible */ } }
-  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; } });
+  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; }, liens: d.liens || [] });
   if (restaurer) sale = true;
   formCourant = { id, valeurs: () => f.valeurs() };
   const boutons = {};

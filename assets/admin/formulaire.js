@@ -47,7 +47,7 @@ export function erreurChamp(c, v) {
   return '';
 }
 
-export function creerFormulaire(schema, contenu, { surChangement = () => {} } = {}) {
+export function creerFormulaire(schema, contenu, { surChangement = () => {}, liens = [] } = {}) {
   const etat = structuredClone(contenu);
   const racine = el('div', { class: 'ad-form' });
   const champs = new Map(); // chemin → { c, input }
@@ -69,7 +69,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {} } = 
     else if (c.type === 'booleen') input = el('input', { ...commun, type: 'checkbox' });
     else {
       const type = { date: 'date', heure: 'time', nombre: 'number' }[c.type] || 'text';
-      input = el('input', { ...commun, type, ...(type === 'text' ? { maxlength: c.max || MAX.texte } : {}), ...(c.type === 'nombre' ? { step: 'any', inputmode: 'decimal' } : {}), ...(c.type === 'lien' ? { inputmode: 'url', autocapitalize: 'none', spellcheck: 'false' } : {}) });
+      input = el('input', { ...commun, type, ...(type === 'text' ? { maxlength: c.max || MAX.texte } : {}), ...(c.type === 'nombre' ? { step: 'any', inputmode: 'decimal' } : {}), ...(c.type === 'lien' ? { inputmode: 'url', autocapitalize: 'none', spellcheck: 'false', list: liens.length ? 'ad-liens' : null } : {}) });
     }
     if (c.type === 'booleen') input.checked = !!v; else input.value = v ?? '';
     const valeur = () => (c.type === 'booleen' ? input.checked : c.type === 'nombre' ? (input.value === '' ? null : Number(input.value)) : (c.type === 'date' || c.type === 'heure') && input.value === '' ? null : input.value);
@@ -223,5 +223,6 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {} } = 
     return erreurs.filter(e => !champs.has(e.champ));
   }
 
+  if (liens.length) racine.append(el('datalist', { id: 'ad-liens' }, ...liens.map(l => el('option', { value: l.chemin, label: l.titre || '' }))));
   return { element: racine, valeurs, verifier, erreursServeur };
 }
