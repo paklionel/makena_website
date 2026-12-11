@@ -54,3 +54,16 @@ test('relance : sans service d’e-mail, la réservation est en échec et pas ma
   assert.equal(corps.failed.length, 1);
   assert.equal(b.tables.trip_bookings[0].reminder_sent_at, null);
 });
+
+test('candidature d’ambassadeur : un refus de Resend pour la notification est journalisé, la candidature reste acceptée', async () => {
+  const n = reseau({ refus: ['admin@makenaevents.com'] });
+  utiliserBase(fausseBase({ ambassadors: [] }));
+  const erreurs = []; const err = console.error; console.error = (...a) => erreurs.push(a.map(String).join(' '));
+  let r;
+  try {
+    r = await require('../netlify/functions/ambassador-apply.js').handler({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com', phone: '+12025550100', city: 'DC', why: 'I love the events and my community.', instagram: 'ada' }) });
+    await new Promise(ok => setTimeout(ok, 20));
+  } finally { console.error = err; n.fin(); }
+  assert.ok(r.statusCode < 300, r.body);
+  assert.ok(erreurs.some(e => /notification/i.test(e) && /500/.test(e)), erreurs.join('\n'));
+});

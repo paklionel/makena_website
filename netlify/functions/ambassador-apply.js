@@ -53,7 +53,7 @@ async function sendAdminNotification({ firstName, lastName, email, instagram, ci
         </div>
     `;
 
-    await fetch('https://api.resend.com/emails', {
+    const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
             Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
@@ -66,6 +66,7 @@ async function sendAdminNotification({ firstName, lastName, email, instagram, ci
             html
         })
     });
+    if (!res.ok) throw new Error(`notification refused: HTTP ${res.status} ${await res.text().catch(() => '')}`.trim());
 }
 
 exports.handler = async function(event) {
