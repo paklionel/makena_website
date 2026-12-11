@@ -210,6 +210,9 @@ function cartePass({ p, b }, d, top) {
   const cur = b.currency || 'eur';
   const types = ['jour', 'nuit', ...((d.evenements || []).some(ev => ev.type === 'bateau') ? ['bateau'] : [])];
   const inclus = types.map(ty => { const oui = evs.some(ev => ev.type === ty); return `<li class="${oui ? 'oui' : 'non'}">${oui ? OK : NON}<span>${th('passes.' + ty)}</span><span class="mk-vh">: ${th(oui ? 'passes.inclus' : 'passes.non_inclus')}</span></li>`; }).join('');
+  /* valeur des mêmes soirées en billets seuls (premier palier de chacune), comme le script la recalcule */
+  const seuls = soirees.map(id => { const bd = catalogue.getTicketDefinition(id); const t = bd && catalogue.getTicketTiers(bd)[0]; return t ? t.amount : 0; }).filter(x => x > 0);
+  const valeur = choix ? Math.round(seuls.reduce((a, x) => a + x, 0) / Math.max(seuls.length, 1)) * n : seuls.reduce((a, x) => a + x, 0);
   const av = String(p.avantages || '').split('\n').map(x => x.trim()).filter(Boolean);
   const pick = choix ? `<div class="pk-pick"><p class="pk-cnt mk-mono"><span>${th('passes.vos')}</span><b><span class="pk-k">0</span> / ${n}</b></p><div class="pk-sl" aria-hidden="true">${'<i></i>'.repeat(n)}</div><p class="pk-sn">${th('passes.aucun')}</p></div>
   <button type="button" class="mk-btn mk-btn--org pk-ch" aria-haspopup="dialog" aria-controls="pk-sheet">${th('passes.choisir', { n })}</button>`
@@ -218,7 +221,7 @@ function cartePass({ p, b }, d, top) {
   ${p.etiquette ? `<p class="pk-tag mk-mono">${e(p.etiquette)}</p>` : ''}
   <div class="pk-hd1"><h3 class="pk-nm" data-1l="libre">${e(p.nom)}</h3>${p.accroche ? `<p class="pk-al">${e(p.accroche)}</p>` : ''}</div>
   <p class="pk-ct mk-mono">${th(choix ? 'passes.nombre' : 'passes.tout', { n })}</p>
-  <div class="pk-prix"><p class="pk-rel mk-mono" aria-live="polite"></p><p class="pk-px"><b>${e(prixBillet(t1.amount, cur))}</b><span class="pk-pp">${th('passes.par', { price: prixBillet(Math.round(t1.amount / n / 100) * 100, cur) })}</span></p>${tiers.length > 1 ? `<ol class="pk-ph" aria-label="${e(tt('passes.phases'))}">${tiers.map((t, k) => `<li data-t="${e(t.id)}"${k > 3 ? ' hidden' : ''}><span>${e(String(t.name).replace(/ Release$/, ''))}</span><b>${e(prixBillet(t.amount, cur))}</b></li>`).join('')}</ol>` : ''}<p class="pk-sv"></p></div>
+  <div class="pk-prix"><p class="pk-px"><b>${e(prixBillet(t1.amount, cur))}</b><span class="pk-cmp"${valeur - t1.amount >= 100 ? '' : ' hidden'}><s>${e(prixBillet(valeur, cur))}</s> ${th('passes.seuls')}</span></p>${tiers.length > 1 ? `<ol class="pk-ph" aria-label="${e(tt('passes.phases'))}">${tiers.map((t, k) => `<li data-t="${e(t.id)}"${k > 2 ? ' hidden' : ''}><span>${e(String(t.name).replace(/ Release$/, ''))}</span><b>${e(prixBillet(t.amount, cur))}</b></li>`).join('')}<li class="pk-mtc"${tiers.length > 3 ? '' : ' hidden'}><span>${th('passes.suite')}</span></li></ol>` : ''}<p class="pk-rel" aria-live="polite"></p></div>
   <ul class="pk-in">${inclus}</ul>
   ${av.length ? `<ul class="pk-li">${av.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}
   <div class="pk-stub">${top ? pick.replace('<button', `<p class="pk-fomo"><i aria-hidden="true"></i>${th('passes.fomo')}</p><button`) : pick}</div>
@@ -250,7 +253,7 @@ function passes(d) {
  <h2 class="fs-h2 fs-rv">${th('passes.titre')}</h2>
  ${acc ? `<p class="pk-in0">${e(acc)}</p>` : ''}
  <div class="pk-g">${ps.map(x => cartePass(x, d, x === ps.find(y => y.p.vedette))).join('\n')}</div>
- ${(d.evenements || []).length ? `<a class="pk-un" href="#programme">${th('passes.unite')} <i aria-hidden="true">↓</i></a>` : ''}
+ ${(d.evenements || []).length ? `<a class="pk-un" href="#programme"><span>${th('passes.unite')}</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>` : ''}
 </div>
 ${feuille(d, ps)}
 </section>`;

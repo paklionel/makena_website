@@ -18,7 +18,7 @@
   const nomDe = id => { const o = sh && sh.querySelector(`.pk-o[data-e="${id}"]`); return o ? o.dataset.nom : id; };
   const resume = s => { const n = {}; s.forEach(id => { n[id] = (n[id] || 0) + 1; }); return Object.keys(n).map(id => nomDe(id) + (n[id] > 1 ? ' ×' + n[id] : '')).join(' · '); };
 
-  /* prix : release en cours, suivante, économie face aux billets seuls, prix par soirée */
+  /* prix : release en cours, échelle des releases, urgence, comparaison aux billets seuls */
   function prix(c) {
     const id = c.dataset.pass, v = dispo[id], cur = c.dataset.devise, n = +c.dataset.nombre;
     const ids = c.dataset.soirees.split(' ').filter(Boolean);
@@ -27,25 +27,29 @@
     const a = v && v.activeTier ? v.activeTier : null;
     const p = a ? a.amount : +c.dataset.prix;
     PRIX[id] = p;
-    rel.textContent = a && a.lowInventory ? T('bas', 'almost gone at this price') : ''; /* le nom de la release est dans l'échelle */
+    /* urgence sous les releases : « a few left » ou part restante arrondie (≤ 80 %), jamais de quantités */
+    const part = a && a.capacity > 0 && a.remaining != null ? a.remaining / a.capacity * 100 : 100;
+    rel.textContent = a && a.lowInventory ? T('peu', 'A few tickets left at this price') : part <= 80 ? T('pct', '{pct}% left at this price', { pct: Math.max(5, Math.round(part / 5) * 5) }) : '';
     c.querySelector('.pk-px b').textContent = fmt(p, cur);
-    const parts = n || ids.length;
-    c.querySelector('.pk-pp').textContent = T('par', '{price} a party', { price: fmt(Math.round(p / parts / 100) * 100, cur) });
-    /* échelle des releases : passées barrées, en cours en avant, suivantes avec leur prix (jamais de quantités) */
+    /* échelle : toutes les releases passées, l'en-cours, les deux suivantes, puis « More to come » s'il en reste plus */
     const t = v && v.tiers ? v.tiers : [], i = t.findIndex(x => x.active);
-    /* une seule ligne : la release passée juste avant, l'en-cours et les deux suivantes (les extrêmes sont masqués) */
-    const lis = [...c.querySelectorAll('.pk-ph li')], ph = c.querySelector('.pk-ph');
-    const nb = ph && ph.clientWidth < 380 ? 3 : 4; /* carte étroite : 3 phases, pour que chaque nom tienne en entier */
-    const j = Math.max(0, lis.findIndex(li => t[i] && li.dataset.t === t[i].id)), d0 = Math.max(0, Math.min(j - 1, lis.length - nb));
-    lis.forEach((li, m) => { li.hidden = m < d0 || m > d0 + nb - 1; });
-    lis.forEach(li => {
+    const lis = [...c.querySelectorAll('.pk-ph li[data-t]')], ph = c.querySelector('.pk-ph'), mtc = c.querySelector('.pk-mtc');
+    const j = Math.max(0, lis.findIndex(li => t[i] && li.dataset.t === t[i].id));
+    lis.forEach((li, m) => {
+      li.hidden = m > j + 2;
       const k = t.findIndex(x => x.id === li.dataset.t), x = t[k];
-      li.className = !x || i < 0 ? '' : k === i ? 'now' : (k < i || x.soldOut) ? 'done' : '';
+      li.className = i < 0 ? '' : m === j ? 'now' : (m < j || (x && x.soldOut)) ? 'done' : '';
       if (x) li.querySelector('b').textContent = fmt(x.amount, x.currency || cur);
     });
+    if (mtc) mtc.hidden = lis.length - 1 - j <= 2;
+    /* la release en cours visible, la précédente juste avant elle */
+    const now = lis[j];
+    if (ph && now && j > 0) ph.scrollLeft = Math.max(0, lis[j - 1].offsetLeft - ph.offsetLeft);
+    /* comparaison aux mêmes soirées en billets seuls, sur la ligne du prix */
     const seuls = ids.map(prixSeul).filter(x => x > 0);
     const valeur = n ? Math.round(seuls.reduce((s, x) => s + x, 0) / Math.max(seuls.length, 1)) * n : seuls.reduce((s, x) => s + x, 0);
-    c.querySelector('.pk-sv').textContent = valeur - p >= 100 ? T('epargne', 'Save {price} vs single tickets', { price: fmt(valeur - p, cur) }) : '';
+    const cmp = c.querySelector('.pk-cmp');
+    if (cmp) { cmp.hidden = valeur - p < 100; cmp.querySelector('s').textContent = fmt(valeur, cur); }
   }
 
   function carteChoix(c) {

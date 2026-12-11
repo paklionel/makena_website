@@ -26,7 +26,7 @@ const page = async ({ w = 375, h = 812, ...o } = {}) => {
 };
 const panier = p => p.evaluate(() => JSON.parse(localStorage.getItem('makena_cart') || '[]'));
 
-test('rendu : section Packages avant le programme, trois pass nommés, prix et prix par soirée', async () => {
+test('rendu : section Packages avant le programme, trois pass nommés, prix comparé aux billets seuls', async () => {
   const h = await rendu('/afronation');
   const i = h.indexOf('id="passes"'), j = h.indexOf('id="programme"');
   assert.ok(i > 0 && i < j, 'packages avant les billets à l’unité');
@@ -34,7 +34,7 @@ test('rendu : section Packages avant le programme, trois pass nommés, prix et p
   assert.match(h, /data-pass="pt27_pass_3"[^>]*data-nombre="3"/);
   assert.match(h, /data-pass="pt27_pass_all"[^>]*data-nombre="0"/);
   assert.match(h, /€39/);
-  assert.match(h, /€13 a party/, '39 / 3');
+  assert.match(h, /<s>€\d+<\/s> in single tickets/, 'comparaison aux billets seuls');
   assert.match(h, /href="#passes"/, 'le haut de page mène aux packages');
 });
 
@@ -51,13 +51,13 @@ test('prix vivants : release en cours, release suivante, économie face aux bill
   await c.locator('.pk-ph li.now').waitFor();
   assert.equal((await c.locator('.pk-rel').textContent()).trim(), '', 'le nom de la release n’est plus répété : l’échelle le montre');
   assert.match(await c.locator('.pk-px').textContent(), /€49/);
-  assert.equal(await c.locator('.pk-ph li').count(), 6, 'six releases connues');
+  assert.equal(await c.locator('.pk-ph li[data-t]').count(), 6, 'six releases connues');
   assert.equal(await c.locator('.pk-ph li.done').count(), 1, 'Community Release passée');
   assert.match(await c.locator('.pk-ph li.now').textContent(), /Early Bird.*€49/);
   assert.match(await c.locator('.pk-ph li.now + li').textContent(), /€65/);
   assert.equal(await c.locator('.pk-nx').count(), 0, 'le prix suivant n’est plus répété hors de l’échelle');
-  assert.match(await p.locator('[data-pass="pt27_pass_5"] .pk-rel').textContent(), /almost gone/i);
-  assert.match(await p.locator('[data-pass="pt27_pass_all"] .pk-sv').textContent(), /save/i);
+  assert.match(await p.locator('[data-pass="pt27_pass_5"] .pk-rel').textContent(), /few tickets left/i);
+  assert.match(await p.locator('[data-pass="pt27_pass_all"] .pk-cmp').textContent(), /single tickets/i);
   assert.deepEqual(p.errs, []);
 });
 
@@ -169,25 +169,25 @@ test('mobile : pass côte à côte à faire glisser, ouverture sur la carte vede
   assert.deepEqual(p.errs, []);
 });
 
-test('cartes compactes : nom et alias sur une ligne, prix et prix par soirée côte à côte, releases sur une ligne', async () => {
+test('cartes compactes : nom et alias sur une ligne, prix comparé sur la même ligne, releases sur une ligne', async () => {
   for (const w of [375, 1280]) {
     const p = await page({ w, h: 900 });
     await p.locator('[data-pass="pt27_pass_3"] .pk-ph li.now').waitFor();
     const r = await p.evaluate(() => [...document.querySelectorAll('.pk-c')].map(c => {
       const ligne = sel => { const l = [...c.querySelectorAll(sel)].filter(e => e.offsetParent); return new Set(l.map(e => Math.round(e.getBoundingClientRect().top))).size; };
       const nm = c.querySelector('.pk-nm').getBoundingClientRect(), al = c.querySelector('.pk-al').getBoundingClientRect();
-      const px = c.querySelector('.pk-px b').getBoundingClientRect(), pp = c.querySelector('.pk-pp').getBoundingClientRect();
-      const ph = [...c.querySelectorAll('.pk-ph li')].filter(e => e.offsetParent);
+      const px = c.querySelector('.pk-px b').getBoundingClientRect(), pp = c.querySelector('.pk-cmp').getBoundingClientRect();
+      const ph = [...c.querySelectorAll('.pk-ph li[data-t]')].filter(e => e.offsetParent);
       return { id: c.dataset.pass, nw: nm.width, alias: Math.abs((nm.top + nm.bottom) / 2 - (al.top + al.bottom) / 2) < nm.height / 2 && al.left > nm.left,
-        prix: pp.left > px.right - 1 && pp.top < px.bottom, phases: ph.length, lignes: ligne('.pk-ph li'), now: ph.some(e => e.classList.contains('now')),
+        prix: c.querySelector('.pk-cmp').hidden || (pp.left > px.right - 1 && pp.top < px.bottom), phases: ph.length, lignes: ligne('.pk-ph li'), now: ph.some(e => e.classList.contains('now')),
         petit: Math.min(...ph.map(e => parseFloat(getComputedStyle(e).fontSize))), coupe: ph.some(e => [...e.children].some(x => x.scrollWidth > x.clientWidth + 1)) };
     }));
     for (const x of r) {
       assert.ok(x.nw > 60, `${w} ${x.id} : nom visible (${x.nw}px)`);
       assert.ok(x.alias, `${w} ${x.id} : alias à côté du nom`);
-      assert.ok(x.prix, `${w} ${x.id} : prix par soirée à côté du prix`);
+      assert.ok(x.prix, `${w} ${x.id} : comparaison à côté du prix`);
       assert.equal(x.lignes, 1, `${w} ${x.id} : releases sur une ligne`);
-      assert.ok(x.phases >= 3 && x.phases <= 4, `${w} ${x.id} : ${x.phases} phases`);
+      assert.ok(x.phases >= 2 && x.phases <= 5, `${w} ${x.id} : ${x.phases} phases`);
       assert.ok(x.petit >= 12);
       assert.ok(!x.coupe, `${w} ${x.id} : noms de phases en entier`);
     }
