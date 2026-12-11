@@ -2,7 +2,7 @@
 // La liste d'intérêt envoie à trip-interest exactement les mêmes champs que l'ancien formulaire (assets/site/voyage.js).
 import { echappe as e, lienSur, imageSure, videoMuette } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
-import { periode } from '../format.mjs';
+import { periode, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
 import { faits } from './faits.mjs';
 
@@ -96,7 +96,7 @@ function haut(d) {
   <h1>${e(d.titre)}</h1>
   ${faits([['date', quand], ['duree', d.duree], ['lieu', d.pays]])}
   <p class="fs-accroche">${e(d.accroche)}</p>
-  ${fini(d) ? '' : `<div class="fs-cd" data-cible="${e(d.debut)}T00:00:00" aria-hidden="true" hidden>${compte('voyage.avant')}</div>`}
+  ${fini(d) ? '' : `<div class="fs-cd" data-cible="${e(instant(d.debut, null, d.lieu, d.pays))}" aria-hidden="true" hidden>${compte('voyage.avant')}</div>`}
   ${avecSuite(d) ? `<p class="ev-fini"><b>${th(d.statut === 'passe' ? 'voyage.fini' : 'voyage.complet')}</b> ${th('voyage.prochain', { title: d.suite.titre })} <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}
   <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>${avecPrix(d) ? `<a class="mk-btn mk-btn--line" href="#prix">${th('voyage.voir_prix')}</a>` : ''}</div>
  </div></div></section>`;
@@ -148,7 +148,7 @@ function interet(d) {
   const f = d.interet;
   if (!avecInteret(d)) return '';
   const champ = (n, lib, type, o = '') => `<div class="vo-ch"><label for="vi-${n}">${lib}</label><input id="vi-${n}" name="${n}" type="${type}" ${o} aria-describedby="vi-${n}-err"><p class="vo-err" id="vi-${n}-err" aria-live="polite"></p></div>`;
-  const chambres = d.tarifs && d.tarifs.liste.length ? `<fieldset class="vo-ch vo-rm"><legend>${th('voyage.chambre')}</legend>${d.tarifs.liste.map((c, i) => `<label><input type="radio" name="roomPreference" value="${e(c.valeur)}"${c.vedette || (!d.tarifs.liste.some(x => x.vedette) && i === 0) ? ' checked' : ''}><span><b>${e(c.nom)}</b><small>${e(c.prix)}</small></span></label>`).join('')}</fieldset>` : '';
+  const chambres = d.tarifs && d.tarifs.liste.length ? `<fieldset class="vo-ch vo-rm"><legend>${th('voyage.chambre')}</legend>${d.tarifs.liste.map((c, i) => `<label><input type="radio" name="roomPreference" value="${e(c.valeur)}"${c.vedette || (!d.tarifs.liste.some(x => x.vedette) && i === 0) ? ' checked' : ''}><span><b>${e(c.nom)}</b>${cache(d, 'prix') ? '' : `<small>${e(c.prix)}</small>`}</span></label>`).join('')}</fieldset>` : '';
   return `<section class="vo-it" id="interet"><div class="mk-wrap vo-it-g">
  <div><h2 class="fs-h2 fs-rv">${e(f.titre)}</h2>${f.texte ? `<p class="vo-intro">${e(f.texte)}</p>` : ''}${avantages(f)}</div>
  <div class="vo-carte">

@@ -70,7 +70,7 @@ const visibles = p => p.evaluate(() => [...document.querySelectorAll('#recap .fs
 
 test('festival : compte à rebours juste, puis masqué après la date', async () => {
   const p = await page();
-  await p.addInitScript(() => { window.__fsNow = new Date('2026-12-10T00:00:00').getTime(); });
+  await p.addInitScript(() => { window.__fsNow = new Date('2026-12-09T23:00:00Z').getTime(); });
   await ouvrir(p); await p.waitForFunction(() => !document.querySelector('.fs-cd').hidden);
   assert.equal(await p.textContent('.fs-cd [data-u="d"]'), '177');
   const q = await page();

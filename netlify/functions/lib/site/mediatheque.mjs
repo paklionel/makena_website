@@ -7,8 +7,11 @@ const etiquettes = m => String(m.etiquettes || '').split(',').map(norme).filter(
 export function etendreGaleries(contenu, mediatheque = []) {
   const cible = norme(contenu && contenu.galerie_etiquette);
   if (!cible || !Array.isArray(contenu.galerie)) return contenu;
-  const deja = new Set(contenu.galerie.map(g => g.photo));
-  const ajout = (mediatheque || []).filter(m => m.photo && !deja.has(m.photo) && etiquettes(m).includes(cible))
+  /* un média = sa photo et sa vidéo : deux clips peuvent partager la même vignette, un doublon n'entre qu'une fois */
+  const cle = m => m.photo + '|' + (m.video || '');
+  const deja = new Set(contenu.galerie.map(cle));
+  const neuf = m => { if (deja.has(cle(m))) return false; deja.add(cle(m)); return true; };
+  const ajout = (mediatheque || []).filter(m => m.photo && etiquettes(m).includes(cible) && neuf(m))
     .map(m => ({ photo: m.photo, alt: m.alt || '', video: m.video || '' }));
   return ajout.length ? { ...contenu, galerie: [...contenu.galerie, ...ajout] } : contenu;
 }

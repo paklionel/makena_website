@@ -42,3 +42,16 @@ export function prixBillet(centimes, devise = 'usd') {
   const n = Number.isInteger(v) ? String(v) : v.toFixed(2);
   return s ? s + n : `${n} ${String(devise).toUpperCase()}`;
 }
+
+/* Fuseau d'un lieu d'après son nom (ville, pays, titre) : Portugal et Royaume-Uni, France et Allemagne, sinon côte Est des États-Unis. */
+const FUSEAUX = [[/portug|portim|afronation|algarve|lisbo|carvoeiro|london|londres/i, 'Europe/Lisbon'], [/paris|france|berlin|german/i, 'Europe/Paris']];
+/** Instant d'un début (« 2027-06-05 », « 22:00 ») à l'heure du lieu, décalage compris : le compte à rebours est le même pour tous. */
+export function instant(date, heure, ...indices) {
+  const h = /^\d{2}:\d{2}$/.test(heure || '') ? heure : '00:00';
+  const midi = new Date(`${date}T12:00:00Z`);
+  if (Number.isNaN(midi.getTime())) return `${date}T${h}:00`;
+  const texte = indices.filter(Boolean).join(' ');
+  const fuseau = (FUSEAUX.find(([re]) => re.test(texte)) || [null, 'America/New_York'])[1];
+  const m = /GMT([+-])(\d{1,2})(?::(\d{2}))?/.exec(new Intl.DateTimeFormat('en-US', { timeZone: fuseau, timeZoneName: 'shortOffset' }).format(midi));
+  return `${date}T${h}:00${m ? `${m[1]}${m[2].padStart(2, '0')}:${m[3] || '00'}` : '+00:00'}`;
+}

@@ -2,7 +2,7 @@
 // Les billets restent ceux qui existent (lien d'achat, paliers lus en direct par ticket-availability) : rien n'est vendu ici.
 import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
-import { periode, horaire, dateLongue } from '../format.mjs';
+import { periode, horaire, dateLongue, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
 import { faits } from './faits.mjs';
 import { resoudre } from './repertoire.mjs';
@@ -83,7 +83,7 @@ function haut(d) {
   <h1>${e(d.nom)}</h1>
   ${faits([['date', dateLongue(d.date)], ['duree', horaire(d)], ['lieu', d.lieu ? lieu : [tt('evenement.lieu_annonce'), d.ville].filter(Boolean).join(' · ')]])}
   <p class="fs-accroche">${e(d.accroche)}</p>
-  ${avenir ? `<div class="fs-cd" data-cible="${e(d.date)}T${e(d.debut)}:00" aria-hidden="true" hidden>${compte('evenement.avant')}</div>` : ''}
+  ${avenir ? `<div class="fs-cd" data-cible="${e(instant(d.date, d.debut, d.ville, d.lieu))}" aria-hidden="true" hidden>${compte('evenement.avant')}</div>` : ''}
   ${d.statut === 'en_vente' && d.billet_id ? `<p class="ev-pal" data-ticket-id="${e(d.billet_id)}" aria-live="polite" hidden></p>` : ''}
   ${aSuite(d) ? `<p class="ev-fini"><b>${th('evenement.fini')}</b> ${e(d.suite.titre)}: <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}
   <div class="fs-bt">${enLigne(d) ? boutonAchat(d) : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}${d.festival && d.festival.lien ? `<a class="mk-btn mk-btn--line" href="${href(d.festival.lien)}">${th('evenement.toutes', { festival: d.festival.nom })}</a>` : ''}</div>

@@ -70,7 +70,7 @@ const fixeNow = (p, iso) => p.addInitScript(t => { window.__acNow = new Date(t).
 
 test('compte à rebours : jours avant Portimão', async () => {
   const p = await page();
-  await fixeNow(p, '2026-12-10T00:00:00');
+  await fixeNow(p, '2026-12-09T23:00:00Z');
   await ouvrir(p); await p.waitForTimeout(300);
   assert.equal((await p.textContent('#ac-cd [data-u="d"]')).trim(), '177');
   assert.equal((await p.textContent('#ac-cd2 [data-u="d"]')).trim(), '177');

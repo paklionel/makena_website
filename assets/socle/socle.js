@@ -66,7 +66,7 @@
   const t0 = Date.now(), DELAI = 6000;
   let fait = false; try { fait = sessionStorage.getItem('mk_exit') === '1'; } catch (e) { /* stockage interdit */ }
   const montrer = source => {
-   if (fait || Date.now() - t0 < DELAI || root.classList.contains('mk-menu-on') || d.querySelector('dialog[open]')) return;
+   if (fait || Date.now() - t0 < DELAI || root.classList.contains('mk-menu-on') || d.querySelector('dialog[open], .cart-panel--open, .checkout-modal--open')) return;
    const n = nbBillets(), pn = ex.querySelector('.mk-exit-panier'), vd = ex.querySelector('.mk-exit-vide');
    if (!n && !vd.querySelector('.mk-exit-s')) return;
    fait = true; try { sessionStorage.setItem('mk_exit', '1'); } catch (e) { /* stockage interdit */ }

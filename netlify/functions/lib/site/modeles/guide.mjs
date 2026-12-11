@@ -1,7 +1,7 @@
 // Modèle « guide » : une page de conseils pour le référencement (after parties, pool parties, FAQ…) qui pousse vers le festival.
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
-import { periode } from '../format.mjs';
+import { periode, instant } from '../format.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -37,7 +37,7 @@ function haut(d) {
   return `<section class="gd-top"><div class="mk-wrap gd-tg">
  <div><p class="mk-mono fs-k">${d.etiquette ? e(d.etiquette) : th('pages.guide')}</p><h1 class="gd-h1">${e(d.titre)}</h1><p class="vo-intro">${e(d.intro)}</p></div>
  <aside class="gd-next" aria-label="${e(tt('pages.prochaine'))}"><p class="mk-mono">${th('partage.prochain', { title: c.titre })}</p><p class="gd-dates">${e(periode(c.debut, c.fin))}</p>
-  <div class="fs-cd" data-cible="${e(c.debut)}T00:00:00" aria-hidden="true" hidden>${compte()}</div>
+  <div class="fs-cd" data-cible="${e(instant(c.debut, null, c.titre, c.lien))}" aria-hidden="true" hidden>${compte()}</div>
   <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(c.inscription || '/sign-up')}" data-mk-ev="guide_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a><a class="mk-btn mk-btn--line" href="${href(c.lien)}">${e(c.bouton)}</a></div></aside>
 </div></section>`;
 }

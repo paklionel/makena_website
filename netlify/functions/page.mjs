@@ -32,7 +32,9 @@ const CDN = {
  *  à la prochaine, pour qu'une vente s'ouvre à sa date sans nouvelle publication. */
 export function cacheCdn(contenu, maintenant = Date.now()) {
   const dates = [];
-  const voir = x => { if (Array.isArray(x)) x.forEach(voir); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (k === 'ouverture' && /^\d{4}-\d{2}-\d{2}$/.test(v || '')) dates.push(Date.parse(v + 'T00:00:00Z')); else voir(v); } };
+  /* « ouverture » : la vente s'ouvre ce jour-là ; « debut », « fin », « date » : la page change le lendemain (passé, terminé) */
+  const JOUR = 86400000, SEUIL = { ouverture: 0, debut: JOUR, fin: JOUR, date: JOUR };
+  const voir = x => { if (Array.isArray(x)) x.forEach(voir); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (Object.hasOwn(SEUIL, k) && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) dates.push(Date.parse(v + 'T00:00:00Z') + SEUIL[k]); else voir(v); } };
   voir(contenu);
   const prochaine = Math.min(...dates.filter(t => t > maintenant));
   if (!Number.isFinite(prochaine)) return CDN.durable;
@@ -77,7 +79,7 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
       // Prix et chambres du séjour : écran « Séjours » de l'admin (la même source que le paiement).
       try { trips.appliquerSejours(JSON.parse((await base.lire(trips.CLE)) || 'null')); } catch { /* base en panne : derniers séjours connus */ }
     }
-    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun, textes }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true) === 'durable' ? cacheCdn(trouve.contenu) : mode(true)) });
+    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun, textes }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true) === 'durable' ? cacheCdn([trouve.contenu, commun]) : mode(true)) });
   }
   const nouvelle = await ancienneAdresse(u.pathname, base.lire);
   if (nouvelle) return new Response(null, { status: 301, headers: { location: nouvelle, 'cache-control': 'public, max-age=3600', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN[base.echec ? 'court' : 'durable'], 'netlify-cache-tag': 'site' } });

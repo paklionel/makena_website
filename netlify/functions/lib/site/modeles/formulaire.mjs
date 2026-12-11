@@ -2,7 +2,7 @@
 // Les champs et l'adresse d'envoi dépendent du type et restent ceux des anciennes pages ; tous les textes se changent dans l'admin.
 import { echappe as e, lienSur, imageSure, videoMuette } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
-import { periode } from '../format.mjs';
+import { periode, instant } from '../format.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -77,7 +77,7 @@ function cible(d) {
   const c = d.cible;
   if (!c || !c.debut || !c.titre) return '';
   return `<aside class="gd-next fo-next" aria-label="${e(tt('formulaires.prochain_evenement'))}"><p class="mk-mono">${th('partage.prochain', { title: c.titre })}</p><p class="gd-dates">${e(periode(c.debut, c.fin))}</p>
-  <div class="fs-cd" data-cible="${e(c.debut)}T00:00:00" aria-hidden="true" hidden>${compte()}</div>
+  <div class="fs-cd" data-cible="${e(instant(c.debut, null, c.titre, c.lien))}" aria-hidden="true" hidden>${compte()}</div>
   ${c.lien && c.bouton ? `<a class="mk-btn mk-btn--line" href="${href(c.lien)}">${e(c.bouton)}</a>` : ''}</aside>`;
 }
 

@@ -267,8 +267,12 @@ document.addEventListener('keydown', (e) => {
 
         list.innerHTML = cart.map(function (item) {
             var t = TICKETS[item.ticketId];
-            if (!t) return '';
             var id = escapeHtml(item.ticketId);
+            /* billet retiré de la vente ou inconnu : la ligne reste visible pour pouvoir l'enlever, elle ne compte pas dans le total */
+            if (!t) return '<div class="cart-item cart-item--absent" data-id="' + id + '">' +
+                '<div class="cart-item__info"><span class="cart-item__name">This ticket is no longer available</span>' +
+                '<span class="cart-item__price">Remove it to continue.</span></div>' +
+                '<button class="cart-item__remove" data-id="' + id + '" aria-label="Remove unavailable ticket">×</button></div>';
             return '<div class="cart-item" data-id="' + id + '">' +
                 '<div class="cart-item__info">' +
                     '<span class="cart-item__name">' + escapeHtml(t.name) + '</span>' +

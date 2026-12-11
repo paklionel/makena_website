@@ -322,3 +322,7 @@ html.mk[data-theme=dark] footer.vy{--vy-sand2:#1D1815;--vy-paper:#2A221E;--vy-pi
 @media(min-width:900px){.mk-exit{margin:auto;border-radius:22px;padding:30px 28px 26px}}
 @media(prefers-reduced-motion:no-preference){.mk-exit[open]{animation:mk-exit-in .32s cubic-bezier(.2,.8,.2,1)}@keyframes mk-exit-in{from{opacity:0;transform:translateY(24px)}}}
 
+
+/* liens dans le texte (pages légales, surtitre et lieu d'une soirée, titre d'une soirée du programme) : zone de toucher de 44 px.
+   Le remplissage vertical d'un élément en ligne agrandit la zone sans déplacer le texte. */
+:root.mk #mk-page :is(p,li,b,h4)>a:not([class]):not(footer a){padding-block:14px}

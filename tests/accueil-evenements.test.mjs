@@ -36,7 +36,7 @@ test('événements : le tableau passe avant les voyages, Portimão dedans', asyn
 
 test('haut de page : événements d\'abord, voyages en second, rien vers Afriskii', async () => {
   const p = await page();
-  await p.addInitScript(() => { window.__acNow = new Date('2026-12-10T00:00:00').getTime(); });
+  await p.addInitScript(() => { window.__acNow = new Date('2026-12-09T23:00:00Z').getTime(); });
   await ouvrir(p); await p.waitForTimeout(300);
   const r = await p.evaluate(() => {
     const h = document.querySelector('.hero'), bt = [...h.querySelectorAll('.bt a')].map(a => [a.className, a.getAttribute('href'), a.textContent.trim()]);
