@@ -1,6 +1,6 @@
 // Modèle « commun » : ce qui est partagé par toutes les pages (marque, en-tête, menu, pied de page, réseaux).
 import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
-import { PIED_DISQUE, PIED_BRAS, ICONES_RESEAUX } from './deco.mjs';
+import { PIED_DISQUE, PIED_BRAS, PIED_SOCLE, ICONES_RESEAUX } from './deco.mjs';
 import { tt, th } from '../textes.mjs';
 /* Logo par défaut : 120 px suffit à l'écran (58 px affichés), 240 px pour les écrans très denses. */
 const LOGO = '<img src="/assets/socle/logo-120.webp" srcset="/assets/socle/logo-120.webp 120w, /assets/socle/logo.webp 240w" sizes="58px"';
@@ -18,6 +18,7 @@ export const schema = [
     { cle: 'icone', type: 'image', libelle: L('Icône d’onglet (facultatif)', 'Tab icon (optional)'), aide: L('Image carrée (PNG 180 × 180 px conseillé). Vide : l’icône actuelle.', 'Square image (PNG 180 × 180 px recommended). Empty: the current icon.') }] },
   { cle: 'reseaux', type: 'groupe', requis: true, libelle: L('Réseaux', 'Social'), champs: [
     LIEN('instagram', 'Instagram', 'Instagram'), T('instagram_nom', 'Nom Instagram', 'Instagram handle'),
+    LIEN('tiktok', 'TikTok', 'TikTok', { defaut: 'https://tiktok.com/@makena_entertainment' }),
     LIEN('whatsapp', 'Communauté WhatsApp', 'WhatsApp community'), LIEN('eventbrite', 'Eventbrite', 'Eventbrite')] },
   { cle: 'entete_bouton', type: 'groupe', requis: true, libelle: L('Bouton de l\'en-tête', 'Header button'), champs: BOUTON },
   { cle: 'menu', type: 'liste', requis: true, libelle: L('Menu', 'Menu'), aide: L('Un élément avec des sous-liens devient un groupe dépliable. Cochez « Ajouter les destinations publiées » : chaque page destination y apparaît toute seule, avec ses dates.', 'An item with sub-links becomes a collapsible group. Tick “Add published destinations”: every destination page shows up there by itself, with its dates.'), champs: [...BOUTON,
@@ -92,7 +93,7 @@ ${c.menu.map((m, i) => lienMenu(m, i)).join('\n')}
  <span class="mk-menu-disc" aria-hidden="true"></span>
 </div>`;
 
-const RESEAUX = [['instagram', () => 'Instagram'], ['whatsapp', () => tt('commun.whatsapp')], ['eventbrite', () => 'Eventbrite']];
+const RESEAUX = [['instagram', () => 'Instagram'], ['tiktok', () => 'TikTok'], ['whatsapp', () => tt('commun.whatsapp')], ['eventbrite', () => 'Eventbrite']];
 
 export function pied(c, sansListe = false) {
   sansListe = sansListe || (c.liste && c.liste.actif === false);
@@ -104,7 +105,7 @@ export function pied(c, sansListe = false) {
   const l = c.liste;
   return `<footer class="vy${sansListe ? ' vy-nogl' : ''}" id="vyrc"><div class="mk-wrap vy-rcw">
  <div class="vy-np" aria-live="off"><p class="vy-k">${th('commun.en_lecture')}</p><b id="vynpt">${e(a[0]?.titre || '')}</b><small id="vynps">${a[0] ? e(sub(0, a[0])) : ''}</small></div>
- <div class="vy-deck" aria-hidden="true"><div class="vy-disc">${PIED_DISQUE}</div><div class="vy-arm" id="vyarm">${PIED_BRAS}</div></div>
+ <div class="vy-deck vy-platine" aria-hidden="true">${PIED_SOCLE}<div class="vy-disc">${PIED_DISQUE}</div><div class="vy-arm" id="vyarm">${PIED_BRAS}</div></div>
  <nav class="vy-sa" aria-label="${e(tt('commun.nav_pied'))}"><p class="vy-sh"><span>${th('commun.face_a')}</span><span>${e(c.marque.nom.split(' ')[0])}</span></p><ol class="vy-tkr" id="vytrk">${pistes}</ol></nav>
  <nav class="vy-sb2" aria-label="${e(tt('commun.nav_aide'))}"><span>${th('commun.face_b')}</span>${b}</nav>
 ${sansListe ? '' : ` <section class="vy-gl3 vy-cp" aria-labelledby="vyglt"><h2 id="vyglt">${e(l.titre)}${l.accent ? ` <em>${e(l.accent)}</em>` : ''}${l.fin ? ' ' + e(l.fin) : ''}</h2>
@@ -121,7 +122,7 @@ ${sansListe ? '' : ` <section class="vy-gl3 vy-cp" aria-labelledby="vyglt"><h2 i
 export const organisation = (c, base) => ({
   '@context': 'https://schema.org', '@type': 'Organization', name: c.marque.nom, alternateName: c.marque.nom_long,
   url: base + '/', logo: absolue(base, imageSure(c.marque.logo) || ''), contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: base + '/contact' },
-  sameAs: [c.reseaux.instagram, c.reseaux.eventbrite].filter(x => lienSur(x)),
+  sameAs: [c.reseaux.instagram, c.reseaux.tiktok, c.reseaux.eventbrite].filter(x => lienSur(x)),
 });
 
 export const rendre = () => { throw new Error('commun ne se rend pas seul'); };

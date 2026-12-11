@@ -373,3 +373,26 @@ html.mk[data-theme=dark] footer.vy{--vy-sand2:#1D1815;--vy-paper:#2A221E;--vy-pi
 .mk-chat-dn svg{animation:mk-bas 1.4s ease-in-out infinite}
 @keyframes mk-bas{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){.mk-bub,.mk-bub.t i{animation:none}}
+
+/* Pied de page : rien ne passe à la ligne ; platine de DJ ; logos aux couleurs des plateformes. */
+.vy-tkr a{grid-template-columns:26px auto minmax(0,1fr)}
+.vy-tkr b,.vy-tkr small,.vy-np b,.vy-np small,.vy-sh span,.vy-sb2 a,.vy-sb2 span,.vy-lg a,.vy-lg span,.vy-tp,.vy-glf button{white-space:nowrap}
+.vy-tkr small,.vy-np b,.vy-np small{overflow:hidden;text-overflow:ellipsis}
+.vy-np{min-width:0}
+.vy-lg span{width:100%;margin:0}.vy-lg{flex-wrap:wrap}.vy-lg a{white-space:nowrap}
+@media(min-width:360px){.vy-sb2{flex-wrap:nowrap}}
+@media(min-width:900px){.vy-lg span{width:auto;margin-right:6px}.vy-sb2{flex-wrap:nowrap}}
+footer.vy{--vy-dk:#1A1410;--vy-df:#F3EBDD;--vy-dp:#3A302A}
+html.mk[data-theme=dark] footer.vy{--vy-dk:#F3EBDD;--vy-df:#1A1410;--vy-dp:#D9CCB8}
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) footer.vy{--vy-dk:#F3EBDD;--vy-df:#1A1410;--vy-dp:#D9CCB8}}
+.vy-platine .vy-pl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vy-pl-s{fill:var(--vy-dk)}.vy-pl-p{fill:var(--vy-dp)}.vy-pl-b{fill:var(--vy-dp)}.vy-pl-f{fill:var(--vy-df)}.vy-pl-t{stroke:var(--vy-df)}
+.vy-platine .vy-disc{inset:6% 15% 12% 3%}
+.vy-platine .vy-arm{right:1%;top:3%;width:42%;height:82%}
+.vy-soc a{box-shadow:none;color:#fff}
+.vy-soc a[data-s=instagram]{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}
+.vy-soc a[data-s=tiktok]{background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.vy-soc a[data-s=whatsapp]{background:#25D366}
+.vy-soc a[data-s=eventbrite]{background:#F05537}
+@media(hover:hover) and (pointer:fine){.vy-soc a[data-s]:hover{transform:translateY(-2px)}.vy-soc a[data-s=instagram]:hover{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}.vy-soc a[data-s=tiktok]:hover{background:#000}.vy-soc a[data-s=whatsapp]:hover{background:#25D366}.vy-soc a[data-s=eventbrite]:hover{background:#F05537}}
+.vy-gl3 form{min-width:0}.vy-glf input{width:0}

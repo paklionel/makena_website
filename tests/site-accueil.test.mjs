@@ -48,7 +48,7 @@ test('accueil : JSON-LD Organization et 3 événements (voyages puis festival av
   const org = t.find(x => x['@type'] === 'Organization');
   assert.equal(org.email, undefined, 'aucune adresse publiée');
   assert.match(org.contactPoint.url, /\/contact$/);
-  assert.deepEqual(org.sameAs, ['https://www.instagram.com/makena_entertainment', 'https://www.eventbrite.com/o/makena-entertainment-110594774951']);
+  assert.deepEqual(org.sameAs, ['https://www.instagram.com/makena_entertainment', 'https://tiktok.com/@makena_entertainment', 'https://www.eventbrite.com/o/makena-entertainment-110594774951']);
   const ev = t.filter(x => x['@type'] === 'Event');
   assert.deepEqual(ev.map(e => [e.name, e.startDate, e.endDate, e.url]), [
     ['Afriskii Ski Trip', '2027-02-04', '2027-02-08', 'https://makenaevents.com/afriskii'],

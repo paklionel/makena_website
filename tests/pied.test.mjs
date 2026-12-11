@@ -48,3 +48,46 @@ test('PC : titre du 10% OFF en entier sur une ligne (réduit si besoin)', async 
   const r = await p.evaluate(() => { const h = document.getElementById('vyglt'); return h.scrollWidth <= h.clientWidth + 1 && h.getClientRects().length === 1 && h.getBoundingClientRect().height < 40; });
   assert.ok(r);
 });
+
+for (const w of [375, 1280]) test(`pied de page à ${w} px : chaque élément tient sur une seule ligne, sans débordement`, async () => {
+  const p = await ouvrir(w);
+  const r = await p.evaluate(() => {
+    const pied = document.getElementById('vyrc'), plusieurs = [];
+    const marche = document.createTreeWalker(pied, NodeFilter.SHOW_TEXT);
+    for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+      if (!n.textContent.trim() || !n.parentElement.offsetParent || n.parentElement.closest('svg')) continue;
+      const g = document.createRange(); g.selectNodeContents(n);
+      const hauts = new Set([...g.getClientRects()].filter(c => c.width > 1).map(c => Math.round(c.top / 4)));
+      if (hauts.size > 1) plusieurs.push(n.textContent.trim().slice(0, 40));
+    }
+    const liens = [...pied.querySelectorAll('.vy-lg a')].map(a => Math.round(a.getBoundingClientRect().top));
+    const coupes = [...pied.querySelectorAll('a, b, small, span, h2')].filter(x => x.offsetParent && x.getBoundingClientRect().right > innerWidth + 1).length;
+    return { plusieurs, liens, coupes, ov: document.documentElement.scrollWidth - innerWidth };
+  });
+  assert.deepEqual(r.plusieurs, [], 'textes sur plusieurs lignes');
+  assert.equal(new Set(r.liens).size, 1, `liens légaux sur une ligne : ${r.liens}`);
+  assert.equal(r.coupes, 0); assert.ok(r.ov <= 0);
+});
+
+test('platine de DJ : socle, plateau, disque qui tourne, bras et boutons', async () => {
+  const h = pied(C);
+  assert.match(h, /class="vy-deck vy-platine"/);
+  for (const c of ['vy-pl-s', 'vy-pl-p', 'vy-pl-b', 'vy-disc', 'vy-arm']) assert.match(h, new RegExp(c), c);
+  const p = await ouvrir(375);
+  const r = await p.evaluate(() => { const c = s => document.querySelector(s).getBoundingClientRect(); const s = c('.vy-pl-s'), d = c('.vy-disc svg');
+    return { dans: d.left >= s.left - 1 && d.right <= s.right + 1 && d.top >= s.top - 1 && d.bottom <= s.bottom + 1, fond: getComputedStyle(document.querySelector('.vy-pl-s')).fill, pied: getComputedStyle(document.getElementById('vyrc')).backgroundColor }; });
+  assert.ok(r.dans, 'le disque est posé sur le socle');
+  assert.notEqual(r.fond, r.pied, 'le socle se détache du fond');
+});
+
+test('réseaux : logos aux couleurs des plateformes, TikTok ajouté avec son lien', async () => {
+  const h = pied(C);
+  assert.match(h, /href="https:\/\/tiktok\.com\/@makena_entertainment"[^>]*data-s="tiktok"/);
+  assert.ok(schema.find(c => c.cle === 'reseaux').champs.some(c => c.cle === 'tiktok' && c.defaut === 'https://tiktok.com/@makena_entertainment'));
+  const p = await ouvrir(375);
+  const r = await p.$$eval('.vy-soc a', l => l.map(a => ({ s: a.dataset.s, fond: getComputedStyle(a).backgroundColor + getComputedStyle(a).backgroundImage, h: a.getBoundingClientRect().height, nom: a.getAttribute('aria-label') })));
+  assert.deepEqual(r.map(x => x.s), ['instagram', 'tiktok', 'whatsapp', 'eventbrite']);
+  assert.equal(new Set(r.map(x => x.fond)).size, 4, 'une couleur par plateforme');
+  assert.match(r[2].fond, /rgb\(37, 211, 102\)/); assert.match(r[3].fond, /rgb\(240, 85, 55\)/); assert.match(r[0].fond, /gradient/);
+  assert.ok(r.every(x => x.h >= 44 && x.nom));
+});
