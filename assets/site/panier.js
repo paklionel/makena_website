@@ -113,7 +113,8 @@ document.addEventListener('keydown', (e) => {
     // ── Package ticket IDs (mirrors backend isPackageTicket logic) ───────────
     var PACKAGE_IDS = new Set([
         'flex_trio_pass', 'five_elite_pass', 'weekend_pulse_pass', 'vip_infinite_pass',
-        'dc_trio_pass', 'dc_five_event_pass', 'dc_party_pass', 'dc_full_fest_pass'
+        'dc_trio_pass', 'dc_five_event_pass', 'dc_party_pass', 'dc_full_fest_pass',
+        'pt27_pass_3', 'pt27_pass_5', 'pt27_pass_all'
     ]);
 
     // ── Cart state (localStorage) ─────────────────────────────────────────────
@@ -156,6 +157,32 @@ document.addEventListener('keydown', (e) => {
         else { cart.push(ticket ? { ticketId: ticketId, quantity: 1, name: ticket.name, price: ticket.price, currency: ticket.currency } : { ticketId: ticketId, quantity: 1 }); }
         saveCart(cart);
         openCartPanel();
+    }
+
+    /* pass d'une page destination : nom, prix de la release en cours, et pour un pass au choix les soirées choisies
+       (gardées dans la ligne du panier ; le serveur ne garde que les soirées du pass, dans sa limite) */
+    function addPass(p) {
+        if (!p || !p.id) return false;
+        if (ticketAvailability[p.id] && ticketAvailability[p.id].soldOut) return false;
+        var cart = getCart();
+        var cartCurrency = getCartCurrency(cart.filter(function (i) { return i.ticketId !== p.id; }));
+        if (cartCurrency && p.currency !== cartCurrency) { alert(p.erreurDevise || 'Please checkout tickets in one currency at a time.'); return false; }
+        TICKETS[p.id] = { name: String(p.name).slice(0, 120), price: Number(p.price) || 0, currency: p.currency || 'eur' };
+        PACKAGE_IDS.add(p.id);
+        var existing = cart.find(function (i) { return i.ticketId === p.id; });
+        var line = existing || { ticketId: p.id, quantity: 0 };
+        line.name = TICKETS[p.id].name; line.price = TICKETS[p.id].price; line.currency = TICKETS[p.id].currency;
+        if (Array.isArray(p.events)) {
+            line.events = p.events.filter(function (x) { return typeof x === 'string'; }).slice(0, 20);
+            line.detail = String(p.detail || '').slice(0, 200);
+            line.quantity = Math.max(line.quantity, 1);
+        } else {
+            line.quantity = Math.min(line.quantity + 1, 10);
+        }
+        if (!existing) cart.push(line);
+        saveCart(cart);
+        openCartPanel();
+        return true;
     }
 
     function setQty(ticketId, delta) {
@@ -242,6 +269,7 @@ document.addEventListener('keydown', (e) => {
             return '<div class="cart-item" data-id="' + id + '">' +
                 '<div class="cart-item__info">' +
                     '<span class="cart-item__name">' + escapeHtml(t.name) + '</span>' +
+                    (item.detail ? '<span class="cart-item__detail">' + escapeHtml(item.detail) + '</span>' : '') +
                     '<span class="cart-item__price">' + fmt(t.price, t.currency) + ' each</span>' +
                 '</div>' +
                 '<div class="cart-item__controls">' +
@@ -513,7 +541,7 @@ document.addEventListener('keydown', (e) => {
                         if (groupData && groupData.group_mode) packageMeta[item.ticketId] = groupData;
                     } catch (e) {}
                     try {
-                        var eventsData = JSON.parse(sessionStorage.getItem('makena_pkg_events_' + item.ticketId) || 'null');
+                        var eventsData = Array.isArray(item.events) && item.events.length ? item.events : JSON.parse(sessionStorage.getItem('makena_pkg_events_' + item.ticketId) || 'null');
                         if (Array.isArray(eventsData) && eventsData.length > 0) packageEvents[item.ticketId] = eventsData;
                     } catch (e) {}
                 });
@@ -589,6 +617,7 @@ document.addEventListener('keydown', (e) => {
     /* utilisé par l'en-tête et le menu du socle (bouton panier, « Checkout » du menu, intention de sortie) */
     window.MakenaCart = {
         open: openCartPanel,
+        addPass: addPass,
         sync: syncCartUI,
         count: cartCount,
         checkout: function () { var items = getCart(); if (items.length) openCheckout(null, null, items); else openCartPanel(); }

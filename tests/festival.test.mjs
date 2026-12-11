@@ -41,24 +41,24 @@ test('festival : aucune vente, aucun lien mort, voyages absents', async () => {
   /* le pied de page commun garde le lien vers le profil Eventbrite de Makena (réseau social) : on contrôle le contenu de la page */
   const html = await p.evaluate(() => document.querySelector('main').outerHTML + document.querySelector('.mk-sb').outerHTML);
   for (const m of ['$', 'eventbrite', 'buy=1', 'All Access']) assert.ok(!html.toLowerCase().includes(m.toLowerCase()), 'contient ' + m);
-  /* seul prix affiché : le « From €15 » de chaque soirée 2027, à titre indicatif (la vente se fait sur la page de la soirée) */
-  const prix = await p.evaluate(() => { const m = document.querySelector('main').cloneNode(true); m.querySelectorAll('.fs-px').forEach(x => x.remove()); return m.outerHTML.includes('€'); });
-  assert.equal(prix, false, '€ hors des pastilles « From »');
+  /* prix affichés : packages (#passes) et « From €15 » de chaque soirée 2027 ; nulle part ailleurs */
+  const prix = await p.evaluate(() => { const m = document.querySelector('main').cloneNode(true); m.querySelectorAll('.fs-px, #passes').forEach(x => x.remove()); return m.outerHTML.includes('€'); });
+  assert.equal(prix, false, '€ hors des packages et des pastilles « From »');
   const hrefs = await p.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')))].filter(h => h.startsWith('/') && !h.startsWith('//')));
   for (const h of hrefs) { const r = await fetch(srv.url + h.split('#')[0]); assert.equal(r.status, 200, h); }
   const more = await p.evaluate(() => document.getElementById('more').textContent);
   assert.ok(!/Afriskii|Jamaica/.test(more));
 });
 
-test('festival : Get notified vers /sign-up, suivi Plausible, données structurées', async () => {
+test('festival en vente : « Get a pass » vers les packages, suivi Plausible, données structurées', async () => {
   const p = await page();
   await ouvrir(p);
   const r = await p.evaluate(() => ({
-    cta: [...document.querySelectorAll('a[data-mk-ev="fest_notify"]')].map(a => [a.getAttribute('href'), a.dataset.s, a.textContent.trim()]),
+    cta: [...document.querySelectorAll('a[data-mk-ev="fest_passes"]')].map(a => [a.getAttribute('href'), a.dataset.s, a.textContent.trim()]),
     ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent)),
     og: document.querySelector('meta[property="og:image"]').content, can: document.querySelector('link[rel=canonical]').href,
   }));
-  assert.deepEqual(r.cta, [['/sign-up', 'portimao', 'Get notified'], ['/sign-up', 'portimao', 'Get notified']]);
+  assert.deepEqual(r.cta, [['#passes', 'portimao', 'Get a pass'], ['#passes', 'portimao', 'Get a pass']]);
   const ev = r.ld.find(x => x['@type'] === 'Event');
   assert.equal(ev.startDate, '2027-06-05'); assert.equal(ev.endDate, '2027-06-13');
   assert.equal(ev.location.address.addressLocality, 'Portimão');
@@ -103,13 +103,12 @@ test('festival : sans JavaScript, tout est lisible', async () => {
   assert.equal(await p.isVisible('.fs-quand'), true);
 });
 
-test('festival : Get notified envoie fest_notify à Plausible', async () => {
+test('festival : « Get a pass » envoie fest_passes à Plausible', async () => {
   const p = await page();
-  await p.addInitScript(() => { window.__ev = []; window.plausible = (n, o) => window.__ev.push([n, o && o.props]);
-    document.addEventListener('click', e => { if (e.target.closest('a[href="/sign-up"]')) e.preventDefault(); }); });
+  await p.addInitScript(() => { window.__ev = []; window.plausible = (n, o) => window.__ev.push([n, o && o.props]); });
   await ouvrir(p);
-  await p.click('#top a[data-mk-ev="fest_notify"]');
-  assert.deepEqual(await p.evaluate(() => window.__ev), [['fest_notify', { s: 'portimao' }]]);
+  await p.click('#top a[data-mk-ev="fest_passes"]');
+  assert.deepEqual(await p.evaluate(() => window.__ev), [['fest_passes', { s: 'portimao' }]]);
 });
 
 /* contraste WCAG entre la couleur du texte et le premier fond opaque en remontant */

@@ -17,6 +17,32 @@
  "photo_haut": "images/accueil/boat.webp",
  "image_partage": "images/partage-portimao.jpg",
  "inscription": "/sign-up",
+ "packages": {
+  "accroche": "Passes go on sale before single tickets and cost less per party. Each release is limited, and the next one always costs more.",
+  "liste": [
+   {
+    "billet_id": "pt27_pass_3",
+    "nom": "Golden Hour Pass",
+    "accroche": "Your first taste of Makena week: three parties, your call.",
+    "avantages": "Day or night, mix as you like\nSeveral tickets for the same party: bring your crew\nQR codes by email right after checkout",
+    "etiquette": ""
+   },
+   {
+    "billet_id": "pt27_pass_5",
+    "nom": "Main Character Pass",
+    "accroche": "Five parties to own the week, from the first sunset to the last song.",
+    "avantages": "Day or night, mix as you like\nSeveral tickets for the same party: bring your crew\nQR codes by email right after checkout",
+    "etiquette": "Our pick"
+   },
+   {
+    "billet_id": "pt27_pass_all",
+    "nom": "Takeover Pass",
+    "accroche": "Every Makena party of the week. Nothing to choose, nothing to miss.",
+    "avantages": "All 13 parties, day and night\nOne QR code per party, sent by email\nNo picking: just show up",
+    "etiquette": "Best value"
+   }
+  ]
+ },
  "evenements": [
   {
    "id": "welcome-party",

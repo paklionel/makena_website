@@ -35,6 +35,17 @@ export const GROUPES = [
     ['guides', 'Plan your *week.*'], ['autres', 'More with *Makena.*'],
     ['programme', 'The *programme.*'], ['voir_programme', 'See the programme'], ['des', 'From {price}'], ['passee', 'See all {n} parties of {year}'], ['lire_guide', 'Read the guide'],
   ] },
+  { cle: 'passes', fr: 'Packages (pass) d’une page destination', en: 'Destination page passes', champs: [
+    ['titre', 'Pick your *pass.*'], ['unite', 'Just one night? Single tickets are in the programme'], ['nombre', '{n} parties of your choice'],
+    ['tout', 'Every party of the week · {n}'], ['par', '{price} a party', 1], ['jour', 'Day parties'], ['nuit', 'Night parties'], ['bateau', 'Boat party'],
+    ['inclus', 'Included'], ['non_inclus', 'Not included'], ['choisir', 'Choose your {n} parties', 1], ['changer', 'Change my picks', 1],
+    ['aucun', 'No party picked yet', 1], ['vos', 'Your parties'], ['prendre', 'Get the {name}'], ['ajoute', '{name} added to your cart', 1],
+    ['feuille', 'Choose {n} parties', 1], ['aide', 'One party or several: all different, the same night with your crew, or a mix.'],
+    ['reste', '{n} left to place', 1], ['plein', 'All {n} placed. Remove one to swap it.', 1], ['pret', 'All set', 1],
+    ['valider', 'Add to cart', 1], ['moins', 'Remove one ticket, {name}', 1], ['plus', 'Add one ticket, {name}', 1],
+    ['puis', 'Next release: {price}', 1], ['epargne', 'Save {price} vs single tickets', 1], ['bas', 'almost gone at this price', 1],
+    ['complet', 'Sold out', 1], ['barre', 'Passes from {price}'], ['cta', 'Get a pass'], ['devise', 'Please checkout tickets in one currency at a time.', 1],
+  ] },
   { cle: 'voyage', fr: 'Page d’un voyage et liste des voyages', en: 'Trip page and trips list', champs: [
     ['fini_statut', 'Done'], ['interet_statut', 'Interest list open'], ['etiquette', 'Makena group trip'], ['avant', 'until we fly'],
     ['voir_suite', 'See {title}'], ['fini', 'This trip is over.'], ['complet', 'Sold out.'], ['prochain', 'Next: {title},'],

@@ -209,12 +209,14 @@ exports.handler = async function(event) {
     // Gross-up: add processing fee so Makena receives the full ticket amount after Stripe's cut
     const subtotal = lineItems.reduce((sum, item) => sum + item.price_data.unit_amount * item.quantity, 0);
     const processingFee = Math.ceil((subtotal + 30) / (1 - 0.029)) - subtotal;
+    // Frais dans la devise des billets (Stripe refuse une session à deux devises : un panier en euros échouait)
+    const deviseFrais = (lineItems[0] && lineItems[0].price_data.currency) || 'usd';
     lineItems.push({
         price_data: {
-            currency: 'usd',
+            currency: deviseFrais,
             product_data: {
                 name: 'Processing fee',
-                description: 'Card processing fee (2.9% + $0.30)'
+                description: deviseFrais === 'eur' ? 'Card processing fee (2.9% + €0.30)' : 'Card processing fee (2.9% + $0.30)'
             },
             unit_amount: processingFee
         },

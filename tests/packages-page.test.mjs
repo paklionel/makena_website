@@ -1,0 +1,106 @@
+// Page destination : les packages passent avant les billets à l'unité ; pass au choix → sélecteur (soirées et quantités
+// dans la limite du pass, maquette festival v4), pass tout compris → panier direct.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { chromium, serveur, horsLigne, rendu } from './aide.mjs';
+import { MODELES } from '../netlify/functions/lib/site/modeles/index.mjs';
+
+let srv, b;
+before(async () => { srv = await serveur(); b = await chromium.launch(); });
+after(async () => { await b.close(); srv.close(); });
+
+/* disponibilités simulées : Golden Hour en Early Bird (Community Release épuisée), soirées à 15 € */
+const palier = (id, name, amount, o = {}) => ({ id, name, amount, currency: 'eur', soldOut: false, lowInventory: false, active: false, ...o });
+const DISPO = { events: [
+  { ticketId: 'pt27_pass_3', soldOut: false, tiers: [palier('pass_r1', 'Community Release', 3900, { soldOut: true }), palier('pass_r2', 'Early Bird', 4900, { active: true }), palier('pass_r3', 'First Release', 6500)] },
+  { ticketId: 'pt27_pass_5', soldOut: false, tiers: [palier('pass_r1', 'Community Release', 5900, { active: true, lowInventory: true }), palier('pass_r2', 'Early Bird', 7900)] },
+  { ticketId: 'pt27_pass_all', soldOut: false, tiers: [palier('pass_r1', 'Community Release', 14900, { active: true }), palier('pass_r2', 'Early Bird', 19900)] },
+  ...['welcome_party', 'red_flag_party', 'closing_night', 'sunday_funday'].map(s => ({ ticketId: 'pt27_' + s, soldOut: false, tiers: [palier('tier_1', 'Community Release', 1500, { active: true })] })),
+].map(v => ({ ...v, activeTier: v.tiers.find(t => t.active) || null })) };
+
+const page = async ({ w = 375, h = 812, ...o } = {}) => {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, ...o }); await horsLigne(ctx);
+  await ctx.route('**/.netlify/functions/ticket-availability', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(DISPO) }));
+  const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+  await p.goto(srv.url + '/afronation', { waitUntil: 'load' }); return p;
+};
+const panier = p => p.evaluate(() => JSON.parse(localStorage.getItem('makena_cart') || '[]'));
+
+test('rendu : section Packages avant le programme, trois pass nommés, prix et prix par soirée', async () => {
+  const h = await rendu('/afronation');
+  const i = h.indexOf('id="passes"'), j = h.indexOf('id="programme"');
+  assert.ok(i > 0 && i < j, 'packages avant les billets à l’unité');
+  for (const n of ['Golden Hour', 'Main Character', 'Takeover']) assert.ok(h.includes(n), n);
+  assert.match(h, /data-pass="pt27_pass_3"[^>]*data-nombre="3"/);
+  assert.match(h, /data-pass="pt27_pass_all"[^>]*data-nombre="0"/);
+  assert.match(h, /€39/);
+  assert.match(h, /€13 a party/, '39 / 3');
+  assert.match(h, /href="#passes"/, 'le haut de page mène aux packages');
+});
+
+test('schéma : packages modifiables dans l’admin (billet, nom, accroche, avantages, étiquette)', () => {
+  const pk = MODELES.festival.schema.find(c => c.cle === 'packages');
+  assert.ok(pk && pk.type === 'groupe');
+  const l = pk.champs.find(c => c.cle === 'liste');
+  assert.deepEqual(l.champs.map(c => c.cle), ['billet_id', 'nom', 'accroche', 'avantages', 'etiquette']);
+});
+
+test('prix vivants : release en cours, release suivante, économie face aux billets seuls', async () => {
+  const p = await page();
+  const c = p.locator('[data-pass="pt27_pass_3"]');
+  await c.locator('.pk-rel:not(:empty)').waitFor();
+  assert.match(await c.locator('.pk-rel').textContent(), /Early Bird/);
+  assert.match(await c.locator('.pk-px').textContent(), /€49/);
+  assert.match(await c.locator('.pk-nx').textContent(), /€65/);
+  assert.match(await p.locator('[data-pass="pt27_pass_5"] .pk-rel').textContent(), /almost gone/i);
+  assert.match(await p.locator('[data-pass="pt27_pass_all"] .pk-sv').textContent(), /save/i);
+  assert.deepEqual(p.errs, []);
+});
+
+test('sélecteur : plusieurs billets pour une même soirée, jamais plus que le pass, puis panier', async () => {
+  const p = await page();
+  await p.locator('[data-pass="pt27_pass_3"] .pk-ch').click();
+  const d = p.locator('#pk-sheet');
+  await d.waitFor({ state: 'visible' });
+  const plus = id => d.locator(`.pk-o[data-e="${id}"] .pk-pl`);
+  await plus('pt27_welcome_party').click(); await plus('pt27_welcome_party').click();
+  assert.equal(await d.locator('.pk-ok').isDisabled(), true, '2 / 3 : pas encore');
+  await plus('pt27_red_flag_party').click();
+  assert.match(await d.locator('.pk-n').textContent(), /3 \/ 3/);
+  await plus('pt27_closing_night').click({ force: true }); // aria-disabled : le clic reste possible et explique
+  assert.match(await d.locator('.pk-st').textContent(), /remove one/i, 'plein : message, rien n’est ajouté');
+  assert.equal(await d.locator('.pk-o[data-e="pt27_closing_night"] output').textContent(), '0');
+  await d.locator('.pk-ok').click();
+  await d.waitFor({ state: 'hidden' });
+  await p.waitForFunction(() => (JSON.parse(localStorage.getItem('makena_cart') || '[]')).length === 1);
+  const [l] = await panier(p);
+  assert.equal(l.ticketId, 'pt27_pass_3');
+  assert.deepEqual(l.events, ['pt27_welcome_party', 'pt27_welcome_party', 'pt27_red_flag_party']);
+  assert.equal(l.price, 4900, 'prix de la release en cours');
+  assert.match(await p.locator('[data-pass="pt27_pass_3"] .pk-sn').textContent(), /Welcome Party ×2/);
+  assert.deepEqual(p.errs, []);
+});
+
+test('pass tout compris : ajouté au panier en un geste', async () => {
+  const p = await page({ w: 1280, h: 900 });
+  await p.locator('[data-pass="pt27_pass_all"] .pk-add').click();
+  await p.waitForFunction(() => (JSON.parse(localStorage.getItem('makena_cart') || '[]')).length === 1);
+  assert.equal((await panier(p))[0].ticketId, 'pt27_pass_all');
+  assert.deepEqual(p.errs, []);
+});
+
+test('mise en page : rien ne déborde à 320, 375 et 1280 ; cartes côte à côte sur PC ; cibles de 44 px', async () => {
+  for (const w of [320, 375, 1280]) {
+    const p = await page({ w, h: 900 });
+    const r = await p.evaluate(() => {
+      const cs = [...document.querySelectorAll('.pk-c')].map(c => c.getBoundingClientRect());
+      const bt = [...document.querySelectorAll('#passes button')].filter(x => x.offsetParent).map(x => x.getBoundingClientRect().height);
+      return { ov: document.documentElement.scrollWidth - innerWidth, tops: new Set(cs.map(c => Math.round(c.top))).size, n: cs.length, bt: Math.min(...bt) };
+    });
+    assert.ok(r.ov <= 0, `${w} : déborde de ${r.ov}px`);
+    assert.equal(r.n, 3);
+    if (w === 1280) assert.equal(r.tops, 1, 'trois cartes sur une ligne');
+    assert.ok(r.bt >= 44, `${w} : bouton de ${r.bt}px`);
+    assert.deepEqual(p.errs, []);
+  }
+});
