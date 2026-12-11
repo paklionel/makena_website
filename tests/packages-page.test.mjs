@@ -104,3 +104,22 @@ test('mise en page : rien ne déborde à 320, 375 et 1280 ; cartes côte à côt
     assert.deepEqual(p.errs, []);
   }
 });
+
+test('feuille épurée : au repos un seul « + » par soirée ; une fois choisie, − compteur + ; progression en haut', async () => {
+  const p = await page();
+  await p.locator('[data-pass="pt27_pass_3"] .pk-ch').click();
+  const d = p.locator('#pk-sheet'); await d.waitFor({ state: 'visible' });
+  const vis = sel => d.locator(sel).evaluateAll(l => l.filter(x => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden').length);
+  const o = '.pk-o[data-e="pt27_red_flag_party"]';
+  assert.equal(await vis(`${o} .pk-mi`), 0, 'pas de « − » au repos');
+  assert.equal(await vis(`${o} output`), 0, 'pas de « 0 » au repos');
+  assert.equal(await d.locator('.pk-prog i').count(), 3);
+  await d.locator(`${o} .pk-pl`).click();
+  assert.equal(await vis(`${o} .pk-mi`), 1);
+  assert.equal(await vis(`${o} output`), 1);
+  assert.equal(await d.locator('.pk-prog i.on').count(), 1);
+  assert.equal(await d.locator('.pk-dt').count(), 0, 'plus de pastilles de couleur');
+  const r = await d.evaluate(el => [...el.querySelectorAll('.pk-pl')].filter(x => x.offsetParent).map(x => getComputedStyle(x).backgroundColor));
+  assert.ok(r.filter(c => c === 'rgb(26, 20, 16)').length <= 1, 'plus de rangée de gros boutons noirs');
+  assert.deepEqual(p.errs, []);
+});

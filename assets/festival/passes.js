@@ -58,6 +58,7 @@
       o.querySelector('.pk-pl').setAttribute('aria-disabled', String(plein));
     });
     sh.querySelector('.pk-n').textContent = s.length + ' / ' + n;
+    sh.querySelectorAll('.pk-prog i').forEach((b, i) => b.classList.toggle('on', i < s.length));
     const st = sh.querySelector('.pk-st'); st.classList.toggle('wn', Boolean(msg));
     const sv = s.reduce((t, x) => t + prixSeul(x), 0) - (PRIX[id] || +C.dataset.prix);
     st.textContent = msg || (s.length < n ? T('reste', '{n} left to place', { n: n - s.length }) : sv >= 100 ? T('epargne', 'Save {price} vs single tickets', { price: fmt(sv, C.dataset.devise) }) : T('pret', 'All set'));
@@ -71,6 +72,7 @@
     sh.querySelectorAll('.pk-j').forEach(j => { j.hidden = !j.querySelector('.pk-o:not([hidden])'); });
     sh.querySelector('.pk-k2').textContent = c.dataset.titre + ' · ' + fmt(PRIX[id] || +c.dataset.prix, c.dataset.devise);
     sh.querySelector('#pk-t').textContent = T('feuille', 'Choose {n} parties', { n });
+    sh.querySelector('.pk-prog').innerHTML = '<i></i>'.repeat(n);
     sync();
     sh.showModal();
   }

@@ -181,10 +181,10 @@ function feuille(d, ps) {
   const jours = [];
   for (const ev of evs) { if (!jours.length || jours.at(-1)[0] !== ev.date) jours.push([ev.date, []]); jours.at(-1)[1].push(ev); }
   const opt = ev => { const bd = catalogue.getTicketDefinition(ev.billet_id); const t = bd && catalogue.getTicketTiers(bd)[0];
-    return `<div class="pk-o" data-e="${e(ev.billet_id)}" data-type="${e(ev.type)}" data-prix="${e(t ? t.amount : 0)}" data-nom="${e(ev.nom)}"><i class="pk-dt" aria-hidden="true"></i><span class="pk-ot"><b>${e(ev.nom)}</b><small>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</small></span><span class="pk-stp"><button type="button" class="pk-mi" aria-label="${e(tt('passes.moins', { name: ev.nom }))}" disabled>−</button><output aria-live="off">0</output><button type="button" class="pk-pl" aria-label="${e(tt('passes.plus', { name: ev.nom }))}">+</button></span></div>`; };
+    return `<div class="pk-o" data-e="${e(ev.billet_id)}" data-type="${e(ev.type)}" data-prix="${e(t ? t.amount : 0)}" data-nom="${e(ev.nom)}"><span class="pk-ot"><b>${e(ev.nom)}</b><small>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</small></span><span class="pk-stp"><button type="button" class="pk-mi" aria-label="${e(tt('passes.moins', { name: ev.nom }))}" disabled>−</button><output aria-live="off">0</output><button type="button" class="pk-pl" aria-label="${e(tt('passes.plus', { name: ev.nom }))}">+</button></span></div>`; };
   const corps = jours.map(([j, l]) => { const t = jour(j); return `<div class="pk-j"><h4>${JOURS[t.js]} · ${MOIS[t.m - 1]} ${t.j}</h4>${l.map(opt).join('')}</div>`; }).join('');
   return `<dialog id="pk-sheet" class="pk-sh" aria-labelledby="pk-t">
-  <div class="pk-hd"><div><p class="pk-k2 mk-mono"></p><h3 id="pk-t"></h3></div><button type="button" class="pk-x" aria-label="${e(tt('commun.fermer'))}">×</button></div>
+  <div class="pk-hd"><div><p class="pk-k2 mk-mono"></p><h3 id="pk-t"></h3></div><button type="button" class="pk-x" aria-label="${e(tt('commun.fermer'))}">×</button><div class="pk-prog" aria-hidden="true"></div></div>
   <div class="pk-bd"><p class="pk-hi">${th('passes.aide')}</p>${corps}</div>
   <div class="pk-ft"><p><b class="pk-n">0 / 0</b><span class="pk-st" aria-live="polite"></span></p><button type="button" class="mk-btn mk-btn--org pk-ok" disabled>${th('passes.valider')}</button></div>
 </dialog>`;
