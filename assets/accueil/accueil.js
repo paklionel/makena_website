@@ -71,10 +71,10 @@
   if (!RM) { const fo = new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); flip(e.target); } }), { threshold: .5 }); rows.forEach(r => fo.observe(r)); }
   $$('.dtl', board).forEach(x => { x.inert = !x.classList.contains('open'); }); /* lien « Get notified » hors du parcours clavier tant que la ligne est fermée */
   board.addEventListener('click', e => { const b = e.target.closest('.bk2'); if (!b) return; const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o); b.nextElementSibling.inert = !o; if (o) barre(b.closest('.rowb')); });
-  /* « On sale » (en vente ou programmé) d'abord, choisi au chargement ; « All » montre tout, en vente en tête */
+  /* « On sale » (en vente ou programmé) d'abord, choisi au chargement sur mobile (sur PC, « All » : les cartes tiennent côte à côte, ventes en tête) ; « All » montre tout, en vente en tête */
   const filtrer = b => { const v = b.dataset.f === 'vente', l = $$('button', cfl);
    l.forEach(x => x.setAttribute('aria-pressed', x === b)); cfl.dataset.v = l.indexOf(b); rows.forEach(r => { r.hidden = v && !r.hasAttribute('data-vente'); }); cscr.scrollTop = 0; size(); };
-  if (cfl) { cfl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) filtrer(b); }); const parDefaut = $('[aria-pressed="true"]', cfl); if (parDefaut) filtrer(parDefaut); }
+  if (cfl) { cfl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) filtrer(b); }); const parDefaut = matchMedia('(min-width:1100px)').matches ? $('[data-f="all"]', cfl) : $('[aria-pressed="true"]', cfl); if (parDefaut) filtrer(parDefaut); }
   cscr.addEventListener('scroll', () => cscr.classList.toggle('end', cscr.scrollTop + cscr.clientHeight >= cscr.scrollHeight - 4), { passive: true });
   size(); addEventListener('resize', size); if (d.fonts) d.fonts.ready.then(size);
   /* adresse /#ev-ville : remet « All » si besoin, ouvre la ligne (sans la refermer), y amène la vue et le focus */

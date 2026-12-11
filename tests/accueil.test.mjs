@@ -101,6 +101,16 @@ test('Coming up : « On sale » d’abord (choisi au chargement), puis « All »
   assert.deepEqual(p.errs, []);
 });
 
+test('Coming up sur PC : « All » au chargement, cartes côte à côte, events en vente en tête', async () => {
+  const p = await page({ viewport: { width: 1440, height: 900 }, hasTouch: false });
+  await ouvrir(p); await p.waitForTimeout(300);
+  assert.equal(await p.getAttribute('#ac-cfl [data-f="all"]', 'aria-pressed'), 'true');
+  const n = await p.$$eval('#ac-board .rowb', l => l.filter(e => !e.hidden).length);
+  assert.equal(n, 6);
+  assert.equal(await p.$eval('#ac-board .rowb:not([hidden])', e => e.id), 'ev-portimao');
+  assert.deepEqual(p.errs, []);
+});
+
 test('FAQ : une question affiche sa réponse', async () => {
   const p = await page();
   await ouvrir(p); await p.waitForTimeout(300);
@@ -230,7 +240,7 @@ test('contraste : petits textes des billets et légendes ≥ 4,5:1', async () =>
   const r = await p.evaluate(() => {
     const lum = c => { let m = c.match(/[\d.]+/g).map(Number); if (c.startsWith('color(srgb')) m = m.map(v => v * 255); const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]); };
     const fond = e => { while (e) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)/.test(c)) return c; e = e.parentElement; } };
-    return [...document.querySelectorAll('.ac .pm .bd .mono, .ac .nmb .cap')].map(e => { const a = lum(getComputedStyle(e).color), b = lum(fond(e)); return [e.textContent.trim().slice(0, 20), +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2)]; });
+    return [...document.querySelectorAll('.ac .pm .bdy .mono, .ac .nmb .cap')].map(e => { const a = lum(getComputedStyle(e).color), b = lum(fond(e)); return [e.textContent.trim().slice(0, 20), +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2)]; });
   });
   assert.ok(r.length >= 5, 'éléments trouvés (2 cartes voyages + 3 légendes)');
   assert.deepEqual(r.filter(([, c]) => c < 4.5), []);

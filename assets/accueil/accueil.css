@@ -76,8 +76,8 @@ html.mk[data-theme=dark] .ac{--sand:#14100E;--sand2:#1D1815;--ink:#F3EBDD;--ink2
 .ac .dts i.on{width:24px;background:var(--ink)}
 .ac .adm.smp{background:var(--org)!important}
 .ac .pm{position:relative;border-radius:26px 26px 0 0;overflow:hidden;background:var(--ink);color:var(--sand);isolation:isolate}
-.ac .pm .im{height:230px;background:var(--p-ski) center/cover}
-.ac .pm .bd{padding:18px 22px 20px}
+.ac .pm .im{aspect-ratio:16/9;background:var(--p-ski) center/cover}
+.ac .pm .bdy{padding:18px 22px 20px}
 .ac .pm h3{font:700 clamp(20px,1vw + 16px,28px)/1.1 var(--dsp);letter-spacing:-.05em}
 .ac .pm .mono{color:#C9B9A8;margin-top:8px}
 .ac .pm .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin-top:12px;font-weight:500}
@@ -675,7 +675,7 @@ html.ac-chat .ac .qa{display:none}
 .ac .pm .adm{font-size:12px}
 .ac .hero .bt{margin-inline:var(--pad)}
 /* audit : contraste des petits textes (≥ 4,5:1) */
-.ac .pm .bd .mono{color:#6B5B4E}
+.ac .pm .bdy .mono{color:#6B5B4E}
 .ac .nmb .cap{color:#5C4C40}
 
 /* vitesse : image du haut allégée sur mobile */
@@ -838,7 +838,7 @@ html.mk[data-theme=dark] .ac footer .fb a{color:#F3EBDD}
 html.mk[data-theme=dark] .ac .rowb .bk2{color:#F3EBDD}
 html.mk[data-theme=dark] .ac .rowb .tp>b,html.mk[data-theme=dark] .ac .rowb .tp .st2{color:#F3EBDD}
 html.mk[data-theme=dark] .ac .nmb .cap{color:#B6A798}
-html.mk[data-theme=dark] .ac .pm .bd .mono{color:#B6A798}
+html.mk[data-theme=dark] .ac .pm .bdy .mono{color:#B6A798}
 @media(prefers-color-scheme:dark){
  html.mk:not([data-theme=light]) .ac .pst .mono, html.mk:not([data-theme=light]) .ac .stg2 p.mono, html.mk:not([data-theme=light]) .ac .cnt .mono, html.mk:not([data-theme=light]) .ac .dy .mono, html.mk:not([data-theme=light]) .ac .cc .ca, html.mk:not([data-theme=light]) .ac .menu .ft{color:#B6A798}
  html.mk:not([data-theme=light]) .ac .cnt .mono{color:#F3EBDD}
@@ -849,5 +849,19 @@ html.mk[data-theme=dark] .ac .pm .bd .mono{color:#B6A798}
  html.mk:not([data-theme=light]) .ac .rowb .bk2{color:#F3EBDD}
  html.mk:not([data-theme=light]) .ac .rowb .tp>b, html.mk:not([data-theme=light]) .ac .rowb .tp .st2{color:#F3EBDD}
  html.mk:not([data-theme=light]) .ac .nmb .cap{color:#B6A798}
- html.mk:not([data-theme=light]) .ac .pm .bd .mono{color:#B6A798}
+ html.mk:not([data-theme=light]) .ac .pm .bdy .mono{color:#B6A798}
+}
+
+/* Formats identiques téléphone / ordinateur : la carte fermée d'un event garde son format 7:3 partout,
+   ses lettres suivent la largeur de la carte ; sur ordinateur, les cartes se rangent côte à côte (3 par ligne). */
+.ac .rowb{container-type:inline-size}
+.ac .rowb .bk2{aspect-ratio:7/3;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.ac .rowb .tiles{margin-top:0;gap:min(3px,1cqw) min(14px,3.5cqw)}
+.ac .rowb .tl{width:min(26px,6.6cqw);height:min(40px,10.2cqw);font-size:min(22px,5.6cqw)}
+.ac .rowb .bk2 .ev2{margin-top:0}
+@media(min-width:1100px){
+ .ac .cup{max-width:none}
+ .ac .cscr{height:auto;overflow:visible;-webkit-mask-image:none;mask-image:none;padding:10px 0}
+ .ac #ac-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+ .ac #ac-board .rowb{margin-bottom:0}
 }

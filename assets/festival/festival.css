@@ -11,7 +11,7 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 
 /* ---------- haut de page ---------- */
 .fs .fs-hero{padding:70px 0 34px;background:var(--sand)}
-.fs-ph{position:relative;margin:0 10px;border-radius:28px;overflow:hidden;aspect-ratio:4/3.2;max-height:560px;background:var(--sand2) 92% 40%/cover no-repeat}
+.fs-ph{position:relative;margin:0 10px;border-radius:28px;overflow:hidden;aspect-ratio:5/4;background:var(--sand2) 92% 40%/cover no-repeat}
 .fs-chp{position:absolute;left:12px;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap}
 .fs-chip{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border-radius:99px;background:rgba(251,247,239,.94);font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--noir)}
 .fs-dt{width:8px;height:8px;border-radius:50%;background:var(--teal)}
@@ -40,12 +40,12 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-vue{margin-top:16px;display:grid;gap:18px}
 .fs-jour[hidden]{display:none}
 .fs-jour h3{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px 8px;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
-.fs-ev{--c:var(--org);display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:start;padding:10px;border-radius:20px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:8px}
+.fs-ev{--c:var(--org);display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;padding:10px;border-radius:20px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:8px}
 .fs-ev[data-type=nuit]{--c:var(--pink)}.fs-ev[data-type=bateau]{--c:var(--teal)}
-.fs-th{width:112px;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:12px;background:var(--sand2)}
+.fs-th{width:100%;height:auto;aspect-ratio:4/1;object-fit:cover;border-radius:12px;background:var(--sand2)}
 .fs-ev h4{font:700 18px/1.15 var(--dsp);letter-spacing:-.03em}
 /* téléphone : la vignette passe en bandeau au-dessus, le nom de la soirée garde toute la largeur pour tenir sur une ligne */
-@media (max-width:479.98px){.fs-ev{grid-template-columns:minmax(0,1fr);gap:10px}.fs-th{width:100%;aspect-ratio:4/1}}
+/* vignette en bandeau 4:1 au-dessus du texte, même format sur mobile et PC */
 .fs-m{display:flex;align-items:center;gap:6px;margin-top:4px;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .fs-m i{flex:none;width:9px;height:9px;border-radius:3px;background:var(--c)}
 .fs-lieu{margin-top:4px;font-size:14px;color:var(--mut)}
@@ -95,7 +95,7 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 @media(min-width:900px){
  .fs .fs-hero{padding-top:96px}
  .fs-hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:44px;align-items:end;padding-inline:var(--pad);max-width:var(--mk-max);margin-inline:auto}
- .fs-ph{margin:0;aspect-ratio:auto;height:min(68vh,560px)}
+ .fs-ph{margin:0}
  .fs-ht.mk-wrap{padding-inline:0;margin:0}
  .fs-vue{grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}
  .fs-strip{gap:14px}.fs-gp{flex-basis:calc((100% - 3 * 14px) / 3.4)}
@@ -111,7 +111,6 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 /* PC (1100 px et plus) : toute la largeur utile, colonnes alignées sur la grille du socle. */
 @media(min-width:1100px){
 
- .fs-ph{height:min(74vh,700px)}
  .fs-accroche{font-size:18px}
  .fs-gl{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:20px}
  .fs-gi{grid-template-columns:1fr;gap:12px;padding:22px;border:0;border-radius:24px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
