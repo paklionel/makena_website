@@ -108,6 +108,8 @@ export const GROUPES = [
   ] },
   { cle: 'pages', fr: 'Guides et pages de texte', en: 'Guides and text pages', champs: [
     ['guide', 'Makena guide'], ['prochaine', 'Next edition'], ['lire', 'Read *next.*'], ['sommaire', 'On this page'], ['maj', 'Last updated {date}'], ['voir_soiree', 'See the party →'],
+    ['vente_tout', 'On sale for *{year}.*'], ['vente_nuit', 'Night parties on sale for *{year}.*'], ['vente_jour', 'Day parties on sale for *{year}.*'], ['vente_bateau', 'Boat parties on sale for *{year}.*'], ['vente_semaine', 'The {year} week, *on sale.*'],
+    ['sans_type', 'No party of this kind is on the {year} programme yet. Here is everything already on sale that week.'], ['an_dernier', 'Last year, *{year}.*'],
   ] },
   { cle: 'commande', fr: 'Paiement réussi et page billet', en: 'Payment success and ticket page', champs: [
     ['aide', 'If you do not receive the QR code, write us a message: {contact}.', 1], ['billet', 'Makena ticket', 1], ['palier', 'Tier', 1],

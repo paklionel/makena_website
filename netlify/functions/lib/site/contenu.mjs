@@ -45,7 +45,18 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   contenu = contenu || DEFAUTS[page.id];
   if (!contenu || typeof contenu !== 'object') return null;
   const complet = completer(MODELES[page.modele].schema, contenu);
-  return { page, contenu: page.modele === 'accueil' ? await chiffresAuto(await datesLiees(complet, index, lireReglage), index, lireReglage) : complet };
+  if (page.modele === 'accueil') return { page, contenu: await chiffresAuto(await datesLiees(complet, index, lireReglage), index, lireReglage) };
+  if (page.modele === 'guide') return { page, contenu: await festivalLie(complet, lireReglage) };
+  return { page, contenu: complet };
+}
+
+/** Guide « Plan your week » avec un type de soirées : il reprend les soirées de la destination de son compte à rebours
+ *  (une seule saisie des soirées et des billets). Page illisible ou autre modèle : le guide reste sans soirées. */
+async function festivalLie(contenu, lireReglage) {
+  const lien = normaliser(String(contenu?.cible?.lien || '').replace(SITE, '/'));
+  if (!contenu.filtre || !lien.startsWith('/')) return contenu;
+  const r = await chargerPage({ chemin: lien, lireReglage }).catch(() => null);
+  return r && r.page.modele === 'festival' ? { ...contenu, _festival: { ...r.contenu, page_lien: lien } } : contenu;
 }
 
 /** Une seule saisie des dates : une carte de l'accueil dont le bouton mène à une page destination ou voyage

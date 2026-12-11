@@ -306,6 +306,35 @@ function recap(d) {
 </div></section>`;
 }
 
+/** Pages « Plan your week » (guides) : les soirées de la destination liée, filtrées par type, avec la billetterie sur
+ *  chacune, puis quelques soirées de l'édition passée. Sans soirée du type au programme : toute la semaine en vente. */
+export function soireesGuide(f0, { type = 'tout', passees = 4, repertoire } = {}) {
+  if (!f0 || typeof f0 !== 'object') return { avenir: '', passe: '' };
+  const f = avecOuverture(f0);
+  const du = l => (type === 'tout' ? l : l.filter(ev => ev.type === type));
+  const prog = (f.evenements || []).map(ev => ({ ...resoudre(ev, repertoire), _ouv: ouv(ev.ouverture) || ouv(f.ouverture), _prog: true }));
+  const choix = du(prog);
+  const liste = choix.length ? choix : prog;
+  const annee = String(f.debut || '').slice(0, 4);
+  const lien = href(f.page_lien || '/');
+  const avenir = liste.length ? `<section class="fs-rc fs-pg gd-ev" id="a-venir"><div class="mk-wrap">
+ <h2 class="fs-h2 fs-rv">${th(choix.length ? `pages.vente_${type}` : 'pages.vente_semaine', { year: annee })}</h2>
+ <p class="mk-mono fs-sub">${e(periode(f.debut, f.fin))} · ${th(liste.length === 1 ? 'festival.un' : 'festival.plusieurs', { n: liste.length })}</p>
+ ${choix.length ? '' : `<p class="vo-intro">${th('pages.sans_type', { year: annee })}</p>`}
+ <div class="fs-vue">${[...liste].sort((a, b) => (a.date + (a.debut || '')).localeCompare(b.date + (b.debut || ''))).map(carte).join('')}</div>
+ <a class="mk-btn mk-btn--line fs-plus" href="${lien}#programme">${th('festival.voir_programme')} →</a>
+</div></section>` : '';
+  const ed = f.edition_passee || {};
+  const anciens = du(ed.evenements || []).slice(0, Math.max(0, passees));
+  const passe = anciens.length ? `<section class="fs-rc gd-ev" id="l-an-dernier"><div class="mk-wrap">
+ <h2 class="fs-h2 fs-rv">${th('pages.an_dernier', { year: ed.annee })}</h2>
+ <p class="mk-mono fs-sub">${e(periode(ed.debut, ed.fin))}</p>
+ <div class="fs-vue">${anciens.map(carte).join('')}</div>
+ <a class="mk-btn mk-btn--line fs-plus" href="${lien}#recap">${th('festival.passee', { n: (ed.evenements || []).length, year: ed.annee })} →</a>
+</div></section>` : '';
+  return { avenir, passe };
+}
+
 const section = (cls, id, titre, corps) => `<section class="${cls}" id="${id}"><div class="mk-wrap">\n <h2 class="fs-h2 fs-rv">${titre}</h2>\n ${corps}\n</div></section>`;
 
 const galerie = d => (d.galerie.length ? section('fs-gal', 'gal', th('festival.ambiance'),

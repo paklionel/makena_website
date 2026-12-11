@@ -24,8 +24,10 @@ test('textes du réglage repris : navigation, pied, aide, e-mail d’exemple, li
   assert.match(h, /aria-label="Plan"/);
   assert.match(h, /aria-label="Infos"/);
   assert.match(h, /placeholder="toi@mail.fr"/);
-  const g = Object.keys(DEFAUTS).find(k => DEFAUTS[k] && MODELES.guide && JSON.stringify(DEFAUTS[k]).includes('"cartes"') && JSON.stringify(DEFAUTS[k]).includes('"lien"'));
-  assert.ok(g, 'un guide avec des cartes liées');
-  assert.match(page(g, 'guide', textes), /Voir la soirée →/);
-  assert.doesNotMatch(page(g, 'guide', textes), /See the party/);
+  /* guide avec une carte saisie à la main et liée (les guides de Portimão reprennent désormais les soirées de la destination) */
+  const g0 = DEFAUTS['guide-pool'] || Object.values(DEFAUTS).find(d => d && d.cible && Array.isArray(d.sections));
+  const guide = completer(MODELES.guide.schema, { ...g0, sections: [{ titre: 'Soirées', texte: '', cartes: [{ nom: 'Pool', quand: 'Jun 6', type: 'jour', lien: '/events/x' }] }] });
+  const h2 = rendrePage({ id: 'g', modele: 'guide', chemin: '/x' }, guide, { commun: commun(), textes });
+  assert.match(h2, /Voir la soirée →/);
+  assert.doesNotMatch(h2, /See the party/);
 });

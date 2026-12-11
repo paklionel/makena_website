@@ -3,6 +3,8 @@ import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { discussion } from './questions.mjs';
 import { periode, instant } from '../format.mjs';
+import { soireesGuide } from './festival.mjs';
+import { cible as carteProchain } from './formulaire.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -18,6 +20,9 @@ export const schema = [
     T('titre', 'Nom', 'Name', { requis: true, max: 60 }), { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true },
     { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') }, LIEN('lien', 'Page', 'Page', { requis: true }),
     T('bouton', 'Bouton', 'Button', { requis: true, max: 40 }), LIEN('inscription', 'Lien « Get notified »', '“Get notified” link', { defaut: '/sign-up' })] },
+  { cle: 'filtre', type: 'choix', valeurs: ['tout', 'nuit', 'jour', 'bateau'], libelle: L('Soirées en vente à afficher', 'Parties on sale to show'),
+    aide: L('Reprises de la page du compte à rebours, avec leur bouton billets. Vide : aucune.', 'Taken from the countdown page, with their ticket button. Empty: none.') },
+  { cle: 'passees', type: 'nombre', libelle: L('Soirées de l’an dernier à montrer', 'Last year’s parties to show'), defaut: 4 },
   { cle: 'sections', type: 'liste', libelle: L('Sections', 'Sections'), champs: [
     T('titre', 'Titre', 'Title', { requis: true, max: 80 }), TL('texte', 'Texte', 'Text'),
     { cle: 'cartes', type: 'liste', libelle: L('Soirées', 'Parties'), champs: [
@@ -33,13 +38,15 @@ const img = p => e(imageSure(p) || '');
 const href = l => e(lienSur(l) || '#');
 const TYPE = { jour: 'partage.type_jour', nuit: 'partage.type_nuit', bateau: 'partage.type_bateau' };
 
+/** Haut : titre et intro, puis la carte « prochain événement » de Sign up (photo, lieu et description pris sur la
+ *  destination liée quand il y en a une). */
 function haut(d) {
-  const c = d.cible;
+  const c = d.cible, f = d._festival || {};
+  const carte = carteProchain({ cible: { titre: c.titre, debut: c.debut, fin: c.fin, lien: c.lien, bouton: c.bouton,
+    lieu: [f.ville, f.pays].filter(Boolean).join(', '), texte: f.accroche || '', photo: f.photo_haut || '', photo_alt: f.ville ? tt('festival.photo', { city: f.ville }) : c.titre } });
   return `<section class="gd-top"><div class="mk-wrap gd-tg">
  <div><p class="mk-mono fs-k">${d.etiquette ? e(d.etiquette) : th('pages.guide')}</p><h1 class="gd-h1">${e(d.titre)}</h1><p class="vo-intro">${e(d.intro)}</p></div>
- <aside class="gd-next" aria-label="${e(tt('pages.prochaine'))}"><p class="mk-mono">${th('partage.prochain', { title: c.titre })}</p><p class="gd-dates">${e(periode(c.debut, c.fin))}</p>
-  <div class="fs-cd" data-cible="${e(instant(c.debut, null, c.titre, c.lien))}" aria-hidden="true" hidden>${compte()}</div>
-  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(c.inscription || '/sign-up')}" data-mk-ev="guide_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a><a class="mk-btn mk-btn--line" href="${href(c.lien)}">${e(c.bouton)}</a></div></aside>
+ <div class="fo gd-pro">${carte}</div>
 </div></section>`;
 }
 
@@ -48,7 +55,14 @@ const carte = k => {
   return `<li>${k.lien ? `<a class="gd-c" href="${href(k.lien)}">${corps}</a>` : `<div class="gd-c">${corps}</div>`}</li>`;
 };
 
-const sections = d => d.sections.map(s => `<section class="gd-s"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${e(s.titre)}</h2>${s.texte ? `<p class="vo-intro">${e(s.texte)}</p>` : ''}${s.cartes.length ? `<ul class="gd-cs">${s.cartes.map(carte).join('')}</ul>` : ''}</div></section>`).join('\n');
+const paras = t => (t ? t.split(/\n{2,}/).map(x => `<p class="vo-intro">${e(x.trim())}</p>`).join('') : '');
+/** Sections : celles qui ont des cartes gardent leur bloc ; les textes seuls se rangent côte à côte (une grille, pas de vide sur PC). */
+const sections = d => {
+  const avec = d.sections.filter(s => s.cartes.length).map(s => `<section class="gd-s"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${e(s.titre)}</h2>${paras(s.texte)}<ul class="gd-cs">${s.cartes.map(carte).join('')}</ul></div></section>`);
+  const textes = d.sections.filter(s => !s.cartes.length);
+  const art = textes.length ? `<section class="gd-s gd-art"><div class="mk-wrap"><div class="gd-ag">${textes.map(s => `<article class="gd-a"><h2 class="gd-at">${e(s.titre)}</h2>${paras(s.texte)}</article>`).join('')}</div></div></section>` : '';
+  return [art, ...avec].filter(Boolean).join('\n');
+};
 
 const faq = d => (d.faq.length ? `<section class="fs-fq gd-s" id="faq"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${th('partage.reponses')}</h2>${d.faq.length > 8 ? `<div class="fs-acc">${d.faq.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div>` : discussion(d.faq, '', 'fs-rv')}</div></section>` : '');
 
@@ -61,11 +75,12 @@ export function rendre(d, ctx) {
   return {
     titre: `${d.titre} | ${ctx.marque.nom}`,
     description: d.intro.slice(0, 300),
-    image: premiere ? imageSure(premiere.photo) : null,
+    image: premiere ? imageSure(premiere.photo) : (imageSure(d._festival?.image_partage) || imageSure(d._festival?.photo_haut) || null),
     ld,
     classe: 'fs ev vo gd',
-    tete: '<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<link rel="stylesheet" href="/assets/site/guide.css">\n<script src="/assets/festival/festival.js" defer></script>',
-    corps: [haut, sections, faq, liens].map(f => f(d)).filter(Boolean).join('\n'),
+    tete: '<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<link rel="stylesheet" href="/assets/site/guide.css">\n<link rel="stylesheet" href="/assets/site/formulaire.css">\n<script src="/assets/festival/festival.js" defer></script>',
+    corps: (() => { const v = d.filtre ? soireesGuide(d._festival, { type: d.filtre, passees: Number.isFinite(d.passees) ? d.passees : 4, repertoire: ctx.repertoire }) : { avenir: '', passe: '' };
+      return [haut(d), v.avenir, sections(d), v.passe, faq(d), liens(d)].filter(Boolean).join('\n'); })(),
     barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(periode(c.debut, c.fin))}</span><b>${e(c.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(c.inscription || '/sign-up')}" data-mk-ev="guide_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`,
   };
 }

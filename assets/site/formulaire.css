@@ -24,7 +24,7 @@ html.mk[data-theme=dark] .fo .fo-ev{--cb:#F4EDE2;--ct:#1A1410;--cm:#6B5B4E;--ca:
 .fo .fo-ev-m span{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:700;white-space:nowrap;min-width:0}
 .fo .fo-ev-m svg{flex:none;color:var(--ca)}
 .fo .fo-ev-t{margin:0;font-size:17px;line-height:1.35;font-weight:500;color:var(--ct);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.fo .fo-ev .fs-cd{margin:0;padding-top:12px;border-top:1.5px dashed var(--cl)}
+.fo .fo-ev .fs-cd{margin:0;padding-top:12px;border-top:1.5px dashed var(--cl);justify-content:center}
 .fo .fo-ev-bt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 20px 0 24px;border-radius:99px;background:var(--ca);color:var(--co);font-weight:700;font-size:17px;text-decoration:none;touch-action:manipulation;transition:transform .2s var(--e)}
 .fo .fo-ev-bt svg{transition:transform .2s var(--e)}
 .fo .fo-ev-bt:active{transform:scale(.97)}

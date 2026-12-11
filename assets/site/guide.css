@@ -21,6 +21,14 @@
 @media (prefers-reduced-motion:reduce){.gd a.gd-c{transition:none}}
 @media (min-width:1100px){
  .gd .gd-top{padding-top:120px}
- .gd .gd-tg{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:56px;align-items:end}
+ .gd .gd-tg{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:56px;align-items:center}
  .gd .gd-next{padding:30px}
 }
+/* Textes du guide : blocs côte à côte (2 colonnes dès 768 px, 3 dès 1100 px quand il y en a 3) */
+.gd .gd-ag{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.gd .gd-a{padding:24px 22px;border-radius:22px;background:var(--paper);border:1px solid var(--line)}
+.gd .gd-at{font:700 clamp(20px,1vw + 15px,26px)/1.15 var(--dsp);letter-spacing:-.03em;margin:0}
+.gd .gd-a .vo-intro{font-size:16px;max-width:none}
+.gd .gd-ev{padding-top:48px}
+.gd .fs-plus{margin-top:18px}
+
