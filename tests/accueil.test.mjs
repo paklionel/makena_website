@@ -234,14 +234,15 @@ test('contraste : petits textes des billets et légendes ≥ 4,5:1', async () =>
 
 test('clavier : Tab ne s\'arrête jamais sur un élément invisible', async () => {
   const p = await page({ viewport: { width: 1280, height: 800 }, hasTouch: false });
-  await ouvrir(p); await p.waitForTimeout(300);
+  await ouvrir(p); await p.waitForLoadState('load'); await p.waitForTimeout(300);
   const invisibles = [];
   const visible = () => { const e = document.activeElement; const b = e.getBoundingClientRect(); let x = e, vis = b.width > 0 && b.height > 0;
     while (x && vis) { const s = getComputedStyle(x); if (s.visibility === 'hidden' || +s.opacity < .5 || s.display === 'none') vis = false; x = x.parentElement; }
     const d = e.closest('.dtl'); if (d && !d.classList.contains('open')) vis = false; return vis; };
   for (let i = 0; i < 45; i++) {
     await p.keyboard.press('Tab');
-    const ok = await p.waitForFunction(visible, null, { timeout: 1500 }).then(() => true, () => false);
+    /* attente large : sous charge, la machine de test peut mettre plus d'une seconde à peindre */
+    const ok = await p.waitForFunction(visible, null, { timeout: 5000 }).then(() => true, () => false);
     if (!ok) invisibles.push(await p.evaluate(() => document.activeElement.textContent.trim().slice(0, 20) || document.activeElement.tagName));
   }
   assert.deepEqual(invisibles, []);

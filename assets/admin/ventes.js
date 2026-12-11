@@ -27,6 +27,11 @@ etendre({
   ve_message_aide: ['Texte simple. {name} est remplacé par le prénom de chaque acheteur.', 'Plain text. {name} is replaced by each buyer’s first name.'],
   ve_envoyer: ['Envoyer aux acheteurs', 'Send to the buyers'],
   ve_confirmer_envoi: ['Envoyer cet e-mail à {n} personnes ? Impossible d’annuler.', 'Send this email to {n} people? This cannot be undone.'],
+  ve_essai: ['Adresse pour l’essai', 'Test address'],
+  ve_essai_aide: ['Recevez l’e-mail vous-même avant de l’envoyer à tous. Le sujet commence par [TEST].', 'Get the email yourself before sending it to everyone. The subject starts with [TEST].'],
+  ve_essai_bt: ['Envoyer un essai', 'Send a test'],
+  ve_essai_err: ['Écrivez une adresse e-mail valide pour l’essai.', 'Write a valid email address for the test.'],
+  ve_essai_ok: ['Essai envoyé à {a}. Vérifiez-le, puis envoyez aux acheteurs.', 'Test sent to {a}. Check it, then send to the buyers.'],
   ve_err_email: ['Écrivez un objet et un message.', 'Write a subject and a message.'],
   ve_envoye: ['Envoyé à {s} sur {t}.', 'Sent to {s} of {t}.'], ve_echecs: ['Pas envoyé à : {l}', 'Not sent to: {l}'],
   ve_aucun_dest: ['Aucun acheteur avec une adresse e-mail.', 'No buyer with an email address.'],
@@ -122,7 +127,23 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
     const err = el('p', { class: 'ad-err', id: 've-email-err', role: 'alert' });
     const objet = el('input', { id: 've-objet', maxlength: 200, 'aria-describedby': 've-email-err' });
     const message = el('textarea', { id: 've-message', rows: 8, 'aria-describedby': 've-message-aide ve-email-err' });
-    for (const x of [objet, message]) x.addEventListener('input', () => { err.textContent = ''; });
+    const ESSAI = 'mk-admin-essai';
+    const essai = el('input', { id: 've-essai', type: 'email', autocomplete: 'email', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', maxlength: 200, 'aria-describedby': 've-essai-aide ve-email-err' });
+    try { essai.value = localStorage.getItem(ESSAI) || ''; } catch { /* stockage bloqué */ }
+    for (const x of [objet, message, essai]) x.addEventListener('input', () => { err.textContent = ''; });
+    const boutonEssai = el('button', { type: 'button', class: 'ad-bt', 'data-ve-essai': true, texte: t('ve_essai_bt'), onclick: async () => {
+      if (!objet.value.trim() || !message.value.trim()) { err.textContent = t('ve_err_email'); (objet.value.trim() ? message : objet).focus(); return; }
+      const a = essai.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a)) { err.textContent = t('ve_essai_err'); essai.focus(); return; }
+      try { localStorage.setItem(ESSAI, a); } catch { /* stockage bloqué */ }
+      boutonEssai.disabled = true;
+      try {
+        const r = await fonction('admin-event-blast', { methode: 'POST', query: '?eventId=' + encodeURIComponent(id), corps: { eventId: id, subject: objet.value.trim(), body: message.value, test: a } });
+        const ok = r.sent === 1;
+        remplir(res, el('p', { class: ok ? 'ad-note' : 'ad-err', texte: ok ? t('ve_essai_ok', { a }) : t('ve_echecs', { l: a }) }));
+        annoncer(ok ? t('ve_essai_ok', { a }) : t('ve_echecs', { l: a }), { ton: ok ? 'ok' : 'erreur' });
+      } catch (e) { err.textContent = e.corps?.error || t('err_reseau'); } finally { boutonEssai.disabled = false; }
+    } });
     const liste = el('details', { class: 'ad-details' }, el('summary', { texte: t('ve_voir') }),
       el('ul', { class: 'ad-sc-liste' }, ...acheteurs.map(a => el('li', {}, el('span', { texte: a.name || '—' }), el('span', { class: 'ad-meta', texte: a.email })))),
       el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('ve_copier'), onclick: async () => { try { await navigator.clipboard.writeText(acheteurs.map(a => a.email).join(', ')); annoncer(t('ve_copie'), { ton: 'ok' }); } catch { annoncer(t('err_reseau'), { ton: 'erreur' }); } } }));
@@ -140,6 +161,7 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
       el('p', { class: 'ad-meta', 'data-ve-dest': true, texte: acheteurs.length ? t('ve_dest', { n: acheteurs.length }) : t('ve_aucun_dest') }), acheteurs.length ? liste : null,
       el('div', { class: 'ad-champ' }, el('label', { for: 've-objet', texte: t('ve_objet') }), objet),
       el('div', { class: 'ad-champ' }, el('label', { for: 've-message', texte: t('ve_message') }), message, el('p', { class: 'ad-aide', id: 've-message-aide', texte: t('ve_message_aide') })),
-      err, envoyer, res);
+      el('div', { class: 'ad-champ' }, el('label', { for: 've-essai', texte: t('ve_essai') }), el('p', { class: 'ad-aide', id: 've-essai-aide', texte: t('ve_essai_aide') }), essai),
+      err, el('div', { class: 'ad-actions' }, boutonEssai, envoyer), res);
   }
 }

@@ -84,3 +84,33 @@ test('refus de confirmation : aucun remboursement envoyé', async () => {
   assert.ok(await p.$eval('[data-ve-envoyer]', x => x.disabled), 'pas d’acheteur : envoi impossible');
   await p.context().close();
 });
+
+test('e-mail aux acheteurs : « Envoyer un essai » écrit seulement à l’adresse donnée, sans confirmation', async () => {
+  const blast = [];
+  const p = await ouvrirAdmin(b, srv, { routes: {
+    '**/.netlify/functions/admin-event-content': r => r.fulfill(json(200, { events: [{ id: 'dc_all_white_boat_party', name: 'DC - Boat Party', date: 'September 5, 2026' }] })),
+    '**/.netlify/functions/admin-event-orders*': r => r.fulfill(json(200, { fullRefundOrders: [], partialRefundOrders: [] })),
+    '**/.netlify/functions/admin-event-blast*': r => {
+      if (r.request().method() === 'GET') return r.fulfill(json(200, { buyers: [{ name: 'Ama', email: 'ama@x.com' }] }));
+      blast.push(JSON.parse(r.request().postData()));
+      return r.fulfill(json(200, { sent: 1, failed: [], total: 1, test: true }));
+    },
+  } });
+  let dialogues = 0; p.on('dialog', d => { dialogues++; d.accept(); });
+  await p.goto(srv.url + '/admin#/ventes');
+  await p.waitForSelector('#ve-soiree option[value="dc_all_white_boat_party"]', { state: 'attached' });
+  await p.selectOption('#ve-soiree', 'dc_all_white_boat_party');
+  await p.waitForSelector('#ve-essai');
+  await p.fill('#ve-objet', 'Change of venue');
+  await p.fill('#ve-message', 'Hi {name}');
+  await p.click('[data-ve-essai]');
+  assert.match(await p.textContent('#ve-email-err'), /adresse|address/i, 'adresse d’essai demandée');
+  await p.fill('#ve-essai', 'moi@makenaevents.com');
+  await p.click('[data-ve-essai]');
+  await p.waitForSelector('[data-ve-resultat] .ad-note');
+  assert.deepEqual(blast, [{ eventId: 'dc_all_white_boat_party', subject: 'Change of venue', body: 'Hi {name}', test: 'moi@makenaevents.com' }]);
+  assert.equal(dialogues, 0);
+  assert.match(await p.textContent('[data-ve-resultat]'), /moi@makenaevents\.com/);
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});

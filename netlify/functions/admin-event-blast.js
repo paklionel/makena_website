@@ -100,7 +100,12 @@ exports.handler = async function(event) {
         await mails.chargerEmails();
         if (!subject || !body) return json(400, { error: 'subject and body are required.' });
 
-        const buyers = await getBuyers(supabase, ticketId);
+        const essai = typeof payload.test === 'string' ? payload.test.trim() : null;
+        if (essai !== null && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(essai)) return json(400, { error: 'Invalid test email address.' });
+
+        const tous = await getBuyers(supabase, ticketId);
+        /* essai : un seul e-mail à l'adresse donnée, rédigé comme pour le premier acheteur */
+        const buyers = essai !== null ? [{ name: tous[0]?.name || 'Guest', email: essai }] : tous;
         if (!buyers.length) return json(200, { sent: 0, message: 'No buyers found for this event.' });
 
         const results = [];
@@ -119,7 +124,7 @@ exports.handler = async function(event) {
                     body: JSON.stringify({
                         from: process.env.TICKET_FROM_EMAIL,
                         to: buyer.email,
-                        subject,
+                        subject: essai !== null ? '[TEST] ' + subject : subject,
                         html: buildBlastEmailHtml({ name: firstName, subject, body: personalBody })
                     })
                 });
@@ -132,7 +137,7 @@ exports.handler = async function(event) {
 
         const sent = results.filter(r => r.ok).length;
         const failed = results.filter(r => !r.ok);
-        return json(200, { sent, failed, total: buyers.length });
+        return json(200, { sent, failed, total: buyers.length, ...(essai !== null ? { test: true } : {}) });
     }
 
     return json(405, { error: 'Method not allowed' });
