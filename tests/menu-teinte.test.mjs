@@ -1,4 +1,4 @@
-// Menu latéral : fond clair légèrement plus foncé que la page (pas de côté sombre), textes lisibles.
+// Menu latéral : couleur du logo — magenta en thème clair, cyan en thème sombre ; tous les textes et boutons lisibles.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, serveur, horsLigne } from './aide.mjs';
@@ -13,24 +13,30 @@ const lum = c => {
 const fondu = (t, f) => { const a = t.match(/[\d.]+/g).map(Number), z = f.match(/[\d.]+/g).map(Number), al = a[3] ?? 1; return `rgb(${[0, 1, 2].map(i => a[i] * al + z[i] * (1 - al)).join(',')})`; };
 const contraste = (a, c) => { const [x, y] = [lum(a), lum(c)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 
-for (const vw of [375, 1280]) test(`à ${vw} px : menu clair, distinct de la page, textes contrastés`, async () => {
-  const ctx = await b.newContext({ viewport: { width: vw, height: 812 } }); await horsLigne(ctx);
+const CAS = [['light', 'rgb(255, 46, 147)'], ['dark', 'rgb(16, 181, 176)']];
+for (const [theme, attendu] of CAS) for (const vw of [375, 1280]) test(`thème ${theme}, ${vw} px : menu ${attendu}, textes et boutons contrastés`, async () => {
+  const ctx = await b.newContext({ viewport: { width: vw, height: 812 }, colorScheme: theme }); await horsLigne(ctx);
   const p = await ctx.newPage(); p.setDefaultTimeout(5000);
+  await p.addInitScript(() => { localStorage.setItem('mk-panier', JSON.stringify([])); });
   await p.goto(srv.url + '/afro-plus-dc');
-  await p.click('#mk-mb'); await p.waitForTimeout(900);
+  await p.click('#mk-mb'); await p.mouse.move(vw - 5, 806); await p.waitForTimeout(900);
   const s = await p.evaluate(() => {
     const cs = el => getComputedStyle(el);
     const m = document.getElementById('mk-menu');
     return {
       menu: cs(m).backgroundColor, html: cs(document.documentElement).backgroundColor,
       page: cs(document.querySelector('.mk-page')).backgroundColor,
-      textes: [...m.querySelectorAll('.mk-menu-l, .mk-menu-t, .mk-menu-c, .mk-menu-i, .mk-menu-ft a, .mk-menu-n')].filter(e => e.offsetParent).map(e => cs(e).color),
+      textes: [...m.querySelectorAll('.mk-menu-l, .mk-menu-t, .mk-menu-c, .mk-menu-i, .mk-menu-ft a, .mk-menu-n, .mk-menu-x, .mk-theme span')].filter(e => e.offsetParent && !e.closest('input:checked+span')).map(e => [e.className || e.tagName, cs(e).color]),
+      cta: [cs(m.querySelector('.mk-menu-cta')).color, cs(m.querySelector('.mk-menu-cta')).backgroundColor],
+      coche: (() => { const e = m.querySelector('.mk-theme input:checked+span'); return e && [cs(e).color, cs(e).backgroundColor]; })(),
     };
   });
-  assert.ok(lum(s.menu) > 0.4, `menu clair (${s.menu})`);
-  assert.notEqual(s.menu, s.page, 'menu différent de la page');
-  assert.ok(contraste(s.menu, s.page) > 1.12, `différence nette (${contraste(s.menu, s.page).toFixed(2)})`);
-  assert.ok(lum(s.html) > 0.4, `fond derrière la carte clair (${s.html})`);
-  for (const c of s.textes) assert.ok(contraste(fondu(c, s.menu), s.menu) >= 4.5, `texte ${c} sur ${s.menu} : ${contraste(fondu(c, s.menu), s.menu).toFixed(2)}`);
+  assert.equal(s.menu, attendu);
+  assert.equal(s.html, attendu, 'derrière la page réduite : la même couleur');
+  assert.ok(contraste(s.menu, s.page) > 1.12, `menu distinct de la page (${contraste(s.menu, s.page).toFixed(2)})`);
+  for (const [n, c] of s.textes) assert.ok(contraste(fondu(c, s.menu), s.menu) >= 4.5, `${n} ${c} sur ${s.menu} : ${contraste(fondu(c, s.menu), s.menu).toFixed(2)}`);
+  assert.ok(contraste(...s.cta) >= 4.5, `bouton ${s.cta}`);
+  assert.ok(contraste(s.cta[1], s.menu) >= 1.3, `bouton distinct du menu ${s.cta[1]}`);
+  if (s.coche) assert.ok(contraste(...s.coche) >= 4.5, `thème choisi ${s.coche}`);
   await ctx.close();
 });

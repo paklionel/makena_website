@@ -15,7 +15,7 @@ const page = async (schema, vw = 375) => {
   const ctx = await b.newContext({ viewport: { width: vw, height: 812 }, colorScheme: schema }); await horsLigne(ctx);
   const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p;
 };
-const fond = p => p.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+const fond = p => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
 test('appareil en mode sombre : le site passe en sombre sans réglage', async () => {
   const p = await page('dark');
