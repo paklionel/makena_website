@@ -20,6 +20,15 @@
  };
  tick(); if (!RM) setInterval(tick, 1000);
 
+ /* photos de fond posées en approchant de l'écran (data-bg → background-image, data-bgi → --bgi) */
+ const poser = el => { if (el.dataset.bg) el.style.backgroundImage = el.dataset.bg; if (el.dataset.bgi) el.style.setProperty('--bgi', el.dataset.bgi); delete el.dataset.bg; delete el.dataset.bgi; };
+ /* on observe la section : ses blocs rognés (galeries, panneaux épinglés) ne croisent jamais l'écran eux-mêmes */
+ const fonds = $$('[data-bg], [data-bgi]');
+ if ('IntersectionObserver' in window) {
+  const lz = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { [e.target, ...$$('[data-bg], [data-bgi]', e.target)].forEach(poser); lz.unobserve(e.target); } }), { rootMargin: '600px 0px' });
+  new Set(fonds.map(f => f.closest('section') || f)).forEach(s => lz.observe(s));
+ } else fonds.forEach(poser);
+
  /* révélations au défilement */
  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
  $$('.rv', main).forEach(r => io.observe(r));

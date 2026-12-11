@@ -754,3 +754,5 @@ html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
  .ac .cup .cfl{margin-left:0}
  .ac .pb{margin-inline:0}
 }
+/* photo de fond différée (posée par le script en approchant) : pas d’image par défaut en attendant */
+.ac [data-bg]{background-image:none}

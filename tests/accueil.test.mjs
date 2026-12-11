@@ -257,3 +257,17 @@ test('animations en pause quand elles sont hors de l\'écran', async () => {
   const n = await p.evaluate(() => window.__raf);
   assert.ok(n < 10, n + ' images/s en bas de page');
 });
+
+test('téléphone : les photos de fond hors écran ne se téléchargent qu’en approchant', async () => {
+  const p = await page();
+  const vues = new Set();
+  p.on('request', r => { if (/\/images\/.*\.(webp|jpe?g|png|avif)/.test(r.url())) vues.add(r.url()); });
+  await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.waitForTimeout(600);
+  const auDebut = vues.size;
+  assert.ok(auDebut <= 9, `au chargement : ${auDebut} images (attendu ≤ 9 : héros + section suivante)`);
+  await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } });
+  await p.waitForFunction(() => !document.querySelector('[data-bg], [data-bgi]'), null, { timeout: 8000 });
+  await p.waitForLoadState('networkidle');
+  assert.ok(vues.size >= auDebut + 4, `après défilement : ${vues.size} images`);
+  assert.deepEqual(p.errs, []);
+});

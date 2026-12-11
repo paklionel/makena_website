@@ -24,7 +24,9 @@ test('page rendue depuis son contenu : prix et acompte (frais inclus) identiques
   assert.equal((h.match(/<h1/g) || []).length, 1);
   assert.match(h, /\$850/);
   assert.match(h, /\$1,200/);
-  assert.match(h, /\$206\.29/, 'acompte 200 $ + frais 6,29 $');
+  assert.match(h, /\$200\.00 to reserve \+ \$6\.29 card fee/, 'acompte 200 $ et frais de carte 6,29 $ nommés');
+  assert.doesNotMatch(h, /\$206\.29 to reserve/, 'les frais ne sont plus fondus dans l’acompte affiché');
+  assert.match(h, /Arrive Thursday, leave Monday/, 'jours justes : 4 févr. 2027 = jeudi, 8 févr. = lundi');
   assert.match(h, /<link rel="canonical" href="https:\/\/makenaevents.com\/afriskii-snow-escape">/);
   assert.match(h, /data-sejour='\{/);
 });

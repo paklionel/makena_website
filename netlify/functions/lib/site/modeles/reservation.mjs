@@ -77,7 +77,7 @@ function choix(d, ch) {
   const lignes = c => String(c.inclus || '').split('\n').map(x => x.trim()).filter(Boolean);
   const cartes = ch.map(c => `<label class="vo-px sj-ch"><input type="radio" name="sj-chambre" value="${e(c.type)}"><span class="sj-coche" aria-hidden="true"></span>
    <h3>${e(c.nom)}</h3><p class="vo-prix"><b>${usd(c.prix)}</b><small>${th('partage.par_personne')}</small></p>
-   <p class="sj-dep">${th('reservation.acompte_solde', { deposit: usd2(c.acompte + c.fraisAcompte), balance: usd2(c.solde) })}</p>
+   <p class="sj-dep">${th('reservation.acompte_solde', { deposit: usd2(c.acompte), fee: c.fraisAcompte ? tt('reservation.frais_carte', { fee: usd2(c.fraisAcompte) }) : '', balance: usd2(c.solde) })}</p>
    ${lignes(c).length ? `<ul class="vo-pts">${lignes(c).map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}</label>`).join('');
   const partagees = ch.filter(c => !c.fixe);
   const max = Math.max(1, ...partagees.map(c => c.max));

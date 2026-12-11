@@ -46,7 +46,7 @@ export const GROUPES = [
   ] },
   { cle: 'reservation', fr: 'Réservation d’un séjour', en: 'Trip booking', champs: [
     ['choisir', 'Choose your room'], ['choisir_titre', 'Choose your *room.*'], ['chambre', 'Room'],
-    ['acompte_solde', '{deposit} to reserve · {balance} balance'], ['combien', 'How many people are you booking for?'],
+    ['acompte_solde', '{deposit} to reserve{fee} · {balance} balance'], ['frais_carte', ' + {fee} card fee'], ['combien', 'How many people are you booking for?'],
     ['moi', 'just me'], ['personnes', 'people'], ['choisir_dabord', 'Choose a room first', 1], ['titre', 'Book your spot'],
     ['confirmer', 'Confirm your booking'], ['details', 'Enter guest details'], ['invites', 'Guest details'], ['retour', 'Back'],
     ['verifier', 'Review'], ['payer_titre', 'Review and pay'], ['paiement', 'Payment'], ['acompte', 'Deposit only'],
