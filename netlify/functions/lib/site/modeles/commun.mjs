@@ -42,7 +42,7 @@ export const entete = c => `<header class="mk-top" id="mk-top">
  <a class="mk-logo" href="/" aria-label="${e(tt('commun.logo', { name: c.marque.nom.split(' ')[0] }))}">${imageSure(c.marque.logo_entete) ? `<img src="${e(imageSure(c.marque.logo_entete))}"` : LOGO} width="58" height="52" alt=""></a>
  <div class="mk-tr">
   <a class="mk-pill mk-pill--ink" href="${href(c.entete_bouton.href)}" data-mk-ev="header_tickets">${e(c.entete_bouton.texte)}</a>
-  <button type="button" class="mk-cart" id="mk-cart" aria-label="${e(tt('commun.panier'))}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="mk-cart-n" hidden>0</span></button>
+  <button type="button" class="mk-cart" id="mk-cart" aria-label="${e(tt('commun.panier'))}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h2.6l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2l1.7-7.3H6.1"/><circle cx="9.5" cy="20" r="1.4" fill="currentColor" stroke="none"/><circle cx="17.5" cy="20" r="1.4" fill="currentColor" stroke="none"/></svg><span class="mk-cart-n" hidden>0</span></button>
   <a class="mk-pill" id="mk-mb" href="#mk-menu" role="button" aria-controls="mk-menu" aria-expanded="false">${th('commun.menu')}</a>
  </div>
 </header>`;
@@ -56,7 +56,7 @@ const lienMenu = (m, i) => Array.isArray(m.sous) && m.sous.length
 
 export const menu = c => `<div class="mk-menu" id="mk-menu">
  <div class="mk-menu-hd"><span class="mk-menu-t">${th('commun.menu')}</span><a class="mk-menu-x" href="#main" role="button"><span class="mk-vh">${th('commun.fermer')}</span><span aria-hidden="true">×</span></a></div>
- <section class="mk-mcart" id="mk-mcart" aria-labelledby="mk-mcart-t" hidden><p class="mk-mcart-t" id="mk-mcart-t">${th('commun.panier_titre')}</p><ul class="mk-mcart-l"></ul><p class="mk-mcart-tot"><span>Total</span><b></b></p><button type="button" class="mk-mcart-go">${th('commun.finaliser')}<span aria-hidden="true">→</span></button></section>
+ <section class="mk-mcart" id="mk-mcart" aria-labelledby="mk-mcart-t" hidden><p class="mk-mcart-t" id="mk-mcart-t">${th('commun.panier_titre')}</p><ul class="mk-mcart-l"></ul><p class="mk-mcart-tot"><span>Total</span><b></b></p><button type="button" class="mk-mcart-go"><span class="mk-mcart-gt">${th('commun.finaliser')}</span><span aria-hidden="true">→</span></button></section>
  <nav aria-label="${e(tt('commun.nav_principale'))}">
 ${c.menu.map((m, i) => lienMenu(m, i)).join('\n')}
  </nav>

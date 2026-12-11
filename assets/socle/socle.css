@@ -225,7 +225,7 @@ footer.vy{background:var(--vy-sand2);padding:14px 0 calc(18px + var(--vy-pb,0px)
    quitte l'en-tête (il reste en tête du menu et dans la barre collante) : logo, panier, menu. */
 .mk-cart{position:relative;display:inline-grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--sand);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .2s var(--e)}
 .mk-cart:active{transform:scale(.94)}
-.mk-cart-n{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--pink,#FF2E93);color:#fff;font:700 12px/20px var(--body,system-ui);text-align:center;box-shadow:0 0 0 2px var(--sand)}
+.mk-cart-n{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--pink,#FF2E93);color:var(--noir,#1A1410);font:700 12px/20px var(--body,system-ui);text-align:center;box-shadow:0 0 0 2px var(--sand)}
 .mk-cart-n[hidden]{display:none}
 .mk-cart.mk-cart--pop .mk-cart-n{animation:mk-pop .45s var(--e)}
 @keyframes mk-pop{40%{transform:scale(1.35)}}
@@ -238,7 +238,7 @@ footer.vy{background:var(--vy-sand2);padding:14px 0 calc(18px + var(--vy-pb,0px)
 .mk-mcart[hidden]{display:none}
 .mk-mcart-t{margin:0;font:500 12px/1.4 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--mk-mfg) 74%,transparent)}
 .mk-mcart-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.mk-mcart-l li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--mk-mfg) 10%,transparent);font-size:14px}
+.mk-mcart-l li{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--mk-mfg) 10%,transparent);font-size:14px}
 .mk-mcart-l li span{min-width:0;overflow-wrap:anywhere}.mk-mcart-l li b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mk-mcart-l li small{color:color-mix(in srgb,var(--mk-mfg) 74%,transparent);font-size:12px;margin-left:6px;white-space:nowrap}
 .mk-mcart-tot{display:flex;justify-content:space-between;margin:2px 0 4px;font-size:15px}.mk-mcart-tot b{font-weight:700;font-variant-numeric:tabular-nums}
@@ -283,3 +283,14 @@ html.mk[data-theme=dark] footer.vy{--vy-sand2:#1D1815;--vy-paper:#2A221E;--vy-pi
 @media(prefers-color-scheme:dark){
  html.mk:not([data-theme=light]) footer.vy{--vy-sand2:#1D1815;--vy-paper:#2A221E;--vy-pink:#FF4FA3;--vy-org:#FF7A3D;--vy-sun:#FF8F5E;--vy-teal:#33C3D6;--vy-ink:#F3EBDD;--vy-mut:#B6A798;--vy-line:rgba(243,235,221,.14)}
 }
+/* panier du menu : nom (2 lignes au plus) puis quantité et prix sur une ligne */
+.mk-mcart-nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-size:15px;line-height:1.3;font-weight:500}
+.mk-mcart-mt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;line-height:1.3}
+.mk-mcart-mt small{margin:0;font-size:13px;color:color-mix(in srgb,var(--mk-mfg) 74%,transparent)}
+/* bouton Checkout : une seconde couleur le remplit de gauche à droite, en boucle, pour appeler l'action */
+.mk-mcart-go{position:relative;overflow:hidden;isolation:isolate}
+.mk-mcart-go::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--org,#FF8A1F);transform:scaleX(0);transform-origin:left;animation:mk-remplir 2.8s var(--e) infinite}
+@keyframes mk-remplir{0%{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:1}85%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mk-mcart-go::before{animation:none}}
+@media (max-width:359.98px){.mk-mcart{padding:12px 10px}.mk-mcart-nm{font-size:14px}}
+.mk-mcart-l .mk-mcart-mt small{margin:0;white-space:nowrap}

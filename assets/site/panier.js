@@ -125,6 +125,12 @@ document.addEventListener('keydown', (e) => {
     }
 
     var memoire = null; /* stockage refusé (navigation privée stricte) : panier gardé en mémoire */
+    /* billets ajoutés sur une autre page : nom, prix et devise gardés dans le panier (le serveur recalcule le prix au paiement) */
+    getCart().forEach(function (i) {
+        if (i && !TICKETS[i.ticketId] && typeof i.name === 'string' && Number(i.price) > 0) {
+            TICKETS[i.ticketId] = { name: i.name.slice(0, 120), price: Number(i.price), currency: typeof i.currency === 'string' ? i.currency : 'usd' };
+        }
+    });
     function saveCart(cart) {
         try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); memoire = null; } catch (e) { memoire = cart; }
         syncCartUI();
@@ -147,7 +153,7 @@ document.addEventListener('keydown', (e) => {
 
         var existing = cart.find(function (i) { return i.ticketId === ticketId; });
         if (existing) { existing.quantity = Math.min(existing.quantity + 1, 10); }
-        else { cart.push({ ticketId: ticketId, quantity: 1 }); }
+        else { cart.push(ticket ? { ticketId: ticketId, quantity: 1, name: ticket.name, price: ticket.price, currency: ticket.currency } : { ticketId: ticketId, quantity: 1 }); }
         saveCart(cart);
         openCartPanel();
     }
@@ -210,7 +216,7 @@ document.addEventListener('keydown', (e) => {
         if (!cart.length) return;
         sec.querySelector('.mk-mcart-l').innerHTML = cart.map(function (item) {
             var t = TICKETS[item.ticketId];
-            return '<li><span>' + escapeHtml(t.name) + '<small>× ' + item.quantity + '</small></span><b>' + fmt(t.price * item.quantity, t.currency) + '</b></li>';
+            return '<li><span class="mk-mcart-nm">' + escapeHtml(t.name) + '</span><span class="mk-mcart-mt"><small>× ' + item.quantity + '</small><b>' + fmt(t.price * item.quantity, t.currency) + '</b></span></li>';
         }).join('');
         var sub = cartTotal();
         sec.querySelector('.mk-mcart-tot b').textContent = fmt(sub + calcProcessingFee(sub), getCartCurrency(cart));
