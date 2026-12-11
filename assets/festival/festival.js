@@ -20,13 +20,13 @@
   if (tic()) setInterval(tic, 30000);
  }
 
- /* onglets par jour : la bulle glisse sous le bouton choisi, les autres jours se masquent */
- const seg = d.querySelector('.fs-seg');
- if (seg) {
-  const bulle = seg.querySelector('.fs-bb'), boutons = [...seg.querySelectorAll('button')], jours = [...d.querySelectorAll('.fs-jour')];
+ /* onglets par jour (un jeu par section) : la bulle glisse sous le bouton choisi, les autres jours se masquent */
+ d.querySelectorAll('.fs-seg').forEach(seg => {
+  const zone = seg.closest('section') || d;
+  const bulle = seg.querySelector('.fs-bb'), boutons = [...seg.querySelectorAll('button')], jours = [...zone.querySelectorAll('.fs-jour')];
   const actif = () => seg.querySelector('[aria-pressed="true"]');
   seg.hidden = false;
-  const placer = b => { if (!bulle || !b) return; bulle.style.width = b.offsetWidth + 'px'; bulle.style.transform = 'translateX(' + b.offsetLeft + 'px)'; };
+  const placer = b => { if (!bulle || !b || !b.offsetWidth) return; bulle.style.width = b.offsetWidth + 'px'; bulle.style.transform = 'translateX(' + b.offsetLeft + 'px)'; };
   const choisir = b => {
    boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
    jours.forEach(j => { j.hidden = !!b.dataset.j && j.dataset.j !== b.dataset.j; });
@@ -34,8 +34,53 @@
   };
   seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) choisir(b); });
   addEventListener('resize', () => placer(actif()));
+  const repli = seg.closest('details'); if (repli) repli.addEventListener('toggle', () => placer(actif()));
   requestAnimationFrame(() => placer(actif()));
   if (d.fonts) d.fonts.ready.then(() => placer(actif()));
+ });
+
+ /* « Last time » : un aperçu (data-apercu soirées), puis « See all » déplie le reste en douceur.
+    Choisir un jour montre toutes les soirées de ce jour. */
+ const rc = d.getElementById('recap'), tout = rc && rc.querySelector('.fs-tout');
+ if (rc && tout) {
+  const n = +rc.dataset.apercu || 4, evs = [...rc.querySelectorAll('.fs-ev')];
+  if (evs.length > n) {
+   evs.slice(n).forEach(e => e.classList.add('fs-x'));
+   rc.querySelectorAll('.fs-jour').forEach(j => { if (!j.querySelector('.fs-ev:not(.fs-x)')) j.classList.add('fs-x'); });
+   rc.classList.add('fs-court'); tout.hidden = false;
+   const vue = rc.querySelector('.fs-vue');
+   const deplier = anime => {
+    if (!rc.classList.contains('fs-court')) return;
+    const h0 = vue.offsetHeight; rc.classList.remove('fs-court'); tout.setAttribute('aria-expanded', 'true'); tout.hidden = true;
+    if (anime && !RM && vue.animate) { vue.style.overflow = 'hidden'; vue.animate([{ height: h0 + 'px' }, { height: vue.offsetHeight + 'px' }], { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = () => { vue.style.overflow = ''; }; }
+   };
+   tout.addEventListener('click', () => { deplier(true); const s = rc.querySelector('.fs-ev.fs-x a, .fs-ev.fs-x'); if (s && s.focus) s.focus({ preventScroll: true }); });
+   const seg = rc.querySelector('.fs-seg'); if (seg) seg.addEventListener('click', e => { if (e.target.closest('button[data-j]')) deplier(false); }, true);
+  }
+ }
+
+ /* « The vibe » : la bande défile seule (une photo toutes les 3,2 s, retour au début à la fin) ; pause au survol,
+    au toucher et au clavier, seulement à l'écran, jamais en mouvement réduit ; se fait glisser au doigt ou à la souris */
+ const bande = d.querySelector('#gal .fs-strip');
+ if (bande && !RM) {
+  let vu = false, pause = 0;
+  const arret = () => { pause = Date.now() + 6000; };
+  ['pointerdown', 'wheel', 'touchstart', 'focusin'].forEach(t => bande.addEventListener(t, arret, { passive: true }));
+  bande.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pause = Infinity; });
+  /* à la souris : la bande se fait glisser comme au doigt (l'aimantation reprend au relâcher) */
+  let gx = null, gl = 0;
+  bande.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; gx = e.clientX; gl = bande.scrollLeft; bande.classList.add('is-glisse'); e.preventDefault(); });
+  addEventListener('pointermove', e => { if (gx != null) bande.scrollLeft = gl - (e.clientX - gx); });
+  addEventListener('pointerup', () => { if (gx == null) return; gx = null; bande.classList.remove('is-glisse'); pause = Date.now() + 6000; });
+  bande.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') pause = 0; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { vu = es[0].isIntersecting; }, { threshold: .4 }).observe(bande); else vu = true;
+  setInterval(() => {
+   if (!vu || Date.now() < pause || d.hidden) return;
+   const f = bande.querySelector('.fs-gp'); if (!f) return;
+   const pas = f.getBoundingClientRect().width + (parseFloat(getComputedStyle(bande).columnGap) || 8);
+   const fin = bande.scrollLeft + bande.clientWidth >= bande.scrollWidth - 4;
+   bande.scrollTo({ left: fin ? 0 : bande.scrollLeft + pas, behavior: 'smooth' });
+  }, 3200);
  }
 
  /* apparitions au défilement (aucune avec reduced-motion) */

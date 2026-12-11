@@ -35,8 +35,7 @@
   "bouton2": {
    "texte": "Group trips",
    "href": "#trips"
-  },
-  "lien_voyages": ""
+  }
  },
  "prochain": {
   "evenement": "portimao",
@@ -60,8 +59,7 @@
    "bouton": {
     "texte": "Get notified →",
     "href": "/sign-up"
-   },
-   "puce": 4
+   }
   },
   {
    "id": "portimao",
@@ -83,8 +81,7 @@
     "ville": "Portimão",
     "region": "Faro",
     "pays": "PT"
-   },
-   "puce": 1
+   }
   },
   {
    "id": "paris",
@@ -98,8 +95,7 @@
    "bouton": {
     "texte": "See the week →",
     "href": "/fete-de-la-musique"
-   },
-   "puce": 2
+   }
   },
   {
    "id": "albania",
@@ -113,8 +109,7 @@
    "bouton": {
     "texte": "Get notified →",
     "href": "/sign-up"
-   },
-   "puce": 6
+   }
   },
   {
    "id": "london",
@@ -128,8 +123,7 @@
    "bouton": {
     "texte": "Get notified →",
     "href": "/sign-up"
-   },
-   "puce": 5
+   }
   },
   {
    "id": "dc",
@@ -144,8 +138,7 @@
    "bouton": {
     "texte": "See the week →",
     "href": "/afro-plus-dc"
-   },
-   "puce": 3
+   }
   }
  ],
  "voyages_titre": {
@@ -302,20 +295,6 @@
      "jour": "7",
      "n": 2
     }
-   ],
-   "photos": [
-    {
-     "photo": "images/accueil/white.webp"
-    },
-    {
-     "photo": "images/accueil/orange.webp"
-    },
-    {
-     "photo": "images/accueil/red.webp"
-    },
-    {
-     "photo": "images/accueil/tall.webp"
-    }
    ]
   },
   {
@@ -354,20 +333,6 @@
      "jour": "6",
      "n": 2
     }
-   ],
-   "photos": [
-    {
-     "photo": "images/accueil/roof.webp"
-    },
-    {
-     "photo": "images/accueil/boat.webp"
-    },
-    {
-     "photo": "images/accueil/wet.webp"
-    },
-    {
-     "photo": "images/accueil/villa.webp"
-    }
    ]
   },
   {
@@ -390,21 +355,61 @@
      "jour": "21",
      "n": 2
     }
-   ],
-   "photos": [
-    {
-     "photo": "images/accueil/allacc.webp"
-    },
-    {
-     "photo": "images/accueil/night.webp"
-    },
-    {
-     "photo": "images/accueil/hero.webp"
-    },
-    {
-     "photo": "images/accueil/kamer.webp"
-    }
    ]
+  }
+ ],
+ "galerie_titre": {
+  "debut": "Content from",
+  "accent": "past events."
+ },
+ "galerie": [
+  {
+   "photo": "images/accueil/white.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/orange.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/red.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/tall.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/roof.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/boat.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/wet.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/villa.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/allacc.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/night.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/hero.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/kamer.webp",
+   "alt": "Photo from Fête de la Musique"
   }
  ],
  "manifeste": {
@@ -489,7 +494,7 @@
    },
    {
     "q": "How can I reach you?",
-    "r": "Email admin@makenaevents.com, message @makena_entertainment on Instagram, or write to us on WhatsApp."
+    "r": "Write us a message from our Contact page, message @makena_entertainment on Instagram, or write to us on WhatsApp."
    }
   ]
  },

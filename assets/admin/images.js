@@ -1,5 +1,6 @@
 // Sélecteur d'images de l'admin : images du site et images envoyées, recherche, envoi converti en WebP 1600 px.
-// choisirImage() ouvre le panneau et rend { url, description } ou null si on ferme sans choisir.
+// choisirImage() ouvre le panneau et rend { url, description } ou null si on ferme sans choisir ;
+// choisirImage({ video: true }) fait de même pour les petites vidéos MP4/WebM.
 import { remplir, bloquerFond } from './dom.js';
 import { t } from './i18n.js';
 
@@ -7,6 +8,10 @@ const API = '/.netlify/functions/admin-images';
 const MAX_OCTETS = 8 * 1024 * 1024;
 const COTE_MAX = 1600;
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+/* petites vidéos muettes des galeries : envoyées telles quelles (pas de conversion), 4 Mo au plus (limite du serveur) */
+const TYPES_VIDEO = ['video/mp4', 'video/webm'];
+const MAX_VIDEO = 4 * 1024 * 1024;
+const estVideo = u => /\.(mp4|webm)$/i.test(u);
 let imagesSite = null; // liste mise en cache après la première ouverture
 
 function el(tag, attrs = {}, ...enfants) {
@@ -41,7 +46,8 @@ async function charger() {
   return { site, envois };
 }
 
-export function choisirImage() {
+export function choisirImage({ video = false } = {}) {
+  const types = video ? TYPES_VIDEO : TYPES, max = video ? MAX_VIDEO : MAX_OCTETS, tx = k => t(video ? 'vid_' + k : 'img_' + k);
   return new Promise(resoudre => {
     const panneau = document.getElementById('ad-images');
     const retour = document.activeElement;
@@ -58,13 +64,13 @@ export function choisirImage() {
 
     const errFichier = el('p', { class: 'ad-err', id: 'err-ad-img-fichier', role: 'alert' });
     const errDesc = el('p', { class: 'ad-err', id: 'err-ad-img-desc' });
-    const fichier = el('input', { id: 'ad-img-fichier', type: 'file', accept: TYPES.join(','), 'aria-describedby': 'aide-ad-img-fichier err-ad-img-fichier' });
+    const fichier = el('input', { id: 'ad-img-fichier', type: 'file', accept: types.join(','), 'aria-describedby': 'aide-ad-img-fichier err-ad-img-fichier' });
     const desc = el('input', { id: 'ad-img-desc', maxlength: 140, required: true, 'aria-describedby': 'aide-ad-img-desc err-ad-img-desc' });
     const envoyer = el('button', { type: 'submit', class: 'ad-bt ad-bt--principal', 'data-image-envoyer': true, texte: t('img_envoyer') });
     const note = el('p', { class: 'ad-note', role: 'status' });
     const verifierFichier = () => {
       const f = fichier.files[0];
-      const e = !f ? t('img_fichier_requis') : !TYPES.includes(f.type) ? t('img_type') : f.size > MAX_OCTETS ? t('img_lourd') : '';
+      const e = !f ? t('img_fichier_requis') : !types.includes(f.type) ? tx('type') : f.size > max ? tx('lourd') : '';
       errFichier.textContent = e;
       return !e;
     };
@@ -74,8 +80,8 @@ export function choisirImage() {
     desc.addEventListener('input', () => { errDesc.textContent = ''; desc.removeAttribute('aria-invalid'); });
 
     const formEnvoi = el('form', { class: 'ad-img-envoi', novalidate: true },
-      el('h3', { texte: t('img_envoi_titre') }),
-      el('div', { class: 'ad-champ' }, el('label', { for: 'ad-img-fichier', texte: t('img_fichier') }), el('p', { class: 'ad-aide', id: 'aide-ad-img-fichier', texte: t('img_fichier_aide') }), fichier, errFichier),
+      el('h3', { texte: tx('envoi_titre') }),
+      el('div', { class: 'ad-champ' }, el('label', { for: 'ad-img-fichier', texte: t('img_fichier') }), el('p', { class: 'ad-aide', id: 'aide-ad-img-fichier', texte: tx('fichier_aide') }), fichier, errFichier),
       el('div', { class: 'ad-champ' }, el('label', { for: 'ad-img-desc' }, t('img_desc'), el('span', { class: 'ad-req', 'aria-hidden': 'true', texte: ' *' })), el('p', { class: 'ad-aide', id: 'aide-ad-img-desc', texte: t('img_desc_aide') }), desc, errDesc),
       note, envoyer);
     formEnvoi.addEventListener('submit', async ev => {
@@ -84,13 +90,13 @@ export function choisirImage() {
       if (!a || !b) { (a ? desc : fichier).focus(); return; }
       envoyer.disabled = true; note.textContent = t('img_en_cours');
       try {
-        const blob = await enWebp(fichier.files[0]);
-        if (blob.size > MAX_OCTETS) { errFichier.textContent = t('img_lourd'); return; }
+        const blob = video ? fichier.files[0] : await enWebp(fichier.files[0]);
+        if (blob.size > max) { errFichier.textContent = tx('lourd'); return; }
         const r = await fetch(API, { method: 'POST', body: blob, headers: { Authorization: `Bearer ${jeton()}`, 'Content-Type': blob.type, 'X-Nom': encodeURIComponent(desc.value.trim()) } });
         const d = await r.json().catch(() => ({}));
         /* session expirée : la fenêtre se ferme, l'admin garde la saisie de la page et demande de se reconnecter */
         if (r.status === 401) { fermer(null); window.dispatchEvent(new Event('ad:session-expiree')); return; }
-        if (!r.ok) { note.textContent = d.erreur === 'espace' ? t('img_espace') : r.status === 413 ? t('img_lourd') : r.status === 415 ? t('img_type') : t('err_base'); return; }
+        if (!r.ok) { note.textContent = d.erreur === 'espace' ? t('img_espace') : r.status === 413 ? tx('lourd') : r.status === 415 ? tx('type') : t('err_base'); return; }
         fermer({ url: d.url, description: desc.value.trim() });
       } catch { note.textContent = t('img_conversion'); } finally { if (!fini) envoyer.disabled = false; }
     });
@@ -98,7 +104,7 @@ export function choisirImage() {
     const cherche = el('input', { id: 'ad-img-cherche', type: 'search', autocomplete: 'off', placeholder: t('img_cherche_aide') });
     const grilles = el('div', { class: 'ad-img-grilles', 'aria-busy': 'true' }, el('p', { class: 'ad-sous', texte: t('chargement') }));
     remplir(panneau, 
-      el('div', { class: 'ad-panneau-tete' }, el('h2', { id: 'ad-images-t', texte: t('img_titre') }), el('button', { type: 'button', class: 'ad-bt', 'data-images-fermer': true, texte: t('fermer_panneau'), onclick: () => fermer(null) })),
+      el('div', { class: 'ad-panneau-tete' }, el('h2', { id: 'ad-images-t', texte: tx('titre') }), el('button', { type: 'button', class: 'ad-bt', 'data-images-fermer': true, texte: t('fermer_panneau'), onclick: () => fermer(null) })),
       el('div', { class: 'ad-panneau-corps' }, formEnvoi,
         el('div', { class: 'ad-img-choix' }, el('div', { class: 'ad-champ' }, el('label', { for: 'ad-img-cherche', texte: t('img_cherche') }), cherche), grilles)));
     panneau.hidden = false;
@@ -110,11 +116,11 @@ export function choisirImage() {
       if (fini) return;
       if (envois.erreur) { note.textContent = t('img_base'); envoyer.disabled = true; } else if (!envois.espace) { note.textContent = t('img_espace'); envoyer.disabled = true; }
       const tuile = (url, nom) => el('li', {}, el('button', { type: 'button', class: 'ad-img', 'data-image': url, 'data-nom': nom.toLowerCase(), onclick: () => fermer({ url, description: '' }) },
-        el('img', { src: srcImage(url), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { texte: nom })));
+        video ? el('video', { src: srcImage(url), muted: true, playsinline: true, preload: 'metadata', 'aria-hidden': 'true' }) : el('img', { src: srcImage(url), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { texte: nom })));
       const groupe = (titre, liste) => (liste.length ? el('section', {}, el('h3', { texte: `${titre} (${liste.length})` }), el('ul', { class: 'ad-img-grille' }, liste)) : null);
-      const envoyees = (envois.images || []).map(i => tuile(i.url, i.nom));
-      const duSite = site.map(u => tuile(u, u.replace(/^images\//, '')));
-      remplir(grilles, ...[groupe(t('img_envoyees'), envoyees), groupe(t('img_site'), duSite)].filter(Boolean));
+      const envoyees = (envois.images || []).filter(i => (i.video || estVideo(i.url)) === video).map(i => tuile(i.url, i.nom));
+      const duSite = video ? [] : site.filter(u => !estVideo(u)).map(u => tuile(u, u.replace(/^images\//, '')));
+      remplir(grilles, ...[groupe(tx('envoyees'), envoyees), groupe(t('img_site'), duSite)].filter(Boolean));
       grilles.removeAttribute('aria-busy');
       cherche.addEventListener('input', () => {
         const q = cherche.value.trim().toLowerCase();

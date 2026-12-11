@@ -17,7 +17,8 @@ for (const [chemin, titre] of Object.entries(LEGAL)) {
     const ancres = [...h.matchAll(/<a href="#(s-\d+)"/g)].map(m => m[1]);
     assert.ok(ancres.length >= 5, 'sommaire');
     for (const a of ancres) assert.match(h, new RegExp(`id="${a}"`));
-    assert.match(h, /href="mailto:admin@makenaevents.com"/);
+    assert.match(h, /href="\/contact"/);
+    assert.ok(!/admin@makenaevents/.test(h), 'aucune adresse affichée');
     assert.match(h, /class="pg-aide/);
   });
 }

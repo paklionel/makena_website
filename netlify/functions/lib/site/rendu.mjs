@@ -2,8 +2,9 @@
 import { echappe as e, absolue, imageSure } from './echappe.mjs';
 import { DEFAUTS } from './defauts.gen.mjs';
 import { completer } from './champs.mjs';
-import { entete, menu, pied, organisation } from './modeles/commun.mjs';
+import { entete, menu, pied, organisation, sortie } from './modeles/commun.mjs';
 import { MODELES } from './modeles/index.mjs';
+import { etendreGaleries } from './mediatheque.mjs';
 import { BASE } from './contenu.mjs';
 import { definirTextes, tt, textesClient } from './textes.mjs';
 
@@ -23,7 +24,7 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
   definirTextes(textes);
   const c = commun || completer(MODELES.commun.schema, DEFAUTS.commun);
   const url = BASE + (page.chemin === '/' ? '/' : page.chemin);
-  const r = MODELES[page.modele].rendre(contenu, { base: BASE, url, page, marque: c.marque });
+  const r = MODELES[page.modele].rendre(etendreGaleries(contenu, c.mediatheque), { base: BASE, url, page, marque: c.marque, repertoire: { lieux: c.lieux || [], artistes: c.artistes || [] } });
   const titre = contenu.seo_titre || r.titre;
   const desc = contenu.seo_description || r.description || '';
   /* image de partage : champ Google de la page, sinon celle du modèle, sinon l'image du site ; la taille n'est annoncée que pour une vraie image de partage 1200×630 */
@@ -35,8 +36,10 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
 <html lang="en" class="mk">
 <head>
     <meta charset="UTF-8">
+    <meta name="business-profile-verification" content="mziNcoH8TbYjP390vcs4H0DM46Q_OJeKb6I6pZBPtrQ">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#F4EDE2">
+    <meta name="theme-color" content="#F4EDE2" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#14100E" media="(prefers-color-scheme: dark)">
 ${icones(imageSure(c.marque?.icone))}
     <title>${e(titre)}</title>
     <meta name="description" content="${e(desc)}">${robots}
@@ -69,6 +72,7 @@ ${r.barre}
 </aside>` : ''}
 ${pied(c, r.sans_liste)}
 </div>
+${r.sans_sortie || apercu ? '' : sortie(c)}
 </body>
 </html>
 `;

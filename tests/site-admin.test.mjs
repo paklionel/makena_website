@@ -40,6 +40,9 @@ test('liste : recherche, filtre par type, lien vers chaque page', async () => {
   const p = await ouvrir();
   await p.waitForSelector('[data-ad-ligne="accueil"]');
   assert.equal(await p.$$eval('[data-ad-ligne]', l => l.length), 25, 'une page de 25');
+  assert.equal(await p.$eval('[data-ad-ligne]', l => l.dataset.adLigne), 'accueil', 'l’accueil reste en tête de liste');
+  const titres = await p.$$eval('[data-ad-ligne] a > span > span:first-child', l => l.map(a => a.textContent.trim()));
+  assert.equal(new Set(titres).size, titres.length, 'deux pages n’ont jamais le même titre');
   assert.match(await p.textContent('.ad-pagination'), /1–25 sur \d+/);
   await p.click('.ad-pagination button:has-text("Suivant")');
   assert.ok(await p.$('[data-ad-ligne="commun"]') || await p.$('[data-ad-ligne="privacy"]'));
@@ -167,7 +170,7 @@ for (const largeur of [375, 1280]) test(`aucun débordement à ${largeur}px (lis
   await p.goto(srv.url + '/admin#/page/portimao');
   await p.waitForSelector('[data-chemin]');
   assert.equal(await deborde(), false, 'éditeur');
-  const petits = await p.$$eval('button, a, input, select', l => l.filter(e => e.offsetParent && (e.getBoundingClientRect().height < 44)).map(e => e.outerHTML.slice(0, 60)));
+  const petits = await p.$$eval('button, a, input, select', l => l.filter(e => e.offsetParent && e.type !== 'checkbox' && (e.getBoundingClientRect().height < 44)).map(e => e.outerHTML.slice(0, 60)));
   assert.deepEqual(petits.filter(x => !/type="checkbox"/.test(x)), []);
   assert.deepEqual(p.errs, []);
 });

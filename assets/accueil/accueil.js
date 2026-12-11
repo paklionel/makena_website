@@ -21,11 +21,12 @@
  tick(); if (!RM) setInterval(tick, 1000);
 
  /* photos de fond posées en approchant de l'écran (data-bg → background-image, data-bgi → --bgi) */
- const poser = el => { if (el.dataset.bg) el.style.backgroundImage = el.dataset.bg; if (el.dataset.bgi) el.style.setProperty('--bgi', el.dataset.bgi); delete el.dataset.bg; delete el.dataset.bgi; };
+ const poser = el => { if (el.dataset.bg) el.style.backgroundImage = el.dataset.bg; if (el.dataset.bgi) el.style.setProperty('--bgi', el.dataset.bgi); if (el.dataset.src) el.src = el.dataset.src; delete el.dataset.bg; delete el.dataset.bgi; delete el.dataset.src; };
  /* on observe la section : ses blocs rognés (galeries, panneaux épinglés) ne croisent jamais l'écran eux-mêmes */
- const fonds = $$('[data-bg], [data-bgi]');
+ const SEL = '[data-bg], [data-bgi], img[data-src]';
+ const fonds = $$(SEL);
  if ('IntersectionObserver' in window) {
-  const lz = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { [e.target, ...$$('[data-bg], [data-bgi]', e.target)].forEach(poser); lz.unobserve(e.target); } }), { rootMargin: '600px 0px' });
+  const lz = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { [e.target, ...$$(SEL, e.target)].forEach(poser); lz.unobserve(e.target); } }), { rootMargin: '600px 0px' });
   new Set(fonds.map(f => f.closest('section') || f)).forEach(s => lz.observe(s));
  } else fonds.forEach(poser);
 
@@ -60,7 +61,7 @@
 
  /* Coming up : filtre, hauteur de la liste, lettres qui défilent, détails */
  const board = $('#ac-board'), cscr = $('#ac-cscr'), cfl = $('#ac-cfl');
- if (board && cscr && cfl) {
+ if (board && cscr) {
   const rows = $$('.rowb', board), ALPH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const visibles = () => rows.filter(r => !r.hidden);
   const size = () => { const rs = visibles(); if (!rs.length) return; let h = 14; rs.slice(0, 3).forEach(r => h += r.offsetHeight + 10); if (rs.length > 3) h += 26; cscr.style.setProperty('--ch', h + 'px'); };
@@ -70,18 +71,17 @@
   if (!RM) { const fo = new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); flip(e.target); } }), { threshold: .5 }); rows.forEach(r => fo.observe(r)); }
   $$('.dtl', board).forEach(x => { x.inert = !x.classList.contains('open'); }); /* lien « Get notified » hors du parcours clavier tant que la ligne est fermée */
   board.addEventListener('click', e => { const b = e.target.closest('.bk2'); if (!b) return; const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o); b.nextElementSibling.inert = !o; if (o) barre(b.closest('.rowb')); });
-  cfl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const feat = b.dataset.f === 'feat';
-   $$('button', cfl).forEach(x => x.setAttribute('aria-pressed', x === b)); cfl.dataset.v = feat ? 1 : 0; rows.forEach(r => { r.hidden = feat && !r.hasAttribute('data-ft'); }); cscr.scrollTop = 0; size(); });
+  /* « On sale » (en vente ou programmé) d'abord, choisi au chargement sur mobile (sur PC, « All » : les cartes tiennent côte à côte, ventes en tête) ; « All » montre tout, en vente en tête */
+  const filtrer = b => { const v = b.dataset.f === 'vente', l = $$('button', cfl);
+   l.forEach(x => x.setAttribute('aria-pressed', x === b)); cfl.dataset.v = l.indexOf(b); rows.forEach(r => { r.hidden = v && !r.hasAttribute('data-vente'); }); cscr.scrollTop = 0; size(); };
+  if (cfl) { cfl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) filtrer(b); }); const parDefaut = matchMedia('(min-width:1100px)').matches ? $('[data-f="all"]', cfl) : $('[aria-pressed="true"]', cfl); if (parDefaut) filtrer(parDefaut); }
   cscr.addEventListener('scroll', () => cscr.classList.toggle('end', cscr.scrollTop + cscr.clientHeight >= cscr.scrollHeight - 4), { passive: true });
   size(); addEventListener('resize', size); if (d.fonts) d.fonts.ready.then(size);
-  /* choix par ville : remet « All » si besoin, ouvre la ligne (sans la refermer), y amène la vue et le focus */
+  /* adresse /#ev-ville : remet « All » si besoin, ouvre la ligne (sans la refermer), y amène la vue et le focus */
   const openRow = (id, now) => { const row = id && d.getElementById(id); if (!row || !board.contains(row)) return false;
-   if (row.hidden) { const all = $('[data-f="all"]', cfl); if (all) all.click(); }
+   if (row.hidden && cfl) { const all = $('[data-f="all"]', cfl); if (all) all.click(); }
    const b = $('.bk2', row); if (b.getAttribute('aria-expanded') !== 'true') b.click();
    row.scrollIntoView({ behavior: RM || now ? 'auto' : 'smooth', block: 'nearest' }); b.focus({ preventScroll: true }); return true; };
-  $$('.cities a[data-city]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href').slice(1);
-   const row = d.getElementById(id); if (!row) return; e.preventDefault(); row.closest('section').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
-   setTimeout(() => openRow(id), RM ? 0 : 350); track('home_city', { s: a.dataset.city }); }));
   if (/^#ev-[a-z]+$/.test(location.hash)) { const id = location.hash.slice(1); openRow(id, true); /* les hauteurs bougent au chargement des polices : on recale */ (d.fonts ? d.fonts.ready : Promise.resolve()).then(() => openRow(id, true)); }
  }
 
@@ -102,35 +102,40 @@
   c2: k => { $('.eq', k).innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="--h:${8 + Math.round(Math.random() * 24)}px;--d:${(i * .07).toFixed(2)}s"></i>`).join(''); },
   c3: k => { $('.viz', k).innerHTML = [8, 28, 47, 68, 89].map((x, i) => `<span class="pin" style="left:${x}%;--i:${i};--c:${['#FF2E93', '#FF8A1F', '#10B5B0', '#07788A', '#1A1410'][i]};bottom:${i % 2 ? 9 : 1}px"><u></u><s></s></span>`).join(''); },
   c4: k => { const P = 'M11 0 L3 -1.8 L-1.5 -9 L-4.5 -9 L-2.5 -1.6 L-8 -1.6 L-9.5 -4.4 L-12 -4.4 L-10.5 0 L-12 4.4 L-9.5 4.4 L-8 1.6 L-2.5 1.6 L-4.5 9 L-1.5 9 L3 1.8Z';
-   const pl = RM ? `<path transform="translate(75 9)" d="${P}" fill="#FF8A1F"/>` : `<path d="${P}" fill="#FF8A1F"><animateMotion dur="3.8s" repeatCount="indefinite" rotate="auto"><mpath href="#ac-fp"/></animateMotion></path>`;
+   const pl = RM ? `<path transform="translate(75 9)" d="${P}" fill="#FF8A1F"/>` : `<path d="${P}" fill="#FF8A1F"><animateMotion begin="indefinite" dur="3.8s" repeatCount="indefinite" rotate="auto"><mpath href="#ac-fp"/></animateMotion></path>`;
    $('.viz', k).innerHTML = `<svg viewBox="0 0 150 40" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path id="ac-fp" d="M8 34 Q75 -16 142 34" fill="none" stroke="#1A1410" stroke-opacity=".55" stroke-width="1.8" stroke-dasharray="3 5"/>${pl}</svg>`; }
  };
  const kid = k => [...k.classList].find(c => /^c\d$/.test(c));
- const run = k => { const b = $('.num', k), n = +b.dataset.n, s = b.dataset.s; VZ[kid(k)](k);
+ /* l'avion part avec les compteurs : lancé ici, pas par l'horloge SVG (Safari démarre tard une animation insérée) */
+ const run = k => { const b = $('.num', k), n = +b.dataset.n, s = b.dataset.s; VZ[kid(k)](k); const av = $('animateMotion', k); if (av && av.beginElement) av.beginElement();
   $$('.cl2 span,.tl2 span', k).forEach((c, i) => { c.classList.remove('hl'); setTimeout(() => c.classList.add('hl'), RM ? 0 : i * 200); });
   if (RM) { b.textContent = n + s; return; }
   let t0; const st = t => { t0 ??= t; const q = Math.min(1, (t - t0) / 1300); b.textContent = Math.round(n * (1 - Math.pow(1 - q, 3))) + (q > .98 ? s : ''); if (q < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); };
  const rcs = $$('.rc', main).filter(k => VZ[kid(k)]);
  rcs.forEach(k => VZ[kid(k)](k));
- const ro = new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); run(e.target); } }), { threshold: .5 });
- rcs.forEach(k => { ro.observe(k); k.addEventListener('click', () => { run(k); k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop'); }); });
+ /* les quatre cartes partent ensemble, dès que la grille est en vue */
+ const rg = $('#rg', main);
+ if (rg && rcs.length) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); rcs.forEach(run); } }, { threshold: .2 }).observe(rg);
+ rcs.forEach(k => k.addEventListener('click', () => { run(k); k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop'); }));
 
  /* événements passés : défilement intérieur, rail et apparitions */
  const pb = $('#pb'), ps2 = $('#ps2');
  if (pb && ps2) {
   const secs = $$('.pg2', ps2), rf = $('#rlf'), cab = $('#cab'), nds = $$('#rail .nd'), cols = secs.map(s => getComputedStyle(s).getPropertyValue('--ac').trim());
-  let tk = 0;
+  let tk = 0, vu0 = 0;
   const size = () => { const bh = ps2.clientHeight; pb.style.setProperty('--bh', bh + 'px'); const gh = bh * 1.9, mx = Math.max(1, secs.length * gh - bh); nds.forEach((n, i) => { n.style.top = (i * gh / mx * 100) + '%'; }); };
   const upd = () => { tk = 0; if (RM) return; const s = ps2.scrollTop, bh = ps2.clientHeight, gh = bh * 1.9, mx = Math.max(1, ps2.scrollHeight - bh), p = clamp(s / mx, 0, 1);
-   secs.forEach((sc, g) => { const t = g ? clamp((s - g * gh) / (gh - bh), 0, 1) : 1, dd = ez(clamp((t - .08) / .2, 0, 1)), dys = $$('.dy', sc), n = dys.length;
+   /* première édition : se dévoile pendant que la frise entre à l'écran (puis reste pleine) */
+   const r = pb.getBoundingClientRect(), entree = clamp((innerHeight * .92 - r.top) / (innerHeight * .55), 0, 1); vu0 = Math.max(vu0, entree);
+   secs.forEach((sc, g) => { const t = g ? clamp((s - g * gh) / (gh - bh), 0, 1) : vu0, dd = ez(clamp((t - .05) / (g ? .3 : .95), 0, 1)), dys = $$('.dy', sc), n = dys.length;
     const dt = $('.dt', sc); if (dt) dt.style.setProperty('--d', dd.toFixed(3));
     dys.forEach((y, j) => y.style.setProperty('--v', clamp(dd * (n + 1) - j, 0, 1).toFixed(3)));
-    $$('.cnt b', sc).forEach(b => { b.textContent = Math.round(+b.dataset.v * dd); });
-    $$('.ph', sc).forEach((q, m) => q.style.setProperty('--q', ez(clamp((t - (.38 + .14 * m)) / .12, 0, 1)).toFixed(3))); });
+    $$('.cnt b', sc).forEach(b => { b.textContent = Math.round(+b.dataset.v * dd); }); });
    if (rf) rf.style.transform = 'scaleY(' + p.toFixed(3) + ')';
    if (cab) { cab.style.top = (p * 100) + '%'; cab.style.background = cols[clamp(Math.floor((s + bh * .5) / gh), 0, secs.length - 1)] || ''; }
    nds.forEach((n, i) => n.classList.toggle('on', s >= i * gh - 4)); };
   ps2.addEventListener('scroll', () => { if (!tk) tk = requestAnimationFrame(upd); }, { passive: true });
+  addEventListener('scroll', () => { if (vu0 < 1 && !tk) tk = requestAnimationFrame(upd); }, { passive: true });
   addEventListener('resize', () => { size(); upd(); }); size(); upd();
  }
 
@@ -215,6 +220,39 @@
    try { sessionStorage.setItem('mk-gl-email', je.value.trim()); } catch (err) { /* stockage refusé : sign-up redemandera l'e-mail */ }
    const s = $$('#ac-chips button[aria-pressed="true"]').map(b => b.textContent.trim().slice(0, 40)).filter(Boolean).join(', '); /* libellés des puces écrits dans l'admin, jamais une saisie du visiteur */
    track('home_signup', s ? { s } : undefined); location.assign('/sign-up'); });
+ }
+
+ /* galerie 3D des contenus passés : la photo active droite, les voisines inclinées en perspective ; pas de flèches */
+ const cf = $('#ac-cf');
+ if (cf) {
+  const cs = $$('.cf-c', cf), n = cs.length;
+  let a = 0, verrou = 0, pause = 0, vu = false, bouge = false;
+  const placer = () => { const w = cs[0].offsetWidth || 300;
+   cs.forEach((c, i) => { let r = i - a; if (r > n / 2) r -= n; if (r < -n / 2) r += n; const x = Math.abs(r), vis = x <= 2;
+    c.style.transform = `translate(-50%,-50%) translateX(${(r * w * .6).toFixed(1)}px) translateZ(${-x * 240}px) rotateY(${-r * 12}deg) rotateZ(${r * 8}deg) scale(${Math.max(.4, 1 - x * .16)})`;
+    c.style.opacity = vis ? 1 : 0; c.style.zIndex = 10 - x; c.style.setProperty('--dim', r ? .4 : 0); c.style.pointerEvents = vis ? '' : 'none';
+    c.setAttribute('aria-current', String(!r)); c.tabIndex = r ? -1 : 0; c.setAttribute('aria-hidden', String(!vis)); }); };
+  /* pendant qu'une photo se déplace, les clics sur les cartes attendent (pas d'à-coups) ; clavier et glisser passent toujours */
+  const aller = (i, force) => { const t = performance.now(); if (!force && t < verrou) return; verrou = t + (RM ? 0 : 450); a = ((i % n) + n) % n; placer(); };
+  const main = () => { if (pause !== Infinity) pause = Date.now() + 6000; };
+  cf.classList.add('on'); placer(); addEventListener('resize', placer);
+  cs.forEach((c, i) => c.addEventListener('click', () => { if (bouge) return; main(); aller(i === a ? a + 1 : i); }));
+  cf.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); main(); aller(a + (e.key === 'ArrowRight' ? 1 : -1), true); } });
+  cf.addEventListener('focusin', main);
+  /* survol à la souris : la galerie attend (on regarde) ; elle repart en sortant */
+  cf.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pause = Infinity; });
+  cf.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') pause = Date.now() + 1500; });
+  /* glisser au doigt ou à la souris : un geste horizontal franc change de photo, le défilement vertical reste au navigateur */
+  let x0 = null, y0 = 0;
+  cf.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; bouge = false; main(); });
+  cf.addEventListener('pointermove', e => { if (x0 != null && Math.abs(e.clientX - x0) > 10) bouge = true; });
+  addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; main(); if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) aller(a + (dx < 0 ? 1 : -1), true); setTimeout(() => { bouge = false; }, 0); });
+  cf.addEventListener('pointercancel', () => { x0 = null; bouge = false; });
+  /* défile seul toutes les 3,4 s : seulement à l'écran, onglet visible, jamais en mouvement réduit ; 6 s de répit après un geste */
+  if (!RM) {
+   if ('IntersectionObserver' in window) new IntersectionObserver(es => { vu = es[0].isIntersecting; }, { threshold: .4 }).observe(cf); else vu = true;
+   setInterval(() => { if (vu && !document.hidden && Date.now() >= pause && x0 == null) aller(a + 1, true); }, 3400);
+  }
  }
 
  /* puces du formulaire */

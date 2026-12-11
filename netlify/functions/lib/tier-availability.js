@@ -136,7 +136,8 @@ function getEventEndDatetime(dateText, timeText) {
 
 function buildAvailability(ticketId, ticket, soldTickets = [], reservations = [], overrideMap = new Map(), soldOutDelayHours = 24) {
     const tiers = getTicketTiers(ticket);
-    const isWhitelistedEvent = ACTIVE_TICKET_IDS.has(ticketId) || isSiteTicketActive(ticketId);
+    /* Portimão 2027 (soirées et pass) : en vente */
+    const isWhitelistedEvent = ACTIVE_TICKET_IDS.has(ticketId) || /^pt27_/.test(ticketId) || isSiteTicketActive(ticketId);
 
     const now = new Date();
     const eventEnd = getEventEndDatetime(ticket.date, ticket.time);
@@ -269,11 +270,19 @@ async function getAvailabilityForTicket(supabase, ticketId, preloadedOverrides =
         : getSoldOutDelayHours(supabase);
 
     const [{ data: soldTickets, error: ticketsError }, { data: reservations, error: reservationsError }, overrideMap, soldOutDelayHours] = await Promise.all([
-        supabase
-            .from('event_tickets')
-            .select('ticket_tier_id')
-            .eq('event_name', ticket.name)
-            .eq('status', 'valid'),
+        /* pass dont les billets portent le nom des soirées : ventes lues sur les réservations payées */
+        ticket.compteParReservations
+            ? supabase
+                .from('event_ticket_reservations')
+                .select('tier_id, quantity')
+                .eq('ticket_id', ticketId)
+                .eq('status', 'paid')
+                .then(r => r.error ? r : { data: (r.data || []).flatMap(x => Array.from({ length: Math.max(0, Number(x.quantity) || 0) }, () => ({ ticket_tier_id: x.tier_id }))), error: null })
+            : supabase
+                .from('event_tickets')
+                .select('ticket_tier_id')
+                .eq('event_name', ticket.name)
+                .eq('status', 'valid'),
         supabase
             .from('event_ticket_reservations')
             .select('tier_id, quantity')

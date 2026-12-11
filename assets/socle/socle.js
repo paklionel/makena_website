@@ -5,6 +5,24 @@
  const T = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
  const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); } catch (e) { /* analytics never breaks the page */ } };
+ /* titres sur une ligne : un titre trop long pour sa largeur est réduit jusqu'à tenir (12 px au plus petit).
+    Recalculé quand sa largeur change (rotation, onglet affiché, police chargée). */
+ const UNE_LIGNE = 'h1,h2,h3,h4,[data-1l]', largeurs = new WeakMap();
+ const ajuster = e => {
+  const w = e.clientWidth; if (!w || largeurs.get(e) === w) return; largeurs.set(e, w);
+  e.style.fontSize = '';
+  for (let i = 0; i < 4 && e.scrollWidth > w + 1; i++) {
+   const fs = parseFloat(getComputedStyle(e).fontSize), n = Math.max(12, Math.floor(fs * (w / e.scrollWidth) * 0.98 * 10) / 10);
+   if (n >= fs) break; e.style.fontSize = n + 'px';
+  }
+ };
+ const ro = 'ResizeObserver' in window ? new ResizeObserver(l => l.forEach(x => ajuster(x.target))) : null;
+ const suivre = (racine = d) => racine.querySelectorAll(UNE_LIGNE).forEach(e => { if (ro) ro.observe(e); else ajuster(e); });
+ suivre();
+ if (d.fonts && d.fonts.ready) d.fonts.ready.then(() => d.querySelectorAll(UNE_LIGNE).forEach(e => { largeurs.delete(e); ajuster(e); }));
+ /* titres ajoutés plus tard par les scripts des pages (listes, onglets) */
+ if ('MutationObserver' in window) new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.matches(UNE_LIGNE) && ro) ro.observe(n); suivre(n); } }))).observe(d.body, { childList: true, subtree: true });
+
  d.addEventListener('click', e => { const a = e.target.closest('[data-mk-ev]'); if (a) track(a.dataset.mkEv, a.dataset.s ? { s: a.dataset.s } : undefined); });
 
  /* en-tête : fond après 30 px, caché en descendant après 300 px, revient en remontant */
@@ -15,6 +33,57 @@
   addEventListener('scroll', () => { if (!tk) { tk = 1; requestAnimationFrame(onScroll); } }, { passive: true });
   top.addEventListener('focusin', () => top.classList.remove('hid')); /* clavier : l'en-tête revient dès qu'un de ses liens a le focus */
   onScroll();
+ }
+ /* panier : pastille de l'en-tête lue dans localStorage ; le script du panier (panier.js + achat.css) n'est chargé
+    qu'au besoin (panier non vide, ou toucher le bouton). Sur les pages voyage il est déjà là : on le réutilise. */
+ const cartBtn = d.getElementById('mk-cart'), mcart = d.getElementById('mk-mcart');
+ const lirePanier = () => { try { const c = JSON.parse(localStorage.getItem('makena_cart')); return Array.isArray(c) ? c : []; } catch (e) { return []; } };
+ const nbBillets = () => lirePanier().reduce((n, x) => n + (+x.quantity || 0), 0);
+ let dernierNb = -1;
+ const majPastille = () => { if (!cartBtn) return; const n = nbBillets(), b = cartBtn.querySelector('.mk-cart-n');
+  b.textContent = n; b.hidden = !n; cartBtn.setAttribute('aria-label', n ? T('commun.panier_n', 'Cart, {n} tickets', { n }) : T('commun.panier', 'Cart'));
+  if (dernierNb >= 0 && n > dernierNb && !RM) { cartBtn.classList.remove('mk-cart--pop'); void cartBtn.offsetWidth; cartBtn.classList.add('mk-cart--pop'); }
+  dernierNb = n; };
+ let chargement = null;
+ const chargerPanier = () => window.MakenaCart ? Promise.resolve(window.MakenaCart) : (chargement = chargement || new Promise((ok, ko) => {
+  if (!d.querySelector('link[href="/assets/site/achat.css"]')) { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/site/achat.css'; d.head.appendChild(l); }
+  let sc = d.querySelector('script[src="/assets/site/panier.js"]');
+  if (!sc) { sc = d.createElement('script'); sc.src = '/assets/site/panier.js'; sc.async = true; d.head.appendChild(sc); }
+  sc.addEventListener('load', () => window.MakenaCart ? ok(window.MakenaCart) : ko(new Error('panier indisponible')));
+  sc.addEventListener('error', () => { chargement = null; ko(new Error('panier indisponible')); });
+ }));
+ if (cartBtn) {
+  majPastille();
+  addEventListener('storage', e => { if (e.key === 'makena_cart') majPastille(); });
+  d.addEventListener('makena:cart', majPastille);
+  cartBtn.addEventListener('click', () => { track('header_cart', { n: String(nbBillets()) }); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
+ }
+ window.MK = Object.assign(window.MK || {}, { chargerPanier, nbBillets });
+ /* fenêtre de sortie : une fois par visite, après quelques secondes ; souris vers le haut (PC) ou remontée rapide (mobile).
+    Panier rempli : rappel du panier ; panier vide : suggestions (rien à proposer : rien ne s'ouvre). */
+ const ex = d.querySelector('.mk-exit');
+ if (ex && typeof ex.showModal === 'function') {
+  const t0 = Date.now(), DELAI = 6000;
+  let fait = false; try { fait = sessionStorage.getItem('mk_exit') === '1'; } catch (e) { /* stockage interdit */ }
+  const montrer = source => {
+   if (fait || Date.now() - t0 < DELAI || root.classList.contains('mk-menu-on') || d.querySelector('dialog[open]')) return;
+   const n = nbBillets(), pn = ex.querySelector('.mk-exit-panier'), vd = ex.querySelector('.mk-exit-vide');
+   if (!n && !vd.querySelector('.mk-exit-s')) return;
+   fait = true; try { sessionStorage.setItem('mk_exit', '1'); } catch (e) { /* stockage interdit */ }
+   pn.hidden = !n; vd.hidden = !!n;
+   const nb = ex.querySelector('.mk-exit-n'); if (nb) nb.textContent = n;
+   ex.setAttribute('aria-labelledby', n ? 'mk-exit-tp' : 'mk-exit-tv');
+   ex.showModal(); track('exit_intent', { panier: n ? 'oui' : 'non', source });
+  };
+  d.addEventListener('mouseout', ev => { if (!ev.relatedTarget && ev.clientY <= 0) montrer('souris'); });
+  const mobile = matchMedia('(hover: none), (max-width: 899.98px)');
+  let my = scrollY; const vu = []; /* positions des 500 dernières ms : une remontée de 60 % d'écran dans ce laps = départ probable */
+  addEventListener('scroll', () => { const y = scrollY, t = Date.now(); my = Math.max(my, y);
+   vu.push([t, y]); while (vu.length && t - vu[0][0] > 500) vu.shift();
+   if (mobile.matches && my > innerHeight * 1.5 && Math.max(...vu.map(v => v[1])) - y > innerHeight * 0.6) montrer('remontee'); }, { passive: true });
+  ex.querySelector('.mk-exit-x').addEventListener('click', () => ex.close());
+  ex.addEventListener('click', ev => { if (ev.target === ex) ex.close(); });
+  ex.querySelector('.mk-exit-go').addEventListener('click', () => { ex.close(); track('exit_checkout'); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
  }
  /* menu : la page (#mk-page) devient une carte qui glisse à gauche, le panneau du menu apparaît à droite.
     La page est figée à sa position de lecture (position fixe + scrollTop), rendue inerte, puis restituée à la fermeture. */
@@ -35,9 +104,11 @@
     if (!open) tm = setTimeout(liberer, 600);
    }
    root.classList.toggle('mk-menu-on', open);
+   if (open && mcart) { mcart.hidden = !nbBillets(); if (!mcart.hidden) chargerPanier().then(c => c.sync(), () => { mcart.hidden = true; }); }
    if (open) menu.querySelector('nav a, nav summary').focus({ preventScroll: true });
   };
   const fermer = () => { set(false); mb.focus({ preventScroll: true }); };
+  if (mcart) mcart.querySelector('.mk-mcart-go').addEventListener('click', () => { track('menu_checkout'); set(false); chargerPanier().then(c => c.checkout()); });
   mb.addEventListener('click', e => { e.preventDefault(); set(!menu.classList.contains('on')); });
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('on')) fermer(); });
   menu.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.classList.contains('mk-menu-x')) { e.preventDefault(); fermer(); return; }
@@ -49,9 +120,31 @@
   d.addEventListener('click', e => { if (menu.classList.contains('on') && !e.target.closest('#mk-menu,#mk-mb')) fermer(); });
   /* garde le focus dans le menu tant qu'il est ouvert */
   d.addEventListener('keydown', e => { if (e.key !== 'Tab' || !menu.classList.contains('on')) return;
-   const f = [...(pg ? [] : [mb]), ...menu.querySelectorAll('a, summary')].filter(x => x.offsetParent !== null || x.tagName === 'SUMMARY'), i = f.indexOf(d.activeElement);
+   const f = [...(pg ? [] : [mb]), ...menu.querySelectorAll('a, summary, button')].filter(x => x.offsetParent !== null || x.tagName === 'SUMMARY'), i = f.indexOf(d.activeElement);
    if (i === -1 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); } });
  }
+ /* tous les <details> du site (menu, Quick answers, FAQ, programme passé…) : la hauteur du bloc s'anime à l'ouverture
+    comme à la fermeture ; natif sans JS, immédiat en mouvement réduit. aria-expanded suit l'état. */
+ const anims = new WeakMap();
+ d.querySelectorAll('details > summary').forEach(sm => sm.setAttribute('aria-expanded', sm.parentElement.open));
+ d.addEventListener('toggle', e => { const g = e.target; if (g.tagName === 'DETAILS' && !anims.has(g)) { const sm = g.querySelector(':scope > summary'); if (sm) sm.setAttribute('aria-expanded', g.open); } }, true);
+ d.addEventListener('click', e => {
+  const sm = e.target.closest('summary'), g = sm && sm.parentElement;
+  if (!g || g.tagName !== 'DETAILS' || g.querySelector(':scope > summary') !== sm || g.hasAttribute('data-mk-sec')) return;
+  const en = anims.get(g), ouvrir = en ? !en.ouvre : !g.open;
+  sm.setAttribute('aria-expanded', ouvrir);
+  if (RM || !g.animate) return; /* comportement natif */
+  e.preventDefault();
+  const de = g.getBoundingClientRect().height;
+  if (en) en.cancel();
+  g.open = false; const bas = g.getBoundingClientRect().height; g.open = true; const plein = g.getBoundingClientRect().height;
+  g.style.overflow = 'hidden';
+  const an = g.animate([{ height: de + 'px' }, { height: (ouvrir ? plein : bas) + 'px' }], { duration: Math.min(480, 220 + Math.abs(plein - bas) * .4), easing: 'cubic-bezier(.22,1,.36,1)' });
+  an.ouvre = ouvrir; anims.set(g, an);
+  const fin = () => { if (anims.get(g) !== an) return; anims.delete(g); g.style.overflow = ''; if (!ouvrir) g.open = false; };
+  an.onfinish = fin; an.oncancel = () => { if (anims.get(g) === an) { anims.delete(g); g.style.overflow = ''; } };
+ });
+
  /* barre collante : visible après 60 % d'écran, sauf si la page la pilote elle-même (data-mk-manual) */
  const sb = d.querySelector('.mk-sb');
  if (sb && !sb.hasAttribute('data-mk-manual')) { const show = () => { if (!root.classList.contains('mk-menu-fix')) sb.classList.toggle('on', scrollY > innerHeight * .6); }; addEventListener('scroll', show, { passive: true }); show(); }
@@ -88,4 +181,33 @@
     track('footer_signup'); location.assign('/sign-up'); });
   }
  }
+})();
+
+/* Thème : Auto (suit l'appareil), Light ou Dark ; le choix est gardé sous la même clé que theme-init.js. */
+(() => {
+ const h = document.documentElement, K = 'makena-theme';
+ let v = null; try { v = localStorage.getItem(K); } catch (err) { /* stockage refusé : on suit l'appareil */ }
+ const cur = v === 'dark' || v === 'light' ? v : 'auto';
+ document.querySelectorAll('.mk-theme input').forEach(i => {
+  i.checked = i.value === cur;
+  i.addEventListener('change', () => {
+   if (!i.checked) return;
+   try { if (i.value === 'auto') localStorage.removeItem(K); else localStorage.setItem(K, i.value); } catch (err) { /* le choix vaut pour cette page seulement */ }
+   if (i.value === 'auto') h.removeAttribute('data-theme'); else h.setAttribute('data-theme', i.value);
+  });
+ });
+})();
+
+/* Vidéos courtes et muettes des galeries ([data-muet]) : lues seulement à l'écran et onglet visible, jamais en mouvement réduit ;
+   en cas d'échec de chargement, la vidéo s'efface et la photo dessous reste. */
+(() => {
+ const vs = [...document.querySelectorAll('video[data-muet]')];
+ if (!vs.length) return;
+ vs.forEach(v => { v.muted = true; v.addEventListener('error', () => { v.hidden = true; }); });
+ if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+ const vues = new Set();
+ const jouer = v => { if (vues.has(v) && !document.hidden) v.play().catch(() => {}); else v.pause(); };
+ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) vues.add(e.target); else vues.delete(e.target); jouer(e.target); }), { threshold: .25 });
+ vs.forEach(v => io.observe(v));
+ document.addEventListener('visibilitychange', () => vs.forEach(jouer));
 })();

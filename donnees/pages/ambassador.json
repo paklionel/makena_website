@@ -5,7 +5,55 @@
  "titre": "Bring Makena to your city.",
  "intro": "Promote our events, earn a commission on every ticket sold with your code and get exclusive perks. Apply below: we reach out personally to discuss the details.",
  "ancre": "Apply now",
- "points": [],
+ "points": [
+  {
+   "texte": "A commission on every ticket sold with your code"
+  },
+  {
+   "texte": "Free entry to Makena events"
+  },
+  {
+   "texte": "Early access to announcements, before the public"
+  }
+ ],
+ "photos": [
+  {
+   "photo": "images/accueil/white.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/boat.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/kamer.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/orange.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/wet.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/night.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/red.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/villa.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/allacc.webp",
+   "alt": "Photo from Fête de la Musique"
+  }
+ ],
  "niveaux_titre": "Two tiers. Grow with us.",
  "niveaux_texte": "Every ambassador starts as a Scout. As your impact grows, so do your perks. Commission rates and exact terms are discussed personally once you're approved.",
  "niveaux": [
@@ -52,7 +100,7 @@
   "bouton": "Apply now",
   "note": "By applying you agree to represent Makena honestly and in line with our community standards. We don't sell or share your information.",
   "succes_titre": "Application received!",
-  "succes_texte": "Thanks! We'll be in touch within 2–3 business days. Questions in the meantime: admin@makenaevents.com."
+  "succes_texte": "Thanks! We'll be in touch within 2–3 business days. Questions in the meantime? Write us a message from our Contact page."
  },
  "faq": [
   {

@@ -43,20 +43,21 @@ test('vitesse : pas de voile de grain fixe sur toute la page', async () => {
   assert.ok(c === 'none' || c === 'normal', 'pseudo-élément ::after absent : ' + c);
 });
 
-const premiere = p => p.evaluate(() => { const s = document.querySelector('#pl .pg2'); return { dt: +getComputedStyle(s.querySelector('.dt')).opacity, ph: Math.min(...[...s.querySelectorAll('.ph')].map(q => +getComputedStyle(q).opacity)), n: s.querySelector('.cnt b').textContent }; });
+const premiere = p => p.evaluate(() => { const s = document.querySelector('#pl .pg2'); return { dt: +getComputedStyle(s.querySelector('.dt')).opacity, ph: s.querySelectorAll('.ph, img').length, n: s.querySelector('.cnt b').textContent }; });
 
-test('lisibilité : « Past events » montre la première édition dès l\'arrivée', async () => {
+test('lisibilité : « Past events » dévoile la première édition au fur et à mesure du défilement', async () => {
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await p.goto(srv.url + '/', { waitUntil: 'load' });
-  await p.evaluate(() => document.getElementById('pst').scrollIntoView());
-  await p.waitForTimeout(400);
-  assert.deepEqual(await premiere(p), { dt: 1, ph: 1, n: '9' });
+  assert.equal((await premiere(p)).n, '0');
+  await p.evaluate(() => { const r = document.querySelector('#pl .pg2').getBoundingClientRect(); scrollTo({ top: scrollY + r.top - innerHeight * .2, behavior: 'instant' }); });
+  await p.waitForTimeout(1600);
+  assert.deepEqual(await premiere(p), { dt: 1, ph: 0, n: '9' });
 });
 
 test('lisibilité : « Past events » lisible sans JavaScript', async () => {
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false })).newPage();
   await p.goto(srv.url + '/', { waitUntil: 'load' });
-  assert.deepEqual(await premiere(p), { dt: 1, ph: 1, n: '9' });
+  assert.deepEqual(await premiere(p), { dt: 1, ph: 0, n: '9' });
 });
 
 test('vitesse : le rail des éditions passées se remplit par transform, sans changer sa hauteur', async () => {

@@ -84,16 +84,32 @@ test('compte à rebours : date passée → 0, jamais négatif', async () => {
   assert.ok(v.every(x => /^0+$/.test(x)), v.join(','));
 });
 
-test('Coming up : Featured ne garde que Portimão, Paris et D.C.', async () => {
+test('Coming up : « On sale » d’abord (choisi au chargement), puis « All » avec les events en vente en tête', async () => {
   const p = await page();
   await ouvrir(p); await p.waitForTimeout(300);
-  await p.locator('#ac-cfl [data-f="feat"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
-  await p.click('#ac-cfl [data-f="feat"]');
-  const villes = await p.$$eval('#ac-board .rowb', l => l.filter(e => e.offsetParent).map(e => e.querySelector('.tiles').getAttribute('aria-label')));
-  assert.deepEqual(villes, ['Portimão', 'Paris', 'Washington D.C.']);
-  assert.equal(await p.getAttribute('#ac-cfl [data-f="feat"]', 'aria-pressed'), 'true');
-  await p.click('#ac-cfl [data-f="all"]');
-  assert.equal(await p.$$eval('#ac-board .rowb', l => l.filter(e => e.offsetParent).length), 6);
+  const ordre = await p.$$eval('#ac-cfl button', l => l.map(b => b.dataset.f));
+  assert.deepEqual(ordre, ['vente', 'all']);
+  assert.equal(await p.getAttribute('#ac-cfl [data-f="vente"]', 'aria-pressed'), 'true');
+  const villes = () => p.$$eval('#ac-board .rowb', l => l.filter(e => e.offsetParent).map(e => e.querySelector('.tiles').getAttribute('aria-label')));
+  assert.deepEqual(await villes(), ['Portimão']);
+  assert.match(await p.textContent('#ev-portimao .st2'), /On sale/);
+  await p.locator('#ac-cfl [data-f="all"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
+  await p.$eval('#ac-cfl [data-f="all"]', b => b.click()); /* le filtre, pas le pointeur : l'en-tête fixe qui glisse pourrait capter un clic à la souris */
+  await p.waitForSelector('#ac-cfl [data-f="all"][aria-pressed="true"]', { timeout: 5000 }).catch(() => { throw new Error('clic sur All non pris en compte'); });
+  await p.waitForFunction(() => [...document.querySelectorAll('#ac-board .rowb')].filter(e => e.offsetParent).length > 1);
+  const tous = await villes();
+  assert.equal(tous.length, 6);
+  assert.equal(tous[0], 'Portimão', 'en vente en tête');
+  assert.deepEqual(p.errs, []);
+});
+
+test('Coming up sur PC : « All » au chargement, cartes côte à côte, events en vente en tête', async () => {
+  const p = await page({ viewport: { width: 1440, height: 900 }, hasTouch: false });
+  await ouvrir(p); await p.waitForTimeout(300);
+  assert.equal(await p.getAttribute('#ac-cfl [data-f="all"]', 'aria-pressed'), 'true');
+  const n = await p.$$eval('#ac-board .rowb', l => l.filter(e => !e.hidden).length);
+  assert.equal(n, 6);
+  assert.equal(await p.$eval('#ac-board .rowb:not([hidden])', e => e.id), 'ev-portimao');
   assert.deepEqual(p.errs, []);
 });
 
@@ -115,7 +131,7 @@ test('reduced-motion : rien ne bouge', async () => {
   await ouvrir(p); await p.waitForTimeout(400);
   for (const y of [800, 2000, 3200, 4400]) { await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(250); }
   await p.waitForTimeout(800);
-  const n = await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && !a.effect.target.closest('footer')).map(a => a.effect.target.className + ':' + (a.animationName || a.transitionProperty)));
+  const n = await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && !a.effect.target.closest('footer') && !(Number(a.effect.getTiming().duration) <= 1)) /* transitions de 0,01 ms (mouvement réduit) : invisibles, parfois saisies en cours sous charge */.map(a => a.effect.target.className + ':' + (a.animationName || a.transitionProperty)));
   assert.deepEqual(n, []);
   const tr = await p.evaluate(() => document.querySelector('.ac .bt2').style.transform);
   assert.ok(!tr || /translate3d\(-?\d+(\.\d+)?px, 0px, 0px\)/.test(tr));
@@ -226,7 +242,7 @@ test('contraste : petits textes des billets et légendes ≥ 4,5:1', async () =>
   const r = await p.evaluate(() => {
     const lum = c => { let m = c.match(/[\d.]+/g).map(Number); if (c.startsWith('color(srgb')) m = m.map(v => v * 255); const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]); };
     const fond = e => { while (e) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)/.test(c)) return c; e = e.parentElement; } };
-    return [...document.querySelectorAll('.ac .pm .bd .mono, .ac .nmb .cap')].map(e => { const a = lum(getComputedStyle(e).color), b = lum(fond(e)); return [e.textContent.trim().slice(0, 20), +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2)]; });
+    return [...document.querySelectorAll('.ac .pm .bdy .mono, .ac .nmb .cap')].map(e => { const a = lum(getComputedStyle(e).color), b = lum(fond(e)); return [e.textContent.trim().slice(0, 20), +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2)]; });
   });
   assert.ok(r.length >= 5, 'éléments trouvés (2 cartes voyages + 3 légendes)');
   assert.deepEqual(r.filter(([, c]) => c < 4.5), []);

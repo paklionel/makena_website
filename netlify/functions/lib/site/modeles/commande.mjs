@@ -16,13 +16,13 @@ export const schema = [
 ];
 
 export function rendre(d, ctx) {
-  return {
+  return { sans_sortie: true,
     titre: `${d.titre} | ${ctx.marque.nom}`,
     description: d.sous_titre || d.titre,
     noindex: true,
     tete: '<link rel="stylesheet" href="/assets/site/commande.css"><script src="/assets/site/commande.js" defer></script>',
     classe: 'cmd',
-    corps: `<section class="cmd-c" data-commande="${e(d.type)}" data-contact="${e(ctx.marque.email)}"><div class="mk-wrap">
+    corps: `<section class="cmd-c" data-commande="${e(d.type)}"><div class="mk-wrap">
  ${d.etiquette ? `<p class="mk-mono cmd-k">${e(d.etiquette)}</p>` : ''}<h1 data-cmd-titre>${e(d.titre)}</h1>
  <p class="cmd-st" data-cmd-sous>${e(d.sous_titre || '')}</p>
  <p class="cmd-msg" data-cmd-message role="status" aria-live="polite"></p>

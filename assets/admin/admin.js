@@ -189,7 +189,7 @@ async function afficherListe() {
   let d;
   try { d = await api('?action=liste'); } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, afficherListe); } finally { main.removeAttribute('aria-busy'); }
   annoncer('');
-  const pages = d.pages.map(p => ({ ...p, titre: p.id === 'commun' ? t('commun_titre') : p.titre })).sort((a, b) => a.titre.localeCompare(b.titre));
+  const pages = d.pages.map(p => ({ ...p, titre: p.id === 'commun' ? t('commun_titre') : p.titre })).sort((a, b) => (b.id === 'accueil') - (a.id === 'accueil') || a.titre.localeCompare(b.titre));
   const types = [...new Set(pages.map(p => p.modele))].sort();
   const corps = el('tbody');
   const pied = el('div', { class: 'ad-pagination' });
@@ -255,7 +255,7 @@ async function afficherPage(id, { restaurer = null } = {}) {
   let reprise = null;
   if (!restaurer) { try { reprise = JSON.parse(localStorage.getItem(REPRISE + id) || 'null'); } catch { /* copie illisible */ } }
   let changements = 0; /* saisie faite pendant un envoi : reste « non enregistrée » */
-  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; changements++; }, liens: d.liens || [] });
+  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; changements++; }, liens: d.liens || [], references: d.references || {} });
   if (restaurer) sale = true;
   formCourant = { id, valeurs: () => f.valeurs() };
   const boutons = {};

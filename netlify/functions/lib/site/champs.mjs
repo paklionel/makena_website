@@ -1,8 +1,8 @@
 // Schémas de contenu : un même schéma valide l'enregistrement, complète les contenus anciens et génère le formulaire admin.
 // Champ : { cle, type, libelle: {fr, en}, aide?, requis?, valeurs? (choix), champs? (groupe, liste), unique? (liste), max?, motif? (texte : expression régulière à respecter) }
-import { lienSur, imageSure } from './echappe.mjs';
+import { lienSur, imageSure, videoSure } from './echappe.mjs';
 
-export const TYPES = ['texte', 'texte_long', 'image', 'lien', 'date', 'heure', 'nombre', 'choix', 'booleen', 'groupe', 'liste'];
+export const TYPES = ['texte', 'texte_long', 'image', 'video', 'lien', 'date', 'heure', 'nombre', 'choix', 'booleen', 'groupe', 'liste', 'ref'];
 const MAX_TEXTE = { texte: 300, texte_long: 5000 };
 
 const vide = v => v === undefined || v === null || v === '';
@@ -22,6 +22,7 @@ const MSG = {
   heure: { fr: 'heure invalide (HH:MM)', en: 'invalid time (HH:MM)' },
   lien: { fr: 'lien refusé : https://, mailto:, tel: ou /page', en: 'link refused: https://, mailto:, tel: or /page' },
   image: { fr: 'image refusée : choisissez une image du site', en: 'image refused: pick an image from the site' },
+  video: { fr: 'vidéo refusée : choisissez une vidéo MP4 ou WebM envoyée dans l’admin', en: 'video refused: pick an MP4 or WebM video uploaded in the admin' },
   choix: { fr: 'valeur non proposée', en: 'value not offered' },
   motif: { fr: 'format refusé', en: 'format refused' },
   double: { fr: 'déjà utilisé dans la liste', en: 'already used in the list' },
@@ -43,9 +44,11 @@ function verifier(c, v, chemin, err) {
     case 'heure': if (!heureOk(v)) ajoute('heure'); return;
     case 'lien': if (!lienSur(v)) ajoute('lien'); return;
     case 'image': if (!imageSure(v)) ajoute('image'); return;
+    case 'video': if (!videoSure(v)) ajoute('video'); return;
     case 'nombre': if (typeof v !== 'number' || !Number.isFinite(v)) ajoute('type'); return;
     case 'booleen': if (typeof v !== 'boolean') ajoute('type'); return;
     case 'choix': if (!c.valeurs.includes(v)) ajoute('choix'); return;
+    case 'ref': if (typeof v !== 'string' || !/^[a-z0-9][a-z0-9-]{0,59}$/.test(v)) ajoute('motif'); return; /* identifiant du répertoire (Commun) */
     case 'groupe':
       if (typeof v !== 'object' || Array.isArray(v)) return ajoute('type');
       for (const s of c.champs) verifier(s, v[s.cle], chemin + '.' + s.cle, err);

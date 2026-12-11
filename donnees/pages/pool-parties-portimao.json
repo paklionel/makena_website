@@ -5,6 +5,44 @@
  "intro": "Pool and day parties during Afronation week: sun, music and the right crowd, from noon.",
  "sections": [
   {
+   "titre": "The 2027 day parties",
+   "texte": "Four day parties under the Algarve sun, from 12 PM till 8 PM.",
+   "cartes": [
+    {
+     "nom": "Brunch & Day Party",
+     "quand": "Jun 6, 2027 · 12 PM – 8 PM",
+     "type": "jour",
+     "texte": "Brunch, cocktails and a day party under the Algarve sun, June 6th from 12 PM to 8 PM.",
+     "photo": "images/festival/portimao-2027/brunch-day-party-june-6.webp",
+     "lien": "/events/portimao-2027-brunch-day-party-june-6"
+    },
+    {
+     "nom": "All White Day",
+     "quand": "Jun 8, 2027 · 12 PM – 8 PM",
+     "type": "jour",
+     "texte": "Pure white, pure elegance, all day. June 8th from 12 PM to 8 PM.",
+     "photo": "images/festival/portimao-2027/all-white-day.webp",
+     "lien": "/events/portimao-2027-all-white-day"
+    },
+    {
+     "nom": "RnB Day Party",
+     "quand": "Jun 12, 2027 · 12 PM – 8 PM",
+     "type": "jour",
+     "texte": "Smooth R&B, slow jams and classics under the sun, June 12th from 12 PM to 8 PM.",
+     "photo": "images/festival/portimao-2027/rnb-day-party.webp",
+     "lien": "/events/portimao-2027-rnb-day-party"
+    },
+    {
+     "nom": "Brunch & Day Party",
+     "quand": "Jun 13, 2027 · 12 PM – 8 PM",
+     "type": "jour",
+     "texte": "The last brunch and day party of the week, June 13th from 12 PM to 8 PM.",
+     "photo": "images/festival/portimao-2027/brunch-day-party-june-13.webp",
+     "lien": "/events/portimao-2027-brunch-day-party-june-13"
+    }
+   ]
+  },
+  {
    "titre": "Pool and day parties in 2026",
    "texte": "These were the first events to sell out last year.",
    "cartes": [

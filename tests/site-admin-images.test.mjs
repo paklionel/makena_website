@@ -34,22 +34,23 @@ test('sans jeton : 401, aucun appel au stockage', async () => {
 });
 
 test('envoi WebP : déposé dans site/envois, adresse publique acceptée par le rendu', async () => {
-  const s = stockage([[200, { Key: 'site/envois/x.webp' }]]);
+  const s = stockage([[200, []], [200, { Key: 'site/envois/x.webp' }]]);
   const r = await traiterImages(envoi(WEBP), { env: ENV, f: s.f });
   const d = await r.json();
   assert.equal(r.status, 200);
-  assert.equal(s.appels[0].methode, 'POST');
-  assert.match(s.appels[0].url, /^https:\/\/sb\.test\/storage\/v1\/object\/site\/envois\/\d{4}-\d{2}-soiree-plage-[0-9a-f]{6}\.webp$/);
-  assert.equal(s.appels[0].entetes['content-type'], 'image/webp');
-  assert.equal(s.appels[0].entetes['x-upsert'], 'false');
+  assert.match(s.appels[0].url, /\/object\/list\/site$/, 'recherche d’un envoi identique d’abord');
+  assert.equal(s.appels[1].methode, 'POST');
+  assert.match(s.appels[1].url, /^https:\/\/sb\.test\/storage\/v1\/object\/site\/envois\/\d{4}-\d{2}-soiree-plage-[0-9a-f]{10}\.webp$/);
+  assert.equal(s.appels[1].entetes['content-type'], 'image/webp');
+  assert.equal(s.appels[1].entetes['x-upsert'], 'false');
   assert.match(d.url, /^https:\/\/sb\.test\/storage\/v1\/object\/public\/site\/envois\//);
   assert.equal(imageSure(d.url, ENV.SUPABASE_URL), d.url);
 });
 
 test('PNG accepté ; GIF, faux PNG et fichier trop lourd refusés sans appel au stockage', async () => {
-  const ok = stockage([[200, {}]]);
+  const ok = stockage([[200, []], [200, {}]]);
   assert.equal((await traiterImages(envoi(PNG, { type: 'image/png' }), { env: ENV, f: ok.f })).status, 200);
-  assert.match(ok.appels[0].url, /\.png$/);
+  assert.match(ok.appels[1].url, /\.png$/);
   const s = stockage();
   assert.equal((await traiterImages(envoi(PNG, { type: 'image/gif' }), { env: ENV, f: s.f })).status, 415);
   assert.equal((await traiterImages(envoi(Buffer.from('<svg onload=alert(1)>'), { type: 'image/png' }), { env: ENV, f: s.f })).status, 415);
@@ -59,7 +60,7 @@ test('PNG accepté ; GIF, faux PNG et fichier trop lourd refusés sans appel au 
 });
 
 test('espace « site » absent : 503 « espace », message exploitable par l’admin', async () => {
-  const s = stockage([[400, { statusCode: '404', error: 'Bucket not found', message: 'Bucket not found' }]]);
+  const s = stockage([[400, { statusCode: '404', error: 'Bucket not found' }], [400, { statusCode: '404', error: 'Bucket not found', message: 'Bucket not found' }]]);
   const r = await traiterImages(envoi(WEBP), { env: ENV, f: s.f });
   assert.equal(r.status, 503);
   assert.equal((await r.json()).erreur, 'espace');
@@ -73,13 +74,13 @@ test('liste : images envoyées, plus récentes d’abord, avec leur adresse publ
   const r = await traiterImages(new Request('https://x/a?action=liste', { headers: { authorization: 'Bearer ' + JETON } }), { env: ENV, f: s.f });
   const d = await r.json();
   assert.equal(d.espace, true);
-  assert.deepEqual(d.images, [{ url: 'https://sb.test/storage/v1/object/public/site/envois/2026-12-b.webp', nom: '2026-12-b.webp', date: '2026-12-10' }]);
+  assert.deepEqual(d.images, [{ url: 'https://sb.test/storage/v1/object/public/site/envois/2026-12-b.webp', nom: '2026-12-b.webp', date: '2026-12-10', video: false }]);
   assert.match(s.appels[0].url, /\/storage\/v1\/object\/list\/site$/);
   assert.equal(JSON.parse(s.appels[0].corps).prefix, 'envois');
 });
 
 test('nom de fichier : jamais de dossier ni de caractère spécial', () => {
-  for (const n of ['../../etc/passwd', 'Été <b>chaud</b>', '', '   ']) assert.match(nomFichier(n, 'webp', new Date('2026-12-10')), /^2026-12-[a-z0-9-]{1,48}-[0-9a-f]{6}\.webp$/);
+  for (const n of ['../../etc/passwd', 'Été <b>chaud</b>', '', '   ']) assert.match(nomFichier(n, 'webp', new Date('2026-12-10')), /^2026-12-[a-z0-9-]{1,48}-[0-9a-f]{10}\.webp$/);
 });
 
 test('images du site proposées dans l’admin : fichier généré et à jour', () => {

@@ -1,4 +1,4 @@
-// Sécurité du rendu : tout texte venant de l'admin passe par echappe(), tout lien par lienSur(), toute image par imageSure().
+// Sécurité du rendu : tout texte venant de l'admin passe par echappe(), tout lien par lienSur(), toute image par imageSure(), toute vidéo par videoSure().
 const TABLE = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 export const echappe = v => String(v ?? '').replace(/[&<>"']/g, c => TABLE[c]);
@@ -21,6 +21,23 @@ export function imageSure(u, supabaseUrl = process.env.SUPABASE_URL) {
   if (!s || /[\s<>"'`\\()]/.test(s) || s.includes('..')) return null; /* ni guillemets ni parenthèses : sûr dans url() */
   const local = s.replace(/^\//, '');
   if (/^(images|assets)\/[\w\-./]+\.(webp|jpe?g|png|svg|gif|avif)$/i.test(local)) return '/' + local;
+  if (supabaseUrl && s.startsWith(supabaseUrl.replace(/\/$/, '') + '/storage/v1/object/public/site/') && !/[%?#]/.test(s) && !VIDEO_EXT.test(s)) return s;
+  return null;
+}
+
+const VIDEO_EXT = /\.(mp4|webm)$/i;
+/** Vidéo sûre ou null : MP4/WebM du dépôt (images/, assets/) ou de l'espace public « site » de Supabase. */
+export function videoSure(u, supabaseUrl = process.env.SUPABASE_URL) {
+  const s = String(u ?? '').trim();
+  if (!s || /[\s<>"'`\\()]/.test(s) || s.includes('..') || !VIDEO_EXT.test(s)) return null;
+  const local = s.replace(/^\//, '');
+  if (/^(images|assets)\/[\w\-./]+$/i.test(local)) return '/' + local;
   if (supabaseUrl && s.startsWith(supabaseUrl.replace(/\/$/, '') + '/storage/v1/object/public/site/') && !/[%?#]/.test(s)) return s;
   return null;
+}
+
+/** Vidéo courte et muette d'une galerie : jouée par socle.js seulement à l'écran, jamais en mouvement réduit ; la photo sert d'affiche. */
+export function videoMuette(src, affiche, alt, classe = 'mk-vd') {
+  const v = videoSure(src);
+  return v ? `<video class="${classe}" data-muet src="${echappe(v)}"${affiche ? ` poster="${echappe(affiche)}"` : ''} muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-label="${echappe(alt)}"></video>` : '';
 }

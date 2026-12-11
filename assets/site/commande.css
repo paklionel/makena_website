@@ -2,8 +2,8 @@
 .cmd .cmd-c{padding:calc(96px + env(safe-area-inset-top,0px)) 0 120px;min-height:70svh}
 .cmd .cmd-c .mk-wrap{display:grid;gap:0;align-content:start}
 .cmd .cmd-k{color:var(--sun,#c93f0a);margin:0 0 10px}
-.cmd h1{font:700 clamp(40px,10vw,88px)/.95 var(--dsp);letter-spacing:-.05em;margin:0;text-wrap:balance}
-.cmd .cmd-st{margin:14px 0 0;font-size:clamp(17px,2.2vw,20px);line-height:1.5;max-width:52ch}
+.cmd h1{font:700 clamp(26px,3vw + 14px,48px)/1.1 var(--dsp);letter-spacing:-.04em;margin:0}
+.cmd .cmd-st{margin:14px 0 0;font-size:clamp(16px,1vw + 13px,18px);line-height:1.5;max-width:52ch}
 .cmd .cmd-st:empty,.cmd .cmd-msg:empty{display:none}
 .cmd .cmd-msg{margin:18px 0 0;padding:14px 16px;border-radius:16px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08);font-size:16px;line-height:1.55;max-width:60ch}
 .cmd .cmd-res{margin-top:18px;display:grid;gap:8px;max-width:60ch}

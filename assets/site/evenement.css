@@ -32,3 +32,15 @@
 @media (min-width:1100px){
  .ev .ev-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
 }
+/* releases : tableau des prix (L1 : cadre, filets entre les lignes) */
+.ev .ev-rl .ev-p{max-width:60ch}
+.ev .ev-tab{margin-top:18px;border-radius:20px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08);overflow:hidden}
+.ev .ev-rel{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+.ev .ev-rel th,.ev .ev-rel td{padding:14px 18px;text-align:left;white-space:nowrap}
+.ev .ev-rel td{text-align:right}
+.ev .ev-rel thead th{font:500 12px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--mut,#6b5b4e)}
+.ev .ev-rel thead th+th{text-align:right}
+.ev .ev-rel tbody tr{border-top:1px solid rgba(0,0,0,.08)}
+.ev .ev-rel tbody th{font-weight:600}
+@media (max-width:479.98px){.ev .ev-rel th,.ev .ev-rel td{padding:12px 14px}}
+@media (min-width:1024px){.ev .ev-tab{max-width:720px}}

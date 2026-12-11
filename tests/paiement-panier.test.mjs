@@ -36,3 +36,10 @@ test('session Stripe : expire avec la réservation des places', async () => {
   assert.ok(fin - avant >= 30 * 60 * 1000 && fin - avant <= 32 * 60 * 1000, 'entre 30 et 32 minutes (minimum Stripe : 30)');
   assert.equal(Date.parse(base.tables.event_ticket_reservations[0].expires_at), fin);
 });
+
+test('panier en euros (pass Portimão 2027) : frais de carte dans la même devise que les billets', async () => {
+  const { r } = await payer([{ ticketId: 'pt27_pass_5', quantity: 1 }]);
+  assert.equal(r.statusCode, 200, r.body);
+  assert.deepEqual([...new Set(sessions[0].line_items.map(l => l.price_data.currency))], ['eur']);
+  assert.equal(sessions[0].line_items[0].price_data.unit_amount, 5900, 'Community Release du Main Character Pass');
+});

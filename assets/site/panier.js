@@ -1,5 +1,6 @@
 /* MAKENA panier — panier et paiement Stripe intégré des pages voyage (extrait de l'ancien script.js, sans thème, devise ni préchargements tiers). */
 (() => {
+if (window.MakenaCart) return; /* déjà chargé (page voyage + chargement à la demande par l'en-tête) */
 // Sold-out/completed ticket notice
 const ticketModal = document.getElementById('ticketModal');
 const ticketModalTitle = document.getElementById('ticketModalTitle');
@@ -112,7 +113,8 @@ document.addEventListener('keydown', (e) => {
     // ── Package ticket IDs (mirrors backend isPackageTicket logic) ───────────
     var PACKAGE_IDS = new Set([
         'flex_trio_pass', 'five_elite_pass', 'weekend_pulse_pass', 'vip_infinite_pass',
-        'dc_trio_pass', 'dc_five_event_pass', 'dc_party_pass', 'dc_full_fest_pass'
+        'dc_trio_pass', 'dc_five_event_pass', 'dc_party_pass', 'dc_full_fest_pass',
+        'pt27_pass_3', 'pt27_pass_5', 'pt27_pass_all'
     ]);
 
     // ── Cart state (localStorage) ─────────────────────────────────────────────
@@ -124,9 +126,16 @@ document.addEventListener('keydown', (e) => {
     }
 
     var memoire = null; /* stockage refusé (navigation privée stricte) : panier gardé en mémoire */
+    /* billets ajoutés sur une autre page : nom, prix et devise gardés dans le panier (le serveur recalcule le prix au paiement) */
+    getCart().forEach(function (i) {
+        if (i && !TICKETS[i.ticketId] && typeof i.name === 'string' && Number(i.price) > 0) {
+            TICKETS[i.ticketId] = { name: i.name.slice(0, 120), price: Number(i.price), currency: typeof i.currency === 'string' ? i.currency : 'usd' };
+        }
+    });
     function saveCart(cart) {
         try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); memoire = null; } catch (e) { memoire = cart; }
         syncCartUI();
+        document.dispatchEvent(new CustomEvent('makena:cart'));
     }
 
     function addToCart(ticketId) {
@@ -145,9 +154,35 @@ document.addEventListener('keydown', (e) => {
 
         var existing = cart.find(function (i) { return i.ticketId === ticketId; });
         if (existing) { existing.quantity = Math.min(existing.quantity + 1, 10); }
-        else { cart.push({ ticketId: ticketId, quantity: 1 }); }
+        else { cart.push(ticket ? { ticketId: ticketId, quantity: 1, name: ticket.name, price: ticket.price, currency: ticket.currency } : { ticketId: ticketId, quantity: 1 }); }
         saveCart(cart);
         openCartPanel();
+    }
+
+    /* pass d'une page destination : nom, prix de la release en cours, et pour un pass au choix les soirées choisies
+       (gardées dans la ligne du panier ; le serveur ne garde que les soirées du pass, dans sa limite) */
+    function addPass(p) {
+        if (!p || !p.id) return false;
+        if (ticketAvailability[p.id] && ticketAvailability[p.id].soldOut) return false;
+        var cart = getCart();
+        var cartCurrency = getCartCurrency(cart.filter(function (i) { return i.ticketId !== p.id; }));
+        if (cartCurrency && p.currency !== cartCurrency) { alert(p.erreurDevise || 'Please checkout tickets in one currency at a time.'); return false; }
+        TICKETS[p.id] = { name: String(p.name).slice(0, 120), price: Number(p.price) || 0, currency: p.currency || 'eur' };
+        PACKAGE_IDS.add(p.id);
+        var existing = cart.find(function (i) { return i.ticketId === p.id; });
+        var line = existing || { ticketId: p.id, quantity: 0 };
+        line.name = TICKETS[p.id].name; line.price = TICKETS[p.id].price; line.currency = TICKETS[p.id].currency;
+        if (Array.isArray(p.events)) {
+            line.events = p.events.filter(function (x) { return typeof x === 'string'; }).slice(0, 20);
+            line.detail = String(p.detail || '').slice(0, 200);
+            line.quantity = Math.max(line.quantity, 1);
+        } else {
+            line.quantity = Math.min(line.quantity + 1, 10);
+        }
+        if (!existing) cart.push(line);
+        saveCart(cart);
+        openCartPanel();
+        return true;
     }
 
     function setQty(ticketId, delta) {
@@ -196,6 +231,22 @@ document.addEventListener('keydown', (e) => {
         var badge = document.getElementById('makena-cart-badge');
         if (badge) { var n = cartCount(); badge.textContent = n; badge.hidden = n === 0; }
         renderCartItems();
+        renderMenuCart();
+    }
+
+    /* section panier en tête du menu (socle) : lignes, total ; masquée quand le panier est vide */
+    function renderMenuCart() {
+        var sec = document.getElementById('mk-mcart');
+        if (!sec) return;
+        var cart = getCart().filter(function (item) { return TICKETS[item.ticketId]; });
+        sec.hidden = cart.length === 0;
+        if (!cart.length) return;
+        sec.querySelector('.mk-mcart-l').innerHTML = cart.map(function (item) {
+            var t = TICKETS[item.ticketId];
+            return '<li><span class="mk-mcart-nm">' + escapeHtml(t.name) + '</span><span class="mk-mcart-mt"><small>× ' + item.quantity + '</small><b>' + fmt(t.price * item.quantity, t.currency) + '</b></span></li>';
+        }).join('');
+        var sub = cartTotal();
+        sec.querySelector('.mk-mcart-tot b').textContent = fmt(sub + calcProcessingFee(sub), getCartCurrency(cart));
     }
 
     function renderCartItems() {
@@ -205,7 +256,7 @@ document.addEventListener('keydown', (e) => {
         var cart = getCart();
 
         if (cart.length === 0) {
-            list.innerHTML = '<p class="cart-panel__empty">Your cart is empty.<br>Add events to get started.</p>';
+            list.innerHTML = '<p class="cart-panel__empty">Your cart is empty.<br>Tickets and group trips are on sale now.</p><a class="btn btn-primary cart-panel__checkout-btn" href="/#events">See events on sale</a>';
             if (footer) footer.hidden = true;
             return;
         }
@@ -218,6 +269,7 @@ document.addEventListener('keydown', (e) => {
             return '<div class="cart-item" data-id="' + id + '">' +
                 '<div class="cart-item__info">' +
                     '<span class="cart-item__name">' + escapeHtml(t.name) + '</span>' +
+                    (item.detail ? '<span class="cart-item__detail">' + escapeHtml(item.detail) + '</span>' : '') +
                     '<span class="cart-item__price">' + fmt(t.price, t.currency) + ' each</span>' +
                 '</div>' +
                 '<div class="cart-item__controls">' +
@@ -255,7 +307,7 @@ document.addEventListener('keydown', (e) => {
         summary.innerHTML = availability.tiers.map(function (tier) {
             var status = '';
             if (tier.soldOut) status = '<span class="ticket-tier-summary__status">Sold out</span>';
-            else if (tier.lowInventory && tier.remaining !== null) status = '<span class="ticket-tier-summary__status ticket-tier-summary__status--low">Almost sold out: ' + tier.remaining + ' left</span>';
+            else if (tier.lowInventory) status = '<span class="ticket-tier-summary__status ticket-tier-summary__status--low">Almost sold out</span>';
             else if (tier.active) status = '<span class="ticket-tier-summary__status ticket-tier-summary__status--active">Available now</span>';
 
             return '<div class="ticket-tier-summary__row' + (tier.soldOut ? ' is-sold-out' : '') + (tier.active ? ' is-active' : '') + '">' +
@@ -489,7 +541,7 @@ document.addEventListener('keydown', (e) => {
                         if (groupData && groupData.group_mode) packageMeta[item.ticketId] = groupData;
                     } catch (e) {}
                     try {
-                        var eventsData = JSON.parse(sessionStorage.getItem('makena_pkg_events_' + item.ticketId) || 'null');
+                        var eventsData = Array.isArray(item.events) && item.events.length ? item.events : JSON.parse(sessionStorage.getItem('makena_pkg_events_' + item.ticketId) || 'null');
                         if (Array.isArray(eventsData) && eventsData.length > 0) packageEvents[item.ticketId] = eventsData;
                     } catch (e) {}
                 });
@@ -562,7 +614,14 @@ document.addEventListener('keydown', (e) => {
     syncCartUI();
     loadTicketAvailability();
 
-    // Expose addToCart for the event picker
+    /* utilisé par l'en-tête et le menu du socle (bouton panier, « Checkout » du menu, intention de sortie) */
+    window.MakenaCart = {
+        open: openCartPanel,
+        addPass: addPass,
+        sync: syncCartUI,
+        count: cartCount,
+        checkout: function () { var items = getCart(); if (items.length) openCheckout(null, null, items); else openCartPanel(); }
+    };
 
     // ── Bundle nudge (individual DC event pages only) ─────────────────────────
     var DC_INDIVIDUAL_IDS = new Set([

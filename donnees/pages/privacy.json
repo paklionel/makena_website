@@ -6,7 +6,7 @@
  "sections": [
   {
    "titre": "Who We Are",
-   "texte": "Makena Entertainment operates the website makenaevents.com and organises Afro-Caribbean events, group trips, and parties across France, Portugal, the USA, and beyond.\n\nIf you have any questions about this policy or how we handle your data, you can reach us at [admin@makenaevents.com](mailto:admin@makenaevents.com)."
+   "texte": "Makena Entertainment operates the website makenaevents.com and organises Afro-Caribbean events, group trips, and parties across France, Portugal, the USA, and beyond.\n\nIf you have any questions about this policy or how we handle your data, you can [write us a message](/contact)."
   },
   {
    "titre": "What Data We Collect",
@@ -18,7 +18,7 @@
   },
   {
    "titre": "How Long We Keep It",
-   "texte": "We retain form submission data (name, email, phone, event interest) for up to 2 years from the date it was submitted. After that, it is securely deleted.\n\nIf you would like your data removed sooner, just email us at [admin@makenaevents.com](mailto:admin@makenaevents.com) and we will delete it promptly."
+   "texte": "We retain form submission data (name, email, phone, event interest) for up to 2 years from the date it was submitted. After that, it is securely deleted.\n\nIf you would like your data removed sooner, just [write us a message](/contact) and we will delete it promptly."
   },
   {
    "titre": "Who We Share It With",
@@ -26,7 +26,7 @@
   },
   {
    "titre": "Your Rights (GDPR)",
-   "texte": "If you are based in the EU or UK, you have the following rights regarding your personal data:\n\n- Access — you can ask us what data we hold about you\n- Rectification — you can ask us to correct inaccurate data\n- Erasure — you can ask us to delete your data (\"right to be forgotten\")\n- Restriction — you can ask us to limit how we use your data\n- Portability — you can ask for a copy of your data in a machine-readable format\n- Objection — you can object to us processing your data for direct marketing purposes\n\nTo exercise any of these rights, email us at [admin@makenaevents.com](mailto:admin@makenaevents.com). We will respond within 30 days.\n\nIf you are unhappy with how we handle your data, you also have the right to lodge a complaint with your national data protection supervisory authority (for example, the CNIL in France, the CNPD in Portugal, or the ICO in the UK)."
+   "texte": "If you are based in the EU or UK, you have the following rights regarding your personal data:\n\n- Access — you can ask us what data we hold about you\n- Rectification — you can ask us to correct inaccurate data\n- Erasure — you can ask us to delete your data (\"right to be forgotten\")\n- Restriction — you can ask us to limit how we use your data\n- Portability — you can ask for a copy of your data in a machine-readable format\n- Objection — you can object to us processing your data for direct marketing purposes\n\nTo exercise any of these rights, [write us a message](/contact). We will respond within 30 days.\n\nIf you are unhappy with how we handle your data, you also have the right to lodge a complaint with your national data protection supervisory authority (for example, the CNIL in France, the CNPD in Portugal, or the ICO in the UK)."
   },
   {
    "titre": "Cookies",
@@ -34,14 +34,14 @@
   },
   {
    "titre": "Contact",
-   "texte": "Questions about this policy? Want to exercise your rights? Drop us a line:\n\nMakena Entertainment\n\n[admin@makenaevents.com](mailto:admin@makenaevents.com)"
+   "texte": "Questions about this policy? Want to exercise your rights? Drop us a line:\n\nMakena Entertainment\n\n[Write us a message](/contact)"
   }
  ],
  "encart": {
   "titre": "Your data, your call.",
-  "texte": "Want a copy of your data, or want it deleted? Email us and we answer within 30 days.",
-  "bouton": "Email us",
-  "href": "mailto:admin@makenaevents.com",
+  "texte": "Want a copy of your data, or want it deleted? Write us a message and we answer within 30 days.",
+  "bouton": "Write us a message",
+  "href": "/contact",
   "lien_texte": "See upcoming events",
   "lien": "/#events"
  },

@@ -1,12 +1,12 @@
 /* Pages simples (404, mentions légales, guides) : titre, introduction, sections de texte. */
 .pg{padding:calc(96px + env(safe-area-inset-top,0px)) 0 72px}
-.pg h1{font:700 clamp(40px,11vw,88px)/.95 var(--dsp);letter-spacing:-.05em;text-wrap:balance;max-width:16ch}
+.pg h1{font:700 clamp(26px,3vw + 14px,48px)/1.1 var(--dsp);letter-spacing:-.04em}
 .pg .pg-k{color:var(--mut);margin-bottom:14px}
-.pg .pg-in{margin-top:20px;max-width:60ch;font-size:clamp(17px,2.2vw,20px);line-height:1.55}
+.pg .pg-in{margin-top:20px;max-width:60ch;font-size:clamp(16px,1vw + 13px,18px);line-height:1.55}
 .pg .pg-maj{margin-top:12px;color:var(--mut)}
 .pg .pg-bt{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
 .pg .pg-s{margin-top:48px;max-width:68ch}
-.pg .pg-s h2{font:700 clamp(24px,4.4vw,34px)/1.1 var(--dsp);letter-spacing:-.03em}
+.pg .pg-s h2{font:700 clamp(22px,1.6vw + 16px,32px)/1.1 var(--dsp);letter-spacing:-.03em}
 .pg .pg-s p,.pg .pg-s li{margin-top:12px;line-height:1.6}
 .pg .pg-s ul{padding-left:1.2em;list-style:disc}
 .pg .pg-s a{color:var(--tide);text-underline-offset:3px}

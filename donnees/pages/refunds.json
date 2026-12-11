@@ -21,7 +21,7 @@
   },
   {
    "titre": "How to Request a Refund",
-   "texte": "If you believe you're eligible for a refund under this policy, please email us at [admin@makenaevents.com](mailto:admin@makenaevents.com) with the following information:\n\n- Your full name\n- Your booking reference or order number\n- The reason for your refund request\n\nWe aim to respond to all refund requests within 2 business days. The more detail you include upfront, the faster we can help."
+   "texte": "If you believe you're eligible for a refund under this policy, please [write us a message](/contact) with the following information:\n\n- Your full name\n- Your booking reference or order number\n- The reason for your refund request\n\nWe aim to respond to all refund requests within 2 business days. The more detail you include upfront, the faster we can help."
   },
   {
    "titre": "Payment Processing",
@@ -32,7 +32,7 @@
   "titre": "Need a refund?",
   "texte": "Email your full name, order number and reason. We reply within 2 business days.",
   "bouton": "Request a refund",
-  "href": "mailto:admin@makenaevents.com",
+  "href": "/contact",
   "lien_texte": "See upcoming events",
   "lien": "/#events"
  },

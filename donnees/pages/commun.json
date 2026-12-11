@@ -2,7 +2,6 @@
  "marque": {
   "nom": "Makena Events",
   "nom_long": "Makena Entertainment",
-  "email": "admin@makenaevents.com",
   "logo": "images/logo-makena-2026.png"
  },
  "reseaux": {
@@ -29,7 +28,14 @@
   },
   {
    "texte": "Trips",
-   "href": "/trips"
+   "href": "/trips",
+   "voyages_auto": true,
+   "sous": [
+    {
+     "texte": "All trips",
+     "href": "/trips"
+    }
+   ]
   },
   {
    "texte": "My tickets",
@@ -73,7 +79,7 @@
   },
   {
    "texte": "Contact us",
-   "href": "mailto:admin@makenaevents.com"
+   "href": "/contact"
   },
   {
    "texte": "Ambassadors",
@@ -102,5 +108,14 @@
     "href": "/refunds"
    }
   ]
+ },
+ "sortie": {
+  "actif": true,
+  "titre_panier": "Your tickets are waiting.",
+  "texte_panier": "You have {n} tickets in your cart. Check out before you go.",
+  "bouton_panier": "Finish checkout",
+  "titre_vide": "Before you go…",
+  "texte_vide": "These are on sale now.",
+  "suggestions": []
  }
 }

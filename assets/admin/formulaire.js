@@ -47,7 +47,7 @@ export function erreurChamp(c, v) {
   return '';
 }
 
-export function creerFormulaire(schema, contenu, { surChangement = () => {}, liens = [] } = {}) {
+export function creerFormulaire(schema, contenu, { surChangement = () => {}, liens = [], references = {} } = {}) {
   const etat = structuredClone(contenu);
   const racine = el('div', { class: 'ad-form' });
   const champs = new Map(); // chemin → { c, input }
@@ -66,6 +66,12 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     let input;
     if (c.type === 'texte_long') input = el('textarea', { ...commun, rows: 4, maxlength: c.max || MAX.texte_long });
     else if (c.type === 'choix') input = el('select', commun, ...(c.requis ? [] : [el('option', { value: '', texte: '—' })]), ...c.valeurs.map(x => el('option', { value: x, texte: nomChoix(x) })));
+    else if (c.type === 'ref') {
+      /* répertoire de Commun ; une valeur absente du répertoire (supprimée depuis) reste visible pour être corrigée */
+      const opts = references[c.source] || [];
+      input = el('select', commun, el('option', { value: '', texte: '—' }), ...opts.map(o => el('option', { value: o.id, texte: o.info ? `${o.nom} · ${o.info}` : o.nom })),
+        v && !opts.some(o => o.id === v) ? el('option', { value: v, texte: `${v} (${t('ref_inconnue')})` }) : null);
+    }
     else if (c.type === 'booleen') input = el('input', { ...commun, type: 'checkbox' });
     else {
       const type = { date: 'date', heure: 'time', nombre: 'number' }[c.type] || 'text';
@@ -73,21 +79,24 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     }
     if (c.type === 'booleen') input.checked = !!v; else input.value = v ?? '';
     const valeur = () => (c.type === 'booleen' ? input.checked : c.type === 'nombre' ? (input.value === '' ? null : Number(input.value)) : (c.type === 'date' || c.type === 'heure') && input.value === '' ? null : input.value);
-    input.addEventListener(c.type === 'booleen' || c.type === 'choix' ? 'change' : 'input', () => { changer(chemin, valeur()); montrer(chemin, ''); });
+    input.addEventListener(c.type === 'booleen' || c.type === 'choix' || c.type === 'ref' ? 'change' : 'input', () => { changer(chemin, valeur()); montrer(chemin, ''); });
     input.addEventListener('blur', () => montrer(chemin, erreurChamp(c, valeur())));
     champs.set(chemin, { c, input, valeur });
     const libelle = el('label', { for: id }, lib(c.libelle), c.requis ? el('span', { class: 'ad-req', 'aria-hidden': 'true', texte: ' *' }) : null);
     const aide = c.aide ? el('p', { class: 'ad-aide', id: 'aide-' + idDe(chemin), texte: lib(c.aide) }) : null;
-    const apercu = c.type === 'image' ? el('img', { class: 'ad-vignette', alt: '', src: v ? srcImage(v) : null, loading: 'lazy' }) : null;
+    const video = c.type === 'video';
+    const apercu = c.type === 'image' ? el('img', { class: 'ad-vignette', alt: '', src: v ? srcImage(v) : null, loading: 'lazy' })
+      : video ? el('video', { class: 'ad-vignette', src: v ? srcImage(v) : null, muted: true, playsinline: true, preload: 'metadata', 'aria-hidden': 'true' }) : null;
     let choisir = null;
     if (apercu) {
       const maj = () => { if (input.value) apercu.src = srcImage(input.value); else apercu.removeAttribute('src'); };
       input.addEventListener('change', maj);
-      choisir = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-image-choisir': chemin, texte: t('img_choisir'), onclick: async () => {
-        const r = await choisirImage();
+      choisir = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', [video ? 'data-video-choisir' : 'data-image-choisir']: chemin, texte: t(video ? 'vid_choisir' : 'img_choisir'), onclick: async () => {
+        const r = await choisirImage({ video });
         if (!r) return;
         input.value = r.url; input.dispatchEvent(new Event('input')); maj();
-        /* description de la photo : champ voisin « <cle>_alt » ou « alt », rempli s'il est vide */
+        /* description de la photo : champ voisin « <cle>_alt » ou « alt », rempli s'il est vide (une vidéo garde la description de sa photo) */
+        if (video) return;
         const base = chemin.replace(/[^.\]]+$/, '');
         const alt = [chemin + '_alt', base + 'alt'].map(k => champs.get(k)).find(Boolean);
         if (r.description && alt && !alt.input.value.trim()) { alt.input.value = r.description; alt.input.dispatchEvent(new Event('input')); }

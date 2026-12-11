@@ -6,3 +6,9 @@
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('site', 'site', true, 8388608, array['image/webp', 'image/jpeg', 'image/png'])
 on conflict (id) do nothing;
+
+-- Vidéos courtes et muettes des galeries (MP4/WebM, 4 Mo max côté admin) : types ajoutés à l'espace « site ».
+-- Sans effet sur les tables ; peut être relancé sans risque.
+update storage.buckets
+set allowed_mime_types = array['image/webp', 'image/jpeg', 'image/png', 'video/mp4', 'video/webm']
+where id = 'site';

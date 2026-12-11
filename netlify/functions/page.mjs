@@ -28,6 +28,17 @@ const CDN = {
   durable: 'public, durable, s-maxage=31536000, stale-while-revalidate=86400',
   court: 'public, s-maxage=60',
 };
+/** Dates d'ouverture des billets à venir (« ouverture » à toute profondeur du contenu) : le cache durable expire
+ *  à la prochaine, pour qu'une vente s'ouvre à sa date sans nouvelle publication. */
+export function cacheCdn(contenu, maintenant = Date.now()) {
+  const dates = [];
+  const voir = x => { if (Array.isArray(x)) x.forEach(voir); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (k === 'ouverture' && /^\d{4}-\d{2}-\d{2}$/.test(v || '')) dates.push(Date.parse(v + 'T00:00:00Z')); else voir(v); } };
+  voir(contenu);
+  const prochaine = Math.min(...dates.filter(t => t > maintenant));
+  if (!Number.isFinite(prochaine)) return CDN.durable;
+  return `public, durable, s-maxage=${Math.max(60, Math.ceil((prochaine - maintenant) / 1000))}, stale-while-revalidate=60`;
+}
+
 // Socle CSP des pages rendues (les en-têtes de _headers ne s'appliquent pas aux réponses de fonction).
 export const CSP_SOCLE = "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
 const enTetes = (tag, mode) => ({
@@ -37,7 +48,7 @@ const enTetes = (tag, mode) => ({
   'referrer-policy': 'strict-origin-when-cross-origin',
   'cache-control': mode === 'prive' ? 'private, no-store' : 'public, max-age=0, must-revalidate',
   'netlify-vary': 'query=apercu',
-  ...(mode === 'prive' ? { 'netlify-cdn-cache-control': 'no-store' } : { 'netlify-cdn-cache-control': CDN[mode], 'netlify-cache-tag': tag }),
+  ...(mode === 'prive' ? { 'netlify-cdn-cache-control': 'no-store' } : { 'netlify-cdn-cache-control': CDN[mode] || mode, 'netlify-cache-tag': tag }),
 });
 
 /** Enveloppe le lecteur pour savoir si la base a échoué pendant la requête. */
@@ -66,7 +77,7 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
       // Prix et chambres du séjour : écran « Séjours » de l'admin (la même source que le paiement).
       try { trips.appliquerSejours(JSON.parse((await base.lire(trips.CLE)) || 'null')); } catch { /* base en panne : derniers séjours connus */ }
     }
-    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun, textes }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true)) });
+    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun, textes }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true) === 'durable' ? cacheCdn(trouve.contenu) : mode(true)) });
   }
   const nouvelle = await ancienneAdresse(u.pathname, base.lire);
   if (nouvelle) return new Response(null, { status: 301, headers: { location: nouvelle, 'cache-control': 'public, max-age=3600', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN[base.echec ? 'court' : 'durable'], 'netlify-cache-tag': 'site' } });

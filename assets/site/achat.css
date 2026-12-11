@@ -57,3 +57,4 @@ body.checkout-modal-open{overflow:hidden}
 @media (hover:hover) and (pointer:fine){.cart-item__qty-btn:hover,.cart-panel__close:hover,.checkout-modal__close:hover{background:rgba(0,0,0,.06)}}
 @media (max-width:600px){.checkout-modal{align-items:flex-end}.checkout-modal__dialog{width:100%;max-height:92dvh;border-radius:24px 24px 0 0;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){.cart-panel,.cart-overlay{transition:none}}
+.cart-item__detail{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--mut,#6B5B4E)}

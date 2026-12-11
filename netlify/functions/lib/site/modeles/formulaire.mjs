@@ -1,6 +1,6 @@
 // Modèle « formulaire » : une page qui fait agir (liste d'invités, candidature ambassadeur).
 // Les champs et l'adresse d'envoi dépendent du type et restent ceux des anciennes pages ; tous les textes se changent dans l'admin.
-import { echappe as e, lienSur } from '../echappe.mjs';
+import { echappe as e, lienSur, imageSure, videoMuette } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { periode } from '../format.mjs';
 
@@ -8,15 +8,18 @@ const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
 const TL = (cle, fr, en, o = {}) => ({ cle, type: 'texte_long', libelle: L(fr, en), ...o });
 const LIEN = (cle, fr, en, o = {}) => ({ cle, type: 'lien', libelle: L(fr, en), ...o });
+const IMG = (cle, fr, en, o = {}) => ({ cle, type: 'image', libelle: L(fr, en), ...o });
 
 export const schema = [
-  { cle: 'type', type: 'choix', requis: true, valeurs: ['inscription', 'ambassadeur'], libelle: L('Formulaire', 'Form'), aide: L('Inscription : liste d’invités. Ambassadeur : candidature.', 'Sign-up: guest list. Ambassador: application.') },
+  { cle: 'type', type: 'choix', requis: true, valeurs: ['inscription', 'ambassadeur', 'contact'], libelle: L('Formulaire', 'Form'), aide: L('Inscription : liste d’invités. Ambassadeur : candidature. Contact : message envoyé à l’adresse réglée dans Réglages → E-mails (jamais affichée).', 'Sign-up: guest list. Ambassador: application. Contact: message sent to the address set in Settings → Emails (never shown).') },
   T('slug', 'Code statistiques', 'Analytics code', { max: 40 }),
   T('etiquette', 'Petit texte au-dessus du titre', 'Small line above the title', { max: 60 }),
   T('titre', 'Grand titre', 'Main title', { requis: true, max: 80 }),
   TL('intro', 'Introduction', 'Intro', { max: 500 }),
   T('ancre', 'Bouton vers le formulaire', 'Button to the form', { max: 40 }),
   { cle: 'points', type: 'liste', libelle: L('Avantages', 'Perks'), champs: [T('texte', 'Avantage', 'Perk', { requis: true, max: 140 })] },
+  { cle: 'photos', type: 'liste', libelle: L('Photos qui défilent pour se projeter (3 minimum, 6 à 12 conseillées)', 'Rotating photos to picture yourself there (3 minimum, 6 to 12 advised)'), aide: L('Reprenez des photos déjà chargées sur le site (soirées passées) : aucun poids en plus.', 'Reuse photos already on the site (past parties): no extra weight.'), champs: [
+    IMG('photo', 'Photo', 'Photo', { requis: true }), T('alt', 'Description de la photo', 'Photo description', { requis: true, max: 140 }), { cle: 'video', type: 'video', libelle: L('Vidéo courte et muette (facultative, remplace la photo ; MP4 ou WebM, 4 Mo max)', 'Short muted video (optional, replaces the photo; MP4 or WebM, 4 MB max)') }] },
   T('niveaux_titre', 'Titre des niveaux', 'Tiers title', { max: 80 }),
   TL('niveaux_texte', 'Texte des niveaux', 'Tiers text', { max: 400 }),
   { cle: 'niveaux', type: 'liste', libelle: L('Niveaux', 'Tiers'), champs: [
@@ -51,7 +54,24 @@ const CHAMPS = {
   <div class="vo-2">${champ('instagram', th('formulaires.instagram'), 'text', `autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="${e(tt('formulaires.instagram_exemple'))}"`)}${champ('city', th('formulaires.ville'), 'text', 'autocomplete="address-level2" required')}</div>
   ${choix('howHeard', th('formulaires.connu'), CONNU())}
   <div class="vo-ch"><label for="why">${th('formulaires.pourquoi')}</label><textarea id="why" name="why" rows="4" required aria-describedby="why-hint why-err"></textarea><p class="fo-aide" id="why-hint">${th('formulaires.pourquoi_aide')}</p>${err('why')}</div>`,
+  contact: () => `${champ('name', th('formulaires.nom_complet'), 'text', 'autocomplete="name" maxlength="80" required')}
+  ${champ('email', th('formulaires.email'), 'email', 'autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" required')}
+  ${choix('topic', th('formulaires.sujet'), SUJETS())}
+  <div class="vo-ch"><label for="message">${th('formulaires.message')}</label><textarea id="message" name="message" rows="5" maxlength="3000" required aria-describedby="message-hint message-err"></textarea><p class="fo-aide" id="message-hint">${th('formulaires.message_aide')}</p>${err('message')}</div>
+  <div class="fo-pot" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>`,
 };
+const SUJETS = () => [['tickets', tt('formulaires.sujet_billets')], ['trips', tt('formulaires.sujet_voyages')], ['refunds', tt('formulaires.sujet_remboursement')], ['partnership', tt('formulaires.sujet_partenariat')], ['other', tt('formulaires.sujet_autre')]];
+
+const COCHE = '<svg class="fo-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".16"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// Mur de photos : trois cartes inclinées qui flottent ; chacune fait défiler à son tour ses photos (soirées passées déjà sur le site).
+const MUR_MAX = 12;
+function mur(d) {
+  const ph = (d.photos || []).map(x => ({ src: imageSure(x.photo), alt: x.alt, video: x.video })).filter(x => x.src).slice(0, MUR_MAX);
+  if (ph.length < 3) return '';
+  const cartes = [0, 1, 2].map(c => ph.filter((_, i) => i % 3 === c));
+  return `<div class="fo-mur">${cartes.map((l, c) => `<figure class="fo-ph">${l.map((x, i) => (videoMuette(x.video, x.src, x.alt, i ? 'mk-vd' : 'mk-vd is-on') || `<img${i ? '' : ' class="is-on"'} src="${e(x.src)}" alt="${e(x.alt)}" width="640" height="320" decoding="async"${c || i ? ' loading="lazy"' : ''}>`)).join('')}</figure>`).join('')}</div>`;
+}
 
 function cible(d) {
   const c = d.cible;
@@ -83,8 +103,9 @@ const faq = d => (d.faq.length ? `<section class="fs-fq gd-s" id="faq"><div clas
 
 export function rendre(d, ctx) {
   const haut = `${d.etiquette ? `<p class="mk-mono fs-k">${e(d.etiquette)}</p>` : ''}<h1 class="gd-h1 fo-h1">${e(d.titre)}</h1>${d.intro ? `<p class="vo-intro">${e(d.intro)}</p>` : ''}`
-    + (d.ancre ? `<p class="fo-anc"><a class="mk-btn mk-btn--org" href="#apply">${e(d.ancre)}</a></p>` : '')
-    + (d.points.length ? `<ul class="vo-ok fo-pts">${d.points.map(p => `<li>${e(p.texte)}</li>`).join('')}</ul>` : '');
+    + mur(d)
+    + (d.points.length ? `<ul class="fo-pts">${d.points.map(p => `<li>${COCHE}<span>${e(p.texte)}</span></li>`).join('')}</ul>` : '')
+    + (d.ancre ? `<p class="fo-anc"><a class="mk-btn mk-btn--org" href="#apply">${e(d.ancre)}</a></p>` : '');
   const ld = d.faq.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: d.faq.map(q => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.r } })) } : null;
   return {
     titre: `${d.titre} | ${ctx.marque.nom}`,

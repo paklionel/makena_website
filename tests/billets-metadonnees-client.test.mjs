@@ -69,3 +69,9 @@ test('pass au choix : groupe plafonné au nombre payé, soirée hors du pass ref
     try { await saveTicketsToSupabase({ ...session({}), metadata: undefined }, [ligne('dc_party_pass')]); } finally { console.log = l; }
   });
 });
+
+test('pass au choix : plusieurs billets pour une même soirée, dans la limite du pass (Golden Hour : 3)', async () => {
+  const t = await billets({ pkg_events_pt27_pass_3: JSON.stringify(['pt27_welcome_party', 'pt27_welcome_party', 'pt27_red_flag_party', 'pt27_closing_night']) }, [ligne('pt27_pass_3')]);
+  assert.deepEqual(t.map(x => x.ticket_id), ['pt27_welcome_party', 'pt27_welcome_party', 'pt27_red_flag_party']);
+  assert.equal(new Set(t.map(x => x.ticket_code)).size, 3, 'un code par billet');
+});

@@ -125,7 +125,9 @@ async function saveTicketsToSupabase(session, lineItems) {
         const pkgEventsKey = `pkg_events_${String(ticketId).slice(0, 30)}`;
         if (choix && session.metadata && session.metadata[pkgEventsKey]) {
             try {
-                const selectedIds = [...new Set(JSON.parse(session.metadata[pkgEventsKey]))].filter(id => choix.soirees.includes(id)).slice(0, choix.nombre);
+                const brut = JSON.parse(session.metadata[pkgEventsKey]);
+                // une soirée peut revenir plusieurs fois (venir à plusieurs) : jamais plus de billets que le pass n’en compte
+                const selectedIds = (Array.isArray(brut) ? brut : []).filter(id => choix.soirees.includes(id)).slice(0, choix.nombre);
                 if (Array.isArray(selectedIds) && selectedIds.length > 0) {
                     const selectedEventDefs = selectedIds
                         .map(id => ({ id, ...getTicketDefinition(id) }))

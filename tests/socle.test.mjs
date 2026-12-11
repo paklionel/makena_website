@@ -6,7 +6,7 @@ before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
 
-test('socle.css applique les tokens, reste clair en mode sombre, sans débordement', async () => {
+test('socle.css applique les tokens, passe en sombre sur demande, sans débordement', async () => {
   const p = await page();
   const rep = await p.goto(srv.url + DEMO);
   assert.equal(rep.status(), 200, 'page de démo présente');
@@ -15,7 +15,7 @@ test('socle.css applique les tokens, reste clair en mode sombre, sans débordeme
   assert.ok(r.btn >= 44, 'bouton ≥ 44 px');
   assert.equal(r.ov, 0);
   await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-  assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(244, 237, 226)');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(20, 16, 14)');
   assert.deepEqual(p.errs, []);
 });
 
@@ -170,7 +170,7 @@ test('en-tête : reste visible quand un de ses liens a le focus clavier', async 
   const cls = () => p.evaluate(() => document.getElementById('mk-top').className);
   await p.evaluate(() => scrollTo(0, 700)); await p.waitForTimeout(120);
   assert.match(await cls(), /\bhid\b/);
-  await p.focus('#mk-top .mk-pill--ink'); await p.waitForTimeout(50);
+  await p.focus('#mk-top #mk-mb'); /* « Tickets » quitte l'en-tête sur téléphone */ await p.waitForTimeout(50);
   assert.doesNotMatch(await cls(), /\bhid\b/, 'le focus fait revenir l\'en-tête');
   await p.evaluate(() => scrollTo(0, 1400)); await p.waitForTimeout(120);
   assert.doesNotMatch(await cls(), /\bhid\b/, 'pas caché tant que le focus est dedans');

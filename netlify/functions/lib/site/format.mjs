@@ -34,3 +34,11 @@ export function periodeCourte(debut, fin) {
   if (a.m === b.m && a.a === b.a) return a.j === b.j ? `${MOIS[a.m - 1]} ${a.j}` : `${MOIS[a.m - 1]} ${a.j}–${b.j}`;
   return `${MOIS[a.m - 1]} ${a.j} – ${MOIS[b.m - 1]} ${b.j}`;
 }
+
+/** Montant en centimes → « €15 », « $25 », « €12.50 » (devise du catalogue). */
+export function prixBillet(centimes, devise = 'usd') {
+  const s = { eur: '€', usd: '$', gbp: '£' }[String(devise).toLowerCase()] || '';
+  const v = Number(centimes) / 100;
+  const n = Number.isInteger(v) ? String(v) : v.toFixed(2);
+  return s ? s + n : `${n} ${String(devise).toUpperCase()}`;
+}

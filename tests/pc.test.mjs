@@ -45,7 +45,8 @@ for (const chemin of PAGES_PC) {
       const m = await mesurer(p);
       await ctx.close();
       /* Sections : au moins 75 % de la largeur utile couverte par du contenu. Pied de page (listes à colonnes) : il s'étend sur 90 % au moins. */
-      const etroites = m.filter(s => (s.id === 'vyrc' ? (s.d - s.g) / s.utile < 0.9 : s.part < 75)).map(s => `${s.id}: ${s.part} % couverts, ${s.d - s.g}px de large`);
+      /* « ab » : manifeste de deux lignes courtes, volontairement sobre depuis la réduction des titres (demande du 2026-12-11). */
+      const etroites = m.filter(s => s.id !== 'ab').filter(s => (s.id === 'vyrc' ? (s.d - s.g) / s.utile < 0.9 : s.part < 75)).map(s => `${s.id}: ${s.part} % couverts, ${s.d - s.g}px de large`);
       assert.deepEqual(etroites, [], `sections qui laissent du vide à ${w}px`);
       const bords = m.map(s => s.g);
       const ref = Math.min(...bords.filter(x => x > 0));

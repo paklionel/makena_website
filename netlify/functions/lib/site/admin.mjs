@@ -70,10 +70,13 @@ async function page(base, id, langue) {
   const liens = index.filter(x => x.chemin && x.statut === 'publie').map(x => ({ chemin: x.chemin, titre: x.titre }));
   const b = valeur(brouillon), pub = valeur(publie);
   const source = b ? 'brouillon' : pub ? 'publie' : 'defaut';
+  /* choix proposés dans les champs « ref » : le répertoire de Commun (version en ligne) */
+  const c = valeur(await base.lire(cle.page(langue, 'commun'))) || DEFAUTS.commun || {};
+  const references = Object.fromEntries(['lieux', 'artistes'].map(k => [k, (Array.isArray(c[k]) ? c[k] : []).filter(x => x && x.id).map(x => ({ id: x.id, nom: x.nom || x.id, info: x.ville || x.role || '' }))]));
   const schema = MODELES[p.modele].schema;
   return json(200, {
     page: p, schema, source, contenu: completer(schema, b || pub || DEFAUTS[id] || {}),
-    versions: { brouillon: brouillon?.updated_at ?? null, publie: publie?.updated_at ?? null }, versionIndex: ligneIndex?.updated_at ?? null, liens,
+    versions: { brouillon: brouillon?.updated_at ?? null, publie: publie?.updated_at ?? null }, versionIndex: ligneIndex?.updated_at ?? null, liens, references,
   });
 }
 

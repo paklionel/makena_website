@@ -37,7 +37,8 @@
     "details": "Private room · 6 nights · all activities"
    }
   ],
-  "note": "Estimates based on current resort and group rate research. Flights not included (about $280–$380 per person from the US East Coast for these dates)."
+  "note": "Estimates based on current resort and group rate research. Flights not included (about $280–$380 per person from the US East Coast for these dates).",
+  "par_nuit": true
  },
  "programme": [
   {
@@ -122,7 +123,8 @@
   "note": "No payment required. Spots are limited: first come, first served when deposits open.",
   "succes_titre": "You're on the list.",
   "succes_texte": "We'll email you as soon as bookings open for Jamaica 2027. Join the WhatsApp group to stay in the loop.",
-  "whatsapp": "https://chat.whatsapp.com/JNc6URa4lsh5qwROm2Inxn?mode=gi_t"
+  "whatsapp": "https://chat.whatsapp.com/JNc6URa4lsh5qwROm2Inxn?mode=gi_t",
+  "avantages": "No payment now\nFirst access when bookings open\nYour room preference saved"
  },
  "faq": [
   {

@@ -1,10 +1,10 @@
 /* Guides : haut avec l'édition suivante à côté du titre, cartes de soirées, FAQ, liens. */
 .gd .gd-top{padding:96px 0 20px;background:var(--sand)}
 .gd .gd-tg{display:grid;gap:24px}
-.gd .gd-h1{font:700 clamp(40px,9vw,112px)/.92 var(--dsp);letter-spacing:-.05em;margin:6px 0 0;text-wrap:balance}
+.gd .gd-h1{font:700 clamp(26px,3vw + 14px,48px)/1.1 var(--dsp);letter-spacing:-.04em;margin:6px 0 0}
 .gd .gd-next{padding:22px 20px;border-radius:24px;background:#1a1410;color:#f4ede2}
 .gd .gd-next .mk-mono{font-size:12px;opacity:.75;margin:0}
-.gd .gd-dates{font:700 clamp(28px,3.4vw,40px)/1.05 var(--dsp);letter-spacing:-.03em;margin:6px 0 10px}
+.gd .gd-dates{font:700 clamp(24px,2vw + 16px,34px)/1.1 var(--dsp);letter-spacing:-.03em;margin:6px 0 10px}
 .gd .gd-next .fs-cd{margin:0 0 14px}
 .gd .gd-next .mk-btn--line{color:#f4ede2;border-color:rgba(244,237,226,.5)}
 .gd .gd-s{padding:48px 0 8px}

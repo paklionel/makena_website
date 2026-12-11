@@ -45,7 +45,7 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   contenu = contenu || DEFAUTS[page.id];
   if (!contenu || typeof contenu !== 'object') return null;
   const complet = completer(MODELES[page.modele].schema, contenu);
-  return { page, contenu: page.modele === 'accueil' ? await datesLiees(complet, index, lireReglage) : complet };
+  return { page, contenu: page.modele === 'accueil' ? await chiffresAuto(await datesLiees(complet, index, lireReglage), index, lireReglage) : complet };
 }
 
 /** Une seule saisie des dates : une carte de l'accueil dont le bouton mène à une page destination ou voyage
@@ -58,11 +58,42 @@ async function datesLiees(contenu, index, lireReglage) {
   const dates = new Map((await Promise.all(liees.map(async p => {
     const r = await chargerPage({ id: p.id, lireReglage }).catch(() => null);
     const d = r?.contenu;
-    return d && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || '') ? [p.chemin, { debut: d.debut, fin: d.fin || null }] : null;
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || '') ? [p.chemin, d] : null;
   }))).filter(Boolean));
   if (!dates.size) return contenu;
-  const relier = l => (Array.isArray(l) ? l.map(e => { const d = dates.get(normaliser(String(e?.bouton?.href || '').replace(SITE, '/'))); return d ? { ...e, ...d } : e; }) : l);
+  const relier = l => (Array.isArray(l) ? l.map(e => { const d = dates.get(normaliser(String(e?.bouton?.href || '').replace(SITE, '/'))); return d ? { ...e, debut: d.debut, fin: d.fin || null, ...venteLiee(e, d) } : e; }) : l);
   return { ...contenu, evenements: relier(contenu.evenements), voyages: relier(contenu.voyages) };
+}
+
+/** Vente d'une carte de l'accueil liée à une page : statut de la page (en vente dès sa date d'ouverture atteinte)
+ *  et date d'ouverture de la page, sauf si la carte a la sienne. */
+export function venteLiee(carte, page, auj = new Date().toISOString().slice(0, 10)) {
+  const o = /^\d{4}-\d{2}-\d{2}$/.test(page.ouverture || '') ? page.ouverture : '';
+  const statut_lie = page.statut === 'annonce' && o && o <= auj ? 'en_vente' : page.statut || '';
+  return o && !carte.ouverture ? { statut_lie, ouverture: o } : { statut_lie };
+}
+
+/** Chiffres clés de l'accueil marqués « auto » : comptés depuis les pages publiées (une page illisible est ignorée). */
+async function chiffresAuto(contenu, index, lireReglage) {
+  const r = contenu.records;
+  if (!r || !['evenements', 'destinations', 'voyages'].some(k => r[k] && r[k].auto)) return contenu;
+  const publiees = m => index.filter(p => p.modele === m && p.statut === 'publie');
+  const lire = async m => (await Promise.all(publiees(m).map(p => chargerPage({ id: p.id, lireReglage }).catch(() => null)))).filter(Boolean).map(x => x.contenu);
+  const out = { ...r };
+  if (r.evenements?.auto) out.evenements = { ...r.evenements, nombre: publiees('evenement').length };
+  if (r.destinations?.auto) {
+    const villes = [], vu = new Set(), cle = v => String(v || '').toLowerCase().replace(/^washington\s+/, '').trim();
+    const ajouter = (affiche, ...alias) => { if (!affiche || alias.concat(affiche).some(a => vu.has(cle(a)))) return; alias.concat(affiche).forEach(a => vu.add(cle(a))); villes.push(affiche); };
+    (contenu.evenements || []).forEach(e => ajouter(e.court || e.ville, e.ville));
+    (await lire('festival')).forEach(d => ajouter(d.ville));
+    out.destinations = { ...r.destinations, nombre: villes.length, lieux: villes.map(texte => ({ texte })) }; /* la liste suit les villes comptées */
+  }
+  if (r.voyages?.auto) {
+    const voyages = await lire('voyage');
+    const pays = [...new Set(voyages.map(d => d.pays).filter(Boolean))];
+    out.voyages = { ...r.voyages, nombre: publiees('voyage').length, lieux: r.voyages.lieux?.length ? r.voyages.lieux : pays.map(texte => ({ texte })) };
+  }
+  return { ...contenu, records: out };
 }
 
 /** Destinations publiées (modèle festival) : ville, dates courtes, photo, lien ; prochaines d'abord, passées ensuite. */
@@ -77,6 +108,18 @@ export async function chargerDestinations(lireReglage, { maintenant = new Date()
   return [...prochaines, ...passees].map(({ texte, info, href, image }) => ({ texte, info, href, image }));
 }
 
+/** Voyages de la page Trips pour le menu : titre, dates courtes, photo, lien ; à venir d'abord, passés ensuite. */
+export async function chargerVoyagesMenu(lireReglage, { maintenant = new Date() } = {}) {
+  const auj = maintenant.toISOString().slice(0, 10);
+  const p = (await lireIndex(lireReglage)).find(x => x.modele === 'voyages' && x.statut === 'publie');
+  const r = p && await chargerPage({ id: p.id, lireReglage }).catch(() => null);
+  const liste = ((r && r.contenu.voyages) || []).filter(v => v.titre && v.lien && /^\d{4}-\d{2}-\d{2}$/.test(v.debut || ''))
+    .map(v => ({ texte: v.titre, info: periodeCourte(v.debut, v.fin), href: v.lien, image: v.photo || '', debut: v.debut, passe: (v.fin || v.debut) < auj }));
+  const prochains = liste.filter(x => !x.passe).sort((a, b) => a.debut.localeCompare(b.debut));
+  const passes = liste.filter(x => x.passe).sort((a, b) => b.debut.localeCompare(a.debut));
+  return [...prochains, ...passes].map(({ texte, info, href, image }) => ({ texte, info, href, image }));
+}
+
 /** Contenu commun (en-tête, menu, pied) : publié, sinon celui du dépôt ; toujours complété.
  *  Un élément du menu marqué « auto » reçoit les destinations publiées avant ses sous-liens saisis à la main. */
 export async function chargerCommun(lireReglage, langue = 'en', { maintenant, apercu = false } = {}) {
@@ -87,10 +130,12 @@ export async function chargerCommun(lireReglage, langue = 'en', { maintenant, ap
     if (c) break;
   }
   const commun = completer(MODELES.commun.schema, c && typeof c === 'object' ? c : DEFAUTS.commun);
-  if (!commun.menu.some(m => m.auto)) return commun;
-  const dest = await chargerDestinations(lireReglage, { maintenant });
-  const vus = new Set(dest.map(d => d.href));
-  return { ...commun, menu: commun.menu.map(m => (m.auto ? { ...m, sous: [...dest, ...(m.sous || []).filter(s => !vus.has(s.href))] } : m)) };
+  if (!commun.menu.some(m => m.auto || m.voyages_auto)) return commun;
+  const [dest, voy] = await Promise.all([
+    commun.menu.some(m => m.auto) ? chargerDestinations(lireReglage, { maintenant }) : [],
+    commun.menu.some(m => m.voyages_auto) ? chargerVoyagesMenu(lireReglage, { maintenant }) : []]);
+  const ajout = (m, auto) => { const vus = new Set(auto.map(d => d.href)); return { ...m, sous: [...auto, ...(m.sous || []).filter(s => !vus.has(s.href))] }; };
+  return { ...commun, menu: commun.menu.map(m => (m.auto ? ajout(m, dest) : m.voyages_auto ? ajout(m, voy) : m)) };
 }
 
 /** Nouvelle adresse d'une ancienne (champ `anciens` de l'index), sinon null. */
