@@ -1,5 +1,5 @@
 // Réservation de séjour et demande de solde : pas de réservation à moitié enregistrée, pas de montant au-delà du solde.
-import { test } from 'node:test';
+import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { fausseBase, utiliserBase, fauxModule } from './aide-fonctions.mjs';
@@ -15,7 +15,8 @@ fauxModule('stripe', function Stripe() {
 });
 function env() { process.env.SUPABASE_URL = 'https://base.test'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'cle'; process.env.STRIPE_SECRET_KEY = 'sk'; process.env.STRIPE_PUBLISHABLE_KEY = 'pk'; sessions.length = 0; }
 function nettoyer() { for (const k of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'STRIPE_SECRET_KEY', 'STRIPE_PUBLISHABLE_KEY']) delete process.env[k]; trips.oublierSejours(); }
-async function sansReglage(f) { const vrai = globalThis.fetch; globalThis.fetch = async () => new Response('[]'); try { return await f(); } finally { globalThis.fetch = vrai; nettoyer(); } }
+// Date fixée avant la fin de Punta Cana 2026 : après, ce séjour n'est plus réservable.
+async function sansReglage(f) { const vrai = globalThis.fetch; globalThis.fetch = async () => new Response('[]'); mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-09-01T12:00:00Z') }); try { return await f(); } finally { mock.timers.reset(); globalThis.fetch = vrai; nettoyer(); } }
 const invite = { firstName: 'Ada', email: 'ada@example.com', phone: '123456', country: 'US' };
 
 test('réservation : invités non enregistrés → 500, aucun paiement ouvert, réservation retirée', async () => {

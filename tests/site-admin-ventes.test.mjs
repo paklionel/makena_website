@@ -49,6 +49,12 @@ test('remboursement : montant prévu, confirmation qui nomme l’acheteur, requ�
     await p.waitForFunction(() => /\$30\.00/.test(document.querySelector('[data-commande="o1"]').textContent));
     assert.match(message, /\$30\.00/); assert.match(message, /Ama/);
     assert.deepEqual(envois.remb, [{ paymentIntentId: 'pi_1', amount: 3000 }]);
+    // Montant prévu remboursé en entier : la soirée est indiquée (ses billets seront annulés) et la confirmation le dit.
+    p.once('dialog', d => { message = d.message(); d.accept(); });
+    await p.click('[data-ve-rembourser="o3"]');
+    await p.waitForFunction(() => /Remboursé|Refunded/.test(document.querySelector('[data-commande="o3"]').textContent));
+    assert.match(message, /billets|tickets/i);
+    assert.deepEqual(envois.remb[1], { paymentIntentId: 'pi_3', amount: 6000, ticketId: 'dc_all_white_boat_party' });
     assert.match(await p.textContent('[data-ve-dest]'), /2/);
     await p.click('[data-ve-envoyer]');
     assert.match(await p.textContent('#ve-email-err'), /objet|subject/i);

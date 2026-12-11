@@ -1,6 +1,6 @@
 // E-mail groupé d'une soirée : « Envoyer un essai » n'écrit qu'à l'adresse donnée, sujet marqué [TEST],
 // sans toucher aux acheteurs ; adresse invalide refusée.
-import { test } from 'node:test';
+import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { fausseBase, utiliserBase } from './aide-fonctions.mjs';
@@ -94,7 +94,8 @@ test('annonce séjour : par lots aussi', async () => {
   const n = reseauLots();
   utiliserBase(fausseBase({ trip_interests: Array.from({ length: 101 }, (_, i) => ({ first_name: 'A' + i, last_name: null, email: `a${i}@example.com` })) }));
   let r;
-  try { r = await require('../netlify/functions/admin-trip-blast.js').handler({ httpMethod: 'POST', headers: { authorization: 'Bearer ' + createAdminToken('lea') }, body: '{}' }); } finally { n.fin(); }
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-06-01T12:00:00Z') }); // avant la fin de Punta Cana 2026 : l'annonce par défaut est encore d'actualité
+  try { r = await require('../netlify/functions/admin-trip-blast.js').handler({ httpMethod: 'POST', headers: { authorization: 'Bearer ' + createAdminToken('lea') }, body: '{}' }); } finally { mock.timers.reset(); n.fin(); }
   assert.equal(r.statusCode, 200, r.body);
   assert.deepEqual(n.appels.map(a => a.corps.length), [100, 1]);
   assert.equal(JSON.parse(r.body).sent, 101);
@@ -128,6 +129,22 @@ test('annonce séjour : requête illisible refusée, aucun envoi à toute la lis
   try { r = await require('../netlify/functions/admin-trip-blast.js').handler({ httpMethod: 'POST', headers: { authorization: 'Bearer ' + createAdminToken('lea') }, body: '{"test":"moi@makenaevents.com"' }); } finally { n.fin(); }
   assert.equal(r.statusCode, 400, r.body);
   assert.equal(n.appels.length, 0);
+});
+
+test('annonce séjour restée sur Punta Cana 2026 après la fin du séjour : envoi à tous refusé, essai toujours possible', async () => {
+  const n = reseauLots();
+  utiliserBase(fausseBase({ trip_interests: [{ first_name: 'Ada', last_name: null, email: 'ada@example.com' }] }));
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-11T12:00:00Z') });
+  const { handler } = require('../netlify/functions/admin-trip-blast.js');
+  const poster = corps => handler({ httpMethod: 'POST', headers: { authorization: 'Bearer ' + createAdminToken('lea') }, body: JSON.stringify(corps) });
+  try {
+    const tous = await poster({});
+    assert.equal(tous.statusCode, 409, tous.body);
+    assert.match(JSON.parse(tous.body).error, /Punta Cana 2026/);
+    assert.equal(n.appels.length, 0);
+    const essai = await poster({ test: 'moi@makenaevents.com' });
+    assert.equal(essai.statusCode, 200, essai.body);
+  } finally { mock.timers.reset(); n.fin(); }
 });
 
 test('lots : une adresse refusée n’empêche pas les 99 autres (validation permissive, erreurs par index)', async () => {
@@ -178,7 +195,8 @@ test('annonce séjour : même annonce renvoyée par un nouveau clic → nouvelle
   utiliserBase(fausseBase({ trip_interests: [{ first_name: 'A', last_name: null, email: 'a@example.com' }, { first_name: 'A', last_name: null, email: 'A@Example.com ' }, { first_name: 'B', last_name: null, email: 'b@example.com' }] }));
   const envoi = id => require('../netlify/functions/admin-trip-blast.js').handler({ httpMethod: 'POST', headers: { authorization: 'Bearer ' + createAdminToken('lea') }, body: JSON.stringify({ envoi: id }) });
   let r;
-  try { r = await envoi('clic-aaaaaaaa'); await envoi('clic-bbbbbbbb'); } finally { globalThis.fetch = vrai; n.fin(); }
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-06-01T12:00:00Z') }); // avant la fin de Punta Cana 2026 : l'annonce par défaut est encore d'actualité
+  try { r = await envoi('clic-aaaaaaaa'); await envoi('clic-bbbbbbbb'); } finally { mock.timers.reset(); globalThis.fetch = vrai; n.fin(); }
   assert.equal(JSON.parse(r.body).total, 2);
   assert.equal(n.appels[0].corps.length, 2);
   assert.notEqual(cles[0], cles[1]);

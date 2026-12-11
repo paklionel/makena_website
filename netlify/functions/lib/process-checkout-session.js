@@ -197,17 +197,29 @@ async function saveTicketsToSupabase(session, lineItems) {
         }));
     })());
 
-    const { error: ticketsError } = await supabase
+    /* Un billet remboursé ou annulé ne redevient jamais valable (Stripe renvoie le webhook, la page de succès repasse ici). */
+    const { data: existants, error: existantsErreur } = await supabase
         .from('event_tickets')
-        .upsert(ticketPayloads, { onConflict: 'ticket_code' });
+        .select('ticket_code, status')
+        .in('ticket_code', ticketPayloads.map(t => t.ticket_code));
+    if (existantsErreur) throw existantsErreur;
+    const figes = new Set((existants || []).filter(t => t.status && t.status !== 'valid').map(t => t.ticket_code));
+    const aEcrire = ticketPayloads.filter(t => !figes.has(t.ticket_code));
 
-    if (ticketsError) throw ticketsError;
+    if (aEcrire.length) {
+        const { error: ticketsError } = await supabase
+            .from('event_tickets')
+            .upsert(aEcrire, { onConflict: 'ticket_code' });
+
+        if (ticketsError) throw ticketsError;
+    }
 
     // Places réservées non passées à « payé » : elles expireraient et seraient revendues → erreur (Stripe réessaie, écritures idempotentes).
     const { error: placesErreur } = await supabase
         .from('event_ticket_reservations')
         .update({ status: 'paid', updated_at: new Date().toISOString() })
-        .eq('stripe_session_id', session.id);
+        .eq('stripe_session_id', session.id)
+        .neq('status', 'refunded');
     if (placesErreur) throw placesErreur;
 
     const { data: tickets, error: readError } = await supabase

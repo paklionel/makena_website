@@ -14,7 +14,7 @@ function json(statusCode, body) {
 
 const { getBaseUrl } = require('./lib/url-site');
 
-const { TRIP_CONFIGS, chargerSejours } = require('./lib/trips');
+const { TRIP_CONFIGS, chargerSejours, sejourTermine } = require('./lib/trips');
 
 exports.handler = async function (event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
@@ -52,6 +52,7 @@ async function handleBooking(event, supabase, payload) {
     const tripKey = tripId ? String(tripId) : 'PC2026';
     const tripConfig = Object.prototype.hasOwnProperty.call(TRIP_CONFIGS, tripKey) ? TRIP_CONFIGS[tripKey] : null;
     if (!tripConfig) return json(400, { error: 'Unknown trip.' });
+    if (sejourTermine(tripConfig)) return json(410, { error: 'This trip has ended and can no longer be booked.' });
 
     const roomConfig = Object.prototype.hasOwnProperty.call(tripConfig.rooms, roomType) ? tripConfig.rooms[roomType] : null;
     if (!roomConfig) {
@@ -235,6 +236,10 @@ async function handleBooking(event, supabase, payload) {
         });
     } catch (err) {
         console.error('Stripe session error:', err);
+        /* Aucune session de paiement : la réservation en attente ne pourra jamais être payée, on la retire avec ses invités. */
+        const { error: retraitInvites } = await supabase.from('trip_booking_guests').delete().eq('booking_id', booking.id);
+        const { error: retrait } = retraitInvites ? { error: retraitInvites } : await supabase.from('trip_bookings').delete().eq('id', booking.id).eq('payment_status', 'pending');
+        if (retrait) console.error('Trip booking cleanup error (booking left pending):', booking.id, retrait);
         if (err.type === 'StripeAuthenticationError') {
             return json(500, { error: 'Stripe API key is invalid.' });
         }

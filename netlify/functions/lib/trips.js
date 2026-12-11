@@ -10,7 +10,7 @@ const CLE = 'site:sejours';
 const DEFAUTS_SEJOURS = [
     {
         code: 'PC2026', nom: 'Punta Cana 2026', produit: 'Punta Cana 2026',
-        destination: 'Punta Cana, Dominican Republic', hebergement: 'Adults-Only 5-Star All-Inclusive', dates: 'Nov 11–15, 2026 · 5 Days',
+        destination: 'Punta Cana, Dominican Republic', hebergement: 'Adults-Only 5-Star All-Inclusive', dates: 'Nov 11–15, 2026 · 5 Days', fin: '2026-11-15',
         acompte: 250, page_retour: 'trips.html', colocation: true, nombre_choisi: false, personnes_max: 4,
         chambres: [
             { id: 'triple', libelle: 'Triple Share Room (3 guests)', libelle_email: '', libelle_colocation: 'Triple Share Room (Roommate Matching)', personnes: 3, prix: 650 },
@@ -26,7 +26,7 @@ const DEFAUTS_SEJOURS = [
     },
     {
         code: 'AS2027', nom: 'Stay & Slay 2027 · Afriskii x Makena', produit: 'Makena Snow Escape 2027',
-        destination: 'Tannersville, PA', hebergement: 'Private Airbnb', dates: 'Feb 4–8, 2027 · 5 Days',
+        destination: 'Tannersville, PA', hebergement: 'Private Airbnb', dates: 'Feb 4–8, 2027 · 5 Days', fin: '2027-02-08',
         acompte: 200, page_retour: 'afriskii-snow-escape.html', colocation: false, nombre_choisi: true, personnes_max: 4,
         chambres: [
             { id: 'shared', libelle: 'Stay Slay — Shared King Room', libelle_email: 'Stay & Slay — Shared King Room', libelle_colocation: '', personnes: null, prix: 850 },
@@ -46,6 +46,7 @@ const ID_CHAMBRE = /^[a-z0-9_]{1,30}$/;
 const PAGE = /^[a-z0-9][a-z0-9/._-]{0,119}$/;
 const txt = (v, max = 300) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const cents = v => (v === null || v === undefined || v === '' ? NaN : Math.round(Number(v) * 100));
+const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 const page = v => { const p = txt(v, 120).replace(/^\/+/, ''); return PAGE.test(p) ? p : ''; };
 
 /** Séjour au format de l'admin → { config, email }, ou null s'il est invalide. */
@@ -69,6 +70,7 @@ function convertir(s) {
         config: {
             refPrefix: s.code, depositPerPerson: acompte, returnPage: retour, productName: txt(s.produit) || txt(s.nom),
             balanceProductName: txt(s.solde_produit) || `${txt(s.produit) || txt(s.nom)} — {room} (Balance)`, balancePage: page(s.solde_page) || retour,
+            endsOn: typeof s.fin === 'string' && JOUR.test(s.fin) ? s.fin : null,
             roommate: s.colocation === true, guestChoice: s.nombre_choisi === true, maxGuests: max, rooms
         },
         email: {
@@ -108,7 +110,13 @@ async function chargerSejours(opts) {
     return sejoursLus;
 }
 
+/** Vrai si le séjour est fini (dernier jour passé partout dans le monde) : il n'est plus réservable. Sans date de fin : jamais. */
+function sejourTermine(config, maintenant = Date.now()) {
+    if (!config || !config.endsOn) return false;
+    return new Date(maintenant - 12 * 60 * 60 * 1000).toISOString().slice(0, 10) > config.endsOn;
+}
+
 function configEmail(code) { return EMAILS[code] || null; }
 function oublierSejours() { oublierReglages(CLE); appliquerSejours(null); sejoursLus = false; }
 
-module.exports = { TRIP_CONFIGS, DEFAUTS_SEJOURS, CLE, appliquerSejours, chargerSejours, configEmail, convertir, oublierSejours };
+module.exports = { TRIP_CONFIGS, DEFAUTS_SEJOURS, CLE, appliquerSejours, chargerSejours, configEmail, convertir, oublierSejours, sejourTermine };
