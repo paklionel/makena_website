@@ -54,33 +54,37 @@
  }
 
  /* barre du bas : reprend l'événement ouvert dans « Coming up » */
- const barre = row => { const sb = d.querySelector('.mk-sb[data-mk-manual]'), a = row && $('.dtl a', row); if (!sb || !a) return;
+ const barre = row => { const sb = d.querySelector('.mk-sb[data-mk-manual]'), a = row && $('a.bk2', row); if (!sb || !a) return;
   const m = $('.mk-mono', sb), t = $('b', sb), k = $('a', sb), ville = $('.tiles', row).getAttribute('aria-label').replace('Washington D.C.', 'D.C.');
-  if (m) m.textContent = $('.tp b', row).textContent; if (t) t.textContent = ville + ' · ' + $('.ev2', row).textContent.trim();
-  if (k) { k.setAttribute('href', a.getAttribute('href')); k.textContent = a.textContent.replace('→', '').trim(); } };
+  if (m) m.textContent = $('.tp b', row).textContent; if (t) t.textContent = ville + ' · ' + $('.ev2 span', row).textContent.trim();
+  if (k) { k.setAttribute('href', a.getAttribute('href')); k.textContent = $('.go', a).textContent.replace('→', '').trim(); } };
 
  /* Coming up : filtre, hauteur de la liste, lettres qui défilent, détails */
  const board = $('#ac-board'), cscr = $('#ac-cscr'), cfl = $('#ac-cfl');
  if (board && cscr) {
   const rows = $$('.rowb', board), ALPH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const visibles = () => rows.filter(r => !r.hidden);
-  const size = () => { const rs = visibles(); if (!rs.length) return; let h = 14; rs.slice(0, 3).forEach(r => h += r.offsetHeight + 10); if (rs.length > 3) h += 26; cscr.style.setProperty('--ch', h + 'px'); };
+  /* fondu : aussi grand que ce qui reste à faire défiler de chaque côté (0 quand tout est visible) */
+  const fondu = () => { const reste = cscr.scrollHeight - cscr.clientHeight - cscr.scrollTop; cscr.style.setProperty('--ft', Math.max(0, Math.min(34, cscr.scrollTop)) + 'px'); cscr.style.setProperty('--fb', Math.max(0, Math.min(34, reste)) + 'px'); };
+  const size = () => { const rs = visibles(); if (!rs.length) return; const cs = getComputedStyle(cscr); let h = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom); rs.slice(0, 3).forEach((r, i) => h += r.offsetHeight + (i ? 10 : 0)); if (rs.length > 3) h += 36; cscr.style.setProperty('--ch', Math.ceil(h) + 'px'); fondu(); };
   const flip = row => $$('.tl', row).forEach((t, i) => { const f = t.dataset.c; let n = 0; const steps = 5 + (i % 4);
    const step = () => { t.classList.remove('fl'); void t.offsetWidth; t.classList.add('fl'); if (n++ < steps) { t.textContent = ALPH[Math.random() * 26 | 0]; setTimeout(step, 60); } else t.textContent = f; };
    setTimeout(step, i * 45); });
   if (!RM) { const fo = new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); flip(e.target); } }), { threshold: .5 }); rows.forEach(r => fo.observe(r)); }
-  $$('.dtl', board).forEach(x => { x.inert = !x.classList.contains('open'); }); /* lien « Get notified » hors du parcours clavier tant que la ligne est fermée */
-  board.addEventListener('click', e => { const b = e.target.closest('.bk2'); if (!b) return; const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o); b.nextElementSibling.inert = !o; if (o) barre(b.closest('.rowb')); });
+  /* un clic ouvre la page : la carte se presse un court instant, puis on part (sans attente si mouvements réduits) */
+  board.addEventListener('click', e => { const a = e.target.closest('a.bk2'); if (!a || RM || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+   e.preventDefault(); a.closest('.rowb').classList.add('part'); setTimeout(() => { location.href = a.href; }, 190); });
+  addEventListener('pageshow', () => rows.forEach(r => r.classList.remove('part')));
   /* « On sale » (en vente ou programmé) d'abord, choisi au chargement sur mobile (sur PC, « All » : les cartes tiennent côte à côte, ventes en tête) ; « All » montre tout, en vente en tête */
   const filtrer = b => { const v = b.dataset.f === 'vente', l = $$('button', cfl);
    l.forEach(x => x.setAttribute('aria-pressed', x === b)); cfl.dataset.v = l.indexOf(b); rows.forEach(r => { r.hidden = v && !r.hasAttribute('data-vente'); }); cscr.scrollTop = 0; size(); };
   if (cfl) { cfl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) filtrer(b); }); const parDefaut = matchMedia('(min-width:1100px)').matches ? $('[data-f="all"]', cfl) : $('[aria-pressed="true"]', cfl); if (parDefaut) filtrer(parDefaut); }
-  cscr.addEventListener('scroll', () => cscr.classList.toggle('end', cscr.scrollTop + cscr.clientHeight >= cscr.scrollHeight - 4), { passive: true });
+  cscr.addEventListener('scroll', fondu, { passive: true });
   size(); addEventListener('resize', size); if (d.fonts) d.fonts.ready.then(size);
   /* adresse /#ev-ville : remet « All » si besoin, ouvre la ligne (sans la refermer), y amène la vue et le focus */
   const openRow = (id, now) => { const row = id && d.getElementById(id); if (!row || !board.contains(row)) return false;
    if (row.hidden && cfl) { const all = $('[data-f="all"]', cfl); if (all) all.click(); }
-   const b = $('.bk2', row); if (b.getAttribute('aria-expanded') !== 'true') b.click();
+   const b = $('.bk2', row); barre(row);
    row.scrollIntoView({ behavior: RM || now ? 'auto' : 'smooth', block: 'nearest' }); b.focus({ preventScroll: true }); return true; };
   if (/^#ev-[a-z]+$/.test(location.hash)) { const id = location.hash.slice(1); openRow(id, true); /* les hauteurs bougent au chargement des polices : on recale */ (d.fonts ? d.fonts.ready : Promise.resolve()).then(() => openRow(id, true)); }
  }

@@ -99,7 +99,7 @@ html.mk[data-theme=dark] .ac{--sand:#14100E;--sand2:#1D1815;--ink:#F3EBDD;--ink2
 .ac .bh span:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal);margin-right:8px;animation:pu 1.6s infinite}
 .ac .rowb{position:relative;border-radius:22px;overflow:hidden;margin-bottom:10px;isolation:isolate;background:var(--ink);color:var(--sand)}
 .ac .rowb::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--bgi) center/cover;transition:transform 6s ease-out}
-.ac .rowb:has([aria-expanded=true])::before{transform:scale(1.12)}
+.ac .rowb.part::before{transform:scale(1.06)}
 .ac .rowb::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--tc),transparent 80%),linear-gradient(180deg,rgba(26,20,16,.25),rgba(26,20,16,.82))}
 .ac .bk2{display:block;width:100%;text-align:left;padding:16px 16px 14px;color:var(--sand);min-height:44px}
 .ac .bk2 .tp{display:flex;justify-content:space-between;align-items:center;gap:10px;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
@@ -113,8 +113,13 @@ html.mk[data-theme=dark] .ac{--sand:#14100E;--sand2:#1D1815;--ink:#F3EBDD;--ink2
 .ac .tl.fl{animation:fl .14s ease-out}
 @keyframes fl{from{transform:rotateX(80deg);opacity:.4}to{transform:none;opacity:1}}
 .ac .bk2 .ev2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:15px}
-.ac .bk2 .ev2::after{content:"+";width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(244,237,226,.6);display:grid;place-items:center;font:500 18px var(--mono);flex:none;transition:transform .4s var(--e),background .3s}
-.ac .bk2[aria-expanded=true] .ev2::after{transform:rotate(45deg);background:var(--org);color:var(--noir);box-shadow:none}
+.ac .bk2 .ev2>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac .bk2 .go{flex:none;display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border-radius:99px;background:var(--c1);color:#1A1410;font:600 13px/1 var(--body);white-space:nowrap;transition:transform .2s var(--e)}
+.ac a.bk2{text-decoration:none}
+.ac .rowb{transition:transform .2s var(--e)}
+.ac .rowb.part{transform:scale(.97)}.ac .rowb.part .go{transform:translateX(4px)}
+@media (hover:hover) and (pointer:fine){.ac .rowb:hover .go{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.ac .rowb,.ac .bk2 .go{transition:none}}
 .ac .dtl{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--e)}
 .ac .dtl.open{grid-template-rows:1fr}
 .ac .dtl>div{overflow:hidden;padding-inline:16px}
@@ -448,9 +453,10 @@ html.ac-js .ac .rv:not(.in){opacity:0;transform:translateY(34px)}
 .ac .cfl button[aria-pressed=true]{color:var(--sand)}
 .ac .cfl .bb{position:absolute;z-index:0;left:4px;top:4px;bottom:4px;width:112px;border-radius:99px;background:var(--ink);transition:transform .45s var(--e)}
 .ac .cfl[data-v="1"] .bb{transform:translateX(112px)}
-.ac .cscr{height:var(--ch,430px);overflow-y:auto;scrollbar-width:none;margin-inline:-2px;padding:6px 10px 10px;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 34px),transparent)}
+.ac #ac-board{display:flex;flex-direction:column;gap:10px}.ac #ac-board .rowb{margin-bottom:0}
+/* fondu haut et bas proportionnel au défilement (--ft, --fb posés par le script) : les cartes s'estompent au lieu d'être coupées */
+.ac .cscr{--ft:0px;--fb:0px;height:var(--ch,430px);overflow-y:auto;scrollbar-width:none;margin-inline:-2px;padding:6px 10px 16px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 var(--ft),#000 calc(100% - var(--fb)),transparent);mask-image:linear-gradient(180deg,transparent,#000 var(--ft),#000 calc(100% - var(--fb)),transparent)}
 .ac .cscr::-webkit-scrollbar{display:none}
-.ac .cscr.end{-webkit-mask-image:none;mask-image:none}
 /* past events */
 .ac .pb{--bh:600px;position:relative;height:min(80svh,700px);min-height:540px;margin-top:14px;border:1.5px solid rgba(244,237,226,.3);border-radius:28px;overflow:hidden;background:transparent}
 .ac .rail{position:absolute;left:21px;top:24px;bottom:24px;width:2px;z-index:3}
@@ -532,7 +538,7 @@ html.ac-js .ac .rv:not(.in){opacity:0;transform:translateY(34px)}
 .ac .sep{overflow:visible}
 .ac .sep .ln{fill:none;stroke:var(--l);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .ac .sep .ec{fill:none;stroke:var(--l);stroke-width:1;opacity:.4;vector-effect:non-scaling-stroke}
-.ac .cscr{padding:14px 20px 10px;margin-inline:0}
+.ac .cscr{padding:14px 20px 16px;margin-inline:0}
 .ac .stm .mv.on{animation:none}
 .ac .ab{padding-bottom:calc(clamp(34px,9vw,70px) + 6px)}
 .ac .ab,.ac .abx{position:relative}
@@ -792,14 +798,14 @@ html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
 /* les bordures animées (.bd.neon, .bd.pulse) sont dans le socle ; ici, leurs réglages propres à l'accueil */
 .ac .hero .nx,.ac .kick{position:relative;isolation:isolate}
 .ac .rowb.ft .bd.pulse{--bw:1.5px}
-.ac .rowb.ft .bd.pulse::after{--bw:3px;--bg:6px}
-/* halo des events phares : la lumière fait le tour de la carte au même rythme que le contour, en rose, orange et turquoise seulement */
-.ac .rowb.ft{--h1:color-mix(in srgb,var(--pink) 55%,transparent);--h2:color-mix(in srgb,var(--org) 55%,transparent);--h3:color-mix(in srgb,var(--teal) 55%,transparent);
- box-shadow:0 0 16px 1px var(--h1);animation:mk-halo 6s linear infinite}
-@keyframes mk-halo{0%,100%{box-shadow:0 -5px 18px 1px var(--h1)}25%{box-shadow:5px 0 18px 1px var(--h2)}50%{box-shadow:0 5px 18px 1px var(--h3)}75%{box-shadow:-5px 0 18px 1px var(--h2)}}
+.ac .rowb.ft .bd.pulse::after{--bw:2px;--bg:3px;opacity:.5}
+/* halo des events phares : très léger, deux couleurs seulement (--c1 et --c2 du thème) */
+.ac .rowb.ft{--h1:color-mix(in srgb,var(--c1) 38%,transparent);--h2:color-mix(in srgb,var(--c2) 38%,transparent);
+ box-shadow:0 0 6px 0 var(--h1);animation:mk-halo 6s linear infinite}
+@keyframes mk-halo{0%,100%{box-shadow:0 -2px 7px 0 var(--h1)}50%{box-shadow:0 2px 7px 0 var(--h2)}}
 @media (prefers-reduced-motion:reduce){.ac .rowb.ft{animation:none}}
 /* sur le fond rose de « More than a community », le rose s'efface : l'arc passe par l'orange, le turquoise et le sable */
-.ac .abx .kick .bd.pulse::before,.ac .abx .kick .bd.pulse::after{background:conic-gradient(from var(--bd-a),var(--org),var(--ink),var(--teal),#FFE2C2,var(--org))}
+.ac .abx .kick .bd.pulse::before,.ac .abx .kick .bd.pulse::after{background:conic-gradient(from var(--bd-a),var(--c1) 0 44%,var(--c2) 50% 94%,var(--c1))}
 .ac .abx .kick .bd.pulse{--bw:3px}
 /* thème sombre : les sections passées en clair reprennent la palette sombre de l'audit */
 html.mk[data-theme=dark] .ac .cmg,html.mk[data-theme=dark] .ac .pst,html.mk[data-theme=dark] .ac .chat,html.mk[data-theme=dark] .ac .join,html.mk[data-theme=dark] .ac footer,html.mk[data-theme=dark] .ac .sb,html.mk[data-theme=dark] .ac .menu,html.mk[data-theme=dark] .ac .pm,html.mk[data-theme=dark] .ac .c4,html.mk[data-theme=dark] .ac .cc{--sand:#F3EBDD;--ink:#14100E;--ink2:#1D1815;--lineL:rgba(243,235,221,.22);--mut:#B6A798}

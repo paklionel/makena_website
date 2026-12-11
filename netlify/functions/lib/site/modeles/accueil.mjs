@@ -118,7 +118,7 @@ function ligne(v, i) {
   const sv = vente(v);
   const mots = v.ville.toUpperCase().split(/\s+/).map(m => `<span class="wdg" aria-hidden="true">${[...m].map(c => `<span class="tl" data-c="${e(c)}">${e(c)}</span>`).join('')}</span>`).join('');
   const et = v.etiquette || (sv ? etiquetteVente(v, sv) : tt(v.vedette ? 'accueil.a_la_une' : 'partage.inscrire'));
-  return `<div id="ev-${e(v.id)}" class="rowb${v.vedette ? ' ft" data-ft' : '"'}${sv ? ` data-vente="${sv}"` : ''} data-bgi="${urlBg(v.photo)}" style="--tc:${RGBA[v.couleur]}"><button type="button" class="bk2" aria-expanded="false" aria-controls="ac-dt${i}"><span class="tp"><b>${e(periodeCourte(v.debut, v.fin))}</b><span class="st2${v.vedette || sv ? ' soon' : ''}">${e(et)}</span></span><span class="tiles" role="img" aria-label="${e(v.ville)}">${mots}</span><span class="ev2"><span>${e(v.sous_titre)}</span></span></button><div class="dtl" id="ac-dt${i}"><div><a class="btn r" href="${href(v.bouton.href)}">${e(v.bouton.texte)}</a></div></div>${v.vedette ? '<span class="bd pulse" aria-hidden="true"></span>' : ''}</div>`;
+  return `<div id="ev-${e(v.id)}" class="rowb${v.vedette ? ' ft" data-ft' : '"'}${sv ? ` data-vente="${sv}"` : ''} data-bgi="${urlBg(v.photo)}" style="--tc:${RGBA[v.couleur]}"><a class="bk2" href="${href(v.bouton.href)}"><span class="tp"><b>${e(periodeCourte(v.debut, v.fin))}</b><span class="st2${v.vedette || sv ? ' soon' : ''}">${e(et)}</span></span><span class="tiles" role="img" aria-label="${e(v.ville)}">${mots}</span><span class="ev2"><span>${e(v.sous_titre)}</span><span class="go">${e(v.bouton.texte)}</span></span></a>${v.vedette ? '<span class="bd pulse" aria-hidden="true"></span>' : ''}</div>`;
 }
 
 function evenements(d) {
@@ -185,7 +185,7 @@ function histoire(d, prochain) {
   const amb = h.ambiances.map(a => `<li style="--c:${HEX[a.couleur]}"><span class="mp" ${bg(a.photo)}><i>${ICONES_AMBIANCE[a.icone]}</i></span><span class="ml">${e(a.texte)}${a.accent ? ` <em>${e(a.accent)}</em>` : ''}</span></li>`).join('');
   const rebours = prochain ? `<p class="ab-cd" id="ac-cd2" aria-live="off"><span class="mono">${e(periodeCourte(prochain.debut, prochain.fin))}${h.rebours ? ' · ' + e(h.rebours) : ''}</span> <b data-u="d">00</b>d <b data-u="h">00</b>h <b data-u="m">00</b>m</p>` : '';
   return `<section class="abx" id="abx"><div class="wrap">
- <h2 class="ab-h rv">${e(h.titre)}${h.accent ? `<br><span>${e(h.accent)}</span>` : ''}</h2>
+ <h2 data-brut class="ab-h rv">${e(h.titre)}${h.accent ? `<br><span>${e(h.accent)}</span>` : ''}</h2>
  ${h.texte ? `<p class="ab-s rv">${e(h.texte)}</p>` : ''}
  ${amb ? `<ul class="mood" id="mo">${amb}</ul>` : ''}
  <div class="ab-f rv"><b class="k20" id="k20" data-n="${e(c.nombre)}" data-s="${e(c.suffixe)}" aria-label="${e(c.nombre)}${e(c.suffixe)}">${e(c.nombre)}${e(c.suffixe)}</b><div class="afc"><span class="faces" aria-hidden="true">${h.visages.map(v => `<i ${bg(v.photo)}></i>`).join('')}</span><p>${c.fort ? `<strong>${e(c.fort)}</strong> ` : ''}${e(c.texte)}</p></div></div>

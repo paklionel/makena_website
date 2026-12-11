@@ -1,4 +1,5 @@
 // Assemble le document complet : <head> SEO, socle (en-tête, menu, pied), contenu rendu par le modèle.
+import { affiche } from './titres.mjs';
 import { echappe as e, absolue, imageSure } from './echappe.mjs';
 import { DEFAUTS } from './defauts.gen.mjs';
 import { VERSIONS, POLICES } from './versions.gen.mjs';
@@ -73,7 +74,7 @@ ${menu(c)}
 <div class="mk-page" id="mk-page">
 ${entete(c)}
 <main id="main" class="${e(r.classe || '')}">
-${r.corps}
+${affiche(r.corps)}
 </main>
 ${r.barre ? `<aside class="mk-sb-z" aria-label="${e(tt('commun.barre'))}">
 ${r.barre}

@@ -18,7 +18,7 @@ test('événements : le tableau passe avant les voyages, Portimão dedans', asyn
       evCls: ev.className, trCls: tr.className, avant: !!(ev.compareDocumentPosition(tr) & Node.DOCUMENT_POSITION_FOLLOWING),
       ids: rows.map(r => r.id), villes: rows.map(r => r.querySelector('.tiles').getAttribute('aria-label')),
       ft: rows.filter(r => r.hasAttribute('data-ft')).map(r => r.id),
-      port: (() => { const r = document.getElementById('ev-portimao'); const a = r.querySelector('.dtl a'); return [r.querySelector('.tp b').textContent, r.querySelector('.ev2').textContent.trim(), a.getAttribute('href'), a.textContent.trim()]; })(),
+      port: (() => { const r = document.getElementById('ev-portimao'); const a = r.querySelector('a.bk2'); return [r.querySelector('.tp b').textContent, r.querySelector('.ev2 span').textContent.trim(), a.getAttribute('href'), a.querySelector('.go').textContent.trim()]; })(),
       nbPort: (ev.textContent + tr.textContent).split('Portimão').length - 1 + (ev.textContent + tr.textContent).split('PORTIMÃO').length - 1,
       cartes: [...tr.querySelectorAll('.pass h3')].map(h => h.textContent), titre: tr.querySelector('h2').textContent, points: tr.querySelectorAll('.dts i').length,
     };
@@ -53,14 +53,14 @@ test('haut de page : événements d\'abord, voyages en second, rien vers Afriski
 });
 
 const ouvert = (p, id) => p.evaluate(id => { const r = document.getElementById(id), b = r.querySelector('.bk2'), q = r.getBoundingClientRect();
-  return { vue: q.top < innerHeight && q.bottom > 0, exp: b.getAttribute('aria-expanded'), inert: r.querySelector('.dtl').inert, focus: document.activeElement === b, cache: r.hidden }; }, id);
+  return { vue: q.top < innerHeight && q.bottom > 0, focus: document.activeElement === b, cache: r.hidden }; }, id);
 
-test('villes : l\'adresse /#ev-paris ouvre Paris ; sans JavaScript elle y mène', async () => {
+test('villes : l\'adresse /#ev-paris amène à la carte de Paris et y pose le focus ; sans JavaScript elle y mène', async () => {
   const p = await page();
   await ouvrir(p, '/#ev-paris');
   const dansVue = () => { const q = document.getElementById('ev-paris').getBoundingClientRect(); return q.top < innerHeight && q.bottom > 0; };
   assert.ok(await p.waitForFunction(dansVue, null, { timeout: 3000 }).then(() => true, () => false), 'Paris dans la vue');
-  assert.equal((await ouvert(p, 'ev-paris')).exp, 'true');
+  assert.deepEqual(await ouvert(p, 'ev-paris'), { vue: true, focus: true, cache: false });
   const q = await page({ javaScriptEnabled: false });
   await q.goto(srv.url + '/#ev-paris', { waitUntil: 'load' }); /* sans JS, le navigateur saute à l'ancre une fois la page chargée */
   let vu = false; /* waitForFunction ne tourne pas sans JS : on interroge à intervalles */
@@ -99,18 +99,16 @@ test('fondu : immobile avec reduced-motion et hors de l\'écran', async () => {
 
 const barre = p => p.evaluate(() => { const s = document.querySelector('.mk-sb'), a = s.querySelector('a'); return [s.querySelector('.mk-sb-l').textContent.replace(/\s+/g, ' ').trim(), a.getAttribute('href'), a.textContent.trim()]; });
 
-test('barre du bas : « See events » par défaut, puis l\'événement ouvert', async () => {
+test('barre du bas : « See events » par défaut ; l\'événement visé par l\'adresse sinon', async () => {
   const p = await page();
   await ouvrir(p); await p.waitForTimeout(300);
   const [t0, h0, b0] = await barre(p);
   assert.match(t0, /Upcoming events/); assert.equal(h0, '#events'); assert.equal(b0, 'See events');
-  await p.locator('#ac-cfl [data-f="all"]').scrollIntoViewIfNeeded(); await p.$eval('#ac-cfl [data-f="all"]', b => b.click()); /* le filtre, pas le pointeur : l'en-tête fixe qui glisse pourrait capter un clic à la souris */
-  await p.locator('#ev-paris .bk2').scrollIntoViewIfNeeded(); await p.click('#ev-paris .bk2'); await p.waitForTimeout(600);
-  const [t1, h1, b1] = await barre(p);
+  /* un clic sur une carte ouvre désormais sa page : la barre reprend l'événement quand on arrive par son adresse /#ev-ville */
+  const q = await page();
+  await ouvrir(q, '/#ev-paris'); await q.waitForTimeout(600);
+  const [t1, h1, b1] = await barre(q);
   assert.match(t1, /Jun 18–22/); assert.match(t1, /Paris · Fête de la Musique/); assert.equal(h1, '/fete-de-la-musique'); assert.equal(b1, 'See the week');
-  await p.locator('#ev-portimao .bk2').scrollIntoViewIfNeeded(); await p.click('#ev-portimao .bk2'); await p.waitForTimeout(600);
-  const [t2, h2, b2] = await barre(p);
-  assert.match(t2, /Portimão · Afronation week/); assert.equal(h2, '/afronation'); assert.equal(b2, 'See the events');
   assert.equal(await p.locator('.mk-sb [data-ac-reserve]').count(), 0);
 });
 

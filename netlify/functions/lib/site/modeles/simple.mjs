@@ -50,7 +50,7 @@ export function rendre(d, ctx) {
   const sommaire = titres.length >= 3
     ? `<nav class="pg-som" aria-label="${e(tt('pages.sommaire'))}"><p class="mk-mono">${th('pages.sommaire')}</p><ol>${d.sections.map((s, i) => (s.titre ? `<li><a href="#s-${i + 1}">${e(s.titre)}</a></li>` : '')).join('')}</ol></nav>` : '';
   const encart = aide(d.encart);
-  const sections = d.sections.map((s, i) => `<section class="pg-s" id="s-${i + 1}">${s.titre ? `<h2>${e(s.titre)}</h2>` : ''}${paragraphes(s.texte)}</section>`).join('');
+  const sections = d.sections.map((s, i) => `<section class="pg-s" id="s-${i + 1}">${s.titre ? `<h2 data-brut>${e(s.titre)}</h2>` : ''}${paragraphes(s.texte)}</section>`).join('');
   const haut = `${d.etiquette ? `<p class="mk-mono pg-k">${e(d.etiquette)}</p>` : ''}<h1>${e(d.titre)}</h1>`
     + (d.intro ? `<div class="pg-in">${paragraphes(d.intro)}</div>` : '') + (maj ? `<p class="mk-mono pg-maj">${th('pages.maj', { date: maj })}</p>` : '') + bouton;
   const grille = sommaire || encart;

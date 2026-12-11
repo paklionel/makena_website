@@ -83,7 +83,7 @@ function cible(d) {
 
 function formulaire(d) {
   const f = d.form;
-  return `<div class="vo-carte fo-carte" id="apply"><h2 class="fo-h2">${e(f.titre)}</h2>${f.texte ? `<p class="fo-t">${e(f.texte)}</p>` : ''}
+  return `<div class="vo-carte fo-carte" id="apply"><h2 data-brut class="fo-h2">${e(f.titre)}</h2>${f.texte ? `<p class="fo-t">${e(f.texte)}</p>` : ''}
  <form data-formulaire="${e(d.type)}" data-s="${e(d.slug || d.type)}" novalidate>
   ${CHAMPS[d.type]()}
   <button class="mk-btn mk-btn--org vo-envoi" type="submit">${e(f.bouton)}</button>

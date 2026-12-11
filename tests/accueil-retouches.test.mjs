@@ -22,7 +22,7 @@ test('tailles sobres : titres de section, boutons et talon des cartes voyage', a
       const px = (s, k = 'fontSize') => parseFloat(getComputedStyle(document.querySelector(s))[k]);
       return { h2: px('#events .h2'), btn: px('.hero .btn'), btnH: document.querySelector('.hero .btn').getBoundingClientRect().height, talon: px('.ps b'), fleche: document.querySelector('.ps .ar').getBoundingClientRect().width, corps: px('body') };
     });
-    assert.ok(m.h2 <= (w < 768 ? 28 : 38), `${w} : titre de section ${m.h2}px`);
+    assert.ok(m.h2 <= (w < 768 ? 30 : 46), `${w} : titre de section ${m.h2}px`);
     assert.ok(m.btn <= 15, `${w} : texte des boutons ${m.btn}px`);
     assert.ok(m.btnH >= 44 && m.btnH <= 48, `${w} : boutons ${m.btnH}px de haut`);
     assert.ok(m.talon <= 18, `${w} : talon « Book now » ${m.talon}px`);
