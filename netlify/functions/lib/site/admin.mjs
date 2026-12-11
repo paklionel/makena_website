@@ -98,8 +98,8 @@ async function enregistrer(base, purger, qui, { action, id, langue, contenu, ver
   await garderVersion(base, cle.historique(langue, id), avant ? { contenu: valeur(avant), le: avant.updated_at, par: avant.updated_by } : { contenu: DEFAUTS[id] || null, le: null, par: null }, qui);
   await base.supprimer(garde(cle.brouillon(langue, id)));
   const enLigne = id !== 'commun' && p.statut !== 'publie' && await mettreEnLigne(base, qui, id);
-  /* commun, nouvelle page ou destination (le menu liste ses dates) : tout le site ; sinon la page seule */
-  const purge = await purgerSansEchec(purger, [id === 'commun' || enLigne || p.modele === 'festival' ? 'site' : `page-${id}`]);
+  /* commun, nouvelle page, destination (le menu liste ses dates) ou voyage (l'accueil reprend ses dates) : tout le site ; sinon la page seule */
+  const purge = await purgerSansEchec(purger, [id === 'commun' || enLigne || p.modele === 'festival' || p.modele === 'voyage' ? 'site' : `page-${id}`]);
   return json(200, { ok: true, version: r.version, purge });
 }
 

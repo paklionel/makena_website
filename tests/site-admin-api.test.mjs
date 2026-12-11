@@ -251,3 +251,11 @@ test('page : adresses des pages en ligne proposées pour les champs lien', async
   assert.ok(portimao && typeof portimao.titre === 'string');
   assert.ok(corps.liens.every(l => l.chemin.startsWith('/')));
 });
+
+test('publier une page voyage purge tout le site (l’accueil reprend ses dates)', async () => {
+  const b = baseMemoire();
+  purges.length = 0;
+  const r = await appel(b, { methode: 'POST', corps: { action: 'publier', id: 'jamaica', langue: 'en', contenu: DEFAUTS.jamaica } });
+  assert.equal(r.status, 200, await r.clone().text());
+  assert.deepEqual(purges.at(-1), ['site']);
+});
