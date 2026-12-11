@@ -171,3 +171,22 @@ for (const largeur of [375, 1280]) test(`aucun débordement à ${largeur}px (lis
   assert.deepEqual(petits.filter(x => !/type="checkbox"/.test(x)), []);
   assert.deepEqual(p.errs, []);
 });
+
+test('publier pendant qu’un autre éditeur a enregistré un brouillon : rien supprimé, ma saisie reproposée après rechargement', async () => {
+  const base = baseMemoire();
+  const p = await ouvrir({ base });
+  await p.goto(srv.url + '/admin#/page/terms');
+  await p.waitForSelector('[data-chemin="titre"]');
+  await p.fill('[data-chemin="titre"]', 'Mon titre à moi');
+  /* pendant ce temps, B enregistre un brouillon */
+  base.m.set('site:brouillon:en:terms', { value: JSON.stringify({ titre: 'Titre de B' }), updated_at: '2026-12-10T11:00:00+00:00', updated_by: 'sam' });
+  await p.click('[data-ad-action="publier"]');
+  await p.waitForFunction(() => /sam/.test(document.querySelector('[data-ad-etat]').textContent));
+  assert.ok(base.m.has('site:brouillon:en:terms'), 'brouillon de B gardé');
+  assert.ok(!base.m.has('site:page:en:terms'), 'rien publié');
+  await p.click('[data-ad-etat] button');
+  await p.waitForFunction(() => /gardées sur cet appareil/.test(document.querySelector('[data-ad-etat]').textContent));
+  await p.click('[data-ad-etat] button');
+  await p.waitForFunction(() => document.querySelector('[data-chemin="titre"]')?.value === 'Mon titre à moi');
+  assert.deepEqual(p.errs, []);
+});

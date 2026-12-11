@@ -33,7 +33,9 @@ export async function traiterImages(req, { env = process.env, f = fetch } = {}) 
   const admin = auth.requireAdmin({ headers: Object.fromEntries(req.headers) });
   if (!admin) return json(401, { erreur: 'connexion' });
   if (!comptes.autorise(admin.role, 'images')) return json(403, { erreur: 'droits' });
-  if (!(await comptes.jetonToujoursValable(admin, k => comptes.lireSupabase(k, env, f)))) return json(401, { erreur: 'connexion' });
+  try {
+    if (!(await comptes.jetonToujoursValable(admin, k => comptes.lireSupabase(k, env, f)))) return json(401, { erreur: 'connexion' });
+  } catch (e) { console.error('images, comptes :', e.message); return json(503, { erreur: 'base' }); }
   const url = env.SUPABASE_URL?.replace(/\/$/, ''), cle = env.SUPABASE_SERVICE_ROLE_KEY;
   const entetes = extra => ({ apikey: cle, authorization: `Bearer ${cle}`, ...extra });
   try {

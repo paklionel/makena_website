@@ -21,9 +21,19 @@ const etat = $('[data-ad-etat]');
 let sale = false; // modifications non enregistrées
 let formCourant = null; // { id, valeurs } : page en cours d'édition, pour garder la saisie si la session expire
 const REPRISE = 'mk-admin-reprise:';
+/** Garde la saisie en cours dans ce navigateur : proposée à la réouverture de la page. */
+function garderSaisie() {
+  if (sale && formCourant) { try { localStorage.setItem(REPRISE + formCourant.id, JSON.stringify(formCourant.valeurs())); } catch { /* stockage plein ou bloqué */ } }
+}
+/** Écrans hors pages (réglages, billets) : suivre la saisie et proposer la copie gardée. */
+const reprises = {
+  suivre: (cle, valeurs) => { formCourant = { id: cle, valeurs }; },
+  lire: cle => { try { return JSON.parse(localStorage.getItem(REPRISE + cle) || 'null'); } catch { return null; } },
+  oublier: cle => { try { localStorage.removeItem(REPRISE + cle); } catch { /* rien */ } },
+};
 /** Session expirée : la saisie non enregistrée est gardée dans ce navigateur, puis proposée à la réouverture de la page. */
 function sessionExpiree() {
-  if (sale && formCourant) { try { localStorage.setItem(REPRISE + formCourant.id, JSON.stringify(formCourant.valeurs())); } catch { /* stockage plein ou bloqué */ } }
+  garderSaisie();
   try { localStorage.removeItem(JETON); } catch { /* rien */ }
   sale = false; afficherConnexion();
 }
@@ -89,6 +99,7 @@ async function fonctionBrute(nom, { methode = 'GET', query = '', corps } = {}) {
 }
 
 function heure(iso) {
+  if (!iso) return t('heure_inconnue');
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? (iso || '') : d.toLocaleString(langue === 'en' ? 'en-GB' : 'fr-FR', { dateStyle: 'short', timeStyle: 'short' });
 }
@@ -96,7 +107,7 @@ function heure(iso) {
 /** Erreur courante → message clair. */
 function signaler(e, recharger) {
   if (e.statut === 401) return;
-  if (e.statut === 409) return annoncer(t('err_conflit', { p: e.corps.par || t('quelquun'), h: heure(e.corps.maj) }), { ton: 'erreur', action: { texte: t('recharger'), faire: () => { sale = false; recharger(); } } });
+  if (e.statut === 409) return annoncer(t('err_conflit', { p: e.corps.par || t('quelquun'), h: heure(e.corps.maj) }), { ton: 'erreur', action: { texte: t('recharger'), faire: () => { garderSaisie(); sale = false; recharger(); } } });
   if (e.statut === 503) return annoncer(t('err_base'), { ton: 'erreur', action: recharger ? { texte: t('recharger'), faire: recharger } : null });
   if (e.statut === 403) return annoncer(t('pas_acces'), { ton: 'erreur' });
   if (e.statut === 404) return annoncer(t('err_inconnue'), { ton: 'erreur' });
@@ -253,7 +264,7 @@ async function afficherPage(id, { restaurer = null } = {}) {
     const cle = action === 'publier' ? 'publie' : 'brouillon';
     occupe(true);
     try {
-      const r = await api('', { action, id, contenu: f.valeurs(), version: versions[cle] });
+      const r = await api('', { action, id, contenu: f.valeurs(), version: versions[cle], ...(action === 'publier' ? { versionBrouillon: versions.brouillon ?? null } : {}) });
       versions[cle] = r.version;
       if (action === 'publier') { versions.brouillon = null; historique.recharger(); source.className = 'ad-statut ad-statut--publie'; source.textContent = t('source_publie'); }
       else { source.className = 'ad-statut ad-statut--brouillon'; source.textContent = t('source_brouillon'); }
@@ -284,7 +295,7 @@ async function afficherPage(id, { restaurer = null } = {}) {
   const plus = el('div', { class: 'ad-plus' }, historique,
     el('button', { type: 'button', class: 'ad-bt ad-bt--discret', 'data-ad-action': 'retablir', texte: t('retablir'), onclick: async () => {
       if (!window.confirm(t('confirmer_retablir', { n: nom }))) return;
-      try { await api('', { action: 'retablir', id }); sale = false; await afficherPage(id); annoncer(t('ok_retabli'), { ton: 'ok' }); } catch (e) { signaler(e, () => afficherPage(id)); }
+      try { await api('', { action: 'retablir', id, versionBrouillon: versions.brouillon ?? null }); sale = false; await afficherPage(id); annoncer(t('ok_retabli'), { ton: 'ok' }); } catch (e) { signaler(e, () => afficherPage(id)); }
     } }),
     ['accueil', '404', 'commun'].includes(id) ? null : el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-bt--danger', 'data-ad-action': 'archiver', texte: t('archiver'), onclick: async () => {
       if (!window.confirm(t('confirmer_archiver', { n: nom }))) return;
@@ -381,12 +392,12 @@ function route() {
   }
   const m = location.hash.match(/^#\/page\/(.+)$/);
   if (m) return afficherPage(decodeURIComponent(m[1]));
-  if (ecran === 'billets') { coque(); return afficherBillets(main, { api, actif: gardien(), annoncer, signaler, surChangement: v => { sale = v !== false; } }); }
+  if (ecran === 'billets') { coque(); return afficherBillets(main, { api, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }); }
   if (ecran === 'scan') return afficherScanAvec('');
   if (ecran === 'ventes') { coque(); annoncer(''); return afficherVentes(main, { fonction, annoncer, signaler }); }
   if (ecran === 'voyages') { coque(); annoncer(''); return afficherVoyages(main, { fonction, annoncer, signaler }); }
   if (ecran === 'ambassadeurs') { coque(); annoncer(''); return afficherAmbassadeurs(main, { fonction, annoncer, signaler, actif: gardien() }); }
-  if (ecran === 'reglages') { coque(); annoncer(''); return afficherReglages(main, { api, heure, actif: gardien(), annoncer, signaler, surChangement: v => { sale = v !== false; } }, location.hash.split('/')[2] || 'sejours'); }
+  if (ecran === 'reglages') { coque(); annoncer(''); return afficherReglages(main, { api, heure, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }, location.hash.split('/')[2] || 'sejours'); }
   if (ecran === 'comptes') { coque(); annoncer(''); return afficherComptes(main, { api, annoncer, signaler, moi: moi().nom }); }
   return afficherListe();
 }

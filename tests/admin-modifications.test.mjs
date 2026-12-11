@@ -172,3 +172,24 @@ test('en-tête, menu et pied : bouton Aperçu qui ouvre l’accueil avec le brou
     await p.context().close();
   } finally { await nav.close(); srv.close(); }
 });
+
+test('session expirée dans les Réglages : après reconnexion, la saisie peut être restaurée', async () => {
+  let expire = true;
+  const p = await ouvrirAdmin(b, srv, { api: async q => (expire && q.method() === 'POST' ? (expire = false, { status: 401, contentType: 'application/json', body: '{"erreur":"session"}' }) : null) });
+  await p.goto(srv.url + '/admin#/reglages/emails');
+  const champ = '[data-rg] textarea';
+  await p.waitForSelector(champ);
+  const chemin = await p.getAttribute(champ, 'data-chemin');
+  await p.fill(`[data-chemin="${chemin}"]`, 'Texte à garder');
+  await p.click('[data-ad-action="reglage"]');
+  await p.waitForSelector('#ad-login');
+  await p.fill('#ad-user', 'lea'); await p.fill('#ad-pass', 'bon');
+  await p.click('#ad-login button[type=submit]');
+  await p.waitForSelector(`[data-chemin="${chemin}"]`);
+  assert.notEqual(await p.inputValue(`[data-chemin="${chemin}"]`), 'Texte à garder');
+  await p.waitForFunction(() => /gardées sur cet appareil/.test(document.querySelector('[data-ad-etat]').textContent));
+  await p.click('[data-ad-etat] button');
+  await p.waitForFunction(c => document.querySelector(`[data-chemin="${c}"]`)?.value === 'Texte à garder', chemin);
+  assert.equal(await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mk-admin-reprise')).length), 0);
+  assert.deepEqual(p.errs, []);
+});

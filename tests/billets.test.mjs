@@ -196,3 +196,29 @@ test('billet du site : nom d’un billet du code refusé (compteur de ventes par
   assert.ok(!/"eur"/.test(JSON.stringify(SCHEMA_BILLETS)));
   assert.ok(!/–/.test(JSON.stringify(SCHEMA_BILLETS)), 'exemple d’horaire avec un trait d’union, lu par la fin de vente');
 });
+
+test('session expirée dans Billets : après reconnexion, les billets saisis peuvent être restaurés', async () => {
+  let expire = true;
+  const p = await ouvrirAdmin(nav, srv, {
+    api: async q => (expire && q.method() === 'POST' ? (expire = false, { status: 401, contentType: 'application/json', body: '{"erreur":"session"}' }) : null),
+    routes: { '**/.netlify/functions/admin-ticket-config': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(CONFIG) }) },
+  });
+  await p.goto(srv.url + '/admin#/billets');
+  await p.waitForSelector('[data-liste-ajout="billets"]');
+  await p.click('[data-liste-ajout="billets"]');
+  await p.fill('[data-chemin="billets[0].id"]', 'site_dc_sunset_brunch');
+  await p.fill('[data-chemin="billets[0].nom"]', 'Sunset Brunch');
+  await p.fill('[data-chemin="billets[0].date"]', '2099-09-05');
+  await p.click('[data-liste-ajout="billets[0].paliers"]');
+  await p.fill('[data-chemin="billets[0].paliers[0].nom"]', 'Early bird');
+  await p.fill('[data-chemin="billets[0].paliers[0].prix"]', '25');
+  await p.click('[data-ad-action="billets"]');
+  await p.waitForSelector('#ad-login');
+  await p.fill('#ad-user', 'lea'); await p.fill('#ad-pass', 'bon');
+  await p.click('#ad-login button[type=submit]');
+  await p.waitForFunction(() => /gardées sur cet appareil/.test(document.querySelector('[data-ad-etat]')?.textContent || ''));
+  assert.equal(await p.$('[data-chemin="billets[0].nom"]'), null, 'version enregistrée affichée d’abord');
+  await p.click('[data-ad-etat] button');
+  await p.waitForFunction(() => document.querySelector('[data-chemin="billets[0].nom"]')?.value === 'Sunset Brunch');
+  assert.deepEqual(p.errs, []);
+});

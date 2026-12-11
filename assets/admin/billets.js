@@ -37,7 +37,9 @@ function lignePalier(ticket, tier, envoyer, annoncer) {
     el('td', {}, bouton, err));
 }
 
-export async function afficherBillets(main, { api, annoncer, signaler, surChangement, actif = () => true }) {
+export async function afficherBillets(main, ctx) {
+  const { api, annoncer, signaler, surChangement, actif = () => true, reprises = null, restaurer = null } = ctx;
+  const rouvrir = (o = {}) => afficherBillets(main, { ...ctx, restaurer: null, ...o });
   main.className = 'ad-main ad-main--billets';
   remplir(main, el('h1', { texte: t('bi_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
   const jeton = () => { try { return localStorage.getItem('makena_admin_token'); } catch { return null; } };
@@ -83,14 +85,17 @@ export async function afficherBillets(main, { api, annoncer, signaler, surChange
     cfg ? el('div', {}, el('div', { class: 'ad-champ' }, el('label', { for: 'bi-cherche', texte: t('bi_cherche') }), cherche), ...blocs) : el('p', { class: 'ad-note', texte: t('err_base') }));
 
   /* 2. Billets ajoutés dans l'admin */
-  let section2 = null, bouton = null;
+  let section2 = null, bouton = null, reprise = null;
   if (site) {
     let version = site.version;
-    const f = creerFormulaire(site.schema, site.contenu, { surChangement });
+    const f = creerFormulaire(site.schema, restaurer || site.contenu, { surChangement });
+    reprise = restaurer ? null : reprises?.lire('billets');
+    reprises?.suivre('billets', () => f.valeurs());
+    if (restaurer) surChangement(true);
     bouton = el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-action': 'billets', texte: t('bi_enregistrer_tout'), onclick: async () => {
       if (!f.verifier()) { annoncer(t('err_champs'), { ton: 'erreur' }); return; }
       bouton.disabled = true;
-      try { await api('', { action: 'billets', contenu: f.valeurs(), version }); surChangement(false); await afficherBillets(main, { api, annoncer, signaler, surChangement, actif }); annoncer(t('bi_ok_site'), { ton: 'ok' }); } catch (e) { if (e.statut === 400 && e.corps?.erreurs) f.erreursServeur(e.corps.erreurs); signaler(e, () => afficherBillets(main, { api, annoncer, signaler, surChangement, actif })); } finally { bouton.disabled = false; }
+      try { await api('', { action: 'billets', contenu: f.valeurs(), version }); surChangement(false); reprises?.oublier('billets'); await rouvrir(); annoncer(t('bi_ok_site'), { ton: 'ok' }); } catch (e) { if (e.statut === 400 && e.corps?.erreurs) f.erreursServeur(e.corps.erreurs); signaler(e, () => rouvrir()); } finally { bouton.disabled = false; }
     } });
     section2 = el('div', { id: 'sec-2' }, f.element);
   }
@@ -111,4 +116,8 @@ export async function afficherBillets(main, { api, annoncer, signaler, surChange
       el('div', { class: 'ad-actions ad-actions--bas' }, el('div', { class: 'ad-champ ad-champ--court' }, el('label', { for: 'bi-delai', texte: t('bi_delai') }), champ), enr), err);
   }
   remplir(main, el('h1', { texte: t('bi_titre') }), el('p', { class: 'ad-sous', texte: t('bi_intro') }), section1, section3, section2, bouton ? el('div', { class: 'ad-barre' }, bouton) : null);
+  if (reprise) annoncer(t('reprise_dispo'), { ton: 'erreur', action: { texte: t('reprise_restaurer'), faire: () => {
+    reprises.oublier('billets');
+    rouvrir({ restaurer: reprise }).then(() => annoncer(t('reprise_ok'), { ton: 'ok' }));
+  } } });
 }

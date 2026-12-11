@@ -102,7 +102,12 @@ async function jetonToujoursValable(p, lire = k => lireSupabase(k)) {
     let l;
     if (Date.now() - cache.t < CACHE_MS && cache.v) l = cache.v;
     else {
-        try { l = await lireComptes(lire); cache = { t: Date.now(), v: l }; } catch (err) { console.error('comptes :', err.message); return false; }
+        try { l = await lireComptes(lire); cache = { t: Date.now(), v: l }; } catch (err) {
+            // Panne passagère : la dernière liste connue sert encore ; sans elle, l'erreur remonte (503), jamais une déconnexion.
+            console.error('comptes :', err.message);
+            if (!cache.v) throw err;
+            l = cache.v;
+        }
     }
     const c = l.find(x => memeNom(x.nom, p.username));
     if (!c || c.actif === false || c.role !== p.role) return false;

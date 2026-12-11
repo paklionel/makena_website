@@ -24,7 +24,7 @@ etendre({
 
 export const ONGLETS = ['sejours', 'emails', 'ambassadeurs', 'textes'];
 
-export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, quand = '', le = null } = {}) {
+export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, quand = '', le = null, restaurer = null } = {}) {
   const { api, annoncer, signaler, heure = x => x, actif = () => true } = ctx;
   let sale = false;
   const surChangement = v => { sale = v !== false; ctx.surChangement(v); };
@@ -42,7 +42,10 @@ export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, q
   }
   if (!actif()) return;
   let version = r.version;
-  const f = creerFormulaire(r.schema, r.contenu, { surChangement });
+  const cleReprise = 'reglage:' + nom;
+  const reprise = restaurer ? null : ctx.reprises?.lire(cleReprise);
+  const f = creerFormulaire(r.schema, restaurer || r.contenu, { surChangement });
+  ctx.reprises?.suivre(cleReprise, () => f.valeurs());
   const historique = blocHistorique(nom, { api, signaler, heure, suffixe: '_rg', url: '?action=historique&reglage=' + nom, restaurer: async (v, q, l) => {
     if (sale && !window.confirm(t('hi_confirmer_rg', { d: q }))) return;
     await afficherReglages(main, ctx, nom, { n: v, quand: q, le: l });
@@ -52,7 +55,7 @@ export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, q
     bouton.disabled = true;
     try {
       const res = await api('', { action: 'reglage', nom, contenu: f.valeurs(), version });
-      version = res.version; surChangement(false); historique.recharger();
+      version = res.version; surChangement(false); ctx.reprises?.oublier(cleReprise); historique.recharger();
       annoncer(t('rg_ok'), { ton: 'ok' });
     } catch (e) {
       if (e.statut === 400 && e.corps?.erreurs) { f.erreursServeur(e.corps.erreurs); annoncer(t('err_champs'), { ton: 'erreur' }); }
@@ -64,4 +67,9 @@ export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, q
     el('div', { class: 'ad-barre' }, bouton),
     el('div', { class: 'ad-plus' }, historique));
   if (n !== null) { surChangement(true); annoncer(t('hi_ok_rg', { d: quand }), { ton: 'ok' }); }
+  if (restaurer) surChangement(true);
+  if (reprise) annoncer(t('reprise_dispo'), { ton: 'erreur', action: { texte: t('reprise_restaurer'), faire: () => {
+    ctx.reprises.oublier(cleReprise);
+    afficherReglages(main, ctx, nom, { restaurer: reprise }).then(() => annoncer(t('reprise_ok'), { ton: 'ok' }));
+  } } });
 }

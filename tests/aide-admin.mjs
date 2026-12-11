@@ -12,7 +12,8 @@ export function baseMemoire() {
   return {
     m, appels: [],
     async lire(k) { return m.has(k) ? { key: k, ...m.get(k) } : null; },
-    async lister(pre) { return [...m].filter(([k]) => k.startsWith(pre)).map(([key, v]) => ({ key, ...v })); },
+    /* comme la vraie base : clé, date et auteur seulement, jamais la valeur */
+    async lister(pre) { return [...m].filter(([k]) => k.startsWith(pre)).map(([key, v]) => ({ key, updated_at: v.updated_at, updated_by: v.updated_by })); },
     async ecrire(k, value, { version, qui }) {
       if ((m.get(k)?.updated_at ?? null) !== (version ?? null)) return { conflit: { key: k, ...m.get(k) } };
       const l = { value, updated_at: `2026-12-10T10:0${++n}:00+00:00`, updated_by: qui }; m.set(k, l); return { version: l.updated_at };

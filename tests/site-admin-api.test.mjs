@@ -269,3 +269,39 @@ test('historique des pages : republier le même contenu n’ajoute pas de versio
   const h = await (await appel(b, { query: '?action=historique&id=privacy' })).json();
   assert.equal(h.versions.length, 1, JSON.stringify(h.versions));
 });
+
+test('liste : pastille « brouillon » quand un brouillon attend (la base ne renvoie pas la valeur)', async () => {
+  const b = baseMemoire();
+  await appel(b, { methode: 'POST', corps: { action: 'brouillon', id: 'privacy', contenu: DEFAUTS.privacy, version: null } });
+  const { corps } = await lire(await appel(b, { query: '?action=liste' }));
+  assert.equal(corps.pages.find(p => p.id === 'privacy').brouillon, true);
+  assert.equal(corps.pages.find(p => p.id === 'terms').brouillon, false);
+});
+
+test('publier ou rétablir ne supprime pas un brouillon plus récent d’un autre éditeur', async () => {
+  const b = baseMemoire();
+  const v1 = (await lire(await appel(b, { methode: 'POST', corps: { action: 'brouillon', id: 'privacy', contenu: DEFAUTS.privacy, version: null } }))).corps.version;
+  /* B enregistre par-dessus : le brouillon passe en v2 */
+  await appel(b, { methode: 'POST', corps: { action: 'brouillon', id: 'privacy', contenu: { ...DEFAUTS.privacy, titre: 'B' }, version: v1 } });
+  const pub = await lire(await appel(b, { methode: 'POST', corps: { action: 'publier', id: 'privacy', contenu: DEFAUTS.privacy, version: null, versionBrouillon: v1 } }));
+  assert.equal(pub.statut, 409);
+  assert.ok(b.m.has('site:brouillon:en:privacy'), 'brouillon de B gardé');
+  assert.ok(!b.m.has('site:page:en:privacy'), 'rien publié');
+  const ret = await lire(await appel(b, { methode: 'POST', corps: { action: 'retablir', id: 'privacy', versionBrouillon: v1 } }));
+  assert.equal(ret.statut, 409);
+  assert.ok(b.m.has('site:brouillon:en:privacy'));
+  /* avec la bonne version, la publication passe et retire le brouillon */
+  const v2 = b.m.get('site:brouillon:en:privacy').updated_at;
+  assert.equal((await appel(b, { methode: 'POST', corps: { action: 'publier', id: 'privacy', contenu: DEFAUTS.privacy, version: null, versionBrouillon: v2 } })).status, 200);
+  assert.ok(!b.m.has('site:brouillon:en:privacy'));
+});
+
+test('restaurer « l’original » (le: null) refusé si l’historique a bougé', async () => {
+  const b = baseMemoire();
+  await appel(b, { methode: 'POST', corps: { action: 'publier', id: 'privacy', contenu: { ...DEFAUTS.privacy, titre: 'Un' }, version: null } });
+  /* la liste montrait [original] en n=0 ; une publication passe : [v1, original] */
+  const v = b.m.get('site:page:en:privacy').updated_at;
+  await appel(b, { methode: 'POST', corps: { action: 'publier', id: 'privacy', contenu: { ...DEFAUTS.privacy, titre: 'Deux' }, version: v } });
+  const r = await appel(b, { methode: 'POST', corps: { action: 'restaurer', id: 'privacy', n: 0, le: null, version: null } });
+  assert.equal(r.status, 409);
+});

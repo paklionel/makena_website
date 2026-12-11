@@ -57,7 +57,7 @@ async function liste(base) {
   ]);
   const maj = new Map(publiees.map(l => [l.key.slice('site:page:en:'.length), l]));
   /* brouillon enregistré mais pas publié : signalé dans la liste pour ne pas l'oublier */
-  const enAttente = new Set(brouillons.filter(l => valeur(l)).map(l => l.key.slice('site:brouillon:en:'.length)));
+  const enAttente = new Set(brouillons.map(l => l.key.slice('site:brouillon:en:'.length)));
   const pages = [...index, COMMUN].map(p => ({ id: p.id, modele: p.modele, chemin: p.chemin, titre: p.titre, statut: p.statut, brouillon: enAttente.has(p.id), maj: maj.get(p.id)?.updated_at ?? null, par: maj.get(p.id)?.updated_by ?? null }));
   return json(200, { pages, versionIndex: ligneIndex?.updated_at ?? null });
 }
@@ -83,7 +83,15 @@ async function purgerSansEchec(purger, tags) {
 
 const conflit = c => json(409, { erreur: 'conflit', par: c?.updated_by ?? null, maj: c?.updated_at ?? null });
 
-async function enregistrer(base, purger, qui, { action, id, langue, contenu, version }) {
+/** Le brouillon a-t-il changé depuis que l'éditeur l'a ouvert ? (autre éditeur) — vérifié avant de le supprimer. */
+async function brouillonChange(base, langue, id, corps) {
+  if (!('versionBrouillon' in corps)) return null;
+  const l = await base.lire(garde(cle.brouillon(langue, id)));
+  return l && (l.updated_at ?? null) !== (corps.versionBrouillon ?? null) ? l : null;
+}
+
+async function enregistrer(base, purger, qui, corps) {
+  const { action, id, langue, contenu, version } = corps;
   const p = await trouver(base, id);
   if (!p || !MODELES[p.modele]) return json(404, { erreur: 'introuvable' });
   if (!contenu || typeof contenu !== 'object' || Array.isArray(contenu)) return json(400, { erreur: 'contenu', erreurs: [] });
@@ -91,6 +99,7 @@ async function enregistrer(base, purger, qui, { action, id, langue, contenu, ver
   const v = valider(schema, contenu);
   if (!v.ok) return json(400, { erreur: 'validation', erreurs: v.erreurs });
   const k = garde(action === 'publier' ? cle.page(langue, id) : cle.brouillon(langue, id));
+  if (action === 'publier') { const autre = await brouillonChange(base, langue, id, corps); if (autre) return conflit(autre); }
   const avant = action === 'publier' ? await base.lire(k) : null;
   const texte = JSON.stringify(completer(schema, contenu));
   const r = await base.ecrire(k, texte, { version: version ?? null, qui });
@@ -126,12 +135,14 @@ async function historique(base, id, langue) {
 }
 
 /** Remet la version n de l'historique dans le brouillon (la page en ligne ne change pas). */
-async function restaurer(base, qui, { id, langue, n, version, le }) {
+async function restaurer(base, qui, corps) {
+  const { id, langue, n, version, le } = corps;
   const p = await trouver(base, id);
   if (!p || !MODELES[p.modele]) return json(404, { erreur: 'introuvable' });
   const v = (valeur(await base.lire(cle.historique(langue, id))) || [])[Number(n)];
   if (!Number.isInteger(Number(n)) || !v?.contenu) return json(404, { erreur: 'introuvable' });
-  if (le != null && String(v.le) !== String(le)) return json(409, { erreur: 'historique_change' });
+  /* « le » absent : ancien appel ; présent, même à null (version d'origine) : doit correspondre */
+  if ('le' in corps && String(v.le ?? null) !== String(le ?? null)) return json(409, { erreur: 'historique_change' });
   const r = await base.ecrire(garde(cle.brouillon(langue, id)), JSON.stringify(completer(MODELES[p.modele].schema, v.contenu)), { version: version ?? null, qui });
   if (r.conflit) return conflit(r.conflit);
   return json(200, { ok: true, version: r.version });
@@ -308,7 +319,8 @@ async function ecrireCompte(base, admin, corps, supprimer = false) {
   } else {
     if (!comptes.ROLES.includes(corps.role)) return json(400, { erreur: 'role' });
     if (comptes.comptesEnv().some(c => comptes.memeNom(c.nom, nom)) || (corps.nouveau && i >= 0)) return json(400, { erreur: 'pris' });
-    const mdp = corps.mdp == null || corps.mdp === '' ? null : String(corps.mdp);
+    /* rogné comme à la connexion (authentifier) : sinon un espace collé rendrait le compte inutilisable */
+    const mdp = String(corps.mdp ?? '').trim() || null;
     if ((i < 0 && !mdp) || (mdp && (mdp.length < comptes.MDP_MIN || mdp.length > comptes.MDP_MAX))) return json(400, { erreur: 'mdp' });
     const actif = corps.actif !== false;
     if (soi && (corps.role !== admin.role || !actif)) return json(400, { erreur: 'soi' });
@@ -373,6 +385,8 @@ export async function traiter(req, { base, purger }) {
     if (corps.action === 'brouillon' || corps.action === 'publier') return await enregistrer(base, purger, admin.username, args);
     if (corps.action === 'retablir') {
       if (!(await trouver(base, corps.id))) return json(404, { erreur: 'introuvable' });
+      const autre = await brouillonChange(base, langue, corps.id, corps);
+      if (autre) return conflit(autre);
       await base.supprimer(garde(cle.brouillon(langue, corps.id)));
       return json(200, { ok: true });
     }
