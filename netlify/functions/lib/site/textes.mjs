@@ -92,6 +92,8 @@ export const GROUPES = [
     ['deja_inscrit', 'This email is already on the list. Use another email to sign up a friend.', 1],
     ['erreur_candidature', 'We could not send your application. Try again in a minute.', 1],
     ['erreur_reseau', 'We could not send this. Check your connection and try again.', 1],
+    ['cv_avance', 'Your progress'], ['cv_nom', 'Hi! What’s your name?'], ['cv_email', 'Nice to meet you{name}. Which email should we reply to?'],
+    ['cv_sujet', 'What is it about?'], ['cv_message', 'Go ahead, we’re listening.'], ['cv_suivant', 'Next'], ['cv_modifier', 'Change this answer', 1],
     ['nom_complet', 'Your name'], ['sujet', 'Topic'], ['sujet_billets', 'Tickets'], ['sujet_voyages', 'Group trips'], ['sujet_remboursement', 'Refunds'],
     ['sujet_partenariat', 'Partnership / press'], ['sujet_autre', 'Something else'], ['message', 'Your message'], ['message_aide', 'Add your ticket or booking code if you have one.'],
     ['erreur_nom_complet', 'Enter your name.', 1], ['erreur_message', 'Write at least 10 characters.', 1], ['erreur_message_envoi', 'We could not send your message. Try again in a minute.', 1],

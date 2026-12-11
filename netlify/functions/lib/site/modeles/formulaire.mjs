@@ -47,6 +47,11 @@ const err = n => `<p class="vo-err" id="${n}-err" aria-live="polite"></p>`;
 const champ = (n, lib, type, o = '') => `<div class="vo-ch"><label for="${n}">${lib}</label><input id="${n}" name="${n}" type="${type}" ${o} aria-describedby="${n}-err">${err(n)}</div>`;
 const choix = (n, lib, opts) => `<div class="vo-ch"><label for="${n}">${lib}</label><select id="${n}" name="${n}" aria-describedby="${n}-err">${opts.map(([v, t]) => `<option value="${v}">${e(t)}</option>`).join('')}</select>${err(n)}</div>`;
 
+/* Conversation (contact) : chaque question est une bulle du site, la réponse devient une bulle à droite qu'on peut retoucher. */
+const HAUT = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+const saisie = champ => `<div class="fo-cv-c">${champ}<button type="button" class="fo-cv-ok" aria-label="${e(tt('formulaires.cv_suivant'))}">${HAUT}</button></div>`;
+const etape = (n, question, corps) => `<div class="fo-cv-e" data-etape="${n}"><p class="fo-cv-q"><label for="${n}">${question}</label></p><button type="button" class="fo-cv-a" hidden></button><div class="fo-cv-r vo-ch">${corps}</div></div>`;
+
 const CHAMPS = {
   inscription: () => `<div class="vo-2">${champ('firstName', th('formulaires.prenom'), 'text', 'autocomplete="given-name" required')}${champ('lastName', th('formulaires.nom'), 'text', 'autocomplete="family-name" required')}</div>
   ${champ('email', th('formulaires.email'), 'email', 'autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required')}
@@ -56,10 +61,13 @@ const CHAMPS = {
   <div class="vo-2">${champ('instagram', th('formulaires.instagram'), 'text', `autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="${e(tt('formulaires.instagram_exemple'))}"`)}${champ('city', th('formulaires.ville'), 'text', 'autocomplete="address-level2" required')}</div>
   ${choix('howHeard', th('formulaires.connu'), CONNU())}
   <div class="vo-ch"><label for="why">${th('formulaires.pourquoi')}</label><textarea id="why" name="why" rows="4" required aria-describedby="why-hint why-err"></textarea><p class="fo-aide" id="why-hint">${th('formulaires.pourquoi_aide')}</p>${err('why')}</div>`,
-  contact: () => `${champ('name', th('formulaires.nom_complet'), 'text', 'autocomplete="name" maxlength="80" required')}
-  ${champ('email', th('formulaires.email'), 'email', 'autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" required')}
-  ${choix('topic', th('formulaires.sujet'), SUJETS())}
-  <div class="vo-ch"><label for="message">${th('formulaires.message')}</label><textarea id="message" name="message" rows="5" maxlength="3000" required aria-describedby="message-hint message-err"></textarea><p class="fo-aide" id="message-hint">${th('formulaires.message_aide')}</p>${err('message')}</div>
+  contact: () => `<div class="fo-cv" data-conversation>
+  <div class="fo-cv-bar" role="progressbar" aria-label="${e(tt('formulaires.cv_avance'))}" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i></i></div>
+  ${etape('name', th('formulaires.cv_nom'), saisie(`<input id="name" name="name" type="text" autocomplete="name" maxlength="80" required enterkeyhint="next" placeholder="${e(tt('formulaires.nom_complet'))}" aria-describedby="name-err">`) + err('name'))}
+  ${etape('email', e(tt('formulaires.cv_email')).replace('{name}', '<span data-cv-nom></span>'), saisie(`<input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" required enterkeyhint="next" placeholder="${e(tt('commun.email_exemple'))}" aria-describedby="email-err">`) + err('email'))}
+  ${etape('topic', th('formulaires.cv_sujet'), saisie(`<select id="topic" name="topic" aria-describedby="topic-err">${SUJETS().map(([v, t]) => `<option value="${v}">${e(t)}</option>`).join('')}</select>`) + `<div class="fo-cv-ch" hidden>${SUJETS().map(([v, t]) => `<button type="button" data-v="${v}">${e(t)}</button>`).join('')}</div>` + err('topic'))}
+  ${etape('message', th('formulaires.cv_message'), `<textarea id="message" name="message" rows="4" maxlength="3000" required aria-describedby="message-hint message-err"></textarea><p class="fo-aide" id="message-hint">${th('formulaires.message_aide')}</p>${err('message')}`)}
+  </div>
   <div class="fo-pot" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>`,
 };
 const SUJETS = () => [['tickets', tt('formulaires.sujet_billets')], ['trips', tt('formulaires.sujet_voyages')], ['refunds', tt('formulaires.sujet_remboursement')], ['partnership', tt('formulaires.sujet_partenariat')], ['other', tt('formulaires.sujet_autre')]];
