@@ -1,6 +1,6 @@
 // Modèle « voyage » : un voyage de groupe (Jamaica, Punta Cana…) — dates, prix, programme, inclus, liste d'intérêt.
 // La liste d'intérêt envoie à trip-interest exactement les mêmes champs que l'ancien formulaire (assets/site/voyage.js).
-import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { echappe as e, lienSur, imageSure, videoMuette } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { periode } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
@@ -55,7 +55,16 @@ export const schema = [
     T('bouton', 'Texte du bouton', 'Button text', { requis: true, max: 60 }), TL('note', 'Note sous le bouton', 'Note under the button'),
     T('succes_titre', 'Titre après envoi', 'Title after sending', { requis: true, max: 60 }), TL('succes_texte', 'Texte après envoi', 'Text after sending'),
     LIEN('whatsapp', 'Lien du groupe WhatsApp', 'WhatsApp group link')] },
+  { cle: 'galerie', type: 'liste', libelle: L('Photos et vidéos du voyage', 'Trip photos and videos'), champs: [
+    { cle: 'photo', type: 'image', libelle: L('Photo', 'Photo'), requis: true }, T('alt', 'Description de la photo', 'Photo description', { requis: true }),
+    { cle: 'video', type: 'video', libelle: L('Vidéo courte et muette (facultative, remplace la photo ; MP4 ou WebM, 4 Mo max)', 'Short muted video (optional, replaces the photo; MP4 or WebM, 4 MB max)') }] },
+  { cle: 'instagram', type: 'liste', libelle: L('Publications Instagram du voyage', 'Instagram posts from the trip'), champs: [
+    LIEN('lien', 'Lien de la publication ou du reel', 'Post or reel link', { requis: true }), T('titre', 'Titre affiché', 'Title shown', { requis: true, max: 60 }),
+    { cle: 'photo', type: 'image', libelle: L('Vignette (facultative)', 'Thumbnail (optional)') }] },
   { cle: 'faq', type: 'liste', libelle: L('Questions', 'Questions'), champs: [T('q', 'Question', 'Question', { requis: true }), TL('r', 'Réponse', 'Answer', { requis: true })] },
+  { cle: 'masquer', type: 'groupe', libelle: L('Masquer des sections (le même modèle sert à tous les voyages)', 'Hide sections (one template for every trip)'), champs: [
+    ['prix', 'Prix', 'Prices'], ['programme', 'Programme', 'Itinerary'], ['inclus', 'Inclus / non inclus', 'Included / not included'], ['galerie', 'Photos et vidéos', 'Photos and videos'],
+    ['instagram', 'Instagram', 'Instagram'], ['interet', 'Liste d’intérêt', 'Interest list'], ['faq', 'Questions', 'Questions']].map(([cle, fr, en]) => ({ cle, type: 'booleen', libelle: L(`Masquer : ${fr}`, `Hide: ${en}`) })) },
   { cle: 'suite', type: 'groupe', libelle: L('Prochain voyage (complet ou passé)', 'Next trip (sold out or past)'), champs: [
     T('titre', 'Titre', 'Title', { requis: true }), { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true },
     { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') }, LIEN('lien', 'Lien', 'Link', { requis: true })] },
@@ -65,12 +74,15 @@ const img = p => e(imageSure(p) || '/images/accueil/boat.webp');
 const href = l => e(lienSur(l) || '#');
 const STATUT = { passe: 'voyage.fini_statut', complet: 'partage.complet', en_vente: 'partage.en_vente', interet: 'voyage.interet_statut' };
 const fini = d => d.statut === 'complet' || d.statut === 'passe';
+const cache = (d, s) => !!(d.masquer && d.masquer[s]);
+const avecPrix = d => !cache(d, 'prix') && !!(d.tarifs && d.tarifs.liste && d.tarifs.liste.length);
+const avecInteret = d => !cache(d, 'interet') && !!(d.interet && d.interet.trip) && !fini(d);
 const avecSuite = d => fini(d) && d.suite && d.suite.lien && d.suite.debut;
 
 function action(d) {
   if (d.statut === 'en_vente' && d.reserver && d.reserver.href) return { texte: d.reserver.texte, lien: d.reserver.href, ev: 'trip_book' };
   if (avecSuite(d)) return { texte: tt('voyage.voir_suite', { title: d.suite.titre }), lien: d.suite.lien, ev: 'trip_next' };
-  if (d.interet && d.interet.trip) return { texte: d.interet.bouton, lien: '#interet', ev: 'trip_interest' };
+  if (avecInteret(d)) return { texte: d.interet.bouton, lien: '#interet', ev: 'trip_interest' };
   return { texte: tt('partage.inscrire'), lien: '/sign-up', ev: 'trip_notify' };
 }
 
@@ -85,7 +97,7 @@ function haut(d) {
   <p class="fs-accroche">${e(d.accroche)}</p>
   ${fini(d) ? '' : `<div class="fs-cd" data-cible="${e(d.debut)}T00:00:00" aria-hidden="true" hidden>${compte('voyage.avant')}</div>`}
   ${avecSuite(d) ? `<p class="ev-fini"><b>${th(d.statut === 'passe' ? 'voyage.fini' : 'voyage.complet')}</b> ${th('voyage.prochain', { title: d.suite.titre })} <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}
-  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>${d.tarifs && d.tarifs.liste.length ? `<a class="mk-btn mk-btn--line" href="#prix">${th('voyage.voir_prix')}</a>` : ''}</div>
+  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>${avecPrix(d) ? `<a class="mk-btn mk-btn--line" href="#prix">${th('voyage.voir_prix')}</a>` : ''}</div>
  </div></div></section>`;
 }
 
@@ -111,29 +123,29 @@ function parNuit(prix, duree) {
   const v = Number(m[2].replace(/,/g, ''));
   return Number.isFinite(v) && v > 0 ? m[1] + Math.round(v / +n[1]).toLocaleString('en-US') : '';
 }
-const garder = (d, c) => (d.statut === 'interet' && d.interet && d.interet.trip
+const garder = (d, c) => (d.statut === 'interet' && avecInteret(d)
   ? `<a class="mk-btn ${c.vedette ? 'mk-btn--org' : 'mk-btn--line'} vo-garder" href="#interet" data-room="${e(c.valeur)}" data-mk-ev="trip_hold" data-s="${e(d.slug)}">${th('voyage.garder')}</a>` : '');
 
 function tarifs(d) {
   const t = d.tarifs || {};
-  if (!t.liste || !t.liste.length) return '';
+  if (!avecPrix(d)) return '';
   const pts = c => String(c.points || '').split('\n').map(x => x.trim()).filter(Boolean);
   const cartes = t.liste.map(c => `<li class="vo-px${c.vedette ? ' is-top' : ''}">${c.vedette ? `<span class="vo-top mk-mono">${th('voyage.populaire')}</span>` : ''}<h3>${e(c.nom)}</h3><p class="vo-prix"><b>${e(c.prix)}</b><small>${c.unite ? e(c.unite) : th('partage.par_personne')}</small>${t.par_nuit && parNuit(c.prix, d.duree) ? `<span class="vo-pn">${th('voyage.par_nuit', { price: parNuit(c.prix, d.duree) })}</span>` : ''}</p>${c.details ? `<p>${e(c.details)}</p>` : ''}${pts(c).length ? `<ul class="vo-pts">${pts(c).map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${achat(d, c)}${garder(d, c)}</li>`).join('');
   const panier = enLigne(d) ? `<ul class="nav-links vo-cart" aria-label="${e(tt('voyage.panier'))}"></ul>` : '';
   return section('vo-tf', 'prix', t.titre ? e(t.titre) : th('voyage.prix'), `${t.intro ? `<p class="vo-intro">${e(t.intro)}</p>` : ''}${panier}<ul class="vo-pxs${fini(d) ? ' is-fini' : ''}">${cartes}</ul>${t.note ? `<p class="vo-note">${e(t.note)}</p>` : ''}`);
 }
 
-const programme = d => (d.programme.length ? section('vo-pg', 'programme', th('voyage.semaine'),
+const programme = d => (!cache(d, 'programme') && (d.programme || []).length ? section('vo-pg', 'programme', th('voyage.semaine'),
   `<ol class="vo-jours">${d.programme.map((j, i) => `<li><span class="vo-n mk-mono">${th('voyage.jour', { n: i + 1 })}</span><div><p class="mk-mono vo-q">${e(j.quand)}</p><h3>${e(j.titre)}</h3><p>${e(j.texte)}</p></div></li>`).join('')}</ol>`) : '');
 
-const inclus = d => (d.inclus.length ? section('vo-in', 'inclus', th('voyage.inclus'),
-  `<div class="vo-okc"><ul class="vo-ok">${d.inclus.map(i => `<li>${e(i.texte)}</li>`).join('')}</ul>${d.non_inclus.length ? `<p class="mk-mono vo-nk-t">${th('voyage.non_inclus')}</p><ul class="vo-nk">${d.non_inclus.map(i => `<li>${e(i.texte)}</li>`).join('')}</ul>` : ''}</div>`) : '');
+const inclus = d => (!cache(d, 'inclus') && (d.inclus || []).length ? section('vo-in', 'inclus', th('voyage.inclus'),
+  `<div class="vo-okc"><ul class="vo-ok">${d.inclus.map(i => `<li>${e(i.texte)}</li>`).join('')}</ul>${(d.non_inclus || []).length ? `<p class="mk-mono vo-nk-t">${th('voyage.non_inclus')}</p><ul class="vo-nk">${d.non_inclus.map(i => `<li>${e(i.texte)}</li>`).join('')}</ul>` : ''}</div>`) : '');
 
 const avantages = f => { const l = String(f.avantages || '').split('\n').map(x => x.trim()).filter(Boolean); return l.length ? `<ul class="vo-av">${l.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''; };
 
 function interet(d) {
   const f = d.interet;
-  if (!f || !f.trip || fini(d)) return '';
+  if (!avecInteret(d)) return '';
   const champ = (n, lib, type, o = '') => `<div class="vo-ch"><label for="vi-${n}">${lib}</label><input id="vi-${n}" name="${n}" type="${type}" ${o} aria-describedby="vi-${n}-err"><p class="vo-err" id="vi-${n}-err" aria-live="polite"></p></div>`;
   const chambres = d.tarifs && d.tarifs.liste.length ? `<fieldset class="vo-ch vo-rm"><legend>${th('voyage.chambre')}</legend>${d.tarifs.liste.map((c, i) => `<label><input type="radio" name="roomPreference" value="${e(c.valeur)}"${c.vedette || (!d.tarifs.liste.some(x => x.vedette) && i === 0) ? ' checked' : ''}><span><b>${e(c.nom)}</b><small>${e(c.prix)}</small></span></label>`).join('')}</fieldset>` : '';
   return `<section class="vo-it" id="interet"><div class="mk-wrap vo-it-g">
@@ -154,7 +166,15 @@ function interet(d) {
  </div></div></section>`;
 }
 
-const faq = d => (d.faq.length ? section('fs-fq', 'faq', th('partage.reponses'), `<div class="fs-acc">${d.faq.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div>`) : '');
+const galerie = d => (!cache(d, 'galerie') && (d.galerie || []).length ? `<section class="fs-gal" id="gal"><div class="mk-wrap">\n <h2 class="fs-h2 fs-rv">${th('voyage.galerie')}</h2>
+ <div class="fs-strip" tabindex="0" role="group" aria-label="${e(tt('festival.photos'))}">${d.galerie.map(g => `<figure class="fs-gp"><img src="${img(g.photo)}" alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async">${videoMuette(g.video, imageSure(g.photo), g.alt)}</figure>`).join('')}</div>
+</div></section>` : '');
+
+const IG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
+const instagram = d => (!cache(d, 'instagram') && (d.instagram || []).some(p => lienSur(p.lien)) ? section('vo-ig', 'insta', th('voyage.instagram'),
+  `<ul class="vo-igs">${d.instagram.filter(p => lienSur(p.lien)).map(p => `<li><a class="vo-igc" href="${href(p.lien)}" target="_blank" rel="noopener">${p.photo ? `<img src="${img(p.photo)}" alt="" width="320" height="400" loading="lazy" decoding="async">` : `<span class="vo-igph" aria-hidden="true">${IG}</span>`}<span class="vo-igt">${IG}<b>${e(p.titre)}</b><small>${th('voyage.voir_insta')}</small></span></a></li>`).join('')}</ul>`) : '');
+
+const faq = d => (!cache(d, 'faq') && (d.faq || []).length ? section('fs-fq', 'faq', th('partage.reponses'), `<div class="fs-acc">${d.faq.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div>`) : '');
 
 export function rendre(d, ctx) {
   const a = action(d), quand = periode(d.debut, d.fin);
@@ -171,7 +191,7 @@ export function rendre(d, ctx) {
     },
     tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/voyage.js" defer></script>${enLigne(d) ? '\n<link rel="stylesheet" href="/assets/site/achat.css">\n<script src="/assets/site/panier.js" defer></script>' : ''}`,
     classe: 'fs ev vo',
-    corps: [haut, tarifs, programme, inclus, interet, faq].map(f => f(d)).filter(Boolean).join('\n'),
+    corps: [haut, tarifs, programme, inclus, galerie, instagram, interet, faq].map(f => f(d)).filter(Boolean).join('\n'),
     barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a></div>`,
   };
 }

@@ -95,3 +95,16 @@
  .vs .vs-pa .vs-ph{flex:0 0 42%;aspect-ratio:auto;min-height:300px}
  .vs .vs-pa .vs-b{justify-content:center;padding:28px 32px}
 }
+/* Instagram du voyage : cartes-liens (vignette facultative), défilement horizontal sur mobile */
+.vo-igs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.vo-igc{display:flex;flex-direction:column;min-height:44px;height:100%;border:1px solid rgba(0,0,0,.08);border-radius:18px;overflow:hidden;background:var(--paper,#fff);color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
+.vo-igc img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.vo-igt{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:14px 16px}
+.vo-igt svg{grid-row:1/3;color:var(--fs-sun,#C93F0A)}
+.vo-igt b{font-size:16px;line-height:1.25}
+.vo-igt small{font-size:13px;opacity:.75}
+@media (hover:hover) and (pointer:fine){.vo-igc:hover{border-color:currentColor;transform:translateY(-2px)}}
+@media (max-width:767.98px){.vo-igs{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.vo-igs>li{scroll-snap-align:start}}
+@media (prefers-reduced-motion:reduce){.vo-igc{transition:none}.vo-igc:hover{transform:none}}
+.vo-igph{display:grid;place-items:center;aspect-ratio:4/5;background:linear-gradient(160deg,color-mix(in srgb,var(--org,#ff8a1f) 30%,var(--paper,#fff)),color-mix(in srgb,var(--sun,#c93f0a) 22%,var(--paper,#fff)));color:var(--sun,#c93f0a)}
+.vo-igph svg{width:44px;height:44px}
