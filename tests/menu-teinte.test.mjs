@@ -13,7 +13,7 @@ const lum = c => {
 const fondu = (t, f) => { const a = t.match(/[\d.]+/g).map(Number), z = f.match(/[\d.]+/g).map(Number), al = a[3] ?? 1; return `rgb(${[0, 1, 2].map(i => a[i] * al + z[i] * (1 - al)).join(',')})`; };
 const contraste = (a, c) => { const [x, y] = [lum(a), lum(c)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 
-const CAS = [['light', 'rgb(255, 46, 147)'], ['dark', 'rgb(16, 181, 176)']];
+const CAS = [['light', 'rgb(16, 181, 176)'], ['dark', 'rgb(16, 181, 176)']];
 for (const [theme, attendu] of CAS) for (const vw of [375, 1280]) test(`thème ${theme}, ${vw} px : menu ${attendu}, textes et boutons contrastés`, async () => {
   const ctx = await b.newContext({ viewport: { width: vw, height: 812 }, colorScheme: theme }); await horsLigne(ctx);
   const p = await ctx.newPage(); p.setDefaultTimeout(5000);

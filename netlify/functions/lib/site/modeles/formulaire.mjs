@@ -1,6 +1,6 @@
 // Modèle « formulaire » : une page qui fait agir (liste d'invités, candidature ambassadeur).
 // Les champs et l'adresse d'envoi dépendent du type et restent ceux des anciennes pages ; tous les textes se changent dans l'admin.
-import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { echappe as e, lienSur, imageSure, videoMuette } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { periode } from '../format.mjs';
 
@@ -19,7 +19,7 @@ export const schema = [
   T('ancre', 'Bouton vers le formulaire', 'Button to the form', { max: 40 }),
   { cle: 'points', type: 'liste', libelle: L('Avantages', 'Perks'), champs: [T('texte', 'Avantage', 'Perk', { requis: true, max: 140 })] },
   { cle: 'photos', type: 'liste', libelle: L('Photos qui défilent pour se projeter (3 minimum, 6 à 12 conseillées)', 'Rotating photos to picture yourself there (3 minimum, 6 to 12 advised)'), aide: L('Reprenez des photos déjà chargées sur le site (soirées passées) : aucun poids en plus.', 'Reuse photos already on the site (past parties): no extra weight.'), champs: [
-    IMG('photo', 'Photo', 'Photo', { requis: true }), T('alt', 'Description de la photo', 'Photo description', { requis: true, max: 140 })] },
+    IMG('photo', 'Photo', 'Photo', { requis: true }), T('alt', 'Description de la photo', 'Photo description', { requis: true, max: 140 }), { cle: 'video', type: 'video', libelle: L('Vidéo courte et muette (facultative, remplace la photo ; MP4 ou WebM, 4 Mo max)', 'Short muted video (optional, replaces the photo; MP4 or WebM, 4 MB max)') }] },
   T('niveaux_titre', 'Titre des niveaux', 'Tiers title', { max: 80 }),
   TL('niveaux_texte', 'Texte des niveaux', 'Tiers text', { max: 400 }),
   { cle: 'niveaux', type: 'liste', libelle: L('Niveaux', 'Tiers'), champs: [
@@ -67,10 +67,10 @@ const COCHE = '<svg class="fo-ic" viewBox="0 0 24 24" width="20" height="20" ari
 // Mur de photos : trois cartes inclinées qui flottent ; chacune fait défiler à son tour ses photos (soirées passées déjà sur le site).
 const MUR_MAX = 12;
 function mur(d) {
-  const ph = (d.photos || []).map(x => ({ src: imageSure(x.photo), alt: x.alt })).filter(x => x.src).slice(0, MUR_MAX);
+  const ph = (d.photos || []).map(x => ({ src: imageSure(x.photo), alt: x.alt, video: x.video })).filter(x => x.src).slice(0, MUR_MAX);
   if (ph.length < 3) return '';
   const cartes = [0, 1, 2].map(c => ph.filter((_, i) => i % 3 === c));
-  return `<div class="fo-mur">${cartes.map((l, c) => `<figure class="fo-ph">${l.map((x, i) => `<img${i ? '' : ' class="is-on"'} src="${e(x.src)}" alt="${e(x.alt)}" width="640" height="320" decoding="async"${c || i ? ' loading="lazy"' : ''}>`).join('')}</figure>`).join('')}</div>`;
+  return `<div class="fo-mur">${cartes.map((l, c) => `<figure class="fo-ph">${l.map((x, i) => (videoMuette(x.video, x.src, x.alt, i ? 'mk-vd' : 'mk-vd is-on') || `<img${i ? '' : ' class="is-on"'} src="${e(x.src)}" alt="${e(x.alt)}" width="640" height="320" decoding="async"${c || i ? ' loading="lazy"' : ''}>`)).join('')}</figure>`).join('')}</div>`;
 }
 
 function cible(d) {

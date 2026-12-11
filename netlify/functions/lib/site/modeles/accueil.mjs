@@ -1,5 +1,5 @@
 // Modèle « accueil » : la page d'accueil, chaque texte, image, date, ville et chiffre venant du contenu.
-import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
+import { echappe as e, lienSur, imageSure, absolue, videoMuette } from '../echappe.mjs';
 import { tt, th } from '../textes.mjs';
 import { periode, periodeCourte, jour, MOIS_LONG } from '../format.mjs';
 import { SEP_ACCUEIL as SEP, ICONES_AMBIANCE } from './deco.mjs';
@@ -57,7 +57,7 @@ export const schema = [
     { cle: 'jours', type: 'liste', libelle: L('Événements par jour', 'Events per day'), champs: [T('jour', 'Jour', 'Day', { requis: true }), { cle: 'n', type: 'nombre', libelle: L('Nombre d\'événements', 'Number of events'), requis: true }] }] },
   TITRE('galerie_titre', 'Titre : contenus des événements passés', 'Title: content from past events'),
   { cle: 'galerie', type: 'liste', libelle: L('Contenus des événements passés (galerie 3D, défile seule)', 'Content from past events (3D gallery, plays by itself)'), champs: [
-    IMG('photo', 'Photo', 'Photo', { requis: true }), T('alt', 'Description de la photo', 'Photo description', { requis: true })] },
+    IMG('photo', 'Photo', 'Photo', { requis: true }), T('alt', 'Description de la photo', 'Photo description', { requis: true }), { cle: 'video', type: 'video', libelle: L('Vidéo courte et muette (facultative, remplace la photo ; MP4 ou WebM, 4 Mo max)', 'Short muted video (optional, replaces the photo; MP4 or WebM, 4 MB max)') }] },
   { cle: 'manifeste', type: 'groupe', requis: true, libelle: L('Phrase', 'Statement'), champs: [T('texte', 'Texte', 'Text', { requis: true }), T('accent', 'Fin en couleur', 'Coloured end')] },
   { cle: 'histoire', type: 'groupe', requis: true, libelle: L('Section rose', 'Pink section'), champs: [
     T('titre', 'Titre', 'Title', { requis: true }), T('accent', 'Suite du titre', 'Title continued'), TL('texte', 'Texte', 'Text'),
@@ -166,7 +166,7 @@ function passes(d) {
 function galerie(d) {
   if (!d.galerie.length) return '';
   const n = d.galerie.length;
-  const cartes = d.galerie.map((g, i) => `<button type="button" class="cf-c" data-i="${i}" aria-current="${i === 0}" aria-label="${e(tt('accueil.photo_n', { n: i + 1, total: n }))}"><img data-src="${e(img(g.photo))}" alt="${e(g.alt)}" decoding="async" draggable="false"><noscript><img src="${e(img(g.photo))}" alt="" loading="lazy"></noscript></button>`).join('');
+  const cartes = d.galerie.map((g, i) => `<button type="button" class="cf-c" data-i="${i}" aria-current="${i === 0}" aria-label="${e(tt('accueil.photo_n', { n: i + 1, total: n }))}"><img data-src="${e(img(g.photo))}" alt="${e(g.alt)}" decoding="async" draggable="false">${videoMuette(g.video, img(g.photo), g.alt)}<noscript><img src="${e(img(g.photo))}" alt="" loading="lazy"></noscript></button>`).join('');
   return `<section class="glr" id="galerie"><div class="wrap"><h2 class="d h2 rv">${titre2(d.galerie_titre, 'it', ' style="color:#C93F0A"')}</h2>
  <div class="cf" id="ac-cf" tabindex="0" role="group" aria-roledescription="carousel" aria-label="${e(tt('accueil.galerie'))}"><div class="cf-st">${cartes}</div></div>
 </div></section>`;

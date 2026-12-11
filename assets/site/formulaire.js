@@ -105,9 +105,9 @@
 (() => {
  const mur = document.querySelector('.fo-mur');
  if (!mur) return;
- const cartes = [...mur.querySelectorAll('.fo-ph')].filter(c => c.querySelectorAll('img').length > 1);
+ const cartes = [...mur.querySelectorAll('.fo-ph')].filter(c => c.querySelectorAll('img,video').length > 1);
  if (!cartes.length) return;
- const suivante = (c, pas = 1) => { const l = [...c.querySelectorAll('img')], i = l.findIndex(x => x.classList.contains('is-on'));
+ const suivante = (c, pas = 1) => { const l = [...c.querySelectorAll('img,video')], i = l.findIndex(x => x.classList.contains('is-on'));
   l[i].classList.remove('is-on'); l[(i + pas + l.length) % l.length].classList.add('is-on'); };
  let visible = true, tour = 0, pause = 0, x0 = null;
  cartes.forEach(c => {

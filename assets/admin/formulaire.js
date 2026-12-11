@@ -78,16 +78,19 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     champs.set(chemin, { c, input, valeur });
     const libelle = el('label', { for: id }, lib(c.libelle), c.requis ? el('span', { class: 'ad-req', 'aria-hidden': 'true', texte: ' *' }) : null);
     const aide = c.aide ? el('p', { class: 'ad-aide', id: 'aide-' + idDe(chemin), texte: lib(c.aide) }) : null;
-    const apercu = c.type === 'image' ? el('img', { class: 'ad-vignette', alt: '', src: v ? srcImage(v) : null, loading: 'lazy' }) : null;
+    const video = c.type === 'video';
+    const apercu = c.type === 'image' ? el('img', { class: 'ad-vignette', alt: '', src: v ? srcImage(v) : null, loading: 'lazy' })
+      : video ? el('video', { class: 'ad-vignette', src: v ? srcImage(v) : null, muted: true, playsinline: true, preload: 'metadata', 'aria-hidden': 'true' }) : null;
     let choisir = null;
     if (apercu) {
       const maj = () => { if (input.value) apercu.src = srcImage(input.value); else apercu.removeAttribute('src'); };
       input.addEventListener('change', maj);
-      choisir = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-image-choisir': chemin, texte: t('img_choisir'), onclick: async () => {
-        const r = await choisirImage();
+      choisir = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', [video ? 'data-video-choisir' : 'data-image-choisir']: chemin, texte: t(video ? 'vid_choisir' : 'img_choisir'), onclick: async () => {
+        const r = await choisirImage({ video });
         if (!r) return;
         input.value = r.url; input.dispatchEvent(new Event('input')); maj();
-        /* description de la photo : champ voisin « <cle>_alt » ou « alt », rempli s'il est vide */
+        /* description de la photo : champ voisin « <cle>_alt » ou « alt », rempli s'il est vide (une vidéo garde la description de sa photo) */
+        if (video) return;
         const base = chemin.replace(/[^.\]]+$/, '');
         const alt = [chemin + '_alt', base + 'alt'].map(k => champs.get(k)).find(Boolean);
         if (r.description && alt && !alt.input.value.trim()) { alt.input.value = r.description; alt.input.dispatchEvent(new Event('input')); }

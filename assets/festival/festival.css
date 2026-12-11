@@ -171,3 +171,5 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 /* « Add to Cart » ajouté par le panier à côté du bouton d’achat : même gabarit que les boutons du site */
 .fs-bt .btn-cart{flex:1 1 140px;min-height:48px;padding:0 18px;border-radius:999px;border:0;box-shadow:inset 0 0 0 2px currentColor;background:transparent;color:var(--ink);font:600 15px/1 var(--body);cursor:pointer;touch-action:manipulation}
 .mk-sb .btn-cart{display:none}
+/* vidéo courte et muette de The vibe : posée sur la photo (affiche et repli) */
+.fs-gp .mk-vd{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none}

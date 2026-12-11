@@ -1,5 +1,5 @@
 // Modèle « festival » : une ville, une semaine d'événements (Portimão, D.C., Paris…).
-import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
+import { echappe as e, lienSur, imageSure, absolue, videoMuette } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS, prixBillet } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
@@ -52,7 +52,7 @@ export const schema = [
     { cle: 'evenements', type: 'liste', unique: 'id', libelle: L('Événements', 'Events'), champs: EVENEMENT },
   ] },
   { cle: 'galerie', type: 'liste', libelle: L('Galerie', 'Gallery'), champs: [
-    { cle: 'photo', type: 'image', libelle: L('Photo', 'Photo'), requis: true }, T('alt', 'Description de la photo', 'Photo description', { requis: true })] },
+    { cle: 'photo', type: 'image', libelle: L('Photo', 'Photo'), requis: true }, T('alt', 'Description de la photo', 'Photo description', { requis: true }), { cle: 'video', type: 'video', libelle: L('Vidéo courte et muette (facultative, remplace la photo ; MP4 ou WebM, 4 Mo max)', 'Short muted video (optional, replaces the photo; MP4 or WebM, 4 MB max)') }] },
   { cle: 'infos', type: 'liste', libelle: L('Bon à savoir', 'Good to know'), champs: [
     { cle: 'icone', type: 'choix', libelle: L('Icône', 'Icon'), requis: true, valeurs: ['avion', 'carte', 'tshirt', 'lune'] },
     T('titre', 'Titre', 'Title', { requis: true }), TL('texte', 'Texte', 'Text', { requis: true })] },
@@ -156,7 +156,7 @@ function recap(d) {
 const section = (cls, id, titre, corps) => `<section class="${cls}" id="${id}"><div class="mk-wrap">\n <h2 class="fs-h2 fs-rv">${titre}</h2>\n ${corps}\n</div></section>`;
 
 const galerie = d => (d.galerie.length ? section('fs-gal', 'gal', th('festival.ambiance'),
-  `<div class="fs-strip" tabindex="0" role="group" aria-label="${e(tt('festival.photos'))}">${d.galerie.map(g => `<figure class="fs-gp"><img src="${img(g.photo)}" alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async"></figure>`).join('')}</div>`) : '');
+  `<div class="fs-strip" tabindex="0" role="group" aria-label="${e(tt('festival.photos'))}">${d.galerie.map(g => `<figure class="fs-gp"><img src="${img(g.photo)}" alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async">${videoMuette(g.video, imageSure(g.photo), g.alt)}</figure>`).join('')}</div>`) : '');
 
 const infos = d => (d.infos.length ? section('fs-gk', 'know', th('festival.savoir'),
   `<ul class="fs-gl">${d.infos.map(i => `<li class="fs-gi"><span class="fs-ico">${svg(i.icone)}</span><div><h3>${e(i.titre)}</h3><p>${e(i.texte)}</p></div></li>`).join('')}</ul>`) : '');

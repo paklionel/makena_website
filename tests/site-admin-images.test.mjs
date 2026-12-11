@@ -73,7 +73,7 @@ test('liste : images envoyées, plus récentes d’abord, avec leur adresse publ
   const r = await traiterImages(new Request('https://x/a?action=liste', { headers: { authorization: 'Bearer ' + JETON } }), { env: ENV, f: s.f });
   const d = await r.json();
   assert.equal(d.espace, true);
-  assert.deepEqual(d.images, [{ url: 'https://sb.test/storage/v1/object/public/site/envois/2026-12-b.webp', nom: '2026-12-b.webp', date: '2026-12-10' }]);
+  assert.deepEqual(d.images, [{ url: 'https://sb.test/storage/v1/object/public/site/envois/2026-12-b.webp', nom: '2026-12-b.webp', date: '2026-12-10', video: false }]);
   assert.match(s.appels[0].url, /\/storage\/v1\/object\/list\/site$/);
   assert.equal(JSON.parse(s.appels[0].corps).prefix, 'envois');
 });

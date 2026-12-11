@@ -1,12 +1,13 @@
 // Images envoyées depuis l'admin : déposées dans l'espace Supabase Storage « site » (public en lecture),
-// sous envois/. Seuls WebP, JPEG et PNG passent, vérifiés par leurs premiers octets. Rien d'autre n'est écrit.
+// sous envois/. Seuls WebP, JPEG, PNG et les petites vidéos MP4/WebM (4 Mo au plus) passent, vérifiés par leurs premiers octets.
+// Rien d'autre n'est écrit.
 import { randomBytes } from 'node:crypto';
 import auth from '../admin-auth.js';
 import comptes from '../comptes.js';
 
 // Fichier déjà réduit et converti en WebP par le navigateur ; Netlify refuse au-delà d’environ 4,5 Mo de binaire.
 export const TAILLE_MAX = 4 * 1024 * 1024;
-const TYPES = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
+const TYPES = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png', 'video/mp4': 'mp4', 'video/webm': 'webm' };
 const DOSSIER = 'envois';
 const DELAI_MS = 15000;
 
@@ -16,6 +17,8 @@ const json = (statut, corps) => new Response(JSON.stringify(corps), { status: st
 function signatureOk(type, o) {
   if (type === 'image/png') return o.length > 8 && o[0] === 0x89 && o[1] === 0x50 && o[2] === 0x4e && o[3] === 0x47;
   if (type === 'image/jpeg') return o.length > 3 && o[0] === 0xff && o[1] === 0xd8 && o[2] === 0xff;
+  if (type === 'video/mp4') return o.length > 12 && String.fromCharCode(...o.subarray(4, 8)) === 'ftyp';
+  if (type === 'video/webm') return o.length > 4 && o[0] === 0x1a && o[1] === 0x45 && o[2] === 0xdf && o[3] === 0xa3;
   if (type === 'image/webp') return o.length > 12 && String.fromCharCode(...o.subarray(0, 4)) === 'RIFF' && String.fromCharCode(...o.subarray(8, 12)) === 'WEBP';
   return false;
 }
@@ -48,8 +51,8 @@ export async function traiterImages(req, { env = process.env, f = fetch } = {}) 
       });
       const texte = await r.text();
       if (!r.ok) return espaceAbsent(r.status, texte) ? json(200, { espace: false, images: [] }) : json(503, { erreur: 'base' });
-      const images = JSON.parse(texte).filter(o => o.name && !o.name.startsWith('.') && /\.(webp|jpe?g|png)$/i.test(o.name))
-        .map(o => ({ url: `${url}/storage/v1/object/public/site/${DOSSIER}/${o.name}`, nom: o.name, date: o.created_at || null }));
+      const images = JSON.parse(texte).filter(o => o.name && !o.name.startsWith('.') && /\.(webp|jpe?g|png|mp4|webm)$/i.test(o.name))
+        .map(o => ({ url: `${url}/storage/v1/object/public/site/${DOSSIER}/${o.name}`, nom: o.name, date: o.created_at || null, video: /\.(mp4|webm)$/i.test(o.name) }));
       return json(200, { espace: true, images });
     }
     if (req.method !== 'POST') return json(405, { erreur: 'methode' });

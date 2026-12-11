@@ -171,3 +171,17 @@
   });
  });
 })();
+
+/* Vidéos courtes et muettes des galeries ([data-muet]) : lues seulement à l'écran et onglet visible, jamais en mouvement réduit ;
+   en cas d'échec de chargement, la vidéo s'efface et la photo dessous reste. */
+(() => {
+ const vs = [...document.querySelectorAll('video[data-muet]')];
+ if (!vs.length) return;
+ vs.forEach(v => { v.muted = true; v.addEventListener('error', () => { v.hidden = true; }); });
+ if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+ const vues = new Set();
+ const jouer = v => { if (vues.has(v) && !document.hidden) v.play().catch(() => {}); else v.pause(); };
+ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) vues.add(e.target); else vues.delete(e.target); jouer(e.target); }), { threshold: .25 });
+ vs.forEach(v => io.observe(v));
+ document.addEventListener('visibilitychange', () => vs.forEach(jouer));
+})();

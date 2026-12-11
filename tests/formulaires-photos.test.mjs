@@ -10,7 +10,7 @@ after(async () => { await b.close(); srv.close(); });
 test('schéma formulaire : liste de photos (image + description) modifiable dans l’admin', () => {
   const ph = MODELES.formulaire.schema.find(c => c.cle === 'photos');
   assert.ok(ph && ph.type === 'liste', 'champ photos');
-  assert.deepEqual(ph.champs.map(c => c.type), ['image', 'texte']);
+  assert.deepEqual(ph.champs.map(c => c.type), ['image', 'texte', 'video']);
 });
 
 for (const chemin of ['/ambassador', '/sign-up']) for (const w of [375, 1280]) for (const sombre of [false, true]) test(`${chemin} à ${w} px${sombre ? ' (sombre)' : ''} : mur de photos, avantages à icônes, sans débordement`, async () => {
