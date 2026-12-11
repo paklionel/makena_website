@@ -90,6 +90,9 @@ document.addEventListener('keydown', (e) => {
         dc_all_white_closing_party:     { name: 'AfroPlusFest DC - All White Closing Party',  price: 2000, currency: 'usd' }
     };
     var ticketAvailability = {};
+    var TX = {};
+    try { TX = JSON.parse(document.getElementById('mk-textes').textContent) || {}; } catch (e) { /* textes par défaut */ }
+    function T(k, d, v) { return String(TX['panier.' + k] || d).replace(/\{([a-z]+)\}/g, function (m, x) { return v && Object.prototype.hasOwnProperty.call(v, x) ? v[x] : m; }); }
 
     function fmt(cents, currency) {
         return new Intl.NumberFormat('en-US', {
@@ -138,6 +141,7 @@ document.addEventListener('keydown', (e) => {
         document.dispatchEvent(new CustomEvent('makena:cart'));
     }
 
+    var dernierAjout = null;
     function addToCart(ticketId, n) {
         n = Math.max(1, Math.min(Number(n) || 1, 10));
         if (ticketAvailability[ticketId] && ticketAvailability[ticketId].soldOut) {
@@ -154,6 +158,7 @@ document.addEventListener('keydown', (e) => {
         }
 
         var existing = cart.find(function (i) { return i.ticketId === ticketId; });
+        dernierAjout = ticketId;
         if (existing) { existing.quantity = Math.min(existing.quantity + n, 10); }
         else { cart.push(ticket ? { ticketId: ticketId, quantity: n, name: ticket.name, price: ticket.price, currency: ticket.currency } : { ticketId: ticketId, quantity: n }); }
         saveCart(cart);
@@ -265,6 +270,79 @@ document.addEventListener('keydown', (e) => {
         sec.querySelector('.mk-mcart-tot b').textContent = fmt(sub + calcProcessingFee(sub), getCartCurrency(cart));
     }
 
+    /* propositions du panier : soirées en vente et pass des destinations (lus une fois, à la première ouverture) */
+    var offres = null, offresP = null;
+    function chargerOffres() {
+        if (!offresP) offresP = fetch('/.netlify/functions/offres').then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (o) { offres = o && Array.isArray(o.soirees) ? o : { soirees: [], passes: [] }; })
+            .catch(function () { offres = { soirees: [], passes: [] }; });
+        return offresP;
+    }
+    /* prix de la release en cours quand il est connu, sinon celui du catalogue */
+    function prixVivant(o) {
+        var a = ticketAvailability[o.id];
+        return a && a.activeTier && Number.isFinite(a.activeTier.amount) ? a.activeTier.amount : o.prix;
+    }
+    function complet(id) { return !!(ticketAvailability[id] && ticketAvailability[id].soldOut); }
+
+    /* Ce qui va avec le panier : soirées de la même destination et de la même devise, jamais déjà dans le panier
+       ni couvertes par un pass du panier ; panier vide : les prochaines soirées en vente. À partir de 2 soirées
+       d'une destination sans pass, le pass de cette destination qui les couvre. */
+    function propositions(cart) {
+        if (!offres) return { soirees: [], pass: null, vide: !cart.length };
+        var ids = {}, couvertes = {}, groupes = {}, nb = {}, avecPass = {};
+        var devise = getCartCurrency(cart);
+        var soireeDe = {}; offres.soirees.forEach(function (o) { soireeDe[o.id] = o; });
+        var passDe = {}; offres.passes.forEach(function (o) { passDe[o.id] = o; });
+        cart.forEach(function (i) {
+            ids[i.ticketId] = 1;
+            var pa = passDe[i.ticketId];
+            if (pa) {
+                groupes[pa.groupe] = 1; avecPass[pa.groupe] = 1;
+                (pa.choix ? (Array.isArray(i.events) ? i.events : []) : pa.soirees).forEach(function (x) { couvertes[x] = 1; });
+            }
+            var so = soireeDe[i.ticketId];
+            if (so && so.groupe) { groupes[so.groupe] = 1; nb[so.groupe] = (nb[so.groupe] || 0) + 1; }
+        });
+        var vide = !cart.length;
+        var liste = offres.soirees.filter(function (o) {
+            return !ids[o.id] && !couvertes[o.id] && !complet(o.id) && (vide || (groupes[o.groupe] && (!devise || o.devise === devise)));
+        }).slice(0, vide ? 4 : 3);
+        var pass = null;
+        Object.keys(nb).forEach(function (g) {
+            if (pass || avecPass[g] || nb[g] < 2) return;
+            pass = offres.passes.filter(function (o) { return o.groupe === g && o.nombre >= nb[g] && !complet(o.id) && (!devise || o.devise === devise); })
+                .sort(function (a, b) { return a.nombre - b.nombre; })[0] || null;
+        });
+        return { soirees: liste, pass: pass, vide: vide };
+    }
+
+    function ajoutRapide(id) {
+        var o = offres && offres.soirees.find(function (x) { return x.id === id; });
+        if (!o) return;
+        addTicket({ id: o.id, name: o.nom, price: prixVivant(o), currency: o.devise });
+    }
+
+    function htmlPropositions(cart) {
+        var r = propositions(cart);
+        var out = '';
+        if (r.pass) {
+            var p = r.pass;
+            out += '<a class="cart-pass" href="' + escapeHtml(p.href) + '" data-mk-ev="cart_pass"><span class="cart-pass__k">' + escapeHtml(T('pass_titre', 'Make it a pass')) + '</span>' +
+                '<b>' + escapeHtml(p.nom) + '</b><small>' + escapeHtml(T(p.choix ? 'pass_choix' : 'pass_tout', p.choix ? '{n} parties of your choice · from {price}' : 'Every party · from {price}', { n: p.nombre, price: fmt(prixVivant(p), p.devise) })) + '</small><i aria-hidden="true">→</i></a>';
+        }
+        if (r.soirees.length) {
+            out += '<section class="cart-sugg" aria-labelledby="cart-sugg-t"><h3 id="cart-sugg-t">' + escapeHtml(r.vide ? T('sugg_vide', 'Lock in today’s price') : T('sugg', 'Complete your week')) + '</h3><ul>' +
+                r.soirees.map(function (o) {
+                    return '<li class="cart-s"><a class="cart-s__l" href="' + escapeHtml(o.href) + '">' +
+                        (o.image ? '<img src="' + escapeHtml(o.image) + '" alt="" width="52" height="52" loading="lazy" decoding="async">' : '<span class="cart-s__ph" aria-hidden="true"></span>') +
+                        '<span class="cart-s__t"><b>' + escapeHtml(o.nom) + '</b><small>' + escapeHtml(o.quand) + ' · ' + escapeHtml(fmt(prixVivant(o), o.devise)) + '</small></span></a>' +
+                        '<button type="button" class="cart-s__add" data-add="' + escapeHtml(o.id) + '" aria-label="' + escapeHtml(T('ajouter', 'Add {name} to cart', { name: o.nom })) + '"><span aria-hidden="true">+</span></button></li>';
+                }).join('') + '</ul></section>';
+        }
+        return out;
+    }
+
     function renderCartItems() {
         var list = document.getElementById('makena-cart-items');
         var footer = document.getElementById('makena-cart-footer');
@@ -272,10 +350,12 @@ document.addEventListener('keydown', (e) => {
         var cart = getCart();
         var compte = document.getElementById('makena-cart-count');
         var nombre = cart.reduce(function (n, i) { return n + (Number(i.quantity) || 0); }, 0);
-        if (compte) compte.textContent = nombre ? nombre + (nombre > 1 ? ' items' : ' item') : '';
+        if (compte) compte.textContent = nombre ? T(nombre > 1 ? 'n_articles' : 'un_article', nombre > 1 ? '{n} items' : '1 item', { n: nombre }) : '';
 
         if (cart.length === 0) {
-            list.innerHTML = '<p class="cart-panel__empty">Your cart is empty.<br>Tickets and group trips are on sale now.</p><a class="btn btn-primary cart-panel__checkout-btn" href="/#events">See events on sale</a>';
+            list.innerHTML = '<p class="cart-panel__empty">' + escapeHtml(T('vide', 'Your night starts here.')) + '<br>' + escapeHtml(T('vide_texte', 'Each release sells out, and the next one costs more.')) + '</p>' +
+                htmlPropositions(cart) +
+                '<a class="btn btn-primary cart-panel__checkout-btn cart-panel__voir" href="/#events">' + escapeHtml(T('voir', 'See events on sale')) + '</a>';
             if (footer) footer.hidden = true;
             return;
         }
@@ -286,24 +366,25 @@ document.addEventListener('keydown', (e) => {
             var id = escapeHtml(item.ticketId);
             /* billet retiré de la vente ou inconnu : la ligne reste visible pour pouvoir l'enlever, elle ne compte pas dans le total */
             if (!t) return '<div class="cart-item cart-item--absent" data-id="' + id + '">' +
-                '<div class="cart-item__info"><span class="cart-item__name">This ticket is no longer available</span>' +
-                '<span class="cart-item__price">Remove it to continue.</span></div>' +
-                '<button class="cart-item__remove" data-id="' + id + '" aria-label="Remove unavailable ticket">×</button></div>';
-            return '<div class="cart-item" data-id="' + id + '">' +
+                '<div class="cart-item__info"><span class="cart-item__name">' + escapeHtml(T('absent', 'This ticket is no longer available')) + '</span>' +
+                '<span class="cart-item__price">' + escapeHtml(T('absent_texte', 'Remove it to continue.')) + '</span></div>' +
+                '<button class="cart-item__remove" data-id="' + id + '" aria-label="' + escapeHtml(T('retirer_absent', 'Remove unavailable ticket')) + '">×</button></div>';
+            return '<div class="cart-item' + (item.ticketId === dernierAjout ? ' cart-item--new' : '') + '" data-id="' + id + '">' +
                 '<div class="cart-item__info">' +
                     '<span class="cart-item__name">' + escapeHtml(t.name) + '</span>' +
                     (item.detail ? '<span class="cart-item__detail">' + escapeHtml(item.detail) + '</span>' : '') +
-                    '<span class="cart-item__price">' + fmt(t.price, t.currency) + ' each</span>' +
+                    '<span class="cart-item__price">' + escapeHtml(T('chacun', '{price} each', { price: fmt(t.price, t.currency) })) + '</span>' +
                 '</div>' +
-                '<button class="cart-item__remove" data-id="' + id + '" aria-label="Remove ' + escapeHtml(t.name) + '">×</button>' +
+                '<button class="cart-item__remove" data-id="' + id + '" aria-label="' + escapeHtml(T('retirer', 'Remove {name}', { name: t.name })) + '">×</button>' +
                 '<div class="cart-item__controls">' +
-                    '<button class="cart-item__qty-btn" data-action="dec" data-id="' + id + '" aria-label="Decrease">−</button>' +
+                    '<button class="cart-item__qty-btn" data-action="dec" data-id="' + id + '" aria-label="' + escapeHtml(T('moins', 'Decrease')) + '">−</button>' +
                     '<span class="cart-item__qty">' + item.quantity + '</span>' +
-                    '<button class="cart-item__qty-btn" data-action="inc" data-id="' + id + '" aria-label="Increase">+</button>' +
+                    '<button class="cart-item__qty-btn" data-action="inc" data-id="' + id + '" aria-label="' + escapeHtml(T('plus', 'Increase')) + '">+</button>' +
                 '</div>' +
                 '<span class="cart-item__total">' + fmt(t.price * item.quantity, t.currency) + '</span>' +
             '</div>';
-        }).join('');
+        }).join('') + htmlPropositions(cart);
+        dernierAjout = null;
 
         var subtotal = cartTotal();
         var fee = calcProcessingFee(subtotal);
@@ -312,6 +393,17 @@ document.addEventListener('keydown', (e) => {
         if (totalEl) totalEl.textContent = fmt(subtotal + fee, currency);
         var feeEl = document.getElementById('makena-cart-fee');
         if (feeEl) feeEl.textContent = fmt(fee, currency);
+
+        /* panier « satisfaisant » (deux billets ou plus, ou un pass) : le bouton de paiement s'anime et se glisse */
+        var pret = nombre >= 2 || cart.some(function (item) { return PACKAGE_IDS.has(item.ticketId); });
+        var go = document.getElementById('makena-cart-checkout');
+        if (go) {
+            go.classList.toggle('cart-go--ready', pret);
+            var l = go.querySelector('.cart-go__l');
+            if (l) l.textContent = T('payer_total', 'Checkout · {total}', { total: fmt(subtotal + fee, currency) });
+        }
+        var aide = document.getElementById('makena-cart-aide');
+        if (aide) aide.hidden = !pret;
 
         var referralSection = document.getElementById('makena-referral-section');
         if (referralSection) {
@@ -387,19 +479,20 @@ document.addEventListener('keydown', (e) => {
         panel.className = 'cart-panel';
         panel.innerHTML =
             '<div class="cart-panel__header">' +
-                '<h2 class="cart-panel__title">Your cart</h2>' +
+                '<h2 class="cart-panel__title">' + escapeHtml(T('titre', 'Your cart')) + '</h2>' +
                 '<span class="cart-panel__count" id="makena-cart-count"></span>' +
-                '<button class="cart-panel__close" id="makena-cart-close" aria-label="Close cart">×</button>' +
+                '<button class="cart-panel__close" id="makena-cart-close" aria-label="' + escapeHtml(T('fermer', 'Close cart')) + '">×</button>' +
             '</div>' +
             '<div class="cart-panel__items" id="makena-cart-items"></div>' +
             '<div class="cart-panel__footer" id="makena-cart-footer" hidden>' +
-                '<div class="cart-panel__total-row cart-panel__total-row--frais"><span>Processing fee</span><span id="makena-cart-fee">—</span></div>' +
-                '<div class="cart-panel__total-row"><span>Total</span><span id="makena-cart-total">$0.00</span></div>' +
+                '<div class="cart-panel__total-row cart-panel__total-row--frais"><span>' + escapeHtml(T('frais', 'Processing fee')) + '</span><span id="makena-cart-fee">—</span></div>' +
+                '<div class="cart-panel__total-row"><span>' + escapeHtml(T('total', 'Total')) + '</span><span id="makena-cart-total">$0.00</span></div>' +
                 '<div class="cart-panel__referral" id="makena-referral-section" hidden>' +
                     '<p class="cart-panel__referral-notice">Package passes are not eligible for price discounts. Enter a referral code to credit your ambassador.</p>' +
                     '<input type="text" id="makena-referral-code" class="cart-panel__referral-input" placeholder="Referral code (optional)" maxlength="50">' +
                 '</div>' +
-                '<button class="btn btn-primary cart-panel__checkout-btn" id="makena-cart-checkout">Checkout</button>' +
+                '<button type="button" class="btn btn-primary cart-panel__checkout-btn" id="makena-cart-checkout"><span class="cart-go__l">' + escapeHtml(T('payer', 'Checkout')) + '</span><span class="cart-go__f" aria-hidden="true">→</span></button>' +
+                '<p class="cart-go__aide" id="makena-cart-aide" hidden>' + escapeHtml(T('glisser', 'Slide right or tap to pay')) + '</p>' +
             '</div>';
         document.body.appendChild(panel);
 
@@ -419,14 +512,21 @@ document.addEventListener('keydown', (e) => {
             }
             var rem = e.target.closest('.cart-item__remove');
             if (rem) removeItem(rem.dataset.id);
+            var plus = e.target.closest('[data-add]');
+            if (plus) ajoutRapide(plus.dataset.add);
         });
 
-        document.getElementById('makena-cart-checkout').addEventListener('click', function () {
-            var items = getCart();
-            if (!items.length) return;
-            closeCartPanel();
-            openCheckout(null, null, items);
-        });
+        var go = document.getElementById('makena-cart-checkout'), gx = null, glisse = 0;
+        function payer() { var items = getCart(); if (!items.length) return; closeCartPanel(); openCheckout(null, null, items); }
+        go.addEventListener('click', function () { if (Date.now() - glisse < 500) return; payer(); });
+        /* glisser le bouton de gauche à droite valide, comme un clic ; relâché trop tôt, il revient */
+        go.addEventListener('pointerdown', function (e) { gx = e.clientX; go.style.transition = 'none'; });
+        go.addEventListener('pointermove', function (e) { if (gx === null) return; var dx = Math.max(0, e.clientX - gx); go.style.setProperty('--gx', Math.min(dx, go.offsetWidth * .45) + 'px'); });
+        function lacher(e) { if (gx === null) return; var dx = e.clientX - gx; gx = null; go.style.transition = ''; go.style.setProperty('--gx', '0px');
+            if (dx > 60) { glisse = Date.now(); payer(); } }
+        go.addEventListener('pointerup', lacher);
+        go.addEventListener('pointercancel', function () { gx = null; go.style.transition = ''; go.style.setProperty('--gx', '0px'); });
+        go.addEventListener('dragstart', function (e) { e.preventDefault(); });
     }
 
     /* panneau et fenêtre de paiement : dialogue modal (page inerte, focus dedans, rendu au bouton d'origine) */
@@ -455,8 +555,10 @@ document.addEventListener('keydown', (e) => {
         renderCartItems();
         var panel = document.getElementById('makena-cart-panel');
         if (panel.classList.contains('cart-panel--open')) return;
+        if (window.MK && window.MK.pousser) window.MK.pousser(true);
         panel.classList.add('cart-panel--open');
         document.getElementById('makena-cart-overlay').classList.add('cart-overlay--open');
+        chargerOffres().then(function () { if (panel.classList.contains('cart-panel--open')) renderCartItems(); });
         document.body.classList.add('checkout-modal-open');
         ouvrirCouche(panel, 'Your cart', document.getElementById('makena-cart-close'));
     }
@@ -467,6 +569,7 @@ document.addEventListener('keydown', (e) => {
         if (!p || !p.classList.contains('cart-panel--open')) return;
         p.classList.remove('cart-panel--open');
         if (o) o.classList.remove('cart-overlay--open');
+        if (window.MK && window.MK.pousser) window.MK.pousser(false);
         document.body.classList.remove('checkout-modal-open');
         fermerCouche();
     }

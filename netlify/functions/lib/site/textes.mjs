@@ -117,6 +117,15 @@ export const GROUPES = [
     ['vente_tout', 'On sale for *{year}.*'], ['vente_nuit', 'Night parties on sale for *{year}.*'], ['vente_jour', 'Day parties on sale for *{year}.*'], ['vente_bateau', 'Boat parties on sale for *{year}.*'], ['vente_semaine', 'The {year} week, *on sale.*'],
     ['sans_type', 'No party of this kind is on the {year} programme yet. Here is everything already on sale that week.'], ['an_dernier', 'Last year, *{year}.*'],
   ] },
+  { cle: 'panier', fr: 'Panier', en: 'Cart', champs: [
+    ['titre', 'Your cart', 1], ['fermer', 'Close cart', 1], ['un_article', '1 item', 1], ['n_articles', '{n} items', 1],
+    ['vide', 'Your night starts here.', 1], ['vide_texte', 'Each release sells out, and the next one costs more.', 1], ['voir', 'See events on sale', 1],
+    ['sugg', 'Complete your week', 1], ['sugg_vide', 'Lock in today’s price', 1], ['ajouter', 'Add {name} to cart', 1],
+    ['pass_titre', 'Make it a pass', 1], ['pass_choix', '{n} parties of your choice · from {price}', 1], ['pass_tout', 'Every party · from {price}', 1],
+    ['chacun', '{price} each', 1], ['retirer', 'Remove {name}', 1], ['moins', 'Decrease', 1], ['plus', 'Increase', 1],
+    ['absent', 'This ticket is no longer available', 1], ['absent_texte', 'Remove it to continue.', 1], ['retirer_absent', 'Remove unavailable ticket', 1],
+    ['frais', 'Processing fee', 1], ['total', 'Total', 1], ['payer', 'Checkout', 1], ['payer_total', 'Checkout · {total}', 1], ['glisser', 'Slide right or tap to pay', 1],
+  ] },
   { cle: 'commande', fr: 'Paiement réussi et page billet', en: 'Payment success and ticket page', champs: [
     ['aide', 'If you do not receive the QR code, write us a message: {contact}.', 1], ['billet', 'Makena ticket', 1], ['palier', 'Tier', 1],
     ['date', 'Date', 1], ['heure', 'Time', 1], ['lieu', 'Location', 1], ['qr', 'QR code for {code}', 1], ['code', 'Ticket code', 1],

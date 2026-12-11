@@ -3,6 +3,8 @@ import { INDEX, DEFAUTS } from './defauts.gen.mjs';
 import { MODELES } from './modeles/index.mjs';
 import { completer } from './champs.mjs';
 import { periodeCourte } from './format.mjs';
+import { imageSure } from './echappe.mjs';
+import catalogue from '../ticket-catalog.js';
 
 export const BASE = 'https://makenaevents.com';
 export const cle = { index: 'site:index', page: (l, id) => `site:page:${l}:${id}`, brouillon: (l, id) => `site:brouillon:${l}:${id}`, historique: (l, id) => `site:historique:${l}:${id}` };
@@ -154,4 +156,31 @@ export async function ancienneAdresse(chemin, lireReglage) {
   const c = normaliser(chemin);
   const p = (await lireIndex(lireReglage)).find(x => x.statut === 'publie' && Array.isArray(x.anciens) && x.anciens.some(a => normaliser(a) === c));
   return p ? p.chemin : null;
+}
+
+/** Propositions du panier : soirées à venir en vente (prix du catalogue, rattachées à leur destination), plus proches d'abord,
+ *  et pass des destinations en vente (soirées qu'ils couvrent, nombre à choisir). Une page illisible est ignorée. */
+export async function chargerOffres(lireReglage, { maintenant = new Date() } = {}) {
+  const auj = maintenant.toISOString().slice(0, 10), jour = /^\d{4}-\d{2}-\d{2}$/;
+  const index = (await lireIndex(lireReglage)).filter(p => ['evenement', 'festival'].includes(p.modele) && p.statut === 'publie');
+  const pages = (await Promise.all(index.map(p => chargerPage({ id: p.id, lireReglage }).catch(() => null)))).filter(Boolean);
+  const soirees = [], passes = [];
+  for (const { page, contenu: d } of pages) {
+    if (page.modele === 'evenement') {
+      const b = d.statut === 'en_vente' && !d.billets && d.billet_id && catalogue.getTicketDefinition(d.billet_id);
+      if (!b || !jour.test(d.date || '') || d.date < auj) continue;
+      soirees.push({ id: d.billet_id, nom: String(d.nom || b.name), date: d.date, quand: periodeCourte(d.date), href: page.chemin, image: imageSure(d.photo) || '',
+        groupe: (d.festival && d.festival.lien) || '', prix: b.amount, devise: b.currency || 'eur' });
+    } else if (d.statut === 'en_vente' && jour.test(d.debut || '') && (d.fin || d.debut) >= auj) {
+      for (const p of (d.packages && d.packages.liste) || []) {
+        const b = catalogue.getTicketDefinition(p.billet_id), choix = catalogue.choixDuPass(p.billet_id);
+        const couvertes = choix ? choix.soirees || [] : b && b.includedEventIds || [];
+        if (!b || !couvertes.length) continue;
+        passes.push({ id: p.billet_id, nom: String(p.nom || b.name), href: page.chemin + '#passes', groupe: page.chemin, prix: b.amount, devise: b.currency || 'eur',
+          nombre: choix ? choix.nombre : couvertes.length, choix: !!choix, soirees: couvertes });
+      }
+    }
+  }
+  soirees.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom));
+  return { soirees, passes };
 }

@@ -105,7 +105,8 @@
   menu.querySelectorAll('nav a').forEach(a => { const u = new URL(a.href, location.href); if (u.origin === location.origin && !u.hash && u.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '')) a.setAttribute('aria-current', 'page'); });
   if (!pg) menu.classList.add('mk-menu--seul'); /* page sans enveloppe : le panneau passe au-dessus */
   let cible = null; /* ancre de la même page choisie dans le menu : on y va une fois la page restituée */
-  const liberer = () => { root.classList.remove('mk-menu-fix'); pg.scrollTop = 0; scrollTo({ top: y, behavior: 'instant' }); if (cible) { cible.scrollIntoView({ behavior: 'instant' }); cible = null; } };
+  const liberer = () => { if (root.classList.contains('mk-cart-on')) return; /* le panier a pris la suite : la page reste figée */
+   root.classList.remove('mk-menu-fix'); pg.scrollTop = 0; scrollTo({ top: y, behavior: 'instant' }); if (cible) { cible.scrollIntoView({ behavior: 'instant' }); cible = null; } };
   const set = open => {
    if (open === menu.classList.contains('on')) return;
    menu.classList.toggle('on', open); mb.setAttribute('aria-expanded', open); mb.textContent = open ? T('commun.fermer', 'Close') : T('commun.menu', 'Menu');
@@ -135,6 +136,20 @@
    const f = [...(pg ? [] : [mb]), ...menu.querySelectorAll('a, summary, button')].filter(x => x.offsetParent !== null || x.tagName === 'SUMMARY'), i = f.indexOf(d.activeElement);
    if (i === -1 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); } });
  }
+ /* panier : même geste que le menu (la page figée devient une carte qui recule à gauche), le panneau du panier
+    garde ses couleurs. Sans enveloppe de page ou en mouvement réduit : simple classe, le panneau glisse seul. */
+ const pgc = d.getElementById('mk-page');
+ let cy = 0, ct = 0;
+ window.MK.pousser = open => {
+  clearTimeout(ct);
+  if (pgc && !RM) {
+   if (open && !root.classList.contains('mk-menu-fix')) { cy = scrollY; root.style.setProperty('--mk-y', cy + 'px'); root.classList.add('mk-menu-fix'); pgc.scrollTop = cy; void pgc.offsetWidth; }
+   else if (open) cy = parseFloat(root.style.getPropertyValue('--mk-y')) || 0;
+   if (!open) ct = setTimeout(() => { if (root.classList.contains('mk-menu-on') || root.classList.contains('mk-cart-on')) return;
+    root.classList.remove('mk-menu-fix'); pgc.scrollTop = 0; scrollTo({ top: cy, behavior: 'instant' }); }, 600);
+  }
+  root.classList.toggle('mk-cart-on', open);
+ };
  /* tous les <details> du site (menu, Quick answers, FAQ, programme passé…) : la hauteur du bloc s'anime à l'ouverture
     comme à la fermeture ; natif sans JS, immédiat en mouvement réduit. aria-expanded suit l'état. */
  const anims = new WeakMap();
