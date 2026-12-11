@@ -92,7 +92,7 @@ function hero(d, prochain) {
   const villes = [...d.evenements].sort((a, b) => rang(a) - rang(b) || (a.debut < b.debut ? -1 : a.debut > b.debut ? 1 : 0)).map(v => `<a href="#ev-${e(v.id)}" data-city="${e(v.id)}">${e(v.court || v.ville)}</a>`).join('') + (h.lien_voyages && d.voyages.length ? `<a class="alt" href="#trips">${e(h.lien_voyages)}</a>` : '');
   return `<div class="hero" id="hero"><div class="hb" id="hb" aria-hidden="true"><span class="hs on"><i class="l0"></i><i class="l1"></i></span>${slides}<i class="l2"></i><i class="l3"></i></div>
  ${nx}
- <div class="hm"><h1 class="trl" aria-label="${e(label)}">${lignes}</h1>
+ <div class="hm"><h1 class="trl" aria-label="${e(label)}" data-lignes="${h.lignes.length}">${lignes}</h1>
  <div class="bt"><a class="btn r" href="${href(h.bouton.href)}">${e(h.bouton.texte)}</a>${h.bouton2 && h.bouton2.href ? `<a class="btn o" href="${href(h.bouton2.href)}">${e(h.bouton2.texte)}</a>` : ''}</div><nav class="cities" aria-label="${e(tt('accueil.villes'))}">${villes}</nav></div>${SEP.hero}</div>`;
 }
 
@@ -152,7 +152,7 @@ function histoire(d, prochain) {
   const amb = h.ambiances.map(a => `<li style="--c:${HEX[a.couleur]}"><span class="mp" ${bg(a.photo)}><i>${ICONES_AMBIANCE[a.icone]}</i></span><span class="ml">${e(a.texte)}${a.accent ? ` <em>${e(a.accent)}</em>` : ''}</span></li>`).join('');
   const rebours = prochain ? `<p class="ab-cd" id="ac-cd2" aria-live="off"><span class="mono">${e(periodeCourte(prochain.debut, prochain.fin))}${h.rebours ? ' · ' + e(h.rebours) : ''}</span> <b data-u="d">00</b>d <b data-u="h">00</b>h <b data-u="m">00</b>m</p>` : '';
   return `<section class="abx" id="abx"><div class="wrap">
- <h2 class="ab-h rv">${e(h.titre)}${h.accent ? ` <span>${e(h.accent)}</span>` : ''}</h2>
+ <h2 class="ab-h rv">${e(h.titre)}${h.accent ? `<br><span>${e(h.accent)}</span>` : ''}</h2>
  ${h.texte ? `<p class="ab-s rv">${e(h.texte)}</p>` : ''}
  ${amb ? `<ul class="mood" id="mo">${amb}</ul>` : ''}
  <div class="ab-f rv"><b class="k20" id="k20" data-n="${e(c.nombre)}" data-s="${e(c.suffixe)}" aria-label="${e(c.nombre)}${e(c.suffixe)}">${e(c.nombre)}${e(c.suffixe)}</b><div class="afc"><span class="faces" aria-hidden="true">${h.visages.map(v => `<i ${bg(v.photo)}></i>`).join('')}</span><p>${c.fort ? `<strong>${e(c.fort)}</strong> ` : ''}${e(c.texte)}</p></div></div>

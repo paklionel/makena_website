@@ -1,6 +1,6 @@
 /* Page festival (générée par outils/festival/genere.py). D'après la maquette maquettes/festival, préfixe fs-. */
 .fs{--fs-sun:#A83208}
-.fs .fs-h2{font:700 clamp(38px,10vw,88px)/.95 var(--dsp);letter-spacing:-.05em}
+.fs .fs-h2{font:700 clamp(24px,2.6vw + 14px,44px)/1.1 var(--dsp);letter-spacing:-.03em}
 .fs .fs-h2 em{font-style:normal;color:var(--fs-sun)}
 .fs section{padding:34px 0 40px}
 .fs .fs-sub{margin-top:10px;color:var(--mut)}
@@ -17,7 +17,7 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-dt{width:8px;height:8px;border-radius:50%;background:var(--teal)}
 .fs-ht{margin-top:18px}
 .fs-k{color:var(--fs-sun)}
-.fs-ht h1{margin-top:6px;font:700 clamp(40px,11.5vw,104px)/.92 var(--dsp);letter-spacing:-.05em;text-wrap:balance}
+.fs-ht h1{margin-top:6px;font:700 clamp(28px,4vw + 16px,60px)/1.1 var(--dsp);letter-spacing:-.04em}
 .fs-quand{margin-top:12px;font-size:17px;color:var(--mut)}.fs-quand b{color:var(--ink);font-weight:600}
 .fs-accroche{margin-top:6px;max-width:46ch;color:var(--mut)}
 .fs-cd{display:flex;align-items:center;gap:12px;margin-top:16px}.fs-cd[hidden]{display:none}
@@ -41,6 +41,8 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-ev[data-type=nuit]{--c:var(--pink)}.fs-ev[data-type=bateau]{--c:var(--teal)}
 .fs-th{width:112px;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:12px;background:var(--sand2)}
 .fs-ev h4{font:700 18px/1.15 var(--dsp);letter-spacing:-.03em}
+/* téléphone : la vignette passe en bandeau au-dessus, le nom de la soirée garde toute la largeur pour tenir sur une ligne */
+@media (max-width:479.98px){.fs-ev{grid-template-columns:minmax(0,1fr);gap:10px}.fs-th{width:100%;aspect-ratio:4/1}}
 .fs-m{display:flex;align-items:center;gap:6px;margin-top:4px;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .fs-m i{flex:none;width:9px;height:9px;border-radius:3px;background:var(--c)}
 .fs-lieu{margin-top:4px;font-size:14px;color:var(--mut)}
@@ -103,9 +105,9 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 
 /* PC (1100 px et plus) : toute la largeur utile, colonnes alignées sur la grille du socle. */
 @media(min-width:1100px){
- .fs-ht h1{font-size:clamp(64px,6.6vw,128px)}
+
  .fs-ph{height:min(74vh,700px)}
- .fs-accroche{font-size:19px}
+ .fs-accroche{font-size:18px}
  .fs-gl{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:20px}
  .fs-gi{grid-template-columns:1fr;gap:12px;padding:22px;border:0;border-radius:24px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
  .fs-gi h3{font-size:21px}

@@ -5,6 +5,24 @@
  const T = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
  const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); } catch (e) { /* analytics never breaks the page */ } };
+ /* titres sur une ligne : un titre trop long pour sa largeur est réduit jusqu'à tenir (12 px au plus petit).
+    Recalculé quand sa largeur change (rotation, onglet affiché, police chargée). */
+ const UNE_LIGNE = 'h1,h2,h3,h4,[data-1l]', largeurs = new WeakMap();
+ const ajuster = e => {
+  const w = e.clientWidth; if (!w || largeurs.get(e) === w) return; largeurs.set(e, w);
+  e.style.fontSize = '';
+  for (let i = 0; i < 4 && e.scrollWidth > w + 1; i++) {
+   const fs = parseFloat(getComputedStyle(e).fontSize), n = Math.max(12, Math.floor(fs * (w / e.scrollWidth) * 0.98 * 10) / 10);
+   if (n >= fs) break; e.style.fontSize = n + 'px';
+  }
+ };
+ const ro = 'ResizeObserver' in window ? new ResizeObserver(l => l.forEach(x => ajuster(x.target))) : null;
+ const suivre = (racine = d) => racine.querySelectorAll(UNE_LIGNE).forEach(e => { if (ro) ro.observe(e); else ajuster(e); });
+ suivre();
+ if (d.fonts && d.fonts.ready) d.fonts.ready.then(() => d.querySelectorAll(UNE_LIGNE).forEach(e => { largeurs.delete(e); ajuster(e); }));
+ /* titres ajoutés plus tard par les scripts des pages (listes, onglets) */
+ if ('MutationObserver' in window) new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.matches(UNE_LIGNE) && ro) ro.observe(n); suivre(n); } }))).observe(d.body, { childList: true, subtree: true });
+
  d.addEventListener('click', e => { const a = e.target.closest('[data-mk-ev]'); if (a) track(a.dataset.mkEv, a.dataset.s ? { s: a.dataset.s } : undefined); });
 
  /* en-tête : fond après 30 px, caché en descendant après 300 px, revient en remontant */

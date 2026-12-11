@@ -1,9 +1,10 @@
 /* Pages formulaire : texte et avantages à gauche, formulaire collant à droite sur ordinateur ; empilés sur téléphone. */
 .fo .fo-top{padding:96px 0 40px;background:var(--sand)}
 .fo .fo-g{display:grid;gap:28px}
+.fo .fo-g>*{min-width:0}
 .fo .fo-main,.fo .fo-side{min-width:0}
 .fo .fo-side{display:grid;gap:14px;align-content:start}
-.fo .fo-h1{max-width:14ch}
+
 .fo .fo-anc{margin:20px 0 0}
 .fo .fo-pts{margin-top:22px}
 .fo .fo-carte{padding:22px 18px;border-radius:24px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08);scroll-margin-top:84px}

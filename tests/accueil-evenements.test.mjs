@@ -169,7 +169,7 @@ const mesures = p => p.evaluate(() => { const nx = document.querySelector('.hero
     bt: [...document.querySelectorAll('.hero .bt a')].map(a => { const q = a.getBoundingClientRect(); return [Math.round(q.top), Math.round(q.height)]; }), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
 
 test('haut de page sobre : carte « Next » discrète, titre réduit, boutons sur une ligne en mobile', async () => {
-  for (const [w, h, lnMax, lnMin] of [[320, 640, 44, 30], [390, 844, 54, 38], [1280, 800, 100, 64], [1440, 900, 115, 80]]) {
+  for (const [w, h, lnMax, lnMin] of [[320, 640, 40, 28], [390, 844, 40, 30], [1280, 800, 64, 48], [1440, 900, 64, 48]]) {
     const p = await page({ viewport: { width: w, height: h }, hasTouch: w < 768 });
     await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
     const m = await mesures(p);

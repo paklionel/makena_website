@@ -14,6 +14,17 @@ html.mk *,html.mk *::before,html.mk *::after{box-sizing:border-box}
 html.mk body{margin:0;background:var(--sand);color:var(--ink);font:400 16px/1.55 var(--body);overflow-x:clip}
 :where(html.mk) :where(h1,h2,h3,h4,p,figure,blockquote,ol,ul){margin:0}
 :where(html.mk) :where(img,svg){max-width:100%}
+/* Typographie des titres : une seule échelle pour tout le site, plus sobre. Un titre (et un nom d'événement, [data-1l])
+   tient sur une ligne : il ne passe jamais à la ligne ; socle.js réduit sa taille s'il est trop long pour la largeur.
+   Les <br> voulus restent permis. Sans JS : coupé proprement par des points de suspension. */
+:root.mk :is(h1,h2,h3,h4){line-height:1.1}
+:root.mk h1{font-size:clamp(28px,4vw + 16px,60px)}
+:root.mk h2{font-size:clamp(24px,2.6vw + 14px,44px)}
+:root.mk h3{font-size:clamp(18px,1vw + 14px,26px)}
+:root.mk h4{font-size:clamp(16px,.5vw + 14px,20px)}
+:root.mk :is(h1,h2,h3,h4,[data-1l]){white-space:nowrap;min-width:0;max-width:100%;overflow-x:clip;overflow-clip-margin:.15em;text-overflow:ellipsis}
+/* un titre sur une ligne ne doit pas élargir son conteneur (grille, carte) : sa largeur vient du conteneur, pas du texte */
+:root.mk :is(h1,h2,h3,h4,[data-1l]):where(:not([data-1l=libre])){contain:inline-size}
 :where(html.mk) :where(a){color:inherit}
 :where(html.mk) :where(button){font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;background:none;border:0;padding:0}
 :where(html.mk) :where(input,textarea,select){font:inherit;font-size:16px}
@@ -198,6 +209,6 @@ footer.vy{background:var(--vy-sand2);padding:14px 0 calc(18px + var(--vy-pb,0px)
 /* ---------- barre collante (.mk-sb, contenu propre à chaque page) ---------- */
 .mk-sb{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:95;max-width:520px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 20px;border-radius:99px;background:var(--paper);box-shadow:0 14px 40px -12px rgba(26,20,16,.35),inset 0 0 0 1px var(--line);transform:translateY(170%);transition:transform .6s var(--e)}
 .mk-sb.on{transform:none}
-.mk-sb .mk-sb-l{display:flex;flex-direction:column;min-width:0;line-height:1.15}.mk-sb .mk-sb-l .mk-mono{font-size:12px;color:var(--mut)}.mk-sb .mk-sb-l b{font:700 18px var(--dsp);letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk-sb .mk-sb-l{display:flex;flex-direction:column;min-width:0;line-height:1.15}.mk-sb .mk-sb-l .mk-mono{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mk-sb .mk-sb-l b{font:700 18px var(--dsp);letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mk-sb .mk-btn{min-height:48px;padding:0 20px;flex:none}
 @media(prefers-reduced-motion:reduce){.mk-sb{transition:none}}

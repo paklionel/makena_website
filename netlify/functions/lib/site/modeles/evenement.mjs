@@ -78,9 +78,9 @@ function haut(d) {
 }
 
 function infos(d) {
-  const ligne = (k, v) => (v ? `<li><span class="mk-mono">${k}</span><b>${v}</b></li>` : '');
+  const ligne = (k, v, uneLigne) => (v ? `<li><span class="mk-mono">${k}</span><b${uneLigne ? ' data-1l' : ''}>${v}</b></li>` : '');
   const adr = d.adresse ? `<a href="${e(carte(d.adresse))}" rel="noopener" target="_blank">${e(d.adresse)} ↗</a>` : '';
-  return `<section class="ev-inf" id="details"><div class="mk-wrap"><ul class="ev-grille">${ligne(th('evenement.date'), e(dateLongue(d.date)))}${ligne(th('evenement.heure'), e(horaire(d)))}${ligne(th('evenement.lieu'), e([d.lieu, d.ville].filter(Boolean).join(', ')))}${ligne(th('evenement.adresse'), adr)}${ligne(th('partage.tenue'), e(d.tenue || ''))}${ligne(th('evenement.age'), th('evenement.age_texte', { age: d.age_min }))}</ul></div></section>`;
+  return `<section class="ev-inf" id="details"><div class="mk-wrap"><ul class="ev-grille">${ligne(th('evenement.date'), e(dateLongue(d.date)), 1)}${ligne(th('evenement.heure'), e(horaire(d)), 1)}${ligne(th('evenement.lieu'), e([d.lieu, d.ville].filter(Boolean).join(', ')))}${ligne(th('evenement.adresse'), adr)}${ligne(th('partage.tenue'), e(d.tenue || ''))}${ligne(th('evenement.age'), th('evenement.age_texte', { age: d.age_min }))}</ul></div></section>`;
 }
 
 function texte(d) {
