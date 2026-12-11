@@ -79,7 +79,6 @@ function haut(d) {
   return `<section class="fs-hero ev-hero" id="top"><div class="fs-hg">
  <div class="fs-ph ev-ph" style="--ev-img:url(${img(d.photo)})"><img src="${img(d.photo)}" alt="${e(d.photo_alt)}" width="900" height="450" fetchpriority="high" decoding="async"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${NOM_TYPE[d.type] ? th(NOM_TYPE[d.type]) : ''}</span></div></div>
  <div class="fs-ht mk-wrap">
-  <p class="mk-mono fs-k">${d.festival && d.festival.nom ? `<a href="${href(d.festival.lien)}">${e(d.festival.nom)}</a> · ` : ''}${e(d.ville)}</p>
   <h1>${e(d.nom)}</h1>
   ${faits([['date', dateLongue(d.date)], ['duree', horaire(d)], ['lieu', d.lieu ? lieu : [tt('evenement.lieu_annonce'), d.ville].filter(Boolean).join(' · ')]])}
   <p class="fs-accroche">${e(d.accroche)}</p>

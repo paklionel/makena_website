@@ -14,7 +14,7 @@ test('festival : titre, dates, 14 événements 2026 dans l\'ordre', async () => 
   await ouvrir(p);
   const r = await p.evaluate(() => ({
     h1: document.querySelector('main#main.fs h1').textContent.trim(), title: document.title,
-    quand: document.querySelector('#top .fs-quand').textContent,
+    quand: document.querySelector('#top .fs-bp').getAttribute('aria-label'),
     ids: [...document.querySelectorAll('#recap .fs-ev')].map(e => e.dataset.id),
     jours: [...document.querySelectorAll('#recap .fs-jour')].map(j => [j.dataset.j, j.querySelectorAll('.fs-ev').length]),
     welcome: document.querySelector('#recap .fs-ev[data-id="welcome-party"]').textContent.replace(/\s+/g, ' '),
@@ -77,7 +77,7 @@ test('festival : compte à rebours juste, puis masqué après la date', async ()
   await q.addInitScript(() => { window.__fsNow = new Date('2027-06-06T00:00:00').getTime(); });
   await ouvrir(q); await q.waitForTimeout(300);
   assert.equal(await q.isVisible('.fs-cd'), false);
-  assert.equal(await q.isVisible('.fs-quand'), true);
+  assert.equal(await q.isVisible('.fs-bp'), true);
   assert.deepEqual([...p.errs, ...q.errs], []);
 });
 
@@ -100,7 +100,7 @@ test('festival : sans JavaScript, tout est lisible', async () => {
   assert.equal((await visibles(p)).length, 14);
   assert.equal(await p.isVisible('.fs-seg'), false);
   assert.equal(await p.isVisible('.fs-cd'), false);
-  assert.equal(await p.isVisible('.fs-quand'), true);
+  assert.equal(await p.isVisible('.fs-bp'), true);
 });
 
 test('festival : « Get a pass » envoie fest_passes à Plausible', async () => {

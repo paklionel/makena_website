@@ -171,3 +171,14 @@ html.mk[data-theme=dark] .fo .fo-ml{--mb:#F4EDE2;--mt:#1A1410}
 .fo .fo-carte{min-width:0}
 .fo .fo-ml :is(input,select,textarea){line-height:1.3}
 .fo .fo-ml-c>p:first-child #instagram{width:8.6em}
+/* Candidature : des lignes à compléter (zone tactile de 44 px gardée, lignes resserrées) ; seule la zone de texte reste une case. */
+.fo .fo-ml-c{gap:4px}
+.fo .fo-ml-c>p:first-child{line-height:1.4}
+.fo .fo-ml-c>p:first-child input,.fo .fo-ml-ps select{border:0;border-bottom:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:0;background-color:transparent;box-shadow:none}
+.fo .fo-ml-c>p:first-child input{min-height:44px;margin:-13px 0 -1px;padding:17px 2px 3px;vertical-align:baseline}
+.fo .fo-ml-c>p:first-child input:focus,.fo .fo-ml-ps select:focus{border-bottom-color:var(--c1s,var(--org))}
+.fo .fo-ml-c textarea{margin-top:8px}
+.fo .fo-ml-c .fo-aide{font-size:13px;line-height:1.4;color:var(--mut)}
+.fo .fo-ml-ps{margin-top:6px}
+.fo .fo-ml-ps select{margin-top:-4px;padding:12px 2px 4px}
+.fo .fo-ml [aria-invalid=true]:is(input,select){border-bottom-color:#b42318;box-shadow:0 1.5px 0 #b42318}

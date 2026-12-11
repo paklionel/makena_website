@@ -5,13 +5,15 @@
  "code_pays": "PT",
  "region": "Faro",
  "titre": "Makena returns to Portimão",
+ "titre_petit": "returns to",
+ "titre_couleur": "Portimão",
  "accroche": "The most iconic parties of Afronation week: 13 day and night parties in Portimão, Algarve.",
  "debut": "2027-06-05",
  "fin": "2027-06-13",
  "statut": "en_vente",
  "fomo": {
   "chiffre": "10K+",
-  "texte": "people partied with us last year. Don’t watch this one on stories."
+  "texte": "people partied with us last year. This year, be in the videos, not watching them."
  },
  "age_min": 18,
  "photo_haut": "images/accueil/boat.webp",

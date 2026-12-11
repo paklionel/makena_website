@@ -93,7 +93,6 @@ function haut(d) {
   return `<section class="fs-hero vo-hero" id="top"><div class="fs-hg">
  <div class="fs-ph" style="background-image:url(${img(d.photo)})" role="img" aria-label="${e(d.photo_alt)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${th(STATUT[d.statut] || STATUT.interet)}</span></div></div>
  <div class="fs-ht mk-wrap">
-  <p class="mk-mono fs-k">${d.etiquette ? e(d.etiquette) : th('voyage.etiquette')} · ${e(d.lieu)}</p>
   <h1>${e(d.titre)}</h1>
   ${faits([['date', quand], ['duree', d.duree], ['lieu', d.pays]])}
   <p class="fs-accroche">${e(d.accroche)}</p>

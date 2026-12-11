@@ -68,3 +68,17 @@ for (const [w, theme] of [[375, 'light'], [375, 'dark'], [1280, 'light']]) test(
   assert.equal(await debord(p), 0);
   await ctx.close();
 });
+
+test('candidature : lignes à compléter au lieu des cases, lignes resserrées, seule la zone « a few words » reste une case', async () => {
+  const { ctx, p } = await ouvrir(375);
+  const r = await p.evaluate(() => {
+    const s = id => { const c = getComputedStyle(document.getElementById(id)); return { haut: parseFloat(c.borderTopWidth), bas: parseFloat(c.borderBottomWidth), cote: parseFloat(c.borderLeftWidth) + parseFloat(c.borderRightWidth), fond: c.backgroundColor, rayon: parseFloat(c.borderTopLeftRadius) }; };
+    const y = id => document.getElementById(id).getBoundingClientRect().bottom, aide = getComputedStyle(document.getElementById('why-hint'));
+    return { lignes: ['firstName', 'lastName', 'city', 'instagram', 'howHeard'].map(s), why: s('why'), pas: [y('lastName') - y('firstName'), y('instagram') - y('city')].filter(d => d > 4), aide: parseFloat(aide.fontSize), aideLh: parseFloat(aide.lineHeight) };
+  });
+  for (const l of r.lignes) { assert.equal(l.haut, 0); assert.equal(l.cote, 0); assert.ok(l.bas >= 1); assert.equal(l.fond, 'rgba(0, 0, 0, 0)'); assert.equal(l.rayon, 0); }
+  assert.ok(r.why.haut >= 1 && r.why.cote >= 2 && r.why.rayon >= 8, 'la zone de texte reste une case');
+  for (const d of r.pas) assert.ok(d <= 38, `lignes espacées de ${d}px`);
+  assert.ok(r.aide >= 12 && r.aide <= 13, `aide en ${r.aide}px`);
+  await ctx.close();
+});

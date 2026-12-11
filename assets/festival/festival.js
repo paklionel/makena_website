@@ -8,14 +8,16 @@
  const cd = d.querySelector('.fs-cd');
  if (cd) {
   const cible = new Date(cd.dataset.cible).getTime(), u = k => cd.querySelector('[data-u="' + k + '"]');
+  /* le chiffre qui change tombe en place (rien en mouvement réduit) */
+  const poser = (el, v) => { if (el.textContent === v) return; el.textContent = v; if (RM) return; el.classList.remove('fs-tic'); void el.offsetWidth; el.classList.add('fs-tic'); };
   const tic = () => {
    const reste = cible - maintenant();
    if (!(reste > 0)) { cd.hidden = true; return false; }
    const min = Math.floor(reste / 60000);
-   u('d').textContent = Math.floor(min / 1440);
-   u('h').textContent = String(Math.floor(min / 60) % 24).padStart(2, '0');
-   u('m').textContent = String(min % 60).padStart(2, '0');
-   if (u('s')) u('s').textContent = String(Math.floor(reste / 1000) % 60).padStart(2, '0');
+   poser(u('d'), String(Math.floor(min / 1440)));
+   poser(u('h'), String(Math.floor(min / 60) % 24).padStart(2, '0'));
+   poser(u('m'), String(min % 60).padStart(2, '0'));
+   if (u('s')) poser(u('s'), String(Math.floor(reste / 1000) % 60).padStart(2, '0'));
    cd.hidden = false; return true;
   };
   if (tic()) setInterval(tic, u('s') ? 1000 : 30000);

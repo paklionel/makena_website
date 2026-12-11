@@ -38,6 +38,8 @@ export const schema = [
   T('code_pays', 'Code pays (PT, US…)', 'Country code (PT, US…)', { max: 2 }),
   T('region', 'Région', 'Region'),
   T('titre', 'Grand titre', 'Main title', { requis: true, max: 80 }),
+  T('titre_petit', 'Mots du titre en plus petit', 'Title words shown smaller', { max: 80, aide: L('Recopier les mots du grand titre à réduire, séparés par des virgules. Ex. « returns to ». Vide : tout le titre a la même taille.', 'Copy the words of the main title to shrink, separated by commas. E.g. “returns to”. Empty: the whole title keeps one size.') }),
+  T('titre_couleur', 'Mots du titre en couleur', 'Title words in colour', { max: 80, aide: L('Recopier les mots du grand titre à colorer, séparés par des virgules. Ex. « Makena, Portimão ». Vide : aucune couleur.', 'Copy the words of the main title to colour, separated by commas. E.g. “Makena, Portimão”. Empty: no colour.') }),
   TL('accroche', 'Accroche', 'Intro line', { requis: true, max: 300 }),
   { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true },
   { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day'), requis: true },
@@ -45,7 +47,7 @@ export const schema = [
   { cle: 'ouverture', type: 'date', libelle: L('Ouverture des billets', 'Tickets open'),
     aide: L('Date passée et statut « annonce » : la page passe en vente toute seule. Date future : « Tickets on sale » et la date. Chaque event du programme et la carte de l’accueil reprennent cette date, sauf s’ils ont la leur.', 'Past date and status “announced”: the page goes on sale by itself. Future date: “Tickets on sale” and the date. Every programme event and the home page card use this date unless they have their own.') },
   T('etiquette', 'Étiquette sur la photo', 'Photo tag', { defaut: 'Afronation week' }),
-  { cle: 'fomo', type: 'groupe', libelle: L('Preuve sociale sous la date', 'Social proof under the date'), aide: L('Ex. « 10K+ » et « people partied with us last year. Don’t watch this one on stories. » Vide : rien ne s’affiche.', 'E.g. “10K+” and “people partied with us last year. Don’t watch this one on stories.” Empty: nothing shows.'), champs: [
+  { cle: 'fomo', type: 'groupe', libelle: L('Preuve sociale sous le titre', 'Social proof under the title'), aide: L('Ex. « 10K+ » et « people partied with us last year. Don’t watch this one on stories. » Vide : rien ne s’affiche.', 'E.g. “10K+” and “people partied with us last year. Don’t watch this one on stories.” Empty: nothing shows.'), champs: [
     T('chiffre', 'Chiffre mis en avant', 'Highlighted number', { max: 12 }), T('texte', 'Phrase', 'Line', { max: 140 })] },
   { cle: 'age_min', type: 'nombre', libelle: L('Âge minimum', 'Minimum age'), requis: true },
   { cle: 'photo_haut', type: 'image', libelle: L('Photo du haut', 'Top photo'), requis: true },
@@ -99,7 +101,33 @@ const img = p => e(imageSure(p) || '/images/accueil/boat.webp');
 const href = l => e(lienSur(l) || '#');
 
 /* preuve sociale sous la date : un chiffre fort + une phrase, réglables dans l'admin ; rien si vide */
-const fomo = d => { const f = d.fomo || {}; return f.chiffre || f.texte ? `\n  <p class="fs-fomo"><span class="fs-fomo-pt" aria-hidden="true"></span>${f.chiffre ? `<b>${e(f.chiffre)}</b> ` : ''}<span>${e(f.texte || '')}</span></p>` : ''; };
+const fomo = d => { const f = d.fomo || {}; return f.chiffre || f.texte ? `\n  <p class="fs-fomo">${f.chiffre ? `<b>${e(f.chiffre)}</b>` : ''}<span class="fs-fomo-t">${e(f.texte || '')}</span></p>` : ''; };
+
+/* Grand titre : les mots recopiés dans l'admin passent en petit ou en couleur ; le texte du titre ne change pas. */
+const mots = x => String(x || '').split(',').map(m => m.trim()).filter(Boolean);
+export function titreStyle(d) {
+  const titre = String(d.titre || ''), bas = titre.toLowerCase(), pris = [];
+  for (const [liste, cls] of [[mots(d.titre_petit), 'fs-t-p'], [mots(d.titre_couleur), 'fs-t-c']]) for (const m of liste) {
+    const de = bas.indexOf(m.toLowerCase()), a = de + m.length;
+    if (de >= 0 && !pris.some(p => de < p.a && a > p.de)) pris.push({ de, a, cls });
+  }
+  pris.sort((x, y) => x.de - y.de);
+  let html = '', ou = 0;
+  for (const p of pris) { html += `${e(titre.slice(ou, p.de))}<span class="${p.cls}">${e(titre.slice(p.de, p.a))}</span>`; ou = p.a; }
+  return html + e(titre.slice(ou));
+}
+
+/* Dates et lieu en carte d'embarquement : première soirée → avion → dernière soirée, puis ville, pays et année. */
+const AVION = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21.5 12c0 .7-.6 1.3-1.4 1.3h-5.2l-4.6 7.2H8.4l2.2-7.2H6.1l-1.6 2.1H2.9l1-3.4-1-3.4h1.6l1.6 2.1h4.5L8.4 3.5h1.9l4.6 7.2h5.2c.8 0 1.4.6 1.4 1.3z"/></svg>';
+const EPINGLE = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>';
+const quai = (cle, iso) => { const t = jour(iso); return `<p class="fs-bp-d"><small>${th(cle)}</small><b>${JOURS[t.js]} ${t.j} ${MOIS[t.m - 1]}</b></p>`; };
+export function embarquement(d) {
+  const seul = d.debut === d.fin, lieu = [d.ville, d.pays].filter(Boolean).join(', ');
+  return `<div class="fs-bp${seul ? ' fs-bp--1' : ''}" role="group" aria-label="${e(`${periode(d.debut, d.fin)} · ${lieu}`)}">
+   <div class="fs-bp-v">${seul ? quai('festival.bp_jour', d.debut) : `${quai('festival.bp_debut', d.debut)}<span class="fs-bp-l" aria-hidden="true">${AVION}</span>${quai('festival.bp_fin', d.fin)}`}</div>
+   <p class="fs-bp-o">${EPINGLE}<span>${e(lieu)}</span><b class="fs-bp-a">${e(String(d.debut || '').slice(0, 4))}</b></p>
+  </div>`;
+}
 
 function haut(d) {
   const ed = d.edition_passee || {};
@@ -107,11 +135,10 @@ function haut(d) {
  <div class="fs-hg">
  <div class="fs-ph" style="background-image:url(${img(d.photo_haut)})" role="img" aria-label="${e(tt('festival.photo', { city: d.ville }))}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span>${d.etiquette ? `<span class="fs-chip">${e(d.etiquette)}</span>` : ''}</div></div>
  <div class="fs-ht mk-wrap">
-  <p class="mk-mono fs-k" data-1l>${th('festival.presente', { city: d.ville, country: d.pays })}</p>
-  <h1>${e(d.titre)}</h1>
-  <p class="fs-quand" data-1l><b>${e(periode(d.debut, d.fin))}</b> · ${e(d.ville)}</p>${fomo(d)}
+  <h1>${titreStyle(d)}</h1>
+  ${embarquement(d)}${fomo(d)}
   <p class="fs-accroche">${e(d.accroche)}</p>
-  <div class="fs-cd" data-cible="${e(instant(d.debut, null, d.ville, d.pays))}" aria-hidden="true" hidden>${compte('festival.avant')}</div>
+  <div class="fs-cd" data-cible="${e(instant(d.debut, null, d.ville, d.pays))}" aria-hidden="true" hidden>${compte('festival.avant', true)}</div>
   ${d.statut === 'annonce' && bientot(ouv(d.ouverture)) ? `<p class="fs-ouv mk-mono">${th('festival.vente_le', { date: `${jourMois(d.ouverture)}, ${d.ouverture.slice(0, 4)}` })}</p>` : ''}
   <div class="fs-bt">${lesPasses(d).length ? `<a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a>` : `<a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>`}${(d.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#programme">${th('festival.voir_programme')}</a>` : (ed.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#recap">${th('festival.voir', { year: ed.annee })}</a>` : ''}</div>
  </div></div>

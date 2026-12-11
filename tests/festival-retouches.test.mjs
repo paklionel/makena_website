@@ -13,12 +13,12 @@ test('haut de page : surtitre, date et pastilles toujours sur une seule ligne', 
   for (const chemin of ['/afronation', '/afro-plus-dc', '/fete-de-la-musique']) for (const w of [320, 375, 1280]) {
     const p = await page(chemin, { w });
     await p.evaluate(() => document.fonts.ready);
-    const r = await p.evaluate(() => [...document.querySelectorAll('#top .fs-k, #top .fs-quand, #top .fs-chp')].map(el => {
+    const r = await p.evaluate(() => [...document.querySelectorAll('#top .fs-chp')].map(el => {
       const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.3;
       const tops = new Set([...el.querySelectorAll('*'), el].flatMap(x => [...x.getClientRects()].map(r => Math.round(r.top / 4))));
       return { c: el.className, une: el.scrollWidth <= el.clientWidth + 1, h: el.getBoundingClientRect().height, lh, lignes: el.classList.contains('fs-chp') ? new Set([...el.children].map(x => Math.round(x.getBoundingClientRect().top))).size : null, fs: parseFloat(getComputedStyle(el).fontSize) };
     }));
-    assert.equal(r.length, 3, chemin);
+    assert.equal(r.length, 1, chemin);
     for (const x of r) {
       assert.ok(x.une, `${chemin} ${w} ${x.c} : déborde`);
       if (x.lignes !== null) assert.equal(x.lignes, 1, `${chemin} ${w} pastilles sur une ligne`);
@@ -31,7 +31,7 @@ test('haut de page : surtitre, date et pastilles toujours sur une seule ligne', 
 
 test('après la date : preuve sociale (FOMO) réglable dans l’admin, absente si vide', async () => {
   const html = await rendu('/afronation');
-  assert.match(html, /<p class="fs-quand"[^>]*>[\s\S]*?<\/p>\s*<p class="fs-fomo"[^>]*>[\s\S]*?<b[^>]*>10K\+<\/b>/);
+  assert.match(html, /<div class="fs-bp"[^>]*>[\s\S]*?<\/div>\s*<p class="fs-fomo"[^>]*>[\s\S]*?<b[^>]*>10K\+<\/b>/);
   const { schema } = await import('../netlify/functions/lib/site/modeles/festival.mjs');
   const f = schema.find(c => c.cle === 'fomo');
   assert.ok(f && f.champs.some(c => c.cle === 'chiffre') && f.champs.some(c => c.cle === 'texte'));
