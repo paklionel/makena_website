@@ -36,7 +36,9 @@
 17. **Liens proposés** (fait) — les champs lien proposent les adresses des pages publiées (datalist).
 18. **Mouvement réduit** (fait) — menu, bandeau de dates et icônes sociales sans mouvement ; le test examine toute la page.
 19. **E-mails groupés** (fait) — « Envoyer un essai » (sujet [TEST], une seule adresse) ; envoi par lots de 100 via l'API batch de Resend avec pause, échecs comptés par lot ; notification de candidature refusée journalisée. Tests : `envoi-essai`, `emails-robustesse`.
-20. **À suivre** — une seule saisie par soirée/voyage (l'accueil et les listes lisent la page liée) ; aperçu de l'en-tête/menu et des textes ; logo et favicon modifiables.
+20. **Une seule saisie des dates** (fait) — une carte de l'accueil dont le bouton mène à une page destination ou voyage publiée reprend ses dates ; publier une page voyage vide aussi le cache du site.
+21. **Marque** (fait) — logo de l'en-tête et icône d'onglet facultatifs dans « commun » ; vides, les fichiers d'origine.
+22. **Aperçu de l'en-tête, du menu et du pied** (fait) — bouton Aperçu sur « commun », qui ouvre l'accueil avec le brouillon (réservé aux comptes « pages »).
 
 ## Points de vigilance (Review Focus)
 - Réglage illisible ou base en panne : le site et le paiement continuent avec les valeurs du code.
