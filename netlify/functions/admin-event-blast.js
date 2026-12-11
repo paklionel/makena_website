@@ -3,7 +3,7 @@ const { envoyerParLots, adresseValide, idEnvoi } = require('./lib/envoi-lots');
 const { requireRole } = require('./lib/admin-auth');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { getSupabase } = require('./lib/supabase');
-const { listTicketDefinitions } = require('./lib/ticket-catalog');
+const { listTicketDefinitions, memeSoiree } = require('./lib/ticket-catalog');
 
 function json(statusCode, body) {
     return {
@@ -36,17 +36,20 @@ async function getBuyers(supabase, ticketId) {
     const ticketDef = listTicketDefinitions().find(t => t.id === ticketId);
     if (!ticketDef) return [];
 
-    const [{ data: tickets }, { data: ebImports }] = await Promise.all([
+    const [{ data: tickets, error: errBillets }, { data: ebImports, error: errImports }] = await Promise.all([
         supabase
             .from('event_tickets')
-            .select('holder_name, holder_email, ticket_code, ticket_tier_name, status')
+            .select('holder_name, holder_email, ticket_code, ticket_tier_name, status, ticket_id, event_date')
             .eq('event_name', ticketDef.name)
-            .eq('status', 'valid'),
+            .eq('status', 'valid')
+            .then(r => r.error ? r : { ...r, data: (r.data || []).filter(l => memeSoiree(l, ticketId)) }),
         supabase
             .from('eventbrite_imports')
             .select('holder_name, holder_email, event_id, quantity')
             .eq('event_id', ticketId)
     ]);
+    /* une lecture en échec ne doit jamais ressembler à « aucun acheteur » */
+    if (errBillets || errImports) throw (errBillets || errImports);
 
     const buyers = [];
     const seen = new Set();
@@ -79,13 +82,16 @@ exports.handler = async function(event) {
     if (!supabase) return json(500, { error: 'Database not configured.' });
 
     const params = new URLSearchParams(event.queryStringParameters || {});
-    const ticketId = params.get('eventId') || (event.body && JSON.parse(event.body || '{}').eventId);
+    let corpsId = null;
+    if (event.body) { try { corpsId = JSON.parse(event.body).eventId; } catch { return json(400, { error: 'Invalid JSON.' }); } }
+    const ticketId = params.get('eventId') || corpsId;
 
     if (!ticketId) return json(400, { error: 'eventId is required.' });
 
     // GET — return buyer list
     if (event.httpMethod === 'GET') {
-        const buyers = await getBuyers(supabase, ticketId);
+        let buyers;
+        try { buyers = await getBuyers(supabase, ticketId); } catch (e) { console.error('admin-event-blast, acheteurs :', e.message); return json(500, { error: 'Failed to load buyers.' }); }
         return json(200, { buyers });
     }
 
@@ -104,7 +110,8 @@ exports.handler = async function(event) {
         const essai = typeof payload.test === 'string' ? payload.test.trim() : null;
         if (essai !== null && !adresseValide(essai)) return json(400, { error: 'Invalid test email address.' });
 
-        const tous = await getBuyers(supabase, ticketId);
+        let tous;
+        try { tous = await getBuyers(supabase, ticketId); } catch (e) { console.error('admin-event-blast, acheteurs :', e.message); return json(500, { error: 'Failed to load buyers.' }); }
         /* essai : un seul e-mail à l'adresse donnée, rédigé comme pour le premier acheteur */
         const buyers = essai !== null ? [{ name: tous[0]?.name || 'Guest', email: essai }] : tous;
         if (!buyers.length) return json(200, { sent: 0, message: 'No buyers found for this event.' });

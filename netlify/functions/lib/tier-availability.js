@@ -1,4 +1,4 @@
-const { getTicketDefinition, getTicketTiers, listTicketDefinitions, isSiteTicketActive } = require('./ticket-catalog');
+const { getTicketDefinition, getTicketTiers, listTicketDefinitions, isSiteTicketActive, memeSoiree } = require('./ticket-catalog');
 
 const ACTIVE_TICKET_IDS = new Set([
     'dc_trio_pass',
@@ -280,9 +280,11 @@ async function getAvailabilityForTicket(supabase, ticketId, preloadedOverrides =
                 .then(r => r.error ? r : { data: (r.data || []).flatMap(x => Array.from({ length: Math.max(0, Number(x.quantity) || 0) }, () => ({ ticket_tier_id: x.tier_id }))), error: null })
             : supabase
                 .from('event_tickets')
-                .select('ticket_tier_id')
+                .select('ticket_tier_id, ticket_id, event_date')
                 .eq('event_name', ticket.name)
-                .eq('status', 'valid'),
+                .eq('status', 'valid')
+                /* même nom ≠ même soirée (2026/2027, deux brunchs) : seuls les billets de cette soirée comptent */
+                .then(r => r.error ? r : { data: (r.data || []).filter(l => memeSoiree(l, ticketId)), error: null }),
         supabase
             .from('event_ticket_reservations')
             .select('tier_id, quantity')

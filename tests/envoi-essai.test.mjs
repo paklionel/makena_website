@@ -121,6 +121,15 @@ test('annonce séjour : adresse d’essai invalide refusée', async () => {
   assert.equal(n.appels.length, 0);
 });
 
+test('annonce séjour : requête illisible refusée, aucun envoi à toute la liste', async () => {
+  const n = reseauLots();
+  utiliserBase(fausseBase({ trip_interests: [{ first_name: 'Ada', last_name: null, email: 'ada@example.com' }] }));
+  let r;
+  try { r = await require('../netlify/functions/admin-trip-blast.js').handler({ httpMethod: 'POST', headers: { authorization: 'Bearer ' + createAdminToken('lea') }, body: '{"test":"moi@makenaevents.com"' }); } finally { n.fin(); }
+  assert.equal(r.statusCode, 400, r.body);
+  assert.equal(n.appels.length, 0);
+});
+
 test('lots : une adresse refusée n’empêche pas les 99 autres (validation permissive, erreurs par index)', async () => {
   const { envoyerParLots } = require('../netlify/functions/lib/envoi-lots.js');
   const vrai = globalThis.fetch; const entetes = [];

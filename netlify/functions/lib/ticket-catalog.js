@@ -1117,6 +1117,20 @@ function getTierDefinition(ticketId, tierId) {
     return getTicketTiers(ticket).find(tier => tier.id === tierId) || null;
 }
 
+/** Vrai si ce billet vendu (ligne event_tickets) est bien celui de la soirée `ticketId`.
+ *  Plusieurs soirées portent le même nom (2026 et 2027, deux brunchs) : l'identifiant fait foi,
+ *  sinon la date (anciens billets sans identifiant), sinon le nom seul quand il est unique. */
+function memeSoiree(ligne, ticketId) {
+    if (!ligne) return false;
+    if (ligne.ticket_id) return ligne.ticket_id === ticketId;
+    const def = getTicketDefinition(ticketId);
+    if (!def) return false;
+    const nom = String(def.name || '').trim().toLowerCase();
+    const homonymes = listTicketDefinitions().filter(t => t.id !== ticketId && String(t.name || '').trim().toLowerCase() === nom);
+    if (!homonymes.length || !ligne.event_date) return true;
+    return ligne.event_date === def.date;
+}
+
 function getTicketDefinitionByName(name) {
     const normalized = String(name || '').trim().toLowerCase();
     if (!normalized) {
@@ -1170,6 +1184,7 @@ module.exports = {
     choixDuPass,
     getTicketDefinition,
     getTicketDefinitionByName,
+    memeSoiree,
     getTicketTiers,
     getTierDefinition,
     listTicketDefinitions,

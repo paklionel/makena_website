@@ -131,7 +131,10 @@ exports.handler = async function (event) {
             }
             if (typeof body.test === 'string') essai = body.test.trim();
             envoi = idEnvoi(body.envoi);
-        } catch (_) {}
+        } catch (_) {
+            /* requête illisible : jamais d'envoi à toute la liste par défaut */
+            return json(400, { error: 'Invalid request body.' });
+        }
         if (essai !== null && !adresseValide(essai)) return json(400, { error: 'Invalid test email address.' });
 
         const { data: allContacts, error } = await supabase
