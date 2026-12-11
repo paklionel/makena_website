@@ -57,7 +57,6 @@
 
 /* page /trips */
 .vs .vs-top{padding:96px 0 24px;background:var(--sand)}
-.vs .vs-ev{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08);margin:0 0 26px;font-size:15px;line-height:1.4}
 .vs .vs-h1{font:700 clamp(26px,3vw + 14px,48px)/1.1 var(--dsp);letter-spacing:-.04em;margin:0}
 .vs .vs-h1 em{font-style:normal;color:var(--sun,#c93f0a)}
 .vs .vs-grille{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}

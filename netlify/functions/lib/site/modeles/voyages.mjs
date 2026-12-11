@@ -21,8 +21,6 @@ const VOYAGE = [
 export const schema = [
   { cle: 'titre', type: 'groupe', requis: true, libelle: L('Grand titre', 'Main title'), champs: [T('debut', 'Début', 'Start', { requis: true }), T('accent', 'Mot en couleur', 'Coloured word')] },
   TL('intro', 'Introduction', 'Intro', { requis: true, max: 300 }),
-  { cle: 'evenements', type: 'groupe', requis: true, libelle: L('Rappel des événements (avant les voyages)', 'Events reminder (before the trips)'), champs: [
-    T('texte', 'Texte', 'Text', { requis: true, max: 160 }), T('bouton', 'Bouton', 'Button', { requis: true, max: 40 }), LIEN('lien', 'Lien', 'Link', { requis: true, defaut: '/#events' })] },
   { cle: 'voyages', type: 'liste', libelle: L('Voyages', 'Trips'), champs: VOYAGE },
 ];
 
@@ -48,7 +46,6 @@ export function rendre(d, ctx) {
     classe: 'fs vs',
     tete: '<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<script src="/assets/festival/festival.js" defer></script>',
     corps: `<section class="vs-top"><div class="mk-wrap">
- <p class="vs-ev"><span>${e(d.evenements.texte)}</span><a class="mk-btn mk-btn--line" href="${href(d.evenements.lien)}">${e(d.evenements.bouton)} →</a></p>
  <h1 class="vs-h1">${titre}</h1>
  <p class="vo-intro">${e(d.intro)}</p>
  <ul class="vs-grille">${avenir.map(carte).join('')}</ul>

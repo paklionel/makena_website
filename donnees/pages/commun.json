@@ -29,7 +29,14 @@
   },
   {
    "texte": "Trips",
-   "href": "/trips"
+   "href": "/trips",
+   "voyages_auto": true,
+   "sous": [
+    {
+     "texte": "All trips",
+     "href": "/trips"
+    }
+   ]
   },
   {
    "texte": "My tickets",

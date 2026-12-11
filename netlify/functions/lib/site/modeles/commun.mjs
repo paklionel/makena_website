@@ -22,6 +22,7 @@ export const schema = [
   { cle: 'entete_bouton', type: 'groupe', requis: true, libelle: L('Bouton de l\'en-tête', 'Header button'), champs: BOUTON },
   { cle: 'menu', type: 'liste', requis: true, libelle: L('Menu', 'Menu'), aide: L('Un élément avec des sous-liens devient un groupe dépliable. Cochez « Ajouter les destinations publiées » : chaque page destination y apparaît toute seule, avec ses dates.', 'An item with sub-links becomes a collapsible group. Tick “Add published destinations”: every destination page shows up there by itself, with its dates.'), champs: [...BOUTON,
     { cle: 'auto', type: 'booleen', libelle: L('Ajouter les destinations publiées (ville, dates, photo)', 'Add published destinations (city, dates, photo)') },
+    { cle: 'voyages_auto', type: 'booleen', libelle: L('Ajouter les voyages de la page Trips (titre, dates, photo)', 'Add the trips from the Trips page (title, dates, photo)') },
     { cle: 'sous', type: 'liste', libelle: L('Sous-liens (facultatif)', 'Sub-links (optional)'), champs: [...BOUTON,
       T('info', 'Détail (dates…)', 'Detail (dates…)'), { cle: 'image', type: 'image', libelle: L('Photo au survol (PC)', 'Photo on hover (desktop)') }] }] },
   { cle: 'face_a', type: 'liste', requis: true, libelle: L('Pied de page : face A', 'Footer: side A'), aide: L('4 liens au plus.', '4 links at most.'), champs: [
@@ -50,7 +51,7 @@ const tete = (m, i) => `<span class="mk-menu-n" aria-hidden="true">${num(i)}</sp
 const sousLien = s => { const im = imageSure(s.image); return `<a href="${href(s.href)}"><span class="mk-menu-c">${e(s.texte)}</span>${s.info ? `<span class="mk-menu-i">${e(s.info)}</span>` : ''}${im ? `<img class="mk-menu-ph" src="${e(im)}" alt="" loading="lazy" decoding="async">` : ''}</a>`; };
 /* élément simple → lien ; élément avec sous-liens → groupe dépliable (fonctionne sans JS) */
 const lienMenu = (m, i) => Array.isArray(m.sous) && m.sous.length
-  ? `  <details class="mk-menu-grp" open><summary>${tete(m, i)}</summary><div class="mk-menu-sub">${m.sous.map(sousLien).join('')}</div></details>`
+  ? `  <details class="mk-menu-grp"${m.voyages_auto ? "" : " open"}><summary>${tete(m, i)}</summary><div class="mk-menu-sub">${m.sous.map(sousLien).join('')}</div></details>`
   : `  <a href="${href(m.href)}">${tete(m, i)}</a>`;
 
 export const menu = c => `<div class="mk-menu" id="mk-menu">

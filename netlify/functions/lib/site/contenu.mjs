@@ -100,6 +100,18 @@ export async function chargerDestinations(lireReglage, { maintenant = new Date()
   return [...prochaines, ...passees].map(({ texte, info, href, image }) => ({ texte, info, href, image }));
 }
 
+/** Voyages de la page Trips pour le menu : titre, dates courtes, photo, lien ; à venir d'abord, passés ensuite. */
+export async function chargerVoyagesMenu(lireReglage, { maintenant = new Date() } = {}) {
+  const auj = maintenant.toISOString().slice(0, 10);
+  const p = (await lireIndex(lireReglage)).find(x => x.modele === 'voyages' && x.statut === 'publie');
+  const r = p && await chargerPage({ id: p.id, lireReglage }).catch(() => null);
+  const liste = ((r && r.contenu.voyages) || []).filter(v => v.titre && v.lien && /^\d{4}-\d{2}-\d{2}$/.test(v.debut || ''))
+    .map(v => ({ texte: v.titre, info: periodeCourte(v.debut, v.fin), href: v.lien, image: v.photo || '', debut: v.debut, passe: (v.fin || v.debut) < auj }));
+  const prochains = liste.filter(x => !x.passe).sort((a, b) => a.debut.localeCompare(b.debut));
+  const passes = liste.filter(x => x.passe).sort((a, b) => b.debut.localeCompare(a.debut));
+  return [...prochains, ...passes].map(({ texte, info, href, image }) => ({ texte, info, href, image }));
+}
+
 /** Contenu commun (en-tête, menu, pied) : publié, sinon celui du dépôt ; toujours complété.
  *  Un élément du menu marqué « auto » reçoit les destinations publiées avant ses sous-liens saisis à la main. */
 export async function chargerCommun(lireReglage, langue = 'en', { maintenant, apercu = false } = {}) {
@@ -110,10 +122,12 @@ export async function chargerCommun(lireReglage, langue = 'en', { maintenant, ap
     if (c) break;
   }
   const commun = completer(MODELES.commun.schema, c && typeof c === 'object' ? c : DEFAUTS.commun);
-  if (!commun.menu.some(m => m.auto)) return commun;
-  const dest = await chargerDestinations(lireReglage, { maintenant });
-  const vus = new Set(dest.map(d => d.href));
-  return { ...commun, menu: commun.menu.map(m => (m.auto ? { ...m, sous: [...dest, ...(m.sous || []).filter(s => !vus.has(s.href))] } : m)) };
+  if (!commun.menu.some(m => m.auto || m.voyages_auto)) return commun;
+  const [dest, voy] = await Promise.all([
+    commun.menu.some(m => m.auto) ? chargerDestinations(lireReglage, { maintenant }) : [],
+    commun.menu.some(m => m.voyages_auto) ? chargerVoyagesMenu(lireReglage, { maintenant }) : []]);
+  const ajout = (m, auto) => { const vus = new Set(auto.map(d => d.href)); return { ...m, sous: [...auto, ...(m.sous || []).filter(s => !vus.has(s.href))] }; };
+  return { ...commun, menu: commun.menu.map(m => (m.auto ? ajout(m, dest) : m.voyages_auto ? ajout(m, voy) : m)) };
 }
 
 /** Nouvelle adresse d'une ancienne (champ `anciens` de l'index), sinon null. */
