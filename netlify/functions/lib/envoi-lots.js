@@ -5,8 +5,10 @@ const TAILLE = 100;
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
 /** messages : [{ from, to, subject, html }] → [{ email, ok, error }] dans le même ordre.
- *  idempotence : faux pour un essai, qu'on doit pouvoir refaire à l'identique. */
+ *  idempotence : identifiant de l'envoi (un clic) ; le même clic rejoué après une coupure ne part pas deux fois,
+ *  un nouveau clic repart. Faux pour un essai. Vrai sans identifiant : un identifiant neuf (aucun rejeu possible). */
 async function envoyerParLots(messages, { idempotence = true } = {}) {
+  const envoi = typeof idempotence === 'string' ? idempotence : (idempotence ? crypto.randomUUID() : null);
   const attente = Number(process.env.PAUSE_LOTS_MS ?? 600);
   const resultats = [];
   for (let i = 0; i < messages.length; i += TAILLE) {
@@ -20,8 +22,8 @@ async function envoyerParLots(messages, { idempotence = true } = {}) {
           Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json',
           /* une adresse invalide ne refuse que son e-mail, pas tout le lot */
           'x-batch-validation': 'permissive',
-          /* même lot renvoyé après une coupure (24 h) : Resend ne l'envoie pas deux fois */
-          ...(idempotence ? { 'Idempotency-Key': 'lot-' + crypto.createHash('sha256').update(JSON.stringify(lot)).digest('hex').slice(0, 40) } : {}),
+          /* même lot du même envoi rejoué après une coupure (24 h) : Resend ne l'envoie pas deux fois */
+          ...(envoi ? { 'Idempotency-Key': 'lot-' + crypto.createHash('sha256').update(envoi + JSON.stringify(lot)).digest('hex').slice(0, 40) } : {}),
         },
         body: JSON.stringify(lot),
       });
@@ -39,4 +41,7 @@ async function envoyerParLots(messages, { idempotence = true } = {}) {
 /** Adresse d'essai : une seule adresse simple, sans espace ni virgule (pas de liste de destinataires). */
 const adresseValide = a => typeof a === 'string' && a.length <= 200 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a);
 
-module.exports = { envoyerParLots, adresseValide, TAILLE };
+/** Identifiant d'envoi venu de l'admin (un par clic), sinon null. */
+const idEnvoi = v => (typeof v === 'string' && /^[\w-]{8,64}$/.test(v) ? v : null);
+
+module.exports = { idEnvoi, envoyerParLots, adresseValide, TAILLE };

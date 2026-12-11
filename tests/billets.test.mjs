@@ -222,3 +222,16 @@ test('session expirée dans Billets : après reconnexion, les billets saisis peu
   await p.waitForFunction(() => document.querySelector('[data-chemin="billets[0].nom"]')?.value === 'Sunset Brunch');
   assert.deepEqual(p.errs, []);
 });
+
+test('écran Billets : refus du serveur (400) affiché tel quel, pas « erreur réseau »', async () => {
+  const p = await ouvrirAdmin(nav, srv, { routes: { '**/.netlify/functions/admin-ticket-config': r => {
+    if (r.request().method() === 'POST') return r.fulfill({ status: 400, contentType: 'application/json', body: '{"error":"Capacity cannot be below tickets already sold (12)."}' });
+    r.fulfill({ contentType: 'application/json', body: JSON.stringify(CONFIG) });
+  } } });
+  await p.goto(srv.url + '/admin#/billets');
+  await p.waitForSelector('[data-palier="dc_welcome_party:tier_1"]');
+  await p.fill('[data-palier="dc_welcome_party:tier_1"] [data-capacite]', '5');
+  await p.click('[data-palier="dc_welcome_party:tier_1"] [data-enregistrer]');
+  await p.waitForFunction(() => /already sold/.test(document.querySelector('[data-palier="dc_welcome_party:tier_1"]').closest('table').parentElement.textContent));
+  assert.deepEqual(p.errs, []);
+});

@@ -1,4 +1,4 @@
-const { envoyerParLots, adresseValide } = require('./lib/envoi-lots');
+const { envoyerParLots, adresseValide, idEnvoi } = require('./lib/envoi-lots');
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 
@@ -123,13 +123,14 @@ exports.handler = async function (event) {
 
         // If specific emails are provided in the body, only send to those
         let targetEmails = null;
-        let essai = null;
+        let essai = null, envoi = null;
         try {
             const body = event.body ? JSON.parse(event.body) : {};
             if (Array.isArray(body.emails) && body.emails.length > 0) {
                 targetEmails = body.emails.map(e => e.toLowerCase().trim());
             }
             if (typeof body.test === 'string') essai = body.test.trim();
+            envoi = idEnvoi(body.envoi);
         } catch (_) {}
         if (essai !== null && !adresseValide(essai)) return json(400, { error: 'Invalid test email address.' });
 
@@ -151,7 +152,9 @@ exports.handler = async function (event) {
             allContacts.forEach(c => { dbMap[c.email.toLowerCase().trim()] = c; });
             contacts = targetEmails.map(e => dbMap[e.toLowerCase().trim()] || { first_name: null, last_name: null, email: e });
         } else {
-            contacts = allContacts;
+            /* une personne inscrite plusieurs fois ne reçoit qu'un e-mail (le plus récent d'abord) */
+            const vus = new Set();
+            contacts = allContacts.filter(c => { const k = String(c.email || '').toLowerCase().trim(); if (!k || vus.has(k)) return false; vus.add(k); return true; });
         }
 
         await mails.chargerEmails();
@@ -163,7 +166,7 @@ exports.handler = async function (event) {
                 subject: (essai !== null ? '[TEST] ' : '') + mails.texte(mails.emails().annonce.sujet, { name: firstName }),
                 html: buildEmail(firstName, siteUrl)
             };
-        }), { idempotence: essai === null });
+        }), { idempotence: essai === null && (envoi || true) });
 
         const sent = results.filter(r => r.ok).length;
         const failed = results.filter(r => !r.ok);

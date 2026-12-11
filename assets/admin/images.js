@@ -1,6 +1,6 @@
 // Sélecteur d'images de l'admin : images du site et images envoyées, recherche, envoi converti en WebP 1600 px.
 // choisirImage() ouvre le panneau et rend { url, description } ou null si on ferme sans choisir.
-import { remplir } from './dom.js';
+import { remplir, bloquerFond } from './dom.js';
 import { t } from './i18n.js';
 
 const API = '/.netlify/functions/admin-images';
@@ -49,7 +49,7 @@ export function choisirImage() {
     const fermer = resultat => {
       if (fini) return; fini = true;
       panneau.hidden = true; panneau.replaceChildren();
-      document.body.classList.remove('ad-bloque');
+      bloquerFond(false);
       document.removeEventListener('keydown', echap, true);
       retour?.focus();
       resoudre(resultat);
@@ -68,7 +68,7 @@ export function choisirImage() {
       errFichier.textContent = e;
       return !e;
     };
-    const verifierDesc = () => { const e = desc.value.trim() ? '' : t('msg.requis'); errDesc.textContent = e; desc.toggleAttribute('aria-invalid', !!e); return !e; };
+    const verifierDesc = () => { const e = desc.value.trim() ? '' : t('msg.requis'); errDesc.textContent = e; if (e) desc.setAttribute('aria-invalid', 'true'); else desc.removeAttribute('aria-invalid'); return !e; };
     fichier.addEventListener('change', verifierFichier);
     desc.addEventListener('blur', verifierDesc);
     desc.addEventListener('input', () => { errDesc.textContent = ''; desc.removeAttribute('aria-invalid'); });
@@ -88,6 +88,8 @@ export function choisirImage() {
         if (blob.size > MAX_OCTETS) { errFichier.textContent = t('img_lourd'); return; }
         const r = await fetch(API, { method: 'POST', body: blob, headers: { Authorization: `Bearer ${jeton()}`, 'Content-Type': blob.type, 'X-Nom': encodeURIComponent(desc.value.trim()) } });
         const d = await r.json().catch(() => ({}));
+        /* session expirée : la fenêtre se ferme, l'admin garde la saisie de la page et demande de se reconnecter */
+        if (r.status === 401) { fermer(null); window.dispatchEvent(new Event('ad:session-expiree')); return; }
         if (!r.ok) { note.textContent = d.erreur === 'espace' ? t('img_espace') : r.status === 413 ? t('img_lourd') : r.status === 415 ? t('img_type') : t('err_base'); return; }
         fermer({ url: d.url, description: desc.value.trim() });
       } catch { note.textContent = t('img_conversion'); } finally { if (!fini) envoyer.disabled = false; }
@@ -100,7 +102,7 @@ export function choisirImage() {
       el('div', { class: 'ad-panneau-corps' }, formEnvoi,
         el('div', { class: 'ad-img-choix' }, el('div', { class: 'ad-champ' }, el('label', { for: 'ad-img-cherche', texte: t('img_cherche') }), cherche), grilles)));
     panneau.hidden = false;
-    document.body.classList.add('ad-bloque');
+    bloquerFond(true);
     document.addEventListener('keydown', echap, true);
     panneau.querySelector('[data-images-fermer]').focus();
 

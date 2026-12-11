@@ -1,5 +1,5 @@
 // Admin du site : connexion, liste des pages (#/), éditeur d'une page (#/page/<id>), aperçu du brouillon.
-import { remplir } from './dom.js';
+import { remplir, bloquerFond } from './dom.js';
 import { t, lib, langue, changerLangue } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
 import { ouvrirCreation } from './creer.js';
@@ -37,6 +37,7 @@ function sessionExpiree() {
   try { localStorage.removeItem(JETON); } catch { /* rien */ }
   sale = false; afficherConnexion();
 }
+window.addEventListener('ad:session-expiree', () => sessionExpiree());
 /** Quitter l'écran courant sans enregistrer : demande confirmation s'il reste des modifications. */
 const peutQuitter = () => !sale || window.confirm(t('quitter'));
 let filtre = { q: '', type: '', page: 0 };
@@ -253,7 +254,8 @@ async function afficherPage(id, { restaurer = null } = {}) {
   const source = el('span', { class: 'ad-statut ad-statut--' + (d.source === 'brouillon' ? 'brouillon' : 'publie'), texte: t('source_' + d.source) });
   let reprise = null;
   if (!restaurer) { try { reprise = JSON.parse(localStorage.getItem(REPRISE + id) || 'null'); } catch { /* copie illisible */ } }
-  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; }, liens: d.liens || [] });
+  let changements = 0; /* saisie faite pendant un envoi : reste « non enregistrée » */
+  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; changements++; }, liens: d.liens || [] });
   if (restaurer) sale = true;
   formCourant = { id, valeurs: () => f.valeurs() };
   const boutons = {};
@@ -263,13 +265,14 @@ async function afficherPage(id, { restaurer = null } = {}) {
     if (!f.verifier()) { annoncer(t('err_champs'), { ton: 'erreur' }); return null; }
     const cle = action === 'publier' ? 'publie' : 'brouillon';
     occupe(true);
+    const n = changements;
     try {
       const r = await api('', { action, id, contenu: f.valeurs(), version: versions[cle], ...(action === 'publier' ? { versionBrouillon: versions.brouillon ?? null } : {}) });
       versions[cle] = r.version;
       if (action === 'publier') { versions.brouillon = null; historique.recharger(); source.className = 'ad-statut ad-statut--publie'; source.textContent = t('source_publie'); }
       else { source.className = 'ad-statut ad-statut--brouillon'; source.textContent = t('source_brouillon'); }
-      sale = false;
-      try { localStorage.removeItem(REPRISE + id); } catch { /* rien */ }
+      sale = changements !== n;
+      if (!sale) { try { localStorage.removeItem(REPRISE + id); } catch { /* rien */ } }
       return r;
     } catch (e) {
       if (e.statut === 400 && e.corps?.erreurs) f.erreursServeur(e.corps.erreurs);
@@ -348,14 +351,14 @@ async function ouvrirApercu(chemin) {
     el('div', { class: 'ad-apercu-taille', role: 'group' }, choix('mobile'), choix('ordinateur')),
     el('button', { type: 'button', class: 'ad-bt', 'data-ad-fermer': true, texte: t('fermer'), onclick: fermerApercu })), cadre);
   p.hidden = false;
-  document.body.classList.add('ad-bloque');
+  bloquerFond(true);
   p.querySelector('[data-ad-fermer]').focus();
 }
 function fermerApercu() {
   const p = $('#ad-apercu');
   if (p.hidden) return;
   p.hidden = true; p.replaceChildren();
-  document.body.classList.remove('ad-bloque');
+  bloquerFond(false);
   retourFocus?.focus();
 }
 
@@ -392,7 +395,7 @@ function route() {
   }
   const m = location.hash.match(/^#\/page\/(.+)$/);
   if (m) return afficherPage(decodeURIComponent(m[1]));
-  if (ecran === 'billets') { coque(); return afficherBillets(main, { api, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }); }
+  if (ecran === 'billets') { coque(); return afficherBillets(main, { api, fonction, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }); }
   if (ecran === 'scan') return afficherScanAvec('');
   if (ecran === 'ventes') { coque(); annoncer(''); return afficherVentes(main, { fonction, annoncer, signaler }); }
   if (ecran === 'voyages') { coque(); annoncer(''); return afficherVoyages(main, { fonction, annoncer, signaler }); }

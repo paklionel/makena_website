@@ -202,6 +202,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
 
   /** Vérifie tous les champs visibles ; place le focus sur le premier en erreur. */
   function verifier() {
+    racine.querySelectorAll('[data-err-serveur]').forEach(x => x.remove());
     let premier = null;
     const net = valeurs();
     for (const [chemin, x] of champs) {
@@ -217,10 +218,20 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
 
   /** Erreurs renvoyées par le serveur : [{ champ, message: {fr, en} }]. */
   function erreursServeur(erreurs) {
+    racine.querySelectorAll('[data-err-serveur]').forEach(x => x.remove());
     let premier = null;
     for (const e of erreurs) { montrer(e.champ, lib(e.message)); premier = premier || champs.get(e.champ)?.input; }
+    /* erreur sur une liste entière ou un élément (pas un champ) : message juste avant la liste la plus proche */
+    const restes = erreurs.filter(e => !champs.has(e.champ));
+    for (const e of restes) {
+      let c = String(e.champ || ''), boite = null;
+      while (c && !(boite = racine.querySelector(`[data-liste="${CSS.escape(c)}"]`))) c = c.replace(/(\[\d+\]|\.[^.[\]]+)$/, '') === c ? '' : c.replace(/(\[\d+\]|\.[^.[\]]+)$/, '');
+      const msg = el('p', { class: 'ad-err', role: 'alert', 'data-err-serveur': true, texte: lib(e.message) });
+      if (boite) boite.before(msg); else racine.prepend(msg);
+      premier = premier || boite?.querySelector('input, textarea, select, button') || null;
+    }
     ouvrir(premier);
-    return erreurs.filter(e => !champs.has(e.champ));
+    return restes;
   }
 
   if (liens.length) racine.append(el('datalist', { id: 'ad-liens' }, ...liens.map(l => el('option', { value: l.chemin, label: l.titre || '' }))));

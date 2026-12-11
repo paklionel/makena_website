@@ -190,3 +190,14 @@ test('publier pendant qu’un autre éditeur a enregistré un brouillon : rien s
   await p.waitForFunction(() => document.querySelector('[data-chemin="titre"]')?.value === 'Mon titre à moi');
   assert.deepEqual(p.errs, []);
 });
+
+test('erreur du serveur sur une liste entière (ex. pass, code de palier) : affichée à côté de la liste', async () => {
+  const p = await ouvrir({ api: q => (q.method() === 'POST' ? { status: 400, contentType: 'application/json', body: JSON.stringify({ erreur: 'validation', erreurs: [{ champ: 'evenements', message: { fr: 'Deux événements ont le même code.', en: 'x' } }] }) } : null) });
+  await p.goto(srv.url + '/admin#/page/accueil');
+  await p.waitForSelector('[data-liste="evenements"]');
+  await p.click('[data-ad-action="publier"]');
+  await p.waitForSelector('[data-err-serveur]');
+  const t = await p.$eval('[data-err-serveur]', x => ({ texte: x.textContent, avant: x.nextElementSibling?.dataset.liste, visible: x.getBoundingClientRect().height > 0 }));
+  assert.deepEqual(t, { texte: 'Deux événements ont le même code.', avant: 'evenements', visible: true });
+  assert.deepEqual(p.errs, []);
+});

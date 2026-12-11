@@ -37,3 +37,9 @@ export function tableau(entetes, lignes, { vide = '—', attrs = {} } = {}) {
     el('thead', {}, el('tr', {}, ...entetes.map(h => el('th', { scope: 'col', texte: h })))),
     el('tbody', {}, ...corps)));
 }
+
+/** Fenêtre ouverte (images, création, aperçu) : la page derrière ne défile plus et sort du parcours au clavier. */
+export function bloquerFond(oui) {
+  document.body.classList.toggle('ad-bloque', oui);
+  for (const s of ['.ad-saut', '.ad-tete', '#ad-main']) { const x = document.querySelector(s); if (x) x.inert = oui; }
+}

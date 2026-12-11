@@ -179,12 +179,14 @@ export async function afficherVoyages(main, ctx) {
 
   /* Liste d'intérêt */
   const contacts = interet.contacts || [];
+  /* une personne inscrite plusieurs fois ne reçoit qu'un e-mail : le nombre annoncé compte les adresses */
+  const adresses = new Set(contacts.map(x => String(x.email || '').toLowerCase().trim()).filter(Boolean)).size;
   const resInteret = el('div', { role: 'status' });
   async function envoyerInteret(emails) {
-    const n = emails ? emails.length : contacts.length;
+    const n = emails ? emails.length : adresses;
     if (!window.confirm(t('vo_confirmer_interet', { n }))) return;
     try {
-      const r = await fonction('admin-trip-blast', { methode: 'POST', corps: emails ? { emails } : {} });
+      const r = await fonction('admin-trip-blast', { methode: 'POST', corps: { ...(emails ? { emails } : {}), envoi: crypto.randomUUID() } });
       const echecs = (r.failed || []).map(f => f.email);
       remplir(resInteret, el('p', { class: 'ad-note', texte: r.message || t('ve_envoye', { s: r.sent, t: r.total }) }),
         echecs.length ? action(t('vo_reessayer', { n: echecs.length }), () => envoyerInteret(echecs)) : null);
@@ -196,7 +198,7 @@ export async function afficherVoyages(main, ctx) {
   const sectionInteret = contacts.length ? el('section', { class: 'ad-section ad-carte ad-form-court ad-form-large' }, el('h2', { texte: t('vo_interet') }), el('p', { class: 'ad-aide', texte: t('vo_interet_aide', { n: contacts.length }) }),
     el('details', { class: 'ad-details' }, el('summary', { texte: t('vo_voir_contacts') }), el('ul', { class: 'ad-sc-liste' }, ...contacts.map(x => el('li', {}, el('span', { texte: [x.first_name, x.last_name].filter(Boolean).join(' ') || '—' }), el('span', { class: 'ad-meta', texte: x.email }))))),
     essai.champ, errEssai,
-    el('div', { class: 'ad-actions' }, essai.bouton, action(t('vo_interet_envoyer', { n: contacts.length }), () => envoyerInteret(null), 'ad-bt--principal')), resEssai, resInteret) : null;
+    el('div', { class: 'ad-actions' }, essai.bouton, action(t('vo_interet_envoyer', { n: adresses }), () => envoyerInteret(null), 'ad-bt--principal')), resEssai, resInteret) : null;
 
   const csv = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('vo_csv'), onclick: () => telechargerCsv(`reservations-${new Date().toISOString().slice(0, 10)}.csv`, [
     ['ref', 'trip', 'room', 'status', 'balance_status', 'guest_number', 'first_name', 'last_name', 'email', 'phone', 'country', 'trip_total', 'paid', 'remaining', 'created_at'],

@@ -201,3 +201,19 @@ test('plafond serveur sous la limite Netlify (~4,5 Mo de binaire) : 5 Mo refusé
   const s = stockage();
   assert.equal((await traiterImages(envoi(Buffer.concat([WEBP, Buffer.alloc(5 * 1024 * 1024)])), { env: ENV, f: s.f })).status, 413);
 });
+
+test('envoi d’image avec une session expirée : fenêtre fermée, écran de connexion, saisie de la page gardée', async () => {
+  const p = await editeur({ '**/.netlify/functions/admin-images*': r => {
+    if (r.request().method() === 'GET') return r.fulfill({ contentType: 'application/json', body: '{"espace":true,"images":[]}' });
+    r.fulfill({ status: 401, contentType: 'application/json', body: '{"erreur":"connexion"}' });
+  } });
+  await p.fill('[data-chemin="photo_alt"]', 'Texte en cours');
+  await p.click('[data-image-choisir="photo"]');
+  await p.waitForSelector('#ad-images:not([hidden])');
+  await p.setInputFiles('#ad-img-fichier', join(RACINE, 'images/logo-transparent.png'));
+  await p.fill('#ad-img-desc', 'Une photo');
+  await p.click('[data-image-envoyer]');
+  await p.waitForSelector('#ad-login');
+  assert.equal(await p.isHidden('#ad-images'), true);
+  assert.equal(await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mk-admin-reprise')).length), 1, 'saisie gardée');
+});

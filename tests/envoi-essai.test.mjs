@@ -143,10 +143,16 @@ test('lots : clé d’idempotence stable par lot (un nouvel essai après coupure
   globalThis.fetch = async (u, o) => { cles.push(o.headers['Idempotency-Key']); return new Response(JSON.stringify({ data: JSON.parse(o.body).map(() => ({ id: 'e' })) }), { status: 200 }); };
   process.env.PAUSE_LOTS_MS = '0';
   const m = [{ from: 'f@x.com', to: 'a@x.com', subject: 's', html: 'h' }];
-  try { await envoyerParLots(m); await envoyerParLots(m); await envoyerParLots([{ ...m[0], subject: 'autre' }]); } finally { globalThis.fetch = vrai; delete process.env.PAUSE_LOTS_MS; }
+  try {
+    await envoyerParLots(m, { idempotence: 'envoi-1234567' }); await envoyerParLots(m, { idempotence: 'envoi-1234567' });
+    await envoyerParLots([{ ...m[0], subject: 'autre' }], { idempotence: 'envoi-1234567' });
+    /* même message, nouveau clic (nouvel envoi) : il doit repartir */
+    await envoyerParLots(m, { idempotence: 'envoi-7654321' });
+  } finally { globalThis.fetch = vrai; delete process.env.PAUSE_LOTS_MS; }
   assert.ok(cles[0] && cles[0].length >= 16);
-  assert.equal(cles[0], cles[1]);
+  assert.equal(cles[0], cles[1], 'même clic rejoué : pas de double envoi');
   assert.notEqual(cles[0], cles[2]);
+  assert.notEqual(cles[0], cles[3], 'renvoi volontaire le même jour : nouvelle clé');
 });
 
 test('essai : sans clé d’idempotence (deux essais identiques partent tous les deux)', async () => {
@@ -155,4 +161,16 @@ test('essai : sans clé d’idempotence (deux essais identiques partent tous les
   utiliserBase(fausseBase({ event_tickets: [], eventbrite_imports: [] }));
   try { await appel({ subject: 'S', body: 'B', test: 'moi@makenaevents.com' }); } finally { globalThis.fetch = vrai; n.fin(); }
   assert.deepEqual(cles, [undefined]);
+});
+
+test('annonce séjour : même annonce renvoyée par un nouveau clic → nouvelle clé ; doublons d’adresse écrits une fois', async () => {
+  const cles = []; const n = reseauLots(); const vrai = globalThis.fetch;
+  globalThis.fetch = async (u, o) => { if (String(u).includes('resend')) cles.push(o.headers['Idempotency-Key']); return vrai(u, o); };
+  utiliserBase(fausseBase({ trip_interests: [{ first_name: 'A', last_name: null, email: 'a@example.com' }, { first_name: 'A', last_name: null, email: 'A@Example.com ' }, { first_name: 'B', last_name: null, email: 'b@example.com' }] }));
+  const envoi = id => require('../netlify/functions/admin-trip-blast.js').handler({ httpMethod: 'POST', headers: { authorization: 'Bearer ' + createAdminToken('lea') }, body: JSON.stringify({ envoi: id }) });
+  let r;
+  try { r = await envoi('clic-aaaaaaaa'); await envoi('clic-bbbbbbbb'); } finally { globalThis.fetch = vrai; n.fin(); }
+  assert.equal(JSON.parse(r.body).total, 2);
+  assert.equal(n.appels[0].corps.length, 2);
+  assert.notEqual(cles[0], cles[1]);
 });

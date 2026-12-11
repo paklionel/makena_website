@@ -57,7 +57,9 @@ test('remboursement : montant prévu, confirmation qui nomme l’acheteur, requ�
     p.once('dialog', d => { assert.match(d.message(), /2/); d.accept(); });
     await p.click('[data-ve-envoyer]');
     await p.waitForSelector('[data-ve-resultat] .ad-note');
-    assert.deepEqual(envois.blast[0].corps, { eventId: 'dc_all_white_boat_party', subject: 'Change of venue', body: 'Hi {name},\nNew venue.' });
+    const { envoi, ...reste } = envois.blast[0].corps;
+    assert.deepEqual(reste, { eventId: 'dc_all_white_boat_party', subject: 'Change of venue', body: 'Hi {name},\nNew venue.' });
+    assert.match(envoi, /^[\w-]{8,64}$/, 'un identifiant par clic : renvoyer le même jour repart');
     assert.match(envois.blast[0].url, /eventId=dc_all_white_boat_party/);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de débordement à ' + largeur);
     assert.deepEqual(p.errs, []);

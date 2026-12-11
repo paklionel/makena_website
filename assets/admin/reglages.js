@@ -27,7 +27,8 @@ export const ONGLETS = ['sejours', 'emails', 'ambassadeurs', 'textes'];
 export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, quand = '', le = null, restaurer = null } = {}) {
   const { api, annoncer, signaler, heure = x => x, actif = () => true } = ctx;
   let sale = false;
-  const surChangement = v => { sale = v !== false; ctx.surChangement(v); };
+  let changements = 0; /* saisie faite pendant un envoi : reste « non enregistrée » */
+  const surChangement = v => { sale = v !== false; if (sale) changements++; ctx.surChangement(v); };
   if (!ONGLETS.includes(nom)) nom = 'sejours';
   main.className = 'ad-main ad-main--reglages';
   const onglets = el('nav', { class: 'ad-onglets', 'aria-label': t('rg_onglets') },
@@ -53,9 +54,11 @@ export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, q
   const bouton = el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-action': 'reglage', texte: t('rg_enregistrer'), onclick: async () => {
     if (!f.verifier()) { annoncer(t('err_champs'), { ton: 'erreur' }); return; }
     bouton.disabled = true;
+    const n = changements;
     try {
       const res = await api('', { action: 'reglage', nom, contenu: f.valeurs(), version });
-      version = res.version; surChangement(false); ctx.reprises?.oublier(cleReprise); historique.recharger();
+      version = res.version;
+      if (changements === n) { surChangement(false); ctx.reprises?.oublier(cleReprise); } historique.recharger();
       annoncer(t('rg_ok'), { ton: 'ok' });
     } catch (e) {
       if (e.statut === 400 && e.corps?.erreurs) { f.erreursServeur(e.corps.erreurs); annoncer(t('err_champs'), { ton: 'erreur' }); }

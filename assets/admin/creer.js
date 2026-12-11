@@ -1,5 +1,5 @@
 // Panneau « Créer une page » : type, page de départ (copie), titre, adresse. Rend l'id créé, ou null si fermé.
-import { remplir } from './dom.js';
+import { remplir, bloquerFond } from './dom.js';
 import { t } from './i18n.js';
 
 const CREABLES = ['evenement', 'festival', 'voyage', 'guide', 'simple', 'formulaire'];
@@ -25,7 +25,7 @@ export function ouvrirCreation({ pages, versionIndex, api }) {
     const fermer = id => {
       if (fini) return; fini = true;
       panneau.hidden = true; panneau.replaceChildren();
-      document.body.classList.remove('ad-bloque');
+      bloquerFond(false);
       document.removeEventListener('keydown', echap, true);
       if (!id) retour?.focus();
       resoudre(id);
@@ -40,7 +40,7 @@ export function ouvrirCreation({ pages, versionIndex, api }) {
     const titre = el('input', { id: 'cr-titre', required: true, maxlength: 120, 'aria-describedby': 'err-cr-titre' });
     const chemin = el('input', { id: 'cr-chemin', required: true, maxlength: 80, inputmode: 'url', autocapitalize: 'none', spellcheck: 'false', 'aria-describedby': 'aide-cr-chemin err-cr-chemin' });
     let cheminTouche = false;
-    const erreur = (id, m) => { const e = document.getElementById('err-' + id), i = document.getElementById(id); e.textContent = m || ''; i.toggleAttribute('aria-invalid', !!m); };
+    const erreur = (id, m) => { const e = document.getElementById('err-' + id), i = document.getElementById(id); e.textContent = m || ''; if (m) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); };
     const proposer = () => { if (!cheminTouche) chemin.value = prefixe(modele.value) + vers(titre.value); };
     const remplirDeparts = () => {
       const memes = pages.filter(p => p.modele === modele.value && p.id !== 'commun');
@@ -71,6 +71,9 @@ export function ouvrirCreation({ pages, versionIndex, api }) {
         fermer(r.id);
       } catch (e) {
         if (e.statut === 400 && e.corps?.erreur === 'chemin') { erreur('cr-chemin', t('cr_chemin_' + e.corps.raison)); chemin.focus(); }
+        else if (e.statut === 400 && ['titre', 'depuis', 'modele'].includes(e.corps?.erreur)) {
+          const id = 'cr-' + e.corps.erreur; erreur(id, t('cr_err_' + e.corps.erreur)); document.getElementById(id).focus();
+        }
         else if (e.statut === 409) note.textContent = t('cr_conflit');
         else if (e.statut !== 401) note.textContent = e.statut === 503 ? t('err_base') : t('err_reseau');
       } finally { if (!fini) creer.disabled = false; }
@@ -81,7 +84,7 @@ export function ouvrirCreation({ pages, versionIndex, api }) {
       el('div', { class: 'ad-panneau-corps ad-panneau-corps--etroit' }, el('p', { class: 'ad-sous', texte: t('cr_intro') }), form));
     remplirDeparts();
     panneau.hidden = false;
-    document.body.classList.add('ad-bloque');
+    bloquerFond(true);
     document.addEventListener('keydown', echap, true);
     modele.focus();
   });

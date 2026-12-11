@@ -135,7 +135,7 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
       if (!window.confirm(t('ve_confirmer_envoi', { n: acheteurs.length }))) return;
       envoyer.disabled = true;
       try {
-        const r = await fonction('admin-event-blast', { methode: 'POST', query: '?eventId=' + encodeURIComponent(id), corps: { eventId: id, subject: objet.value.trim(), body: message.value } });
+        const r = await fonction('admin-event-blast', { methode: 'POST', query: '?eventId=' + encodeURIComponent(id), corps: { eventId: id, subject: objet.value.trim(), body: message.value, envoi: crypto.randomUUID() } });
         remplir(res, el('p', { class: 'ad-note', texte: r.message || t('ve_envoye', { s: r.sent, t: r.total }) }), r.failed?.length ? el('p', { class: 'ad-err', texte: t('ve_echecs', { l: r.failed.map(f => f.email).join(', ') }) }) : null);
         annoncer(t('ve_envoye', { s: r.sent ?? 0, t: r.total ?? 0 }), { ton: r.failed?.length ? 'erreur' : 'ok' });
       } catch (e) { err.textContent = e.corps?.error || t('err_reseau'); } finally { envoyer.disabled = !acheteurs.length; }

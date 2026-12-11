@@ -1,5 +1,5 @@
 const mails = require('./lib/emails-site');
-const { envoyerParLots, adresseValide } = require('./lib/envoi-lots');
+const { envoyerParLots, adresseValide, idEnvoi } = require('./lib/envoi-lots');
 const { requireRole } = require('./lib/admin-auth');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { getSupabase } = require('./lib/supabase');
@@ -119,7 +119,7 @@ exports.handler = async function(event) {
                 subject: essai !== null ? '[TEST] ' + subject : subject,
                 html: buildBlastEmailHtml({ name: firstName, subject, body: personalBody })
             };
-        }), { idempotence: essai === null });
+        }), { idempotence: essai === null && (idEnvoi(payload.envoi) || true) });
 
         const sent = results.filter(r => r.ok).length;
         const failed = results.filter(r => !r.ok);

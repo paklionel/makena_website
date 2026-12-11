@@ -171,3 +171,30 @@ test('liste : une page publiée avec un brouillon en attente est signalée', asy
   const apres = await lire(await appel(base, null, '?action=liste'));
   assert.equal(apres.corps.pages.find(x => x.id === 'privacy').brouillon, true);
 });
+
+test('panneau « créer » : Tab reste dans la fenêtre ; « / » ne va pas dans la recherche derrière ; fond rendu à la fermeture', async () => {
+  const p = await ouvrirAdmin(nav, srv);
+  await p.waitForSelector('[data-ad-ligne]');
+  await p.click('[data-ad-creer]');
+  await p.waitForSelector('#ad-creer:not([hidden]) #cr-modele');
+  for (let i = 0; i < 15; i++) {
+    await p.keyboard.press('Tab');
+    assert.ok(await p.evaluate(() => !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest('#ad-creer')), 'focus hors de la fenêtre au Tab ' + (i + 1));
+  }
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#ad-creer', { state: 'hidden' });
+  assert.deepEqual(await p.evaluate(() => [document.querySelector('#ad-main').inert, document.querySelector('.ad-tete').inert]), [false, false]);
+  assert.deepEqual(p.errs, []);
+});
+
+test('panneau « créer » : page de départ refusée par le serveur → erreur sur ce champ, pas « erreur réseau »', async () => {
+  const p = await ouvrirAdmin(nav, srv, { api: q => (q.method() === 'POST' ? { status: 400, contentType: 'application/json', body: '{"erreur":"depuis"}' } : null) });
+  await p.waitForSelector('[data-ad-ligne]');
+  await p.click('[data-ad-creer]');
+  await p.waitForSelector('#ad-creer:not([hidden]) #cr-modele');
+  await p.fill('#cr-titre', 'Essai');
+  await p.click('#ad-creer [type=submit]');
+  await p.waitForFunction(() => document.querySelector('#cr-depuis')?.getAttribute('aria-invalid') === 'true');
+  assert.doesNotMatch(await p.textContent('#ad-creer'), /réseau/i);
+  assert.equal(await p.evaluate(() => document.activeElement?.id), 'cr-depuis');
+});

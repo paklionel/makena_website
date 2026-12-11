@@ -15,6 +15,9 @@ function el(tag, attrs = {}, ...enfants) {
 }
 const montant = (c, devise) => `${(c / 100).toFixed(2)} ${String(devise || 'usd').toUpperCase()}`;
 
+/** Message d'un échec : le refus du serveur s'il en donne un ; rien si la session a expiré (écran de connexion). */
+const refus = e => (e?.statut === 401 ? '' : e?.corps?.error || e?.corps?.message || (e?.statut === 503 ? t('err_base') : t('err_reseau')));
+
 /** Prix et places d'un palier ; `envoyer(corps)` appelle admin-ticket-config. */
 function lignePalier(ticket, tier, envoyer, annoncer) {
   const id = `${ticket.id}-${tier.id}`;
@@ -27,7 +30,7 @@ function lignePalier(ticket, tier, envoyer, annoncer) {
     if (prix.value === '' || !Number.isFinite(c) || c < 0) { err.textContent = t('bi_prix_err'); prix.focus(); return; }
     if (cap !== null && (!Number.isInteger(cap) || cap < 0)) { err.textContent = t('bi_places_err'); places.focus(); return; }
     err.textContent = ''; bouton.disabled = true;
-    try { await envoyer({ ticketId: ticket.id, tierId: tier.id, priceCents: c, capacity: cap }); annoncer(t('bi_ok', { n: `${ticket.name} · ${tier.name}` }), { ton: 'ok' }); } catch { err.textContent = t('err_reseau'); } finally { bouton.disabled = false; }
+    try { await envoyer({ ticketId: ticket.id, tierId: tier.id, priceCents: c, capacity: cap }); annoncer(t('bi_ok', { n: `${ticket.name} · ${tier.name}` }), { ton: 'ok' }); } catch (e) { err.textContent = refus(e); } finally { bouton.disabled = false; }
   } });
   for (const i of [prix, places]) i.addEventListener('input', () => { err.textContent = ''; });
   return el('tr', { 'data-palier': `${ticket.id}:${tier.id}` },
@@ -42,18 +45,10 @@ export async function afficherBillets(main, ctx) {
   const rouvrir = (o = {}) => afficherBillets(main, { ...ctx, restaurer: null, ...o });
   main.className = 'ad-main ad-main--billets';
   remplir(main, el('h1', { texte: t('bi_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
-  const jeton = () => { try { return localStorage.getItem('makena_admin_token'); } catch { return null; } };
-  const config = async corps => {
-    const r = await fetch('/.netlify/functions/admin-ticket-config', { method: corps ? 'POST' : 'GET', headers: { Authorization: `Bearer ${jeton()}`, 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined });
-    if (!r.ok) throw new Error(String(r.status));
-    return r.json();
-  };
-  const reglages = async corps => {
-    const r = await fetch('/.netlify/functions/admin-settings', { method: corps ? 'POST' : 'GET', headers: { Authorization: `Bearer ${jeton()}`, 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined });
-    if (!r.ok) throw new Error(String(r.status));
-    return r.json();
-  };
-  const [cfg, site, regl, contenus] = await Promise.all([config().catch(() => null), api('?action=billets').catch(e => { signaler(e); return null; }), reglages().catch(() => null), fetch('/.netlify/functions/admin-event-content', { headers: { Authorization: `Bearer ${jeton()}` } }).then(r => (r.ok ? r.json() : null)).catch(() => null)]);
+  /* fonctions existantes : appel commun (session expirée gérée, refus du serveur lisible dans e.corps.error) */
+  const config = corps => ctx.fonction('admin-ticket-config', corps ? { methode: 'POST', corps } : {});
+  const reglages = corps => ctx.fonction('admin-settings', corps ? { methode: 'POST', corps } : {});
+  const [cfg, site, regl, contenus] = await Promise.all([config().catch(() => null), api('?action=billets').catch(e => { signaler(e); return null; }), reglages().catch(() => null), ctx.fonction('admin-event-content').catch(() => null)]);
   if (!actif()) return;
 
   /* 1. Prix et places des billets en vente */
@@ -68,10 +63,9 @@ export async function afficherBillets(main, ctx) {
       bt.disabled = true;
       const v = champ.value.trim();
       try {
-        const r = await fetch('/.netlify/functions/admin-event-content', { method: 'POST', headers: { Authorization: `Bearer ${jeton()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ticketId: ticket.id, location: v }) });
-        if (!r.ok) throw new Error(String(r.status));
+        await ctx.fonction('admin-event-content', { methode: 'POST', corps: { ticketId: ticket.id, location: v } });
         annoncer(v ? t('bi_lieu_ok', { l: v }) : t('bi_lieu_defaut'), { ton: 'ok' });
-      } catch { annoncer(t('err_reseau'), { ton: 'erreur' }); } finally { bt.disabled = false; }
+      } catch (e) { const m = refus(e); if (m) annoncer(m, { ton: 'erreur' }); } finally { bt.disabled = false; }
     } });
     return el('div', { class: 'ad-bi-lieu', 'data-bi-lieu': ticket.id }, el('div', { class: 'ad-champ' }, el('label', { for: id, texte: t('bi_lieu') }), el('p', { class: 'ad-aide', texte: t('bi_lieu_aide') }), champ), bt);
   };
@@ -110,7 +104,7 @@ export async function afficherBillets(main, ctx) {
       const v = champ.value.trim();
       if (!/^[1-9]\d*$/.test(v)) { err.textContent = t('bi_delai_err'); champ.setAttribute('aria-invalid', 'true'); champ.focus(); return; }
       enr.disabled = true;
-      try { await reglages({ key: 'sold_out_delay_hours', value: String(Number(v)) }); annoncer(t('bi_delai_ok', { n: Number(v) }), { ton: 'ok' }); } catch { err.textContent = t('err_reseau'); } finally { enr.disabled = false; }
+      try { await reglages({ key: 'sold_out_delay_hours', value: String(Number(v)) }); annoncer(t('bi_delai_ok', { n: Number(v) }), { ton: 'ok' }); } catch (e) { err.textContent = refus(e); } finally { enr.disabled = false; }
     } });
     section3 = el('section', { class: 'ad-section', id: 'sec-3' }, el('h2', { texte: t('bi_delai_titre') }), el('p', { class: 'ad-aide', texte: t('bi_delai_aide') }),
       el('div', { class: 'ad-actions ad-actions--bas' }, el('div', { class: 'ad-champ ad-champ--court' }, el('label', { for: 'bi-delai', texte: t('bi_delai') }), champ), enr), err);

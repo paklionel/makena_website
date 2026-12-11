@@ -95,7 +95,8 @@ test('réservations : filtres, lien de solde, relance, suppression confirmée, l
     p.once('dialog', d => d.accept());
     await p.getByRole('button', { name: /Retry the failures \(1\)|Réessayer les échecs \(1\)/ }).click();
     await p.waitForFunction(() => !/Retry the failures \(1\)|Réessayer les échecs \(1\)/.test(document.body.textContent));
-    assert.deepEqual(envois.blast, [{}, { emails: ['abena@x.com'] }]);
+    assert.deepEqual(envois.blast.map(({ envoi, ...x }) => x), [{}, { emails: ['abena@x.com'] }]);
+    assert.ok(envois.blast.every(x => /^[\w-]{8,64}$/.test(x.envoi)) && envois.blast[0].envoi !== envois.blast[1].envoi, 'un identifiant par clic');
 
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de débordement à ' + largeur);
     assert.deepEqual(p.errs, []);

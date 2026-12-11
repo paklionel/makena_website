@@ -193,3 +193,19 @@ test('session expirée dans les Réglages : après reconnexion, la saisie peut �
   assert.equal(await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mk-admin-reprise')).length), 0);
   assert.deepEqual(p.errs, []);
 });
+
+test('saisie pendant l’enregistrement : toujours marquée non enregistrée (quitter demande confirmation)', async () => {
+  let p;
+  p = await editer({ api: async q => {
+    if (q.method() !== 'POST') return null;
+    await p.fill('[data-chemin="titre"]', 'Tapé pendant l’envoi');
+    return null; /* la base en mémoire répond ensuite */
+  } });
+  await p.click('[data-ad-action="brouillon"]');
+  await p.waitForFunction(() => /enregistr/i.test(document.querySelector('[data-ad-etat]').textContent));
+  let vu = '';
+  p.once('dialog', d => { vu = d.message(); d.dismiss(); });
+  await p.click('[data-ad-retour]');
+  assert.match(vu, /pas enregistr/);
+  assert.equal(await p.inputValue('[data-chemin="titre"]'), 'Tapé pendant l’envoi');
+});
