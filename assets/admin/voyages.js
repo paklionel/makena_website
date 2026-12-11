@@ -3,6 +3,7 @@
 // admin-trip-blast, admin-resend-confirmation, admin-resend-balance-confirmation, admin-trip-balance-request, admin-delete-trip-booking.
 import { t, etendre } from './i18n.js';
 import { el, dollars, telechargerCsv, remplir } from './dom.js';
+import { champEssai } from './essai.js';
 
 etendre({
   voyages: ['Voyages', 'Trips'],
@@ -189,9 +190,13 @@ export async function afficherVoyages(main, ctx) {
         echecs.length ? action(t('vo_reessayer', { n: echecs.length }), () => envoyerInteret(echecs)) : null);
     } catch (e) { signaler(e); }
   }
+  const errEssai = el('p', { class: 'ad-err', id: 'vo-essai-err', role: 'alert' });
+  const resEssai = el('div', { role: 'status', 'data-vo-essai-resultat': true });
+  const essai = champEssai({ prefixe: 'vo', erreur: errEssai, resultat: resEssai, annoncer, envoyer: a => fonction('admin-trip-blast', { methode: 'POST', corps: { test: a } }) });
   const sectionInteret = contacts.length ? el('section', { class: 'ad-section ad-carte ad-form-court ad-form-large' }, el('h2', { texte: t('vo_interet') }), el('p', { class: 'ad-aide', texte: t('vo_interet_aide', { n: contacts.length }) }),
     el('details', { class: 'ad-details' }, el('summary', { texte: t('vo_voir_contacts') }), el('ul', { class: 'ad-sc-liste' }, ...contacts.map(x => el('li', {}, el('span', { texte: [x.first_name, x.last_name].filter(Boolean).join(' ') || '—' }), el('span', { class: 'ad-meta', texte: x.email }))))),
-    action(t('vo_interet_envoyer', { n: contacts.length }), () => envoyerInteret(null), 'ad-bt--principal'), resInteret) : null;
+    essai.champ, errEssai,
+    el('div', { class: 'ad-actions' }, essai.bouton, action(t('vo_interet_envoyer', { n: contacts.length }), () => envoyerInteret(null), 'ad-bt--principal')), resEssai, resInteret) : null;
 
   const csv = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('vo_csv'), onclick: () => telechargerCsv(`reservations-${new Date().toISOString().slice(0, 10)}.csv`, [
     ['ref', 'trip', 'room', 'status', 'balance_status', 'guest_number', 'first_name', 'last_name', 'email', 'phone', 'country', 'trip_total', 'paid', 'remaining', 'created_at'],

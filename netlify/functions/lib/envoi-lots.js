@@ -25,4 +25,7 @@ async function envoyerParLots(messages) {
   return resultats;
 }
 
-module.exports = { envoyerParLots, TAILLE };
+/** Adresse d'essai : une seule adresse simple, sans espace ni virgule (pas de liste de destinataires). */
+const adresseValide = a => typeof a === 'string' && a.length <= 200 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a);
+
+module.exports = { envoyerParLots, adresseValide, TAILLE };

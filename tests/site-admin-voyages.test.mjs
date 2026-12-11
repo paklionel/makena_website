@@ -111,3 +111,18 @@ test('voyages réservé au propriétaire : un éditeur ne voit ni le lien ni l�
   assert.equal(await p.locator('[data-resa]').count(), 0);
   await p.context().close();
 });
+
+test('liste d’intérêt : « Envoyer un essai » écrit seulement à l’adresse donnée, sans confirmation', async () => {
+  const envois = { relance: [], blast: [], lien: [], suppr: [] };
+  const p = await ouvrirAdmin(b, srv, { routes: routes(envois) });
+  let dialogues = 0; p.on('dialog', d => { dialogues++; d.accept(); });
+  await p.goto(srv.url + '/admin#/voyages');
+  await p.waitForSelector('#vo-essai');
+  await p.fill('#vo-essai', 'moi@makenaevents.com');
+  await p.click('[data-vo-essai]');
+  await p.waitForFunction(() => /moi@makenaevents\.com/.test(document.querySelector('[data-vo-essai-resultat]')?.textContent || ''));
+  assert.deepEqual(envois.blast, [{ test: 'moi@makenaevents.com' }]);
+  assert.equal(dialogues, 0);
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});

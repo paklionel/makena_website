@@ -99,3 +99,24 @@ test('annonce séjour : par lots aussi', async () => {
   assert.deepEqual(n.appels.map(a => a.corps.length), [100, 1]);
   assert.equal(JSON.parse(r.body).sent, 101);
 });
+
+test('annonce séjour : essai à une seule adresse, sujet [TEST], sans écrire aux contacts', async () => {
+  const n = reseauLots();
+  utiliserBase(fausseBase({ trip_interests: [{ first_name: 'Ada', last_name: null, email: 'ada@example.com' }] }));
+  let r;
+  try { r = await require('../netlify/functions/admin-trip-blast.js').handler({ httpMethod: 'POST', headers: { authorization: 'Bearer ' + createAdminToken('lea') }, body: JSON.stringify({ test: 'moi@makenaevents.com' }) }); } finally { n.fin(); }
+  assert.equal(r.statusCode, 200, r.body);
+  const envois = n.appels.flatMap(a => a.corps);
+  assert.deepEqual(envois.map(e => e.to), ['moi@makenaevents.com']);
+  assert.match(envois[0].subject, /^\[TEST\] /);
+  assert.equal(JSON.parse(r.body).test, true);
+});
+
+test('annonce séjour : adresse d’essai invalide refusée', async () => {
+  const n = reseauLots();
+  utiliserBase(fausseBase({ trip_interests: [] }));
+  let r;
+  try { r = await require('../netlify/functions/admin-trip-blast.js').handler({ httpMethod: 'POST', headers: { authorization: 'Bearer ' + createAdminToken('lea') }, body: JSON.stringify({ test: 'x@y' }) }); } finally { n.fin(); }
+  assert.equal(r.statusCode, 400);
+  assert.equal(n.appels.length, 0);
+});

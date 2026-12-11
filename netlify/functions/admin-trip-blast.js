@@ -1,4 +1,4 @@
-const { envoyerParLots } = require('./lib/envoi-lots');
+const { envoyerParLots, adresseValide } = require('./lib/envoi-lots');
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 
@@ -123,12 +123,15 @@ exports.handler = async function (event) {
 
         // If specific emails are provided in the body, only send to those
         let targetEmails = null;
+        let essai = null;
         try {
             const body = event.body ? JSON.parse(event.body) : {};
             if (Array.isArray(body.emails) && body.emails.length > 0) {
                 targetEmails = body.emails.map(e => e.toLowerCase().trim());
             }
+            if (typeof body.test === 'string') essai = body.test.trim();
         } catch (_) {}
+        if (essai !== null && !adresseValide(essai)) return json(400, { error: 'Invalid test email address.' });
 
         const { data: allContacts, error } = await supabase
             .from('trip_interests')
@@ -139,7 +142,10 @@ exports.handler = async function (event) {
         if (!allContacts || allContacts.length === 0) return json(200, { sent: 0, message: 'No contacts found.' });
 
         let contacts;
-        if (targetEmails) {
+        if (essai !== null) {
+            /* essai : un seul e-mail à l'adresse donnée, rédigé comme pour le premier contact */
+            contacts = [{ first_name: allContacts[0]?.first_name || null, last_name: null, email: essai }];
+        } else if (targetEmails) {
             // Match from DB where possible, fall back to bare email for any not in the list
             const dbMap = {};
             allContacts.forEach(c => { dbMap[c.email.toLowerCase().trim()] = c; });
@@ -154,14 +160,14 @@ exports.handler = async function (event) {
             return {
                 from: process.env.TICKET_FROM_EMAIL,
                 to: contact.email,
-                subject: mails.texte(mails.emails().annonce.sujet, { name: firstName }),
+                subject: (essai !== null ? '[TEST] ' : '') + mails.texte(mails.emails().annonce.sujet, { name: firstName }),
                 html: buildEmail(firstName, siteUrl)
             };
         }));
 
         const sent = results.filter(r => r.ok).length;
         const failed = results.filter(r => !r.ok);
-        return json(200, { sent, failed, total: contacts.length });
+        return json(200, { sent, failed, total: contacts.length, ...(essai !== null ? { test: true } : {}) });
     }
 
     return json(405, { error: 'Method not allowed' });

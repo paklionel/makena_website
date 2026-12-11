@@ -1,5 +1,5 @@
 const mails = require('./lib/emails-site');
-const { envoyerParLots } = require('./lib/envoi-lots');
+const { envoyerParLots, adresseValide } = require('./lib/envoi-lots');
 const { requireRole } = require('./lib/admin-auth');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { getSupabase } = require('./lib/supabase');
@@ -102,7 +102,7 @@ exports.handler = async function(event) {
         if (!subject || !body) return json(400, { error: 'subject and body are required.' });
 
         const essai = typeof payload.test === 'string' ? payload.test.trim() : null;
-        if (essai !== null && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(essai)) return json(400, { error: 'Invalid test email address.' });
+        if (essai !== null && !adresseValide(essai)) return json(400, { error: 'Invalid test email address.' });
 
         const tous = await getBuyers(supabase, ticketId);
         /* essai : un seul e-mail à l'adresse donnée, rédigé comme pour le premier acheteur */
