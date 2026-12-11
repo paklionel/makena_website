@@ -111,3 +111,35 @@ test('Past events : la première édition se dévoile au défilement, pas d\'emb
   const apres = await p.evaluate(() => { const s = document.querySelector('#pl .pg2'), b = s.querySelector('.cnt b'); return { n: +b.textContent, v: +b.dataset.v }; });
   assert.equal(apres.n, apres.v, 'compteur plein une fois la frise en vue');
 });
+
+const bordure = (p, sel) => p.$$eval(sel, l => l.map(el => { const b = el.querySelector(':scope > .bd'); if (!b) return null; const s = getComputedStyle(b, '::before'), g = getComputedStyle(b, '::after'); return { cls: b.className, aria: b.getAttribute('aria-hidden'), anim: s.animationName, glow: g.filter, mask: (s.maskComposite || s.webkitMaskComposite || '') , ptr: getComputedStyle(b).pointerEvents }; }));
+
+test('compte à rebours : entouré d’un arc néon qui tourne, couleur de la charte', async () => {
+  for (const [w, h] of [[375, 812], [1280, 800]]) {
+    const p = await page(w, h);
+    const [n] = await bordure(p, '.hero .nx');
+    assert.ok(n, `${w} : bordure néon présente`);
+    assert.match(n.cls, /\bneon\b/); assert.equal(n.aria, 'true'); assert.equal(n.ptr, 'none');
+    assert.equal(n.anim, 'bd-tour'); assert.match(n.glow, /blur/);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w} : pas de débordement`);
+    assert.deepEqual(p.errs, []);
+  }
+  const p = await page(375, 812, { reducedMotion: 'reduce' });
+  assert.equal((await bordure(p, '.hero .nx'))[0].anim, 'none');
+});
+
+test('events phares et « Get your spot » : bordure pulsante aux couleurs de la charte', async () => {
+  for (const [w, h] of [[375, 812], [1280, 800]]) {
+    const p = await page(w, h);
+    const ft = await bordure(p, '.rowb.ft');
+    assert.ok(ft.length >= 1, 'au moins un event phare');
+    for (const f of ft) { assert.ok(f, 'chaque phare a sa bordure'); assert.match(f.cls, /\bpulse\b/); assert.equal(f.anim, 'bd-tour'); assert.match(f.glow, /blur/); }
+    assert.equal(await p.$$eval('.rowb:not(.ft) > .bd', l => l.length), 0, 'seuls les phares ont la bordure');
+    const [k] = await bordure(p, '.abx .kick');
+    assert.ok(k, 'Get your spot a sa bordure'); assert.match(k.cls, /\bpulse\b/);
+    assert.equal(await p.$eval('.rowb.ft', el => getComputedStyle(el).animationName), 'none', 'ancien halo retiré');
+    assert.deepEqual(p.errs, []);
+  }
+  const p = await page(375, 812, { reducedMotion: 'reduce' });
+  assert.ok((await bordure(p, '.rowb.ft')).every(f => f.anim === 'none'));
+});
