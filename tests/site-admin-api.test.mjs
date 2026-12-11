@@ -67,7 +67,7 @@ test('page : schéma, contenu par défaut et versions', async () => {
   assert.equal(corps.page.modele, 'festival');
   assert.ok(Array.isArray(corps.schema) && corps.schema.some(c => c.cle === 'seo_titre'));
   assert.equal(corps.source, 'defaut');
-  assert.match(JSON.stringify(corps.contenu), /Makena returns in Portimão/);
+  assert.match(JSON.stringify(corps.contenu), /Makena returns to Portimão/);
   assert.deepEqual(corps.versions, { brouillon: null, publie: null });
 });
 

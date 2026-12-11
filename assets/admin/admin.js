@@ -189,7 +189,7 @@ async function afficherListe() {
   let d;
   try { d = await api('?action=liste'); } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, afficherListe); } finally { main.removeAttribute('aria-busy'); }
   annoncer('');
-  const pages = d.pages.map(p => ({ ...p, titre: p.id === 'commun' ? t('commun_titre') : p.titre })).sort((a, b) => a.titre.localeCompare(b.titre));
+  const pages = d.pages.map(p => ({ ...p, titre: p.id === 'commun' ? t('commun_titre') : p.titre })).sort((a, b) => (b.id === 'accueil') - (a.id === 'accueil') || a.titre.localeCompare(b.titre));
   const types = [...new Set(pages.map(p => p.modele))].sort();
   const corps = el('tbody');
   const pied = el('div', { class: 'ad-pagination' });

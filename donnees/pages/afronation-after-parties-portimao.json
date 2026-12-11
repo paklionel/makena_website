@@ -2,8 +2,86 @@
  "slug": "guide-after-parties",
  "etiquette": "Portimão guide",
  "titre": "Afronation after parties in Portimão",
- "intro": "Every Makena night party during Afronation week, night by night. Here is what we ran in 2026; the 2027 line-up drops when tickets open.",
+ "intro": "Every Makena night party during Afronation week 2027, night by night: nine nights from June 5 to 13, 10 PM till 4 AM. Last year's nights are below.",
  "sections": [
+  {
+   "titre": "The 2027 night parties",
+   "texte": "Nine nights, from 10 PM till 4 AM.",
+   "cartes": [
+    {
+     "nom": "Welcome Party",
+     "quand": "Jun 5, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "Afronation week starts here. The official Makena welcome night opens Portimão 2027.",
+     "photo": "images/festival/portimao-2027/welcome-party.webp",
+     "lien": "/events/portimao-2027-welcome-party"
+    },
+    {
+     "nom": "Sunday Funday",
+     "quand": "Jun 6, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "Sunday is not over. Sunday Funday keeps the weekend going, 10 PM till 4 AM.",
+     "photo": "images/festival/portimao-2027/sunday-funday.webp",
+     "lien": "/events/portimao-2027-sunday-funday"
+    },
+    {
+     "nom": "Official Festival Kick-Off",
+     "quand": "Jun 7, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "The official Makena kick-off of the festival, June 7th from 10 PM till 4 AM.",
+     "photo": "images/festival/portimao-2027/festival-kick-off.webp",
+     "lien": "/events/portimao-2027-festival-kick-off"
+    },
+    {
+     "nom": "All White Night",
+     "quand": "Jun 8, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "The all white night: elegant, elite and unforgettable. June 8th, 10 PM till 4 AM.",
+     "photo": "images/festival/portimao-2027/all-white-night.webp",
+     "lien": "/events/portimao-2027-all-white-night"
+    },
+    {
+     "nom": "Amapiano vs Afrobeat Night",
+     "quand": "Jun 9, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "Amapiano vs Afrobeats. The ultimate sound clash, June 9th from 10 PM till 4 AM.",
+     "photo": "images/festival/portimao-2027/amapiano-vs-afrobeat.webp",
+     "lien": "/events/portimao-2027-amapiano-vs-afrobeat"
+    },
+    {
+     "nom": "Soca · Dancehall · Kompa · Reggaeton Night",
+     "quand": "Jun 10, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "Caribbean energy all night: Soca, Dancehall, Kompa and Reggaeton. June 10th, 10 PM till 4 AM.",
+     "photo": "images/festival/portimao-2027/soca-dancehall-kompa-reggaeton.webp",
+     "lien": "/events/portimao-2027-soca-dancehall-kompa-reggaeton"
+    },
+    {
+     "nom": "Red Flag Party",
+     "quand": "Jun 11, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "Flags up. Represent your heritage at the Red Flag Party, June 11th from 10 PM till 4 AM.",
+     "photo": "images/festival/portimao-2027/red-flag-party.webp",
+     "lien": "/events/portimao-2027-red-flag-party"
+    },
+    {
+     "nom": "Throwback 2000 Hits",
+     "quand": "Jun 12, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "The hits of the 2000s, all night long. June 12th, 10 PM till 4 AM.",
+     "photo": "images/festival/portimao-2027/throwback-2000-hits.webp",
+     "lien": "/events/portimao-2027-throwback-2000-hits"
+    },
+    {
+     "nom": "Makena Closing Night",
+     "quand": "Jun 13, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "The last party of Makena Portimão 2027. Dress to kill, vibe to thrill, June 13th at 10 PM.",
+     "photo": "images/festival/portimao-2027/closing-night.webp",
+     "lien": "/events/portimao-2027-closing-night"
+    }
+   ]
+  },
   {
    "titre": "Last year's night parties",
    "texte": "Seven nights, seven parties, all starting at 10 PM.",

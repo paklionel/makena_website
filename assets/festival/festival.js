@@ -20,13 +20,13 @@
   if (tic()) setInterval(tic, 30000);
  }
 
- /* onglets par jour : la bulle glisse sous le bouton choisi, les autres jours se masquent */
- const seg = d.querySelector('.fs-seg');
- if (seg) {
-  const bulle = seg.querySelector('.fs-bb'), boutons = [...seg.querySelectorAll('button')], jours = [...d.querySelectorAll('.fs-jour')];
+ /* onglets par jour (un jeu par section) : la bulle glisse sous le bouton choisi, les autres jours se masquent */
+ d.querySelectorAll('.fs-seg').forEach(seg => {
+  const zone = seg.closest('section') || d;
+  const bulle = seg.querySelector('.fs-bb'), boutons = [...seg.querySelectorAll('button')], jours = [...zone.querySelectorAll('.fs-jour')];
   const actif = () => seg.querySelector('[aria-pressed="true"]');
   seg.hidden = false;
-  const placer = b => { if (!bulle || !b) return; bulle.style.width = b.offsetWidth + 'px'; bulle.style.transform = 'translateX(' + b.offsetLeft + 'px)'; };
+  const placer = b => { if (!bulle || !b || !b.offsetWidth) return; bulle.style.width = b.offsetWidth + 'px'; bulle.style.transform = 'translateX(' + b.offsetLeft + 'px)'; };
   const choisir = b => {
    boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
    jours.forEach(j => { j.hidden = !!b.dataset.j && j.dataset.j !== b.dataset.j; });
@@ -34,9 +34,10 @@
   };
   seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) choisir(b); });
   addEventListener('resize', () => placer(actif()));
+  const repli = seg.closest('details'); if (repli) repli.addEventListener('toggle', () => placer(actif()));
   requestAnimationFrame(() => placer(actif()));
   if (d.fonts) d.fonts.ready.then(() => placer(actif()));
- }
+ });
 
  /* apparitions au défilement (aucune avec reduced-motion) */
  const blocs = [...d.querySelectorAll('.fs-rv')];

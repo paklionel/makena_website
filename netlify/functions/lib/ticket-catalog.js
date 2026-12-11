@@ -481,7 +481,147 @@ const dcBoatPartyTiers = [
     }
 ];
 
+// Portimão 2027 (5–13 juin) : les mêmes 6 releases pour toutes les soirées, 600 places en tout.
+const portimao2027Releases = [
+    { id: 'tier_1', name: 'Community Release', amount: 1500, capacity: 20, lowInventoryThreshold: 5 },
+    { id: 'tier_2', name: 'Early Bird', amount: 2000, capacity: 30, lowInventoryThreshold: 5 },
+    { id: 'tier_3', name: 'First Release', amount: 2500, capacity: 80, lowInventoryThreshold: 10 },
+    { id: 'tier_4', name: 'Second Release', amount: 3000, capacity: 170, lowInventoryThreshold: 10 },
+    { id: 'tier_5', name: 'Third Release', amount: 4000, capacity: 200, lowInventoryThreshold: 10 },
+    { id: 'tier_6', name: 'Final Release', amount: 5000, capacity: 100, lowInventoryThreshold: 10 }
+];
+
 const ticketCatalog = {
+    pt27_welcome_party: {
+        name: 'Welcome Party',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 5, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_brunch_day_party_june_6: {
+        name: 'Brunch & Day Party',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 6, 2027',
+        time: '12 PM - 8 PM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_sunday_funday: {
+        name: 'Sunday Funday',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 6, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_festival_kick_off: {
+        name: 'Official Festival Kick-Off',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 7, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_all_white_day: {
+        name: 'All White Day',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 8, 2027',
+        time: '12 PM - 8 PM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_all_white_night: {
+        name: 'All White Night',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 8, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_amapiano_vs_afrobeat: {
+        name: 'Amapiano vs Afrobeat Night',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 9, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_soca_dancehall_kompa_reggaeton: {
+        name: 'Soca · Dancehall · Kompa · Reggaeton Night',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 10, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_red_flag_party: {
+        name: 'Red Flag Party',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 11, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_rnb_day_party: {
+        name: 'RnB Day Party',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 12, 2027',
+        time: '12 PM - 8 PM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_throwback_2000_hits: {
+        name: 'Throwback 2000 Hits',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 12, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_brunch_day_party_june_13: {
+        name: 'Brunch & Day Party',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 13, 2027',
+        time: '12 PM - 8 PM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_closing_night: {
+        name: 'Makena Closing Night',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 13, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
     flex_trio_pass: {
         name: '3X ACCESS PASS | The Flex Trio',
         description: 'Use this pass for 3 different Makena events solo, or for 3 people at 1 Makena event. Boat Party is not included.',

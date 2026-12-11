@@ -40,6 +40,9 @@ test('liste : recherche, filtre par type, lien vers chaque page', async () => {
   const p = await ouvrir();
   await p.waitForSelector('[data-ad-ligne="accueil"]');
   assert.equal(await p.$$eval('[data-ad-ligne]', l => l.length), 25, 'une page de 25');
+  assert.equal(await p.$eval('[data-ad-ligne]', l => l.dataset.adLigne), 'accueil', 'l’accueil reste en tête de liste');
+  const titres = await p.$$eval('[data-ad-ligne] a > span > span:first-child', l => l.map(a => a.textContent.trim()));
+  assert.equal(new Set(titres).size, titres.length, 'deux pages n’ont jamais le même titre');
   assert.match(await p.textContent('.ad-pagination'), /1–25 sur \d+/);
   await p.click('.ad-pagination button:has-text("Suivant")');
   assert.ok(await p.$('[data-ad-ligne="commun"]') || await p.$('[data-ad-ligne="privacy"]'));

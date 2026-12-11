@@ -105,11 +105,11 @@ test('contenu : chemin inconnu ou page archivée → null', async () => {
   assert.equal(await chargerPage({ chemin: '/afronation', lireReglage: avec({ 'site:index': index }) }), null);
 });
 
-test('rendu : Portimão par défaut — titre, 14 événements, socle posé, textes échappés', async () => {
+test('rendu : Portimão par défaut — titre, 13 soirées 2027 + 14 de 2026, socle posé, textes échappés', async () => {
   const { page: p, contenu } = await chargerPage({ chemin: '/afronation', lireReglage: sans });
   const html = rendrePage(p, contenu);
-  assert.match(html, /<h1>Makena returns in Portimão<\/h1>/);
-  assert.equal(html.match(/<article class="fs-ev"/g).length, 14);
+  assert.match(html, /<h1>Makena returns to Portimão<\/h1>/);
+  assert.equal(html.match(/<article class="fs-ev"/g).length, 27);
   assert.match(html, /<header class="mk-top"/);
   assert.match(html, /<link rel="canonical" href="https:\/\/makenaevents\.com\/afronation">/);
   const xss = rendrePage(p, { ...contenu, titre: '<img src=x onerror=alert(1)>', accroche: '</script><b>' });
@@ -125,7 +125,7 @@ test('fonction : page servie avec cache CDN et étiquette de purge', async () =>
   assert.match(r.headers.get('netlify-cdn-cache-control'), /durable/);
   assert.equal(r.headers.get('netlify-cache-tag'), 'site,page-portimao');
   assert.match(r.headers.get('cache-control'), /max-age=0/);
-  assert.match(await r.text(), /Makena returns in Portimão/);
+  assert.match(await r.text(), /Makena returns to Portimão/);
 });
 
 test('fonction : chemin inconnu → 404 avec la page 404 du site', async () => {

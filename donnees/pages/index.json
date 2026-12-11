@@ -279,6 +279,97 @@
   ]
  },
  {
+  "id": "portimao-2027-welcome-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-welcome-party",
+  "titre": "Welcome Party · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-brunch-day-party-june-6",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-brunch-day-party-june-6",
+  "titre": "Brunch & Day Party, June 6 · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-sunday-funday",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-sunday-funday",
+  "titre": "Sunday Funday · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-festival-kick-off",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-festival-kick-off",
+  "titre": "Official Festival Kick-Off · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-all-white-day",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-all-white-day",
+  "titre": "All White Day · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-all-white-night",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-all-white-night",
+  "titre": "All White Night · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-amapiano-vs-afrobeat",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-amapiano-vs-afrobeat",
+  "titre": "Amapiano vs Afrobeat Night · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-soca-dancehall-kompa-reggaeton",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-soca-dancehall-kompa-reggaeton",
+  "titre": "Soca · Dancehall · Kompa · Reggaeton Night · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-red-flag-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-red-flag-party",
+  "titre": "Red Flag Party · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-rnb-day-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-rnb-day-party",
+  "titre": "RnB Day Party · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-throwback-2000-hits",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-throwback-2000-hits",
+  "titre": "Throwback 2000 Hits · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-brunch-day-party-june-13",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-brunch-day-party-june-13",
+  "titre": "Brunch & Day Party, June 13 · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-closing-night",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-closing-night",
+  "titre": "Makena Closing Night · Portimão 2027",
+  "statut": "publie"
+ },
+ {
   "id": "trips",
   "modele": "voyages",
   "chemin": "/trips",

@@ -2,7 +2,8 @@
 // Les billets restent ceux qui existent (lien d'achat, paliers lus en direct par ticket-availability) : rien n'est vendu ici.
 import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
-import { periode, horaire, dateLongue } from '../format.mjs';
+import { periode, horaire, dateLongue, prixBillet } from '../format.mjs';
+import catalogue from '../../ticket-catalog.js';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -90,6 +91,17 @@ function texte(d) {
   return `<section class="ev-tx" id="about"><div class="mk-wrap ev-cols"><div><h2 class="fs-h2 fs-rv">${d.titre_section ? e(d.titre_section) : th('evenement.attendre')}</h2>${d.texte ? `<p class="ev-p">${e(d.texte)}</p>` : ''}</div><div>${pts}${lu}</div></div></section>`;
 }
 
+/** Releases du billet (catalogue du serveur, seule source des prix) : affichées tant que la soirée n'est pas passée. */
+function releases(d) {
+  if (d.statut === 'passe' || !d.billet_id) return '';
+  const b = catalogue.getTicketDefinition(d.billet_id);
+  const paliers = b ? catalogue.getTicketTiers(b) : [];
+  if (paliers.length < 2) return '';
+  const lignes = paliers.map(t => `<tr><th scope="row">${e(t.name)}</th><td>${e(prixBillet(t.amount, t.currency))}</td><td>${t.capacity === null ? '–' : e(t.capacity)}</td></tr>`).join('');
+  return `<section class="ev-rl" id="releases"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${th('evenement.releases')}</h2><p class="ev-p">${th('evenement.releases_intro')}</p>`
+    + `<div class="ev-tab"><table class="ev-rel"><thead><tr><th scope="col">${th('evenement.release')}</th><th scope="col">${th('evenement.prix')}</th><th scope="col">${th('evenement.places')}</th></tr></thead><tbody>${lignes}</tbody></table></div></div></section>`;
+}
+
 const regles = d => (d.regles ? `<p class="mk-wrap ev-rg">${e(d.regles)}</p>` : '');
 
 /* paliers en direct (lecture seule, montants en centimes) : prix du palier actif, places restantes si peu, prix suivant, complet — uniquement ce que renvoie ticket-availability */
@@ -119,7 +131,7 @@ export function rendre(d, ctx) {
     ld,
     tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<script src="/assets/festival/festival.js" defer></script>`,
     classe: 'fs ev',
-    corps: [haut, infos, texte, regles].map(f => f(d)).filter(Boolean).join('\n') + (d.statut === 'en_vente' && d.billet_id ? SCRIPT_PALIERS : ''),
+    corps: [haut, infos, texte, releases, regles].map(f => f(d)).filter(Boolean).join('\n') + (d.statut === 'en_vente' && d.billet_id ? SCRIPT_PALIERS : ''),
     barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.nom)}</b></span><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a></div>`,
   };
 }

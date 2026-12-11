@@ -1,7 +1,8 @@
 // Modèle « festival » : une ville, une semaine d'événements (Portimão, D.C., Paris…).
 import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
-import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS } from '../format.mjs';
+import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS, prixBillet } from '../format.mjs';
+import catalogue from '../../ticket-catalog.js';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -21,6 +22,7 @@ const EVENEMENT = [
   { cle: 'photo', type: 'image', libelle: L('Photo (sans texte)', 'Photo (no text)'), requis: true },
   { cle: 'page', type: 'lien', libelle: L('Page de la soirée', 'Party page') },
   { cle: 'billets', type: 'lien', libelle: L('Lien billets', 'Tickets link') },
+  T('billet_id', 'Identifiant du billet (prix « dès »)', 'Ticket id (“from” price)', { max: 60, motif: '^[a-z0-9_]+$' }),
 ];
 const LIEN = [T('texte', 'Texte du lien', 'Link text', { requis: true }), { cle: 'href', type: 'lien', libelle: L('Adresse', 'URL'), requis: true }];
 
@@ -40,6 +42,7 @@ export const schema = [
   { cle: 'photo_haut', type: 'image', libelle: L('Photo du haut', 'Top photo'), requis: true },
   { cle: 'image_partage', type: 'image', libelle: L('Image de partage 1200×630', 'Share image 1200×630'), requis: true },
   { cle: 'inscription', type: 'lien', libelle: L('Lien « Get notified »', '“Get notified” link'), requis: true },
+  { cle: 'evenements', type: 'liste', unique: 'id', libelle: L('Programme de cette édition', 'This edition’s programme'), champs: EVENEMENT },
   { cle: 'edition_passee', type: 'groupe', requis: true, libelle: L('Édition précédente', 'Last edition'), champs: [
     { cle: 'annee', type: 'nombre', libelle: L('Année', 'Year'), requis: true },
     { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true },
@@ -83,7 +86,7 @@ function haut(d) {
   <p class="fs-quand"><b>${e(periode(d.debut, d.fin))}</b> · ${e(d.ville)}, ${e(d.pays)}</p>
   <p class="fs-accroche">${e(d.accroche)}</p>
   <div class="fs-cd" data-cible="${e(d.debut)}T00:00:00" aria-hidden="true" hidden>${compte('festival.avant')}</div>
-  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>${(ed.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#recap">${th('festival.voir', { year: ed.annee })}</a>` : ''}</div>
+  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>${(d.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#programme">${th('festival.voir_programme')}</a>` : (ed.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#recap">${th('festival.voir', { year: ed.annee })}</a>` : ''}</div>
  </div></div>
 </section>`;
 }
@@ -93,27 +96,55 @@ function carte(ev) {
   return `<article class="fs-ev" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">`
     + `<div class="fs-eb"><h4>${ev.page ? `<a href="${href(ev.page)}">${e(ev.nom)}</a>` : e(ev.nom)}</h4><p class="fs-m"><i aria-hidden="true"></i>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</p>`
     + (lieu ? `<p class="fs-lieu">${e(lieu)}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
-    + `<p class="fs-ds">${e(ev.description)}</p></div></article>`;
+    + `<p class="fs-ds">${e(ev.description)}</p>${prixDes(ev) ? `<p class="fs-px">${e(prixDes(ev))}</p>` : ''}</div></article>`;
 }
 
-function recap(d) {
-  const ed = d.edition_passee || {};
-  const evs = [...(ed.evenements || [])].sort((a, b) => (a.date + (a.debut || '')).localeCompare(b.date + (b.debut || '')));
-  if (!evs.length) return '';
+/** « From €15 » : le plus petit prix des paliers du billet (catalogue du serveur). */
+function prixDes(ev) {
+  const b = ev.billet_id && catalogue.getTicketDefinition(ev.billet_id);
+  if (!b) return '';
+  const min = Math.min(...catalogue.getTicketTiers(b).map(t => t.amount));
+  return Number.isFinite(min) ? tt('festival.des', { price: prixBillet(min, b.currency) }) : '';
+}
+
+/** Liste d'événements groupés par jour, avec la barre de jours (filtre). */
+function parJour(liste, annee) {
+  const evs = [...liste].sort((a, b) => (a.date + (a.debut || '')).localeCompare(b.date + (b.debut || '')));
   const jours = [];
   for (const ev of evs) { if (!jours.length || jours.at(-1)[0] !== ev.date) jours.push([ev.date, []]); jours.at(-1)[1].push(ev); }
   const seg = [`<button type="button" data-j="" aria-pressed="true" aria-label="${e(tt('festival.tous_jours'))}"><small>${th('festival.tous')}</small><b>${evs.length}</b></button>`];
   const grp = [];
-  for (const [j, liste] of jours) {
-    const t = jour(j), n = liste.length;
+  for (const [j, l] of jours) {
+    const t = jour(j), n = l.length;
     seg.push(`<button type="button" data-j="${e(j)}" aria-pressed="false" aria-label="${MOIS_LONG[t.m - 1]} ${t.j}"><small>${MOIS[t.m - 1]}</small><b>${t.j}</b></button>`);
-    grp.push(`<div class="fs-jour" data-j="${e(j)}"><h3><span>${JOURS[t.js]} · ${MOIS[t.m - 1]} ${t.j}</span><span>${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</span></h3>${liste.map(carte).join('')}</div>`);
+    grp.push(`<div class="fs-jour" data-j="${e(j)}"><h3><span>${JOURS[t.js]} · ${MOIS[t.m - 1]} ${t.j}</span><span>${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</span></h3>${l.map(carte).join('')}</div>`);
   }
-  return `<section class="fs-rc" id="recap"><div class="mk-wrap">
- <h2 class="fs-h2 fs-rv">${th('festival.derniere', { city: String(d.ville).replace(/\.$/, '') })}</h2>
- <p class="mk-mono fs-sub">${e(periode(ed.debut, ed.fin))} · ${th(evs.length === 1 ? 'festival.un' : 'festival.plusieurs', { n: evs.length })}</p>
- <div class="fs-seg" role="group" aria-label="${e(tt('festival.filtre', { year: ed.annee }))}" hidden><span class="fs-bb" aria-hidden="true"></span>${seg.join('')}</div>
- <div class="fs-vue">${grp.join('')}</div>
+  return { n: evs.length, html: `<div class="fs-seg" role="group" aria-label="${e(tt('festival.filtre', { year: annee }))}" hidden><span class="fs-bb" aria-hidden="true"></span>${seg.join('')}</div>\n <div class="fs-vue">${grp.join('')}</div>` };
+}
+
+/** Programme de l'édition à venir. */
+function programme(d) {
+  if (!(d.evenements || []).length) return '';
+  const { n, html } = parJour(d.evenements, String(d.debut).slice(0, 4));
+  return `<section class="fs-rc fs-pg" id="programme"><div class="mk-wrap">
+ <h2 class="fs-h2 fs-rv">${th('festival.programme')}</h2>
+ <p class="mk-mono fs-sub">${e(periode(d.debut, d.fin))} · ${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</p>
+ ${html}
+</div></section>`;
+}
+
+/** Édition précédente : en entier sans programme à venir, repliée sinon (le programme passe d'abord). */
+function recap(d) {
+  const ed = d.edition_passee || {};
+  if (!(ed.evenements || []).length) return '';
+  const { n, html } = parJour(ed.evenements, ed.annee);
+  const titre = `<h2 class="fs-h2 fs-rv">${th('festival.derniere', { city: String(d.ville).replace(/\.$/, '') })}</h2>
+ <p class="mk-mono fs-sub">${e(periode(ed.debut, ed.fin))} · ${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</p>`;
+  const corps = (d.evenements || []).length
+    ? `<details class="fs-pass"><summary>${th('festival.passee', { n, year: ed.annee })}</summary>\n ${html}</details>` : html;
+  return `<section class="fs-rc${(d.evenements || []).length ? ' fs-rc2' : ''}" id="recap"><div class="mk-wrap">
+ ${titre}
+ ${corps}
 </div></section>`;
 }
 
@@ -155,7 +186,7 @@ export function rendre(d, ctx) {
     },
     tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>`,
     classe: 'fs',
-    corps: [haut, recap, galerie, infos, faq, guides, autres].map(f => f(d)).filter(Boolean).join('\n'),
+    corps: [haut, programme, recap, galerie, infos, faq, guides, autres].map(f => f(d)).filter(Boolean).join('\n'),
     barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.ville)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`,
   };
 }

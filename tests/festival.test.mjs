@@ -17,14 +17,14 @@ test('festival : titre, dates, 14 événements 2026 dans l\'ordre', async () => 
     quand: document.querySelector('#top .fs-quand').textContent,
     ids: [...document.querySelectorAll('#recap .fs-ev')].map(e => e.dataset.id),
     jours: [...document.querySelectorAll('#recap .fs-jour')].map(j => [j.dataset.j, j.querySelectorAll('.fs-ev').length]),
-    welcome: document.querySelector('.fs-ev[data-id="welcome-party"]').textContent.replace(/\s+/g, ' '),
-    wet: document.querySelector('.fs-ev[data-id="wet-dreams"]').textContent.replace(/\s+/g, ' '),
-    boat: document.querySelector('.fs-ev[data-id="makena-boat-party"]').dataset.type,
+    welcome: document.querySelector('#recap .fs-ev[data-id="welcome-party"]').textContent.replace(/\s+/g, ' '),
+    wet: document.querySelector('#recap .fs-ev[data-id="wet-dreams"]').textContent.replace(/\s+/g, ' '),
+    boat: document.querySelector('#recap .fs-ev[data-id="makena-boat-party"]').dataset.type,
     liens: [...document.querySelectorAll('#recap a.fs-ev, #recap .fs-ev a')].map(a => a.getAttribute('href')).filter(h => !/^\/events\/[a-z0-9-]+$/.test(h)).length,
-    sections: ['top', 'recap', 'gal', 'know', 'faq', 'guides', 'more'].map(id => !!document.getElementById(id)),
+    sections: ['top', 'programme', 'recap', 'gal', 'know', 'faq', 'guides', 'more'].map(id => !!document.getElementById(id)),
   }));
-  assert.equal(r.h1, 'Makena returns in Portimão');
-  assert.match(r.title, /Makena returns in Portimão/);
+  assert.equal(r.h1, 'Makena returns to Portimão');
+  assert.match(r.title, /Makena returns to Portimão/);
   assert.match(r.quand, /Jun 5–13, 2027/);
   assert.deepEqual(r.ids, IDS);
   assert.deepEqual(r.jours, [['2026-06-30', 1], ['2026-07-01', 2], ['2026-07-02', 3], ['2026-07-03', 2], ['2026-07-04', 2], ['2026-07-05', 2], ['2026-07-06', 2]]);
@@ -32,7 +32,7 @@ test('festival : titre, dates, 14 événements 2026 dans l\'ordre', async () => 
   assert.match(r.wet, /12 PM – 6 PM/);
   assert.equal(r.boat, 'bateau');
   assert.equal(r.liens, 0, 'une carte ne mène qu\'à la page de sa soirée');
-  assert.deepEqual(r.sections, [true, true, true, true, true, true, true]);
+  assert.deepEqual(r.sections, [true, true, true, true, true, true, true, true]);
 });
 
 test('festival : aucune vente, aucun lien mort, voyages absents', async () => {
@@ -40,7 +40,10 @@ test('festival : aucune vente, aucun lien mort, voyages absents', async () => {
   await ouvrir(p);
   /* le pied de page commun garde le lien vers le profil Eventbrite de Makena (réseau social) : on contrôle le contenu de la page */
   const html = await p.evaluate(() => document.querySelector('main').outerHTML + document.querySelector('.mk-sb').outerHTML);
-  for (const m of ['€', '$', 'eventbrite', 'buy=1', 'All Access']) assert.ok(!html.toLowerCase().includes(m.toLowerCase()), 'contient ' + m);
+  for (const m of ['$', 'eventbrite', 'buy=1', 'All Access']) assert.ok(!html.toLowerCase().includes(m.toLowerCase()), 'contient ' + m);
+  /* seul prix affiché : le « From €15 » de chaque soirée 2027, à titre indicatif (la vente se fait sur la page de la soirée) */
+  const prix = await p.evaluate(() => { const m = document.querySelector('main').cloneNode(true); m.querySelectorAll('.fs-px').forEach(x => x.remove()); return m.outerHTML.includes('€'); });
+  assert.equal(prix, false, '€ hors des pastilles « From »');
   const hrefs = await p.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')))].filter(h => h.startsWith('/') && !h.startsWith('//')));
   for (const h of hrefs) { const r = await fetch(srv.url + h.split('#')[0]); assert.equal(r.status, 200, h); }
   const more = await p.evaluate(() => document.getElementById('more').textContent);
@@ -80,14 +83,15 @@ test('festival : compte à rebours juste, puis masqué après la date', async ()
 
 test('festival : onglets par jour, puis retour à « All » au clavier', async () => {
   const p = await page();
-  await ouvrir(p); await p.waitForFunction(() => !document.querySelector('.fs-seg').hidden);
-  await p.click('.fs-seg [data-j="2026-07-02"]');
+  await ouvrir(p); await p.waitForFunction(() => !document.querySelector('#recap .fs-seg').hidden);
+  await p.click('#recap summary');
+  await p.click('#recap .fs-seg [data-j="2026-07-02"]');
   assert.deepEqual(await visibles(p), ['festival-kick-off', 'makena-boat-party', 'all-white-party']);
-  assert.equal(await p.getAttribute('.fs-seg [data-j="2026-07-02"]', 'aria-pressed'), 'true');
-  assert.equal(await p.getAttribute('.fs-seg [data-j=""]', 'aria-pressed'), 'false');
-  await p.focus('.fs-seg [data-j=""]'); await p.keyboard.press('Enter');
+  assert.equal(await p.getAttribute('#recap .fs-seg [data-j="2026-07-02"]', 'aria-pressed'), 'true');
+  assert.equal(await p.getAttribute('#recap .fs-seg [data-j=""]', 'aria-pressed'), 'false');
+  await p.focus('#recap .fs-seg [data-j=""]'); await p.keyboard.press('Enter');
   assert.equal((await visibles(p)).length, 14);
-  assert.equal(await p.getAttribute('.fs-seg [data-j=""]', 'aria-pressed'), 'true');
+  assert.equal(await p.getAttribute('#recap .fs-seg [data-j=""]', 'aria-pressed'), 'true');
   assert.deepEqual(p.errs, []);
 });
 
