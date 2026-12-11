@@ -2,6 +2,8 @@
 import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
 import { PIED_DISQUE, PIED_BRAS, ICONES_RESEAUX } from './deco.mjs';
 import { tt, th } from '../textes.mjs';
+/* Logo par défaut : 120 px suffit à l'écran (58 px affichés), 240 px pour les écrans très denses. */
+const LOGO = '<img src="/assets/socle/logo-120.webp" srcset="/assets/socle/logo-120.webp 120w, /assets/socle/logo.webp 240w" sizes="58px"';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -36,7 +38,7 @@ const ANGLES = [0, 5.6, 11.6, 17.9];
 const num = i => String(i + 1).padStart(2, '0');
 
 export const entete = c => `<header class="mk-top" id="mk-top">
- <a class="mk-logo" href="/" aria-label="${e(tt('commun.logo', { name: c.marque.nom.split(' ')[0] }))}"><img src="${e(imageSure(c.marque.logo_entete) || '/assets/socle/logo.webp')}" width="58" height="52" alt=""></a>
+ <a class="mk-logo" href="/" aria-label="${e(tt('commun.logo', { name: c.marque.nom.split(' ')[0] }))}">${imageSure(c.marque.logo_entete) ? `<img src="${e(imageSure(c.marque.logo_entete))}"` : LOGO} width="58" height="52" alt=""></a>
  <div class="mk-tr">
   <a class="mk-pill mk-pill--ink" href="${href(c.entete_bouton.href)}" data-mk-ev="header_tickets">${e(c.entete_bouton.texte)}</a>
   <a class="mk-pill" id="mk-mb" href="#mk-menu" role="button" aria-controls="mk-menu" aria-expanded="false">${th('commun.menu')}</a>

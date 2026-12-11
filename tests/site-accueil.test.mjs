@@ -121,7 +121,8 @@ test('marque : logo d’en-tête et icône d’onglet modifiables ; vides, les f
   assert.match(html, /<link rel="icon"[^>]*href="\/images\/accueil\/boat\.webp"/);
   assert.match(html, /<link rel="apple-touch-icon"[^>]*href="\/images\/accueil\/boat\.webp"/);
   const defaut = rendrePage(page, contenu, { commun: await chargerCommun(sans) });
-  assert.match(defaut, /<img src="\/assets\/socle\/logo\.webp"/);
+  assert.match(defaut, /<img src="\/assets\/socle\/logo-120\.webp" srcset="\/assets\/socle\/logo-120\.webp 120w, \/assets\/socle\/logo\.webp 240w" sizes="58px"/, 'logo par défaut : version 120 px pour l’écran');
+  assert.doesNotMatch(html, /srcset/, 'logo choisi dans l’admin : pas de variante supposée');
   assert.match(defaut, /<link rel="icon" type="image\/png" sizes="32x32" href="\/favicon\.png">/);
 });
 
