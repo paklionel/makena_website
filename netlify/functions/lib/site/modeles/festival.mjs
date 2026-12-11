@@ -70,6 +70,7 @@ export const schema = [
     { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day'), requis: true },
     { cle: 'evenements', type: 'liste', unique: 'id', libelle: L('Événements', 'Events'), champs: EVENEMENT },
   ] },
+  { cle: 'galerie_etiquette', type: 'texte', libelle: L('Ajouter les photos de la médiathèque qui ont l’étiquette…', 'Add media library items tagged…'), max: 40, aide: L('Ex. portimao. Elles s’ajoutent après les photos de cette galerie.', 'E.g. portimao. They come after this gallery’s own photos.') },
   { cle: 'galerie', type: 'liste', libelle: L('Galerie', 'Gallery'), champs: [
     { cle: 'photo', type: 'image', libelle: L('Photo', 'Photo'), requis: true }, T('alt', 'Description de la photo', 'Photo description', { requis: true }), { cle: 'video', type: 'video', libelle: L('Vidéo courte et muette (facultative, remplace la photo ; MP4 ou WebM, 4 Mo max)', 'Short muted video (optional, replaces the photo; MP4 or WebM, 4 MB max)') }] },
   { cle: 'infos', type: 'liste', libelle: L('Bon à savoir', 'Good to know'), champs: [

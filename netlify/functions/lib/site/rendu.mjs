@@ -4,6 +4,7 @@ import { DEFAUTS } from './defauts.gen.mjs';
 import { completer } from './champs.mjs';
 import { entete, menu, pied, organisation, sortie } from './modeles/commun.mjs';
 import { MODELES } from './modeles/index.mjs';
+import { etendreGaleries } from './mediatheque.mjs';
 import { BASE } from './contenu.mjs';
 import { definirTextes, tt, textesClient } from './textes.mjs';
 
@@ -23,7 +24,7 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
   definirTextes(textes);
   const c = commun || completer(MODELES.commun.schema, DEFAUTS.commun);
   const url = BASE + (page.chemin === '/' ? '/' : page.chemin);
-  const r = MODELES[page.modele].rendre(contenu, { base: BASE, url, page, marque: c.marque, repertoire: { lieux: c.lieux || [], artistes: c.artistes || [] } });
+  const r = MODELES[page.modele].rendre(etendreGaleries(contenu, c.mediatheque), { base: BASE, url, page, marque: c.marque, repertoire: { lieux: c.lieux || [], artistes: c.artistes || [] } });
   const titre = contenu.seo_titre || r.titre;
   const desc = contenu.seo_description || r.description || '';
   /* image de partage : champ Google de la page, sinon celle du modèle, sinon l'image du site ; la taille n'est annoncée que pour une vraie image de partage 1200×630 */

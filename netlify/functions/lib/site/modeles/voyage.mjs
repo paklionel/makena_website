@@ -55,6 +55,7 @@ export const schema = [
     T('bouton', 'Texte du bouton', 'Button text', { requis: true, max: 60 }), TL('note', 'Note sous le bouton', 'Note under the button'),
     T('succes_titre', 'Titre après envoi', 'Title after sending', { requis: true, max: 60 }), TL('succes_texte', 'Texte après envoi', 'Text after sending'),
     LIEN('whatsapp', 'Lien du groupe WhatsApp', 'WhatsApp group link')] },
+  { cle: 'galerie_etiquette', type: 'texte', libelle: L('Ajouter les photos de la médiathèque qui ont l’étiquette…', 'Add media library items tagged…'), max: 40, aide: L('Ex. portimao. Elles s’ajoutent après les photos de cette galerie.', 'E.g. portimao. They come after this gallery’s own photos.') },
   { cle: 'galerie', type: 'liste', libelle: L('Photos et vidéos du voyage', 'Trip photos and videos'), champs: [
     { cle: 'photo', type: 'image', libelle: L('Photo', 'Photo'), requis: true }, T('alt', 'Description de la photo', 'Photo description', { requis: true }),
     { cle: 'video', type: 'video', libelle: L('Vidéo courte et muette (facultative, remplace la photo ; MP4 ou WebM, 4 Mo max)', 'Short muted video (optional, replaces the photo; MP4 or WebM, 4 MB max)') }] },

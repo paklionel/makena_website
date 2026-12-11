@@ -41,6 +41,11 @@ export const schema = [
     T('id', 'Identifiant (minuscules, chiffres, tirets)', 'Id (lowercase, digits, dashes)', { requis: true, max: 60, motif: '^[a-z0-9][a-z0-9-]*$' }),
     T('nom', 'Nom', 'Name', { requis: true, max: 60 }), T('role', 'Rôle (DJ, Host…)', 'Role (DJ, Host…)', { max: 40 }),
     LIEN('instagram', 'Instagram (facultatif)', 'Instagram (optional)'), { cle: 'photo', type: 'image', libelle: L('Photo (facultatif)', 'Photo (optional)') }] },
+  { cle: 'mediatheque', type: 'liste', libelle: L('Médiathèque (photos et vidéos réutilisables)', 'Media library (reusable photos and videos)'),
+    aide: L('Chaque photo ou vidéo est envoyée et décrite une fois ici, avec des étiquettes (portimao, punta-cana…). Une galerie qui porte la même étiquette (accueil, festival, trip) l’affiche automatiquement.', 'Each photo or video is uploaded and described once here, with tags (portimao, punta-cana…). Any gallery with the same tag (home, festival, trip) shows it automatically.'), champs: [
+    { cle: 'photo', type: 'image', libelle: L('Photo', 'Photo'), requis: true }, T('alt', 'Description de la photo', 'Photo description', { requis: true, max: 140 }),
+    { cle: 'video', type: 'video', libelle: L('Vidéo courte et muette (facultative, remplace la photo)', 'Short muted video (optional, replaces the photo)') },
+    T('etiquettes', 'Étiquettes, séparées par des virgules', 'Tags, comma separated', { max: 120 })] },
   { cle: 'sortie', type: 'groupe', libelle: L('Fenêtre avant de quitter le site', 'Exit window'),
     aide: L('S’ouvre une fois par visite quand le visiteur s’apprête à partir (souris vers le haut sur PC, remontée rapide sur mobile). Panier rempli : rappel du panier. Panier vide : suggestions. Sans suggestion saisie : les destinations du menu.', 'Opens once per visit when the visitor is about to leave (mouse to the top on desktop, fast scroll up on mobile). Cart with tickets: cart reminder. Empty cart: suggestions. With no suggestion entered: the menu destinations.'), champs: [
     { cle: 'actif', type: 'booleen', defaut: true, libelle: L('Activer la fenêtre', 'Turn the window on') },

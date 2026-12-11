@@ -1,7 +1,7 @@
 // Images envoyées depuis l'admin : déposées dans l'espace Supabase Storage « site » (public en lecture),
 // sous envois/. Seuls WebP, JPEG, PNG et les petites vidéos MP4/WebM (4 Mo au plus) passent, vérifiés par leurs premiers octets.
-// Rien d'autre n'est écrit.
-import { randomBytes } from 'node:crypto';
+// Rien d'autre n'est écrit. Le nom porte l'empreinte du contenu : un fichier déjà envoyé est réutilisé, jamais stocké deux fois.
+import { randomBytes, createHash } from 'node:crypto';
 import auth from '../admin-auth.js';
 import comptes from '../comptes.js';
 
@@ -23,14 +23,27 @@ function signatureOk(type, o) {
   return false;
 }
 
-/** AAAA-MM-<description en minuscules sans accents>-<6 hex>.<ext> : jamais de dossier, jamais d'écrasement. */
-export function nomFichier(nom, ext, date = new Date()) {
+/** AAAA-MM-<description en minuscules sans accents>-<empreinte, 10 hex>.<ext> : jamais de dossier, jamais d'écrasement. */
+export function nomFichier(nom, ext, date = new Date(), empreinte = randomBytes(5).toString('hex')) {
   const base = String(nom || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
     .replace(/<[^>]*>/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/-+$/, '') || 'image';
-  return `${date.toISOString().slice(0, 7)}-${base}-${randomBytes(3).toString('hex')}.${ext}`;
+  return `${date.toISOString().slice(0, 7)}-${base}-${empreinte}.${ext}`;
 }
 
 const espaceAbsent = (statut, texte) => statut === 404 || /bucket not found/i.test(texte);
+
+/** Nom d'un envoi précédent au même contenu, ou null ; une recherche qui échoue n'empêche pas l'envoi. */
+async function dejaEnvoye(empreinte, ext, { url, entetes, f }) {
+  try {
+    const r = await f(`${url}/storage/v1/object/list/site`, {
+      method: 'POST', headers: entetes({ 'content-type': 'application/json' }), signal: AbortSignal.timeout(DELAI_MS),
+      body: JSON.stringify({ prefix: DOSSIER, search: empreinte, limit: 5, offset: 0 }),
+    });
+    if (!r.ok) return null;
+    const trouve = (await r.json()).find(o => o && typeof o.name === 'string' && o.name.endsWith(`-${empreinte}.${ext}`) && !o.name.includes('/'));
+    return trouve ? trouve.name : null;
+  } catch { return null; }
+}
 
 export async function traiterImages(req, { env = process.env, f = fetch } = {}) {
   const admin = auth.requireAdmin({ headers: Object.fromEntries(req.headers) });
@@ -65,7 +78,10 @@ export async function traiterImages(req, { env = process.env, f = fetch } = {}) 
     if (!url || !cle) return json(503, { erreur: 'base' });
     let nom = '';
     try { nom = decodeURIComponent(req.headers.get('x-nom') || ''); } catch { nom = ''; }
-    const chemin = `${DOSSIER}/${nomFichier(nom, TYPES[type])}`;
+    const empreinte = createHash('sha256').update(octets).digest('hex').slice(0, 10);
+    const deja = await dejaEnvoye(empreinte, TYPES[type], { url, entetes, f });
+    if (deja) return json(200, { ok: true, deja: true, url: `${url}/storage/v1/object/public/site/${DOSSIER}/${deja}` });
+    const chemin = `${DOSSIER}/${nomFichier(nom, TYPES[type], new Date(), empreinte)}`;
     const r = await f(`${url}/storage/v1/object/site/${chemin}`, {
       method: 'POST', body: octets, signal: AbortSignal.timeout(DELAI_MS),
       headers: entetes({ 'content-type': type, 'x-upsert': 'false', 'cache-control': 'max-age=31536000' }),

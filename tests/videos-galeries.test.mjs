@@ -28,10 +28,11 @@ const envoi = (corps, type) => new Request('https://x/.netlify/functions/admin-i
 
 test('envoi : MP4 et WebM acceptés tels quels, faux MP4 et vidéo de plus de 4 Mo refusés', async () => {
   const s = stockage();
+  const envois = () => s.appels.filter(x => !x.url.includes('/object/list/')); // la recherche d'un envoi identique précède chaque envoi
   const a = await traiterImages(envoi(MP4, 'video/mp4'), { env: ENV, f: s.f });
-  assert.equal(a.status, 200); assert.match(s.appels[0].url, /\/site\/envois\/[\w-]+\.mp4$/); assert.equal(s.appels[0].entetes['content-type'], 'video/mp4');
+  assert.equal(a.status, 200); assert.match(envois()[0].url, /\/site\/envois\/[\w-]+\.mp4$/); assert.equal(envois()[0].entetes['content-type'], 'video/mp4');
   const b = await traiterImages(envoi(WEBM, 'video/webm'), { env: ENV, f: s.f });
-  assert.equal(b.status, 200); assert.match(s.appels[1].url, /\.webm$/);
+  assert.equal(b.status, 200); assert.match(envois()[1].url, /\.webm$/);
   assert.equal(videoSure((await b.json()).url, ENV.SUPABASE_URL) !== null, true);
   const n = s.appels.length;
   assert.equal((await traiterImages(envoi(Buffer.from('pas une vidéo, vraiment'), 'video/mp4'), { env: ENV, f: s.f })).status, 415);
