@@ -1,6 +1,6 @@
 /* Pages simples (404, mentions légales, guides) : titre, introduction, sections de texte. */
 .pg{padding:calc(96px + env(safe-area-inset-top,0px)) 0 72px}
-.pg h1{font:700 clamp(28px,4vw + 16px,60px)/1.1 var(--dsp);letter-spacing:-.04em}
+.pg h1{font:700 clamp(26px,3vw + 14px,48px)/1.1 var(--dsp);letter-spacing:-.04em}
 .pg .pg-k{color:var(--mut);margin-bottom:14px}
 .pg .pg-in{margin-top:20px;max-width:60ch;font-size:clamp(16px,1vw + 13px,18px);line-height:1.55}
 .pg .pg-maj{margin-top:12px;color:var(--mut)}

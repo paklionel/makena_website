@@ -45,7 +45,7 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   contenu = contenu || DEFAUTS[page.id];
   if (!contenu || typeof contenu !== 'object') return null;
   const complet = completer(MODELES[page.modele].schema, contenu);
-  return { page, contenu: page.modele === 'accueil' ? await datesLiees(complet, index, lireReglage) : complet };
+  return { page, contenu: page.modele === 'accueil' ? await chiffresAuto(await datesLiees(complet, index, lireReglage), index, lireReglage) : complet };
 }
 
 /** Une seule saisie des dates : une carte de l'accueil dont le bouton mène à une page destination ou voyage
@@ -63,6 +63,29 @@ async function datesLiees(contenu, index, lireReglage) {
   if (!dates.size) return contenu;
   const relier = l => (Array.isArray(l) ? l.map(e => { const d = dates.get(normaliser(String(e?.bouton?.href || '').replace(SITE, '/'))); return d ? { ...e, ...d } : e; }) : l);
   return { ...contenu, evenements: relier(contenu.evenements), voyages: relier(contenu.voyages) };
+}
+
+/** Chiffres clés de l'accueil marqués « auto » : comptés depuis les pages publiées (une page illisible est ignorée). */
+async function chiffresAuto(contenu, index, lireReglage) {
+  const r = contenu.records;
+  if (!r || !['evenements', 'destinations', 'voyages'].some(k => r[k] && r[k].auto)) return contenu;
+  const publiees = m => index.filter(p => p.modele === m && p.statut === 'publie');
+  const lire = async m => (await Promise.all(publiees(m).map(p => chargerPage({ id: p.id, lireReglage }).catch(() => null)))).filter(Boolean).map(x => x.contenu);
+  const out = { ...r };
+  if (r.evenements?.auto) out.evenements = { ...r.evenements, nombre: publiees('evenement').length };
+  if (r.destinations?.auto) {
+    const villes = [], vu = new Set(), cle = v => String(v || '').toLowerCase().replace(/^washington\s+/, '').trim();
+    const ajouter = (affiche, ...alias) => { if (!affiche || alias.concat(affiche).some(a => vu.has(cle(a)))) return; alias.concat(affiche).forEach(a => vu.add(cle(a))); villes.push(affiche); };
+    (contenu.evenements || []).forEach(e => ajouter(e.court || e.ville, e.ville));
+    (await lire('festival')).forEach(d => ajouter(d.ville));
+    out.destinations = { ...r.destinations, nombre: villes.length, lieux: villes.map(texte => ({ texte })) }; /* la liste suit les villes comptées */
+  }
+  if (r.voyages?.auto) {
+    const voyages = await lire('voyage');
+    const pays = [...new Set(voyages.map(d => d.pays).filter(Boolean))];
+    out.voyages = { ...r.voyages, nombre: publiees('voyage').length, lieux: r.voyages.lieux?.length ? r.voyages.lieux : pays.map(texte => ({ texte })) };
+  }
+  return { ...contenu, records: out };
 }
 
 /** Destinations publiées (modèle festival) : ville, dates courtes, photo, lien ; prochaines d'abord, passées ensuite. */

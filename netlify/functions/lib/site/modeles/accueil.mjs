@@ -25,13 +25,12 @@ export const schema = [
     { cle: 'lignes', type: 'liste', requis: true, libelle: L('Titre animé (une ligne par phrase)', 'Animated title (one line per phrase)'), champs: [T('debut', 'Début', 'Start', { requis: true }), T('accent', 'Mot en couleur', 'Coloured word')] },
     IMG('photo', 'Photo principale', 'Main photo', { requis: true }), IMG('photo_mobile', 'Photo principale, version mobile', 'Main photo, mobile version'),
     { cle: 'photos', type: 'liste', libelle: L('Photos suivantes du diaporama', 'Next slideshow photos'), champs: [IMG('photo', 'Photo', 'Photo', { requis: true })] },
-    BOUTON('bouton', 'Bouton principal', 'Main button', { requis: true }), BOUTON('bouton2', 'Second bouton', 'Second button'),
-    T('lien_voyages', 'Dernier lien des villes', 'Last city link')] },
+    BOUTON('bouton', 'Bouton principal', 'Main button', { requis: true }), BOUTON('bouton2', 'Second bouton', 'Second button')] },
   { cle: 'prochain', type: 'groupe', requis: true, libelle: L('Pastille « prochain événement »', '“Next event” pill'), champs: [
     T('evenement', 'Identifiant de l\'événement (liste ci-dessous)', 'Event id (list below)', { requis: true }), T('libelle', 'Étiquette', 'Tag', { requis: true }), IMG('photo', 'Photo', 'Photo')] },
   TITRE('evenements_titre', 'Titre : événements à venir', 'Title: upcoming events'),
   { cle: 'evenements', type: 'liste', unique: 'id', requis: true, libelle: L('Événements à venir', 'Upcoming events'), champs: [
-    T('id', 'Identifiant (lettres, tirets)', 'Id (letters, dashes)', { requis: true, max: 40 }), T('ville', 'Ville', 'City', { requis: true }), T('court', 'Nom court de la ville', 'Short city name'), N('puce', 'Place dans les villes du haut (1 = première)', 'Position in the top city chips (1 = first)'),
+    T('id', 'Identifiant (lettres, tirets)', 'Id (letters, dashes)', { requis: true, max: 40 }), T('ville', 'Ville', 'City', { requis: true }), T('court', 'Nom court de la ville', 'Short city name'),
     DATE('debut', 'Premier jour', 'First day', { requis: true, aide: LIE }), DATE('fin', 'Dernier jour', 'Last day'), T('sous_titre', 'Sous-titre', 'Subtitle', { requis: true }),
     IMG('photo', 'Photo', 'Photo', { requis: true }), COULEUR, { cle: 'vedette', type: 'booleen', libelle: L('À la une', 'Featured') },
     T('etiquette', 'Étiquette (vide : automatique)', 'Tag (empty: automatic)'), BOUTON('bouton', 'Bouton', 'Button', { requis: true }), SEO_LIEU] },
@@ -45,6 +44,9 @@ export const schema = [
     T('titre', 'Titre', 'Title', { requis: true }), T('accent', 'Fin en couleur', 'Coloured end'),
     ...['invites', 'evenements', 'destinations', 'voyages'].map(k => ({ cle: k, type: 'groupe', requis: true, libelle: L({ invites: 'Invités', evenements: 'Événements', destinations: 'Destinations', voyages: 'Voyages' }[k], k), champs: [
       T('libelle', 'Libellé', 'Label', { requis: true }), { cle: 'nombre', type: 'nombre', libelle: L('Nombre', 'Number'), requis: true }, T('suffixe', 'Suffixe (K+, +)', 'Suffix (K+, +)'),
+      ...(k === 'invites' ? [] : [{ cle: 'auto', type: 'booleen', libelle: L('Calculer automatiquement depuis les pages publiées', 'Count automatically from published pages'),
+        aide: L({ evenements: 'Compte les pages soirée publiées.', destinations: 'Compte les villes des événements à venir et des pages destination ; la liste des lieux affiche ces villes.', voyages: 'Compte les pages voyage publiées ; la liste des lieux est remplie si elle est vide.' }[k],
+          { evenements: 'Counts published party pages.', destinations: 'Counts the cities of upcoming events and destination pages; the places list shows those cities.', voyages: 'Counts published trip pages; the places list is filled when empty.' }[k]) }]),
       ...(k === 'destinations' || k === 'voyages' ? [{ cle: 'lieux', type: 'liste', libelle: L('Lieux', 'Places'), champs: [T('texte', 'Lieu', 'Place', { requis: true })] }] : [])] }))] },
   TITRE('passes_titre', 'Titre : événements passés', 'Title: past events'),
   { cle: 'passes', type: 'liste', libelle: L('Événements passés', 'Past events'), champs: [
@@ -88,12 +90,10 @@ function hero(d, prochain) {
   const lignes = h.lignes.map((l, i) => `<span class="ln${i ? '' : ' on'}" aria-hidden="true">${e(l.debut)}${l.accent ? ` <i>${e(l.accent)}</i>` : ''}</span>`).join('');
   const slides = h.photos.map(p => `<span class="hs" data-p="${cleFondu(p.photo)}"><i class="l0"></i><i class="l1"></i></span>`).join('');
   const nx = prochain ? `<a class="nx" href="#ev-${e(prochain.id)}" aria-label="${e(tt('accueil.prochain_aria', { label: d.prochain.libelle, title: prochain.sous_titre, city: prochain.ville, dates: longue(prochain.debut, prochain.fin) }))}"><span class="nth" aria-hidden="true" ${bg(d.prochain.photo || prochain.photo)}></span><span class="tag" aria-hidden="true">${e(d.prochain.libelle)}</span><span class="nm"><b>${e(prochain.court || prochain.ville)}</b><span class="mono">${e(periodeCourte(prochain.debut, prochain.fin))}</span></span><span class="cd" id="ac-cd" data-cible="${e(prochain.debut)}T00:00:00" aria-hidden="true"><span><b data-u="d">00</b>d</span><span><b data-u="h">00</b>h</span><span><b data-u="m">00</b>m</span></span><span class="ar" aria-hidden="true">→</span></a>` : '';
-  const rang = v => (v.puce > 0 ? v.puce : 999);
-  const villes = [...d.evenements].sort((a, b) => rang(a) - rang(b) || (a.debut < b.debut ? -1 : a.debut > b.debut ? 1 : 0)).map(v => `<a href="#ev-${e(v.id)}" data-city="${e(v.id)}">${e(v.court || v.ville)}</a>`).join('') + (h.lien_voyages && d.voyages.length ? `<a class="alt" href="#trips">${e(h.lien_voyages)}</a>` : '');
   return `<div class="hero" id="hero"><div class="hb" id="hb" aria-hidden="true"><span class="hs on"><i class="l0"></i><i class="l1"></i></span>${slides}<i class="l2"></i><i class="l3"></i></div>
  ${nx}
  <div class="hm"><h1 class="trl" aria-label="${e(label)}" data-lignes="${h.lignes.length}">${lignes}</h1>
- <div class="bt"><a class="btn r" href="${href(h.bouton.href)}">${e(h.bouton.texte)}</a>${h.bouton2 && h.bouton2.href ? `<a class="btn o" href="${href(h.bouton2.href)}">${e(h.bouton2.texte)}</a>` : ''}</div><nav class="cities" aria-label="${e(tt('accueil.villes'))}">${villes}</nav></div>${SEP.hero}</div>`;
+ <div class="bt"><a class="btn r" href="${href(h.bouton.href)}">${e(h.bouton.texte)}</a>${h.bouton2 && h.bouton2.href ? `<a class="btn o" href="${href(h.bouton2.href)}">${e(h.bouton2.texte)}</a>` : ''}</div></div>${SEP.hero}</div>`;
 }
 
 function ligne(v, i) {

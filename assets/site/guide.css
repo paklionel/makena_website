@@ -1,7 +1,7 @@
 /* Guides : haut avec l'édition suivante à côté du titre, cartes de soirées, FAQ, liens. */
 .gd .gd-top{padding:96px 0 20px;background:var(--sand)}
 .gd .gd-tg{display:grid;gap:24px}
-.gd .gd-h1{font:700 clamp(28px,4vw + 16px,60px)/1.1 var(--dsp);letter-spacing:-.04em;margin:6px 0 0}
+.gd .gd-h1{font:700 clamp(26px,3vw + 14px,48px)/1.1 var(--dsp);letter-spacing:-.04em;margin:6px 0 0}
 .gd .gd-next{padding:22px 20px;border-radius:24px;background:#1a1410;color:#f4ede2}
 .gd .gd-next .mk-mono{font-size:12px;opacity:.75;margin:0}
 .gd .gd-dates{font:700 clamp(24px,2vw + 16px,34px)/1.1 var(--dsp);letter-spacing:-.03em;margin:6px 0 10px}

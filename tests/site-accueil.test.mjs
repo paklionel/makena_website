@@ -40,7 +40,7 @@ test('accueil : titre animé, 6 villes, compte à rebours vers le prochain évé
   for (const id of ['berlin', 'portimao', 'paris', 'albania', 'london', 'dc']) assert.match(html, new RegExp(`id="ev-${id}"`));
   assert.match(html, /<b>Jul 29 – Aug 2<\/b>/);
   assert.match(html, /data-cible="2027-06-05T00:00:00"/);
-  assert.match(html, /<a href="#ev-dc" data-city="dc">D\.C\.<\/a>/);
+  assert.doesNotMatch(html, /data-city=/);
 });
 
 test('accueil : JSON-LD Organization et 3 événements (voyages puis festival avec page)', async () => {

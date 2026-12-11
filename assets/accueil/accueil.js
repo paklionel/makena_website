@@ -74,14 +74,11 @@
    $$('button', cfl).forEach(x => x.setAttribute('aria-pressed', x === b)); cfl.dataset.v = feat ? 1 : 0; rows.forEach(r => { r.hidden = feat && !r.hasAttribute('data-ft'); }); cscr.scrollTop = 0; size(); });
   cscr.addEventListener('scroll', () => cscr.classList.toggle('end', cscr.scrollTop + cscr.clientHeight >= cscr.scrollHeight - 4), { passive: true });
   size(); addEventListener('resize', size); if (d.fonts) d.fonts.ready.then(size);
-  /* choix par ville : remet « All » si besoin, ouvre la ligne (sans la refermer), y amène la vue et le focus */
+  /* adresse /#ev-ville : remet « All » si besoin, ouvre la ligne (sans la refermer), y amène la vue et le focus */
   const openRow = (id, now) => { const row = id && d.getElementById(id); if (!row || !board.contains(row)) return false;
    if (row.hidden) { const all = $('[data-f="all"]', cfl); if (all) all.click(); }
    const b = $('.bk2', row); if (b.getAttribute('aria-expanded') !== 'true') b.click();
    row.scrollIntoView({ behavior: RM || now ? 'auto' : 'smooth', block: 'nearest' }); b.focus({ preventScroll: true }); return true; };
-  $$('.cities a[data-city]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href').slice(1);
-   const row = d.getElementById(id); if (!row) return; e.preventDefault(); row.closest('section').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
-   setTimeout(() => openRow(id), RM ? 0 : 350); track('home_city', { s: a.dataset.city }); }));
   if (/^#ev-[a-z]+$/.test(location.hash)) { const id = location.hash.slice(1); openRow(id, true); /* les hauteurs bougent au chargement des polices : on recale */ (d.fonts ? d.fonts.ready : Promise.resolve()).then(() => openRow(id, true)); }
  }
 
@@ -102,18 +99,21 @@
   c2: k => { $('.eq', k).innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="--h:${8 + Math.round(Math.random() * 24)}px;--d:${(i * .07).toFixed(2)}s"></i>`).join(''); },
   c3: k => { $('.viz', k).innerHTML = [8, 28, 47, 68, 89].map((x, i) => `<span class="pin" style="left:${x}%;--i:${i};--c:${['#FF2E93', '#FF8A1F', '#10B5B0', '#07788A', '#1A1410'][i]};bottom:${i % 2 ? 9 : 1}px"><u></u><s></s></span>`).join(''); },
   c4: k => { const P = 'M11 0 L3 -1.8 L-1.5 -9 L-4.5 -9 L-2.5 -1.6 L-8 -1.6 L-9.5 -4.4 L-12 -4.4 L-10.5 0 L-12 4.4 L-9.5 4.4 L-8 1.6 L-2.5 1.6 L-4.5 9 L-1.5 9 L3 1.8Z';
-   const pl = RM ? `<path transform="translate(75 9)" d="${P}" fill="#FF8A1F"/>` : `<path d="${P}" fill="#FF8A1F"><animateMotion dur="3.8s" repeatCount="indefinite" rotate="auto"><mpath href="#ac-fp"/></animateMotion></path>`;
+   const pl = RM ? `<path transform="translate(75 9)" d="${P}" fill="#FF8A1F"/>` : `<path d="${P}" fill="#FF8A1F"><animateMotion begin="indefinite" dur="3.8s" repeatCount="indefinite" rotate="auto"><mpath href="#ac-fp"/></animateMotion></path>`;
    $('.viz', k).innerHTML = `<svg viewBox="0 0 150 40" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path id="ac-fp" d="M8 34 Q75 -16 142 34" fill="none" stroke="#1A1410" stroke-opacity=".55" stroke-width="1.8" stroke-dasharray="3 5"/>${pl}</svg>`; }
  };
  const kid = k => [...k.classList].find(c => /^c\d$/.test(c));
- const run = k => { const b = $('.num', k), n = +b.dataset.n, s = b.dataset.s; VZ[kid(k)](k);
+ /* l'avion part avec les compteurs : lancé ici, pas par l'horloge SVG (Safari démarre tard une animation insérée) */
+ const run = k => { const b = $('.num', k), n = +b.dataset.n, s = b.dataset.s; VZ[kid(k)](k); const av = $('animateMotion', k); if (av && av.beginElement) av.beginElement();
   $$('.cl2 span,.tl2 span', k).forEach((c, i) => { c.classList.remove('hl'); setTimeout(() => c.classList.add('hl'), RM ? 0 : i * 200); });
   if (RM) { b.textContent = n + s; return; }
   let t0; const st = t => { t0 ??= t; const q = Math.min(1, (t - t0) / 1300); b.textContent = Math.round(n * (1 - Math.pow(1 - q, 3))) + (q > .98 ? s : ''); if (q < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); };
  const rcs = $$('.rc', main).filter(k => VZ[kid(k)]);
  rcs.forEach(k => VZ[kid(k)](k));
- const ro = new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); run(e.target); } }), { threshold: .5 });
- rcs.forEach(k => { ro.observe(k); k.addEventListener('click', () => { run(k); k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop'); }); });
+ /* les quatre cartes partent ensemble, dès que la grille est en vue */
+ const rg = $('#rg', main);
+ if (rg && rcs.length) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); rcs.forEach(run); } }, { threshold: .2 }).observe(rg);
+ rcs.forEach(k => k.addEventListener('click', () => { run(k); k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop'); }));
 
  /* événements passés : défilement intérieur, rail et apparitions */
  const pb = $('#pb'), ps2 = $('#ps2');

@@ -55,43 +55,6 @@ test('haut de page : événements d\'abord, voyages en second, rien vers Afriski
 const ouvert = (p, id) => p.evaluate(id => { const r = document.getElementById(id), b = r.querySelector('.bk2'), q = r.getBoundingClientRect();
   return { vue: q.top < innerHeight && q.bottom > 0, exp: b.getAttribute('aria-expanded'), inert: r.querySelector('.dtl').inert, focus: document.activeElement === b, cache: r.hidden }; }, id);
 
-test('villes : puces dans le haut, dans l\'ordre, assez grandes, sans débordement', async () => {
-  const p = await page({ viewport: { width: 320, height: 700 } });
-  await ouvrir(p); await p.waitForTimeout(300);
-  const r = await p.evaluate(() => { const n = document.querySelector('.hero nav.cities[aria-label="Choose a city"]');
-    return { l: [...n.querySelectorAll('a')].map(a => [a.textContent.trim(), a.getAttribute('href'), a.classList.contains('alt')]), h: Math.min(...[...n.querySelectorAll('a')].map(a => a.getBoundingClientRect().height)), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
-  assert.deepEqual(r.l, [['Portimão', '#ev-portimao', false], ['Paris', '#ev-paris', false], ['D.C.', '#ev-dc', false], ['Berlin', '#ev-berlin', false], ['London', '#ev-london', false], ['Albania', '#ev-albania', false]]); /* pas de pastille « Group trips » : le bouton du héros y mène déjà */
-  assert.ok(r.h >= 44, 'hauteur ' + r.h);
-  assert.equal(r.ov, 0);
-});
-
-test('villes : un clic ouvre la ligne de la ville, un second clic la laisse ouverte, Plausible reçoit la ville', async () => {
-  const p = await page();
-  await p.addInitScript(() => { window.__ev = []; window.plausible = (n, o) => window.__ev.push([n, o && o.props]); });
-  await ouvrir(p); await p.waitForTimeout(300);
-  await p.click('.cities a[href="#ev-paris"]'); await p.waitForTimeout(900);
-  assert.deepEqual(await ouvert(p, 'ev-paris'), { vue: true, exp: 'true', inert: false, focus: true, cache: false });
-  await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200);
-  await p.click('.cities a[href="#ev-paris"]'); await p.waitForTimeout(900);
-  assert.equal((await ouvert(p, 'ev-paris')).exp, 'true');
-  assert.deepEqual(await p.evaluate(() => window.__ev.filter(e => e[0] === 'home_city')), [['home_city', { s: 'paris' }], ['home_city', { s: 'paris' }]]);
-  assert.deepEqual(p.errs, []);
-});
-
-test('villes : une ville cachée par « Featured » réapparaît', async () => {
-  const p = await page();
-  await ouvrir(p); await p.waitForTimeout(300);
-  await p.locator('#ac-cfl [data-f="feat"]').scrollIntoViewIfNeeded(); await p.click('#ac-cfl [data-f="feat"]');
-  await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200);
-  await p.click('.cities a[href="#ev-berlin"]');
-  /* attend la fin du défilement doux plutôt qu'une durée fixe (lent quand la suite tourne en parallèle) */
-  await p.waitForFunction(() => { const r = document.getElementById('ev-berlin'), q = r.getBoundingClientRect();
-    return q.top < innerHeight && q.bottom > 0 && r.querySelector('.bk2').getAttribute('aria-expanded') === 'true'; }, null, { timeout: 8000 });
-  const r = await ouvert(p, 'ev-berlin');
-  assert.equal(r.cache, false); assert.equal(r.exp, 'true'); assert.equal(r.vue, true);
-  assert.equal(await p.getAttribute('#ac-cfl [data-f="all"]', 'aria-pressed'), 'true');
-});
-
 test('villes : l\'adresse /#ev-paris ouvre Paris ; sans JavaScript elle y mène', async () => {
   const p = await page();
   await ouvrir(p, '/#ev-paris');
@@ -141,25 +104,24 @@ test('barre du bas : « See events » par défaut, puis l\'événement ouvert', 
   await ouvrir(p); await p.waitForTimeout(300);
   const [t0, h0, b0] = await barre(p);
   assert.match(t0, /Upcoming events/); assert.equal(h0, '#events'); assert.equal(b0, 'See events');
-  await p.click('.cities a[href="#ev-paris"]'); await p.waitForTimeout(900);
+  await p.locator('#ev-paris .bk2').scrollIntoViewIfNeeded(); await p.click('#ev-paris .bk2'); await p.waitForTimeout(600);
   const [t1, h1, b1] = await barre(p);
   assert.match(t1, /Jun 18–22/); assert.match(t1, /Paris · Fête de la Musique/); assert.equal(h1, '/fete-de-la-musique'); assert.equal(b1, 'See the week');
-  await p.evaluate(() => scrollTo(0, 0));
-  await p.click('.cities a[href="#ev-portimao"]'); await p.waitForTimeout(900);
+  await p.locator('#ev-portimao .bk2').scrollIntoViewIfNeeded(); await p.click('#ev-portimao .bk2'); await p.waitForTimeout(600);
   const [t2, h2, b2] = await barre(p);
   assert.match(t2, /Portimão · Afronation week/); assert.equal(h2, '/afronation'); assert.equal(b2, 'See the events');
   assert.equal(await p.locator('.mk-sb [data-ac-reserve]').count(), 0);
 });
 
-test('premier écran : boutons et villes visibles sans défiler', async () => {
+test('premier écran : boutons visibles sans défiler', async () => {
   for (const [width, height] of [[390, 844], [1280, 800], [1440, 900], [1920, 1080]]) {
     const p = await page({ viewport: { width, height }, hasTouch: false });
     await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
     /* mise en page finale (polices et requêtes de conteneur appliquées) : lente quand la suite tourne en parallèle */
-    await p.waitForFunction(() => document.querySelector('.hero .cities').getBoundingClientRect().bottom <= innerHeight, null, { timeout: 4000 }).catch(() => {});
-    const r = await p.evaluate(() => ({ bas: document.querySelector('.hero .cities').getBoundingClientRect().bottom, h: innerHeight, h1: document.querySelector('.hero h1').getBoundingClientRect().height }));
-    assert.ok(r.bas <= r.h, `${width}×${height} : villes à ${Math.round(r.bas)} px pour ${r.h}`);
-    assert.ok(r.h1 > height * .12, 'le titre reste visible : ' + Math.round(r.h1)); /* taille réduite à la demande du propriétaire */
+    await p.waitForFunction(() => document.querySelector('.hero .bt').getBoundingClientRect().bottom <= innerHeight, null, { timeout: 4000 }).catch(() => {});
+    const r = await p.evaluate(() => ({ bas: document.querySelector('.hero .bt').getBoundingClientRect().bottom, h: innerHeight, h1: document.querySelector('.hero h1').getBoundingClientRect().height }));
+    assert.ok(r.bas <= r.h, `${width}×${height} : boutons à ${Math.round(r.bas)} px pour ${r.h}`);
+    assert.ok(r.h1 > height * .1, 'le titre reste visible : ' + Math.round(r.h1)); /* taille réduite deux fois à la demande du propriétaire */
   }
 });
 
@@ -169,7 +131,7 @@ const mesures = p => p.evaluate(() => { const nx = document.querySelector('.hero
     bt: [...document.querySelectorAll('.hero .bt a')].map(a => { const q = a.getBoundingClientRect(); return [Math.round(q.top), Math.round(q.height)]; }), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
 
 test('haut de page sobre : carte « Next » discrète, titre réduit, boutons sur une ligne en mobile', async () => {
-  for (const [w, h, lnMax, lnMin] of [[320, 640, 40, 28], [390, 844, 40, 30], [1280, 800, 64, 48], [1440, 900, 64, 48]]) {
+  for (const [w, h, lnMax, lnMin] of [[320, 640, 34, 26], [390, 844, 34, 28], [1280, 800, 54, 40], [1440, 900, 54, 40]]) {
     const p = await page({ viewport: { width: w, height: h }, hasTouch: w < 768 });
     await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
     const m = await mesures(p);

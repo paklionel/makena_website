@@ -16,7 +16,7 @@
 .ac .it{font-style:normal}
 .ac .gt{color:#C93F0A}
 .ac .dk .gt,.ac .arc .gt,.ac footer .gt{color:var(--org)}
-.ac .h2{font-size:clamp(24px,2.6vw + 14px,44px)}
+.ac .h2{font-size:clamp(22px,1.8vw + 14px,36px)}
 .ac .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border-radius:99px;background:var(--ink);color:var(--sand);font-weight:700;text-decoration:none;transition:transform .35s var(--e);position:relative;white-space:nowrap}
 .ac .btn.r{background:var(--org);color:var(--ink)}
 .ac .btn.o{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
@@ -693,13 +693,6 @@ html:not(.ac-js) .ac .dt,html:not(.ac-js) .ac .stg2 .ph,html:not(.ac-js) .ac .st
 .ac .stm .it{color:#D11A72}
 /* clavier : un bloc qui contient le focus est visible tout de suite */
 html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
-/* choix par ville : une rangée de puces qui défile dans son propre cadre */
-.ac .cities{display:flex;gap:8px;overflow-x:auto;margin:16px 0 0;padding:2px var(--pad) 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.ac .cities::-webkit-scrollbar{display:none}
-.ac .cities a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:rgba(244,237,226,.16);box-shadow:inset 0 0 0 1px rgba(244,237,226,.5);color:var(--sand);font:600 15px/1 var(--body);text-decoration:none;white-space:nowrap;touch-action:manipulation}
-.ac .cities a.alt{background:transparent;box-shadow:inset 0 0 0 1px rgba(244,237,226,.3);font-weight:500}
-.ac .cities a:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
-@media (hover:hover) and (pointer:fine){.ac .cities a:hover{background:rgba(244,237,226,.28)}}
 .ac .rowb{scroll-margin:96px 0 24px}
 /* haut de page : fondu entre 3 photos d'événements */
 .ac .hb .hs{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
@@ -757,3 +750,23 @@ html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
 }
 /* photo de fond différée (posée par le script en approchant) : pas d’image par défaut en attendant */
 .ac [data-bg]{background-image:none}
+
+/* Échelle sobre : tout un cran plus petit (comparé aux sites de festivals), cibles toujours ≥ 44 px */
+.ac .h2{font-size:clamp(22px,1.8vw + 14px,36px)}
+.ac .btn{min-height:46px;padding:0 22px;gap:8px;font-size:15px}
+.ac .dtl .btn{min-height:46px}
+.ac .ln{font-size:min(calc(100cqw / var(--k) * .6),34px)}
+@media (min-width:768px){.ac .ln{font-size:min(calc(100cqw / var(--k) * .5),calc((100svh - 440px) / 4.6),54px)}}
+.ac .ps{min-height:72px;padding:12px 18px 14px}
+.ac .ps b{font-size:18px;letter-spacing:-.03em}
+.ac .ps .ar{width:44px;height:44px;font-size:18px}
+.ac .pass .nb{top:calc(100% - 72px)}
+.ac .rc .num{font-size:clamp(28px,2vw + 18px,40px)}
+.ac .stm{font-size:clamp(26px,3vw + 14px,52px)}
+.ac .k20{font-size:clamp(32px,3vw + 18px,52px)}
+.ac .abx .ab-h{font-size:clamp(24px,2vw + 16px,40px)}
+.ac .tl{width:clamp(18px,5vw,26px);height:clamp(28px,8vw,40px);font-size:clamp(15px,4.4vw,22px)}
+.ac .abx .k20{font-size:clamp(32px,3vw + 18px,48px)}
+.ac .cnt b{font-size:clamp(26px,2vw + 16px,36px)}
+.ac .fcta{font-size:clamp(30px,3.6vw + 14px,56px)}
+.ac .band{font-size:clamp(20px,2vw + 12px,34px)}

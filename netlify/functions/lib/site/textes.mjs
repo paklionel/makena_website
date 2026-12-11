@@ -84,7 +84,7 @@ export const GROUPES = [
     ['erreur_reseau', 'We could not send this. Check your connection and try again.', 1],
   ] },
   { cle: 'accueil', fr: 'Page d’accueil', en: 'Home page', champs: [
-    ['villes', 'Choose a city'], ['a_la_une', 'Featured'], ['afficher', 'Show'], ['tous', 'All'], ['a_venir', 'Upcoming events, scroll'],
+    ['a_la_une', 'Featured'], ['afficher', 'Show'], ['tous', 'All'], ['a_venir', 'Upcoming events, scroll'],
     ['par_jour', 'Events per day'], ['evenements', 'events'], ['prochain_aria', '{label}: {title} in {city}, {dates}'], ['passes', 'Past events, scroll'], ['rejouer', '{label}, {value}. Tap to replay'],
     ['liste_vide', 'Enter your email to get on the list.', 1],
   ] },

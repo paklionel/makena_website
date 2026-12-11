@@ -1,6 +1,6 @@
 /* Page festival (générée par outils/festival/genere.py). D'après la maquette maquettes/festival, préfixe fs-. */
 .fs{--fs-sun:#A83208}
-.fs .fs-h2{font:700 clamp(24px,2.6vw + 14px,44px)/1.1 var(--dsp);letter-spacing:-.03em}
+.fs .fs-h2{font:700 clamp(22px,1.8vw + 14px,36px)/1.1 var(--dsp);letter-spacing:-.03em}
 .fs .fs-h2 em{font-style:normal;color:var(--fs-sun)}
 .fs section{padding:34px 0 40px}
 .fs .fs-sub{margin-top:10px;color:var(--mut)}
@@ -17,7 +17,7 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-dt{width:8px;height:8px;border-radius:50%;background:var(--teal)}
 .fs-ht{margin-top:18px}
 .fs-k{color:var(--fs-sun)}
-.fs-ht h1{margin-top:6px;font:700 clamp(28px,4vw + 16px,60px)/1.1 var(--dsp);letter-spacing:-.04em}
+.fs-ht h1{margin-top:6px;font:700 clamp(26px,3vw + 14px,48px)/1.1 var(--dsp);letter-spacing:-.04em}
 .fs-quand{margin-top:12px;font-size:17px;color:var(--mut)}.fs-quand b{color:var(--ink);font-weight:600}
 .fs-accroche{margin-top:6px;max-width:46ch;color:var(--mut)}
 .fs-cd{display:flex;align-items:center;gap:12px;margin-top:16px}.fs-cd[hidden]{display:none}
