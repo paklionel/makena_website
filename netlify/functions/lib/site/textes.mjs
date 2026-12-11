@@ -25,7 +25,7 @@ export const GROUPES = [
     ['toutes', 'All {festival} parties'], ['avant', 'until the doors open'],
     ['date', 'Date'], ['heure', 'Time'], ['lieu', 'Venue'], ['adresse', 'Address'], ['age', 'Age'], ['age_texte', '{age}+ with photo ID'],
     ['programme', 'Line-up'], ['attendre', 'What to expect.'],
-    ['palier_bas', ' · almost gone at this price', 1], ['lieu_annonce', 'Venue to be announced'], ['palier_puis', ' · then {price}', 1],
+    ['palier_bas', ' · almost gone at this price', 1], ['lieu_annonce', 'Venue to be announced'], ['artiste', 'Artist'], ['palier_puis', ' · then {price}', 1],
   ] },
   { cle: 'festival', fr: 'Page d’une destination', en: 'Destination page', champs: [
     ['presente', 'Makena presents · {country}'], ['photo', 'Makena party in {city}'], ['avant', 'until the first party'],
@@ -33,7 +33,7 @@ export const GROUPES = [
     ['filtre', 'Filter the {year} events by day'], ['tous_jours', 'All days'], ['tous', 'All'], ['tenue', 'Dress code: {dress}'],
     ['ambiance', 'The *vibe.*'], ['photos', 'Photos from Makena parties, scroll sideways'], ['savoir', 'Good to *know.*'],
     ['guides', 'Plan your *week.*'], ['autres', 'More with *Makena.*'],
-    ['programme', 'The *programme.*'], ['voir_programme', 'See the programme'], ['des', 'From {price}'], ['vente_le', 'Tickets on sale {date}'], ['bientot', 'On sale {date}'], ['passee', 'See all {n} parties of {year}'], ['lire_guide', 'Read the guide'],
+    ['programme', 'The *programme.*'], ['voir_programme', 'See the programme'], ['des', 'From {price}'], ['vente_le', 'Tickets on sale {date}'], ['lieu_tba', 'Venue TBA'], ['lineup_tba', 'Line-up TBA'], ['lineup', 'Line-up: {names}'], ['bientot', 'On sale {date}'], ['passee', 'See all {n} parties of {year}'], ['lire_guide', 'Read the guide'],
   ] },
   { cle: 'passes', fr: 'Packages (pass) d’une page destination', en: 'Destination page passes', champs: [
     ['titre', 'Pick your *pass.*'], ['unite', 'Just one night? Single tickets are in the programme'], ['nombre', '{n} parties of your choice'],

@@ -31,6 +31,16 @@ export const schema = [
   { cle: 'liste', type: 'groupe', requis: true, libelle: L('Bloc 10% OFF : liste d\'invités (pied de page)', '10% OFF block: guest list (footer)'), champs: [
     { cle: 'actif', type: 'booleen', defaut: true, libelle: L('Afficher le bloc 10% OFF', 'Show the 10% OFF block') },
     T('titre', 'Début du titre', 'Title start', { requis: true }), T('accent', 'Mot en couleur', 'Coloured words'), T('fin', 'Fin du titre', 'Title end'), T('bouton', 'Bouton', 'Button', { requis: true })] },
+  { cle: 'lieux', type: 'liste', unique: 'id', libelle: L('Répertoire : lieux', 'Directory: venues'),
+    aide: L('Saisis une fois, choisis ensuite dans chaque event (champ « Lieu (répertoire) »). Modifier un lieu ici le met à jour partout.', 'Entered once, then picked in every event (“Venue (directory)” field). Editing a venue here updates it everywhere.'), champs: [
+    T('id', 'Identifiant (minuscules, chiffres, tirets)', 'Id (lowercase, digits, dashes)', { requis: true, max: 60, motif: '^[a-z0-9][a-z0-9-]*$' }),
+    T('nom', 'Nom', 'Name', { requis: true, max: 80 }), T('adresse', 'Adresse', 'Address', { max: 160 }), T('ville', 'Ville', 'City', { max: 60 }),
+    LIEN('carte', 'Lien vers la carte (facultatif)', 'Map link (optional)')] },
+  { cle: 'artistes', type: 'liste', unique: 'id', libelle: L('Répertoire : artistes (line-up)', 'Directory: artists (line-up)'),
+    aide: L('DJ, MC, hôtes… choisis ensuite dans le line-up de chaque event.', 'DJs, MCs, hosts… then picked in each event’s line-up.'), champs: [
+    T('id', 'Identifiant (minuscules, chiffres, tirets)', 'Id (lowercase, digits, dashes)', { requis: true, max: 60, motif: '^[a-z0-9][a-z0-9-]*$' }),
+    T('nom', 'Nom', 'Name', { requis: true, max: 60 }), T('role', 'Rôle (DJ, Host…)', 'Role (DJ, Host…)', { max: 40 }),
+    LIEN('instagram', 'Instagram (facultatif)', 'Instagram (optional)'), { cle: 'photo', type: 'image', libelle: L('Photo (facultatif)', 'Photo (optional)') }] },
   { cle: 'sortie', type: 'groupe', libelle: L('Fenêtre avant de quitter le site', 'Exit window'),
     aide: L('S’ouvre une fois par visite quand le visiteur s’apprête à partir (souris vers le haut sur PC, remontée rapide sur mobile). Panier rempli : rappel du panier. Panier vide : suggestions. Sans suggestion saisie : les destinations du menu.', 'Opens once per visit when the visitor is about to leave (mouse to the top on desktop, fast scroll up on mobile). Cart with tickets: cart reminder. Empty cart: suggestions. With no suggestion entered: the menu destinations.'), champs: [
     { cle: 'actif', type: 'booleen', defaut: true, libelle: L('Activer la fenêtre', 'Turn the window on') },

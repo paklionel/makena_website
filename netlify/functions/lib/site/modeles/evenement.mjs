@@ -5,6 +5,7 @@ import { tt, th, compte } from '../textes.mjs';
 import { periode, horaire, dateLongue } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
 import { faits } from './faits.mjs';
+import { resoudre } from './repertoire.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -23,6 +24,8 @@ export const schema = [
   { cle: 'fin', type: 'heure', libelle: L('Fin', 'End') },
   T('lieu', 'Lieu', 'Venue'),
   T('adresse', 'Adresse (lien vers la carte)', 'Address (links to the map)'),
+  { cle: 'lieu_ref', type: 'ref', source: 'lieux', libelle: L('Lieu (répertoire)', 'Venue (directory)'), aide: L('Choisi dans Commun → Répertoire : lieux. Remplace le lieu saisi à la main. Aucun lieu : « Venue TBA ».', 'Picked from Common → Directory: venues. Replaces the venue typed by hand. No venue: “Venue TBA”.') },
+  { cle: 'lineup', type: 'liste', libelle: L('Line-up (répertoire)', 'Line-up (directory)'), aide: L('Artistes choisis dans Commun → Répertoire : artistes. Vide : « Line-up TBA ».', 'Artists picked from Common → Directory: artists. Empty: “Line-up TBA”.'), champs: [{ cle: 'artiste', type: 'ref', source: 'artistes', requis: true, libelle: L('Artiste', 'Artist') }] },
   T('ville', 'Ville', 'City', { requis: true }),
   T('pays', 'Pays', 'Country', { requis: true }),
   T('code_pays', 'Code pays (PT, US…)', 'Country code (PT, US…)', { max: 2 }),
@@ -108,7 +111,9 @@ const SCRIPT_PALIERS = '<script src="/assets/site/paliers.js" defer></script>';
 /** Jour suivant (AAAA-MM-JJ) : une soirée qui finit après minuit. */
 const lendemain = j => { const t = new Date(j + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); };
 
-export function rendre(d, ctx) {
+export function rendre(d0, ctx) {
+  const r = resoudre(d0, ctx.repertoire);
+  const d = { ...r, affiche: [...(r.affiche || []), ...r._artistes.map(a => ({ role: a.role || tt('evenement.artiste'), nom: a.nom }))] };
   const a = action(d), quand = dateLongue(d.date);
   const debut = `${d.date}T${d.debut}`;
   const ld = {

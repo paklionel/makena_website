@@ -60,6 +60,7 @@ const T = {
     merci: ['Merci (après le paiement)', 'Thank you (after payment)'], billet: ['Billet (QR code)', 'Ticket (QR code)'],
     inscription: ['Inscription', 'Sign-up'], ambassadeur: ['Ambassadeur', 'Ambassador'],
   },
+  ref_inconnue: ['absent du répertoire', 'not in the directory'],
   quitter: ['Des modifications ne sont pas enregistrées. Quitter quand même ?', 'Some changes are not saved. Leave anyway?'],
   modifs_attente: ['Modifications non publiées', 'Unpublished changes'],
   reprise_dispo: ['Des modifications non enregistrées ont été gardées sur cet appareil.', 'Unsaved changes were kept on this device.'],

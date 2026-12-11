@@ -3,6 +3,7 @@ import { echappe as e, lienSur, imageSure, absolue, videoMuette } from '../echap
 import { tt, th, compte } from '../textes.mjs';
 import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS, prixBillet } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
+import { resoudre } from './repertoire.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -17,6 +18,8 @@ const EVENEMENT = [
   { cle: 'type', type: 'choix', libelle: L('Type', 'Kind'), requis: true, valeurs: ['jour', 'nuit', 'bateau'] },
   T('lieu', 'Lieu', 'Venue'),
   T('adresse', 'Adresse', 'Address'),
+  { cle: 'lieu_ref', type: 'ref', source: 'lieux', libelle: L('Lieu (répertoire)', 'Venue (directory)'), aide: L('Choisi dans Commun → Répertoire : lieux. Remplace le lieu saisi à la main. Aucun lieu : « Venue TBA ».', 'Picked from Common → Directory: venues. Replaces the venue typed by hand. No venue: “Venue TBA”.') },
+  { cle: 'lineup', type: 'liste', libelle: L('Line-up (répertoire)', 'Line-up (directory)'), aide: L('Artistes choisis dans Commun → Répertoire : artistes. Vide : « Line-up TBA ».', 'Artists picked from Common → Directory: artists. Empty: “Line-up TBA”.'), champs: [{ cle: 'artiste', type: 'ref', source: 'artistes', requis: true, libelle: L('Artiste', 'Artist') }] },
   TL('description', 'Description', 'Description', { requis: true }),
   T('tenue', 'Tenue', 'Dress code'),
   { cle: 'photo', type: 'image', libelle: L('Photo (sans texte)', 'Photo (no text)'), requis: true },
@@ -126,7 +129,8 @@ function carte(ev) {
   const lieu = [ev.lieu, ev.adresse].filter(Boolean).join(', ');
   return `<article class="fs-ev" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">`
     + `<div class="fs-eb"><h4>${ev.page ? `<a href="${href(ev.page)}">${e(ev.nom)}</a>` : e(ev.nom)}</h4><p class="fs-m"><i aria-hidden="true"></i>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</p>`
-    + (lieu ? `<p class="fs-lieu">${e(lieu)}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
+    + (lieu ? `<p class="fs-lieu">${e(lieu)}</p>` : ev._prog ? `<p class="fs-lieu fs-tba">${th('festival.lieu_tba')}</p>` : '')
+    + (ev._prog ? `<p class="fs-lu">${(ev._artistes || []).length ? th('festival.lineup', { names: ev._artistes.map(a => a.nom).join(' · ') }) : th('festival.lineup_tba')}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
     + `<p class="fs-ds">${e(ev.description)}</p>${bientot(ev._ouv) ? `<p class="fs-px fs-bientot">${th('festival.bientot', { date: jourMois(ev._ouv) })}</p>` : prixDes(ev) ? `<p class="fs-px">${e(prixDes(ev))}</p>` : ''}</div></article>`;
 }
 
@@ -224,7 +228,7 @@ const desPass = ps => { const l = ps.map(({ b }) => ({ a: catalogue.getTicketTie
 /** Programme de l'édition à venir. */
 function programme(d) {
   if (!(d.evenements || []).length) return '';
-  const { n, html } = parJour(d.evenements.map(ev => ({ ...ev, _ouv: ouv(ev.ouverture) || ouv(d.ouverture) })), String(d.debut).slice(0, 4));
+  const { n, html } = parJour(d.evenements.map(ev => ({ ...ev, _ouv: ouv(ev.ouverture) || ouv(d.ouverture), _prog: true })), String(d.debut).slice(0, 4));
   return `<section class="fs-rc fs-pg" id="programme"><div class="mk-wrap">
  <h2 class="fs-h2 fs-rv">${th('festival.programme')}</h2>
  <p class="mk-mono fs-sub">${e(periode(d.debut, d.fin))} · ${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</p>
@@ -269,7 +273,8 @@ const autres = d => (d.autres.length ? section('fs-mo', 'more', th('festival.aut
   `<ul class="fs-nxs">${d.autres.map(a => `<li><a class="fs-nx" href="${href(a.lien)}"><b>${e(a.ville)}</b><span>${e(a.dates)}</span><i aria-hidden="true">→</i></a></li>`).join('')}</ul>`) : '');
 
 export function rendre(d0, ctx) {
-  const d = avecOuverture(d0);
+  const d1 = avecOuverture(d0);
+  const d = { ...d1, evenements: (d1.evenements || []).map(ev => resoudre(ev, ctx.repertoire)) };
   const quand = periode(d.debut, d.fin);
   return {
     titre: `${d.titre} · ${quand} | ${ctx.marque.nom}`,

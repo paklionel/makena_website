@@ -47,7 +47,7 @@ export function erreurChamp(c, v) {
   return '';
 }
 
-export function creerFormulaire(schema, contenu, { surChangement = () => {}, liens = [] } = {}) {
+export function creerFormulaire(schema, contenu, { surChangement = () => {}, liens = [], references = {} } = {}) {
   const etat = structuredClone(contenu);
   const racine = el('div', { class: 'ad-form' });
   const champs = new Map(); // chemin → { c, input }
@@ -66,6 +66,12 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     let input;
     if (c.type === 'texte_long') input = el('textarea', { ...commun, rows: 4, maxlength: c.max || MAX.texte_long });
     else if (c.type === 'choix') input = el('select', commun, ...(c.requis ? [] : [el('option', { value: '', texte: '—' })]), ...c.valeurs.map(x => el('option', { value: x, texte: nomChoix(x) })));
+    else if (c.type === 'ref') {
+      /* répertoire de Commun ; une valeur absente du répertoire (supprimée depuis) reste visible pour être corrigée */
+      const opts = references[c.source] || [];
+      input = el('select', commun, el('option', { value: '', texte: '—' }), ...opts.map(o => el('option', { value: o.id, texte: o.info ? `${o.nom} · ${o.info}` : o.nom })),
+        v && !opts.some(o => o.id === v) ? el('option', { value: v, texte: `${v} (${t('ref_inconnue')})` }) : null);
+    }
     else if (c.type === 'booleen') input = el('input', { ...commun, type: 'checkbox' });
     else {
       const type = { date: 'date', heure: 'time', nombre: 'number' }[c.type] || 'text';
@@ -73,7 +79,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     }
     if (c.type === 'booleen') input.checked = !!v; else input.value = v ?? '';
     const valeur = () => (c.type === 'booleen' ? input.checked : c.type === 'nombre' ? (input.value === '' ? null : Number(input.value)) : (c.type === 'date' || c.type === 'heure') && input.value === '' ? null : input.value);
-    input.addEventListener(c.type === 'booleen' || c.type === 'choix' ? 'change' : 'input', () => { changer(chemin, valeur()); montrer(chemin, ''); });
+    input.addEventListener(c.type === 'booleen' || c.type === 'choix' || c.type === 'ref' ? 'change' : 'input', () => { changer(chemin, valeur()); montrer(chemin, ''); });
     input.addEventListener('blur', () => montrer(chemin, erreurChamp(c, valeur())));
     champs.set(chemin, { c, input, valeur });
     const libelle = el('label', { for: id }, lib(c.libelle), c.requis ? el('span', { class: 'ad-req', 'aria-hidden': 'true', texte: ' *' }) : null);
