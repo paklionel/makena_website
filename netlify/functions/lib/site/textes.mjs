@@ -44,7 +44,7 @@ export const GROUPES = [
     ['reste', '{n} left to place', 1], ['plein', 'All {n} placed. Remove one to swap it.', 1], ['pret', 'All set', 1],
     ['valider', 'Add to cart', 1], ['moins', 'Remove one ticket, {name}', 1], ['plus', 'Add one ticket, {name}', 1],
     ['puis', 'Next release: {price}', 1], ['epargne', 'Save {price} vs single tickets', 1], ['bas', 'almost gone at this price', 1],
-    ['complet', 'Sold out', 1], ['barre', 'Passes from {price}'], ['cta', 'Get a pass'], ['fomo', 'Prices rise with every release. Lock yours in now.'], ['phases', 'Price releases'], ['devise', 'Please checkout tickets in one currency at a time.', 1],
+    ['complet', 'Sold out', 1], ['barre', 'Passes from {price}'], ['cta', 'Get a pass'], ['fomo', 'Prices rise each release. Lock yours now.'], ['phases', 'Price releases'], ['devise', 'Please checkout tickets in one currency at a time.', 1],
   ] },
   { cle: 'voyage', fr: 'Page d’un voyage et liste des voyages', en: 'Trip page and trips list', champs: [
     ['fini_statut', 'Done'], ['interet_statut', 'Interest list open'], ['etiquette', 'Makena group trip'], ['avant', 'until we fly'],

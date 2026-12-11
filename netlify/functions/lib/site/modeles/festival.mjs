@@ -54,6 +54,7 @@ export const schema = [
       TL('avantages', 'Avantages (un par ligne)', 'Perks (one per line)', { max: 400 }),
       T('etiquette', 'Étiquette (ex. « Most chosen », vide : aucune)', 'Tag (e.g. “Most chosen”, empty: none)', { max: 24 }),
       { cle: 'vedette', type: 'booleen', libelle: L('Mettre en avant (un seul pass : carte agrandie + message d’urgence)', 'Highlight (one pass only: larger card + urgency line)') },
+      { cle: 'palette', type: 'choix', valeurs: ['standard', 'or', 'nuit'], libelle: L('Palette de la carte', 'Card palette'), aide: L('Or : cadre et fond dorés. Nuit : carte sombre.', 'Gold: golden frame and background. Night: dark card.') },
     ] },
   ] },
   { cle: 'evenements', type: 'liste', unique: 'id', libelle: L('Programme de cette édition', 'This edition’s programme'), champs: EVENEMENT },
@@ -162,7 +163,7 @@ function cartePass({ p, b }, d, top) {
   const pick = choix ? `<div class="pk-pick"><p class="pk-cnt mk-mono"><span>${th('passes.vos')}</span><b><span class="pk-k">0</span> / ${n}</b></p><div class="pk-sl" aria-hidden="true">${'<i></i>'.repeat(n)}</div><p class="pk-sn">${th('passes.aucun')}</p></div>
   <button type="button" class="mk-btn mk-btn--org pk-ch" aria-haspopup="dialog" aria-controls="pk-sheet">${th('passes.choisir', { n })}</button>`
     : `<button type="button" class="mk-btn mk-btn--org pk-add">${th('passes.prendre', { name: p.nom })}</button>`;
-  return `<article class="pk-c${top ? ' pk-top' : ''}" data-pass="${e(p.billet_id)}" data-nombre="${choix ? n : 0}" data-nom="${e(b.name)}" data-titre="${e(p.nom)}" data-prix="${e(t1.amount)}" data-devise="${e(cur)}" data-soirees="${e(soirees.join(' '))}">
+  return `<article class="pk-c${['or', 'nuit'].includes(p.palette) ? ' pk-' + p.palette : ''}${top ? ' pk-top' : ''}" data-pass="${e(p.billet_id)}" data-nombre="${choix ? n : 0}" data-nom="${e(b.name)}" data-titre="${e(p.nom)}" data-prix="${e(t1.amount)}" data-devise="${e(cur)}" data-soirees="${e(soirees.join(' '))}">
   ${p.etiquette ? `<p class="pk-tag mk-mono">${e(p.etiquette)}</p>` : ''}
   <div class="pk-hd1"><h3 class="pk-nm" data-1l="libre">${e(p.nom)}</h3>${p.accroche ? `<p class="pk-al">${e(p.accroche)}</p>` : ''}</div>
   <p class="pk-ct mk-mono">${th(choix ? 'passes.nombre' : 'passes.tout', { n })}</p>

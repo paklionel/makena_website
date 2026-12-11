@@ -42,7 +42,7 @@ test('schéma : packages modifiables dans l’admin (billet, nom, accroche, avan
   const pk = MODELES.festival.schema.find(c => c.cle === 'packages');
   assert.ok(pk && pk.type === 'groupe');
   const l = pk.champs.find(c => c.cle === 'liste');
-  assert.deepEqual(l.champs.map(c => c.cle), ['billet_id', 'nom', 'accroche', 'avantages', 'etiquette', 'vedette']);
+  assert.deepEqual(l.champs.map(c => c.cle), ['billet_id', 'nom', 'accroche', 'avantages', 'etiquette', 'vedette', 'palette']);
 });
 
 test('prix vivants : release en cours, release suivante, économie face aux billets seuls', async () => {
@@ -194,4 +194,37 @@ test('cartes compactes : nom et alias sur une ligne, prix et prix par soirée c�
     assert.ok(r.find(x => x.id === 'pt27_pass_3').now, 'la release en cours reste visible');
     assert.deepEqual(p.errs, []);
   }
+});
+
+test('cartes : chaque avantage et le message d’urgence sur une ligne, sous-titre discret', async () => {
+  for (const w of [375, 1280]) {
+    const p = await page({ w, h: 900 });
+    const r = await p.evaluate(() => {
+      const une = el => { const cs = getComputedStyle(el); const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5; return el.getBoundingClientRect().height < lh * 1.5 && el.scrollWidth <= el.clientWidth + 1; };
+      const li = [...document.querySelectorAll('.pk-li li')];
+      const fo = document.querySelector('.pk-fomo'), ct = getComputedStyle(document.querySelector('.pk-ct'));
+      return { li: li.filter(x => !une(x)).map(x => x.textContent), taille: Math.min(...li.map(x => parseFloat(getComputedStyle(x).fontSize))),
+        fomo: une(fo), fomoT: parseFloat(getComputedStyle(fo).fontSize), ct: { t: parseFloat(ct.fontSize), maj: ct.textTransform, esp: parseFloat(ct.letterSpacing) || 0 } };
+    });
+    assert.deepEqual(r.li, [], `${w} : avantages sur plusieurs lignes`);
+    assert.ok(r.taille >= 12);
+    assert.ok(r.fomo, `${w} : message d’urgence sur une ligne`);
+    assert.ok(r.fomoT >= 12);
+    assert.ok(r.ct.t >= 12 && r.ct.maj === 'none' && r.ct.esp <= 0.5, `${w} : sous-titre discret ${JSON.stringify(r.ct)}`);
+    assert.deepEqual(p.errs, []);
+  }
+});
+
+test('palette de carte réglable (admin) : VIP en or, cadre doré', async () => {
+  const ch = MODELES.festival.schema.find(c => c.cle === 'packages').champs.find(c => c.cle === 'liste').champs.find(c => c.cle === 'palette');
+  assert.ok(ch && ch.type === 'choix' && ch.valeurs.includes('or') && ch.valeurs.includes('standard'), 'champ palette');
+  const h = await rendu('/afronation');
+  assert.match(h, /class="pk-c pk-or"[^>]*data-pass="pt27_pass_all"/);
+  const p = await page({ w: 1280, h: 900 });
+  const r = await p.evaluate(() => { const c = document.querySelector('[data-pass="pt27_pass_all"]'), s = document.querySelector('[data-pass="pt27_pass_3"]');
+    return { or: getComputedStyle(c).boxShadow, std: getComputedStyle(s).boxShadow, fond: getComputedStyle(c).backgroundImage, tag: getComputedStyle(c.querySelector('.pk-tag')).backgroundImage }; });
+  assert.notEqual(r.or, r.std, 'cadre différent');
+  assert.match(r.fond, /gradient/, 'fond doré');
+  assert.match(r.tag, /gradient/, 'étiquette dorée');
+  assert.deepEqual(p.errs, []);
 });

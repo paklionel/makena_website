@@ -180,7 +180,7 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .pk-c{--c:var(--org);position:relative;display:flex;flex-direction:column;border-radius:22px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);padding:20px 18px 0;min-width:0}
 .pk-top{background:linear-gradient(180deg,color-mix(in srgb,var(--org) 16%,var(--paper)),var(--paper) 42%);box-shadow:inset 0 0 0 2px var(--org),0 18px 40px -24px color-mix(in srgb,var(--org) 70%,transparent);padding-top:24px}
 .pk-top .pk-ch,.pk-top .pk-add{min-height:56px;font-size:17px}
-.pk-fomo{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:600;line-height:1.35;color:var(--ink)}
+.pk-fomo{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:clamp(12px,3.2vw,14px);white-space:nowrap;font-weight:600;line-height:1.35;color:var(--ink)}
 .pk-fomo i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--fs-sun,var(--sun));box-shadow:0 0 0 0 color-mix(in srgb,var(--fs-sun,var(--sun)) 60%,transparent)}
 @media(prefers-reduced-motion:no-preference){.pk-fomo i{animation:pk-pouls 1.8s ease-out infinite}@keyframes pk-pouls{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}}
 @media(max-width:899.98px){.pk-g{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(86%,400px);align-items:stretch;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:calc(-1*var(--pad,20px));padding:14px var(--pad,20px) 18px;scroll-padding-inline:var(--pad,20px)}.pk-g::-webkit-scrollbar{display:none}.pk-c{scroll-snap-align:center}}
@@ -191,7 +191,7 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .pk-ph li.now{background:var(--ink);color:var(--paper);box-shadow:none}.pk-ph li.now b{color:var(--paper)}
 .pk-tag{position:absolute;top:-12px;left:18px;padding:5px 10px;border-radius:99px;background:var(--org);color:var(--noir);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .pk-nm{font:700 clamp(24px,1.2vw + 18px,32px)/1.1 var(--dsp);letter-spacing:-.02em}
-.pk-ct{margin-top:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.pk-ct{margin-top:4px;font-size:12px;letter-spacing:0;text-transform:none;color:var(--mut)}
 .pk-hd1{display:flex;align-items:baseline;gap:10px;min-width:0}
 .pk-hd1 .pk-nm{flex:0 1 auto;max-width:72%}
 .pk-al{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:italic 500 15px/1.2 var(--body,inherit);color:var(--fs-sun,var(--sun))}
@@ -208,8 +208,19 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .pk-in .oui svg{stroke:var(--tide)}
 .pk-in .non{color:var(--mut);text-decoration:line-through}
 .pk-in .non svg{stroke:var(--mut)}
-.pk-li{margin:12px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
-.pk-li li+li{margin-top:4px}
+.pk-li{margin:12px 0 0;padding-left:2px;list-style-position:inside;font-size:clamp(12px,3.4vw,14px);line-height:1.5}
+.pk-li li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-li li+li{margin-top:2px}
+/* palettes de carte (admin : Packages → Palette) */
+.pk-or{--or:#C9A227;--or-c:#F1DC8C;background:linear-gradient(160deg,color-mix(in srgb,var(--or-c) 34%,var(--paper)),var(--paper) 55%,color-mix(in srgb,var(--or-c) 22%,var(--paper)));box-shadow:inset 0 0 0 2px var(--or),0 18px 40px -26px color-mix(in srgb,var(--or) 80%,transparent)}
+.pk-or .pk-tag{background:linear-gradient(90deg,#B8901C,#F1DC8C 50%,#B8901C);color:#2A1E00}
+.pk-or .pk-al{color:color-mix(in srgb,var(--or) 70%,var(--ink))}
+.pk-or .pk-pp{background:#F3E3A6;color:#4A3600}
+.pk-or .pk-ph li.now{background:linear-gradient(135deg,#7A5C0C,#B8901C);color:#fff}.pk-or .pk-ph li.now b{color:#fff}
+.pk-or .pk-add,.pk-or .pk-ch{background:linear-gradient(90deg,#B8901C,#E8C75A 50%,#B8901C);color:#2A1E00}
+.pk-nuit{background:linear-gradient(180deg,#1E1A17,#120F0D);color:#F6EFE6;box-shadow:inset 0 0 0 1px #3A332D}
+.pk-nuit .pk-ct,.pk-nuit .pk-in,.pk-nuit .pk-sn,.pk-nuit .pk-cnt{color:#CFC4B6}
+
 .pk-stub{position:relative;margin:auto -18px 0;margin-top:18px;padding:16px 18px 18px;border-top:2px dashed var(--line)}
 .pk-stub::before,.pk-stub::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--sand)}
 .pk-stub::before{left:-10px}.pk-stub::after{right:-10px}
