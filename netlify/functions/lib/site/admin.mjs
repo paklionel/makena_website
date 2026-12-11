@@ -92,10 +92,12 @@ async function enregistrer(base, purger, qui, { action, id, langue, contenu, ver
   if (!v.ok) return json(400, { erreur: 'validation', erreurs: v.erreurs });
   const k = garde(action === 'publier' ? cle.page(langue, id) : cle.brouillon(langue, id));
   const avant = action === 'publier' ? await base.lire(k) : null;
-  const r = await base.ecrire(k, JSON.stringify(completer(schema, contenu)), { version: version ?? null, qui });
+  const texte = JSON.stringify(completer(schema, contenu));
+  const r = await base.ecrire(k, texte, { version: version ?? null, qui });
   if (r.conflit) return conflit(r.conflit);
   if (action === 'brouillon') return json(200, { ok: true, version: r.version });
-  await garderVersion(base, cle.historique(langue, id), avant ? { contenu: valeur(avant), le: avant.updated_at, par: avant.updated_by } : { contenu: DEFAUTS[id] || null, le: null, par: null }, qui);
+  /* republier le même contenu ne pousse pas une version identique dans l'historique */
+  if (!avant || JSON.stringify(valeur(avant)) !== texte) await garderVersion(base, cle.historique(langue, id), avant ? { contenu: valeur(avant), le: avant.updated_at, par: avant.updated_by } : { contenu: DEFAUTS[id] || null, le: null, par: null }, qui);
   await base.supprimer(garde(cle.brouillon(langue, id)));
   const enLigne = id !== 'commun' && p.statut !== 'publie' && await mettreEnLigne(base, qui, id);
   /* commun, nouvelle page, destination (le menu liste ses dates) ou voyage (l'accueil reprend ses dates) : tout le site ; sinon la page seule */
@@ -124,11 +126,12 @@ async function historique(base, id, langue) {
 }
 
 /** Remet la version n de l'historique dans le brouillon (la page en ligne ne change pas). */
-async function restaurer(base, qui, { id, langue, n, version }) {
+async function restaurer(base, qui, { id, langue, n, version, le }) {
   const p = await trouver(base, id);
   if (!p || !MODELES[p.modele]) return json(404, { erreur: 'introuvable' });
   const v = (valeur(await base.lire(cle.historique(langue, id))) || [])[Number(n)];
   if (!Number.isInteger(Number(n)) || !v?.contenu) return json(404, { erreur: 'introuvable' });
+  if (le != null && String(v.le) !== String(le)) return json(409, { erreur: 'historique_change' });
   const r = await base.ecrire(garde(cle.brouillon(langue, id)), JSON.stringify(completer(MODELES[p.modele].schema, v.contenu)), { version: version ?? null, qui });
   if (r.conflit) return conflit(r.conflit);
   return json(200, { ok: true, version: r.version });
@@ -244,13 +247,15 @@ const cleHistoriqueReglage = nom => `site:historique:reglage:${nom}`;
 
 /** Réglage (séjours, e-mails…) : schéma, contenu enregistré ou valeurs du code, version.
  *  Avec `n` : le contenu de la version n de l'historique, pour la remettre dans le formulaire (rien n'est écrit). */
-async function lireReglageAdmin(base, nom, n = null) {
+async function lireReglageAdmin(base, nom, n = null, le = null) {
   const r = reglage(nom);
   if (!r) return json(400, { erreur: 'reglage' });
   const l = await base.lire(r.cle);
   if (n !== null) {
     const h = (valeur(await base.lire(cleHistoriqueReglage(nom))) || [])[Number(n)];
     if (!/^\d+$/.test(n) || !h?.contenu) return json(404, { erreur: 'introuvable' });
+    /* la liste affichée a pu se décaler (enregistrement depuis) : la date dit si c'est bien la version choisie */
+    if (le !== null && String(h.le) !== le) return json(409, { erreur: 'historique_change' });
     return json(200, { schema: r.schema, contenu: completer(r.schema, h.contenu), version: l?.updated_at ?? null });
   }
   const v = valeur(l);
@@ -274,7 +279,7 @@ async function enregistrerReglage(base, purger, qui, { nom, contenu, version }) 
   const e = await base.ecrire(garde(r.cle), JSON.stringify(c), { version: version ?? null, qui });
   if (e.conflit) return conflit(e.conflit);
   const ancien = valeur(avant);
-  await garderVersion(base, cleHistoriqueReglage(nom), ancien && typeof ancien === 'object' ? { contenu: ancien, le: avant.updated_at, par: avant.updated_by } : { contenu: r.defauts(), le: null, par: null }, qui);
+  if (JSON.stringify(ancien) !== JSON.stringify(c)) await garderVersion(base, cleHistoriqueReglage(nom), ancien && typeof ancien === 'object' ? { contenu: ancien, le: avant.updated_at, par: avant.updated_by } : { contenu: r.defauts(), le: null, par: null }, qui);
   const purge = r.purge ? await purgerSansEchec(purger, r.purge) : null;
   return json(200, { ok: true, version: e.version, purge });
 }
@@ -346,7 +351,7 @@ export async function traiter(req, { base, purger }) {
       if (action === 'liste') return await liste(base);
       if (action === 'page') return await page(base, u.searchParams.get('id'), langue);
       if (action === 'billets') return await lireBillets(base);
-      if (action === 'reglage') return await lireReglageAdmin(base, u.searchParams.get('nom'), u.searchParams.get('n'));
+      if (action === 'reglage') return await lireReglageAdmin(base, u.searchParams.get('nom'), u.searchParams.get('n'), u.searchParams.get('le'));
       if (action === 'historique' && u.searchParams.has('reglage')) return await historiqueReglage(base, u.searchParams.get('reglage'));
       if (action === 'historique') return await historique(base, u.searchParams.get('id'), langue);
       return json(400, { erreur: 'action' });

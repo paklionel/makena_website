@@ -131,3 +131,11 @@ test('aperçu : l’en-tête, le menu et le pied en brouillon s’affichent ; ja
   assert.equal((await chargerCommun(lire, 'en', { apercu: true })).marque.nom, 'Brouillon Events');
   assert.equal((await chargerCommun(lire)).marque.nom, DEFAUTS.commun.marque.nom);
 });
+
+test('une seule saisie : un bouton en adresse complète du site est aussi relié', async () => {
+  const accueil = structuredClone(DEFAUTS.accueil);
+  accueil.evenements.find(e => e.bouton?.href === '/afronation').bouton.href = 'https://www.makenaevents.com/afronation';
+  const portimao = { ...DEFAUTS.portimao, debut: '2027-06-07', fin: '2027-06-15' };
+  const { contenu } = await chargerPage({ chemin: '/', lireReglage: avec({ 'site:page:en:accueil': accueil, 'site:page:en:portimao': portimao }) });
+  assert.equal(contenu.evenements.find(e => /afronation/.test(e.bouton.href)).debut, '2027-06-07');
+});

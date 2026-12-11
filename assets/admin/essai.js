@@ -32,7 +32,7 @@ export function champEssai({ prefixe, erreur, avant = () => true, envoyer, resul
       const texte = t(ok ? 'es_ok' : 'es_echec', { a });
       resultat.replaceChildren(el('p', { class: ok ? 'ad-note' : 'ad-err', texte }));
       annoncer(texte, { ton: ok ? 'ok' : 'erreur' });
-    } catch (e) { erreur.textContent = e.corps?.error || t('err_reseau'); } finally { bouton.disabled = false; }
+    } catch (e) { erreur.textContent = e.statut === 400 ? t('es_err') : e.corps?.error || t('err_reseau'); } finally { bouton.disabled = false; }
   } });
   const champ = el('div', { class: 'ad-champ' }, el('label', { for: input.id, texte: t('es_libelle') }), el('p', { class: 'ad-aide', id: prefixe + '-essai-aide', texte: t('es_aide') }), input);
   return { champ, bouton };

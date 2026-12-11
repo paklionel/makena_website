@@ -1,26 +1,37 @@
 // Envoi groupé par l'API batch de Resend : 100 e-mails par appel, une courte pause entre les appels
 // pour rester sous la limite de débit. Un appel refusé compte ses adresses en échec ; les autres partent.
+const crypto = require('crypto');
 const TAILLE = 100;
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
-/** messages : [{ from, to, subject, html }] → [{ email, ok, error }] dans le même ordre. */
-async function envoyerParLots(messages) {
+/** messages : [{ from, to, subject, html }] → [{ email, ok, error }] dans le même ordre.
+ *  idempotence : faux pour un essai, qu'on doit pouvoir refaire à l'identique. */
+async function envoyerParLots(messages, { idempotence = true } = {}) {
   const attente = Number(process.env.PAUSE_LOTS_MS ?? 600);
   const resultats = [];
   for (let i = 0; i < messages.length; i += TAILLE) {
     const lot = messages.slice(i, i + TAILLE);
     if (i > 0 && attente > 0) await pause(attente);
-    let erreur = null;
+    let erreur = null; let parIndex = new Map();
     try {
       const res = await fetch('https://api.resend.com/emails/batch', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json',
+          /* une adresse invalide ne refuse que son e-mail, pas tout le lot */
+          'x-batch-validation': 'permissive',
+          /* même lot renvoyé après une coupure (24 h) : Resend ne l'envoie pas deux fois */
+          ...(idempotence ? { 'Idempotency-Key': 'lot-' + crypto.createHash('sha256').update(JSON.stringify(lot)).digest('hex').slice(0, 40) } : {}),
+        },
         body: JSON.stringify(lot),
       });
-      if (!res.ok) erreur = (await res.json().catch(() => ({}))).message || `HTTP ${res.status}`;
+      const corps = await res.json().catch(() => ({}));
+      if (!res.ok) erreur = corps.message || `HTTP ${res.status}`;
+      else if (Array.isArray(corps.errors)) parIndex = new Map(corps.errors.map(x => [x.index, x.message || 'Refused']));
     } catch (e) { erreur = e.message; }
     if (erreur) console.error('envoi groupé : lot refusé :', erreur);
-    resultats.push(...lot.map(m => ({ email: m.to, ok: !erreur, error: erreur })));
+    if (parIndex.size) console.error('envoi groupé : adresses refusées :', [...parIndex].map(([i, m]) => `${lot[i]?.to}: ${m}`).join(' | '));
+    resultats.push(...lot.map((m, i) => { const e = erreur || parIndex.get(i) || null; return { email: m.to, ok: !e, error: e }; }));
   }
   return resultats;
 }

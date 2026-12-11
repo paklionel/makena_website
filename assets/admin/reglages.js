@@ -24,7 +24,7 @@ etendre({
 
 export const ONGLETS = ['sejours', 'emails', 'ambassadeurs', 'textes'];
 
-export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, quand = '' } = {}) {
+export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, quand = '', le = null } = {}) {
   const { api, annoncer, signaler, heure = x => x, actif = () => true } = ctx;
   let sale = false;
   const surChangement = v => { sale = v !== false; ctx.surChangement(v); };
@@ -35,20 +35,24 @@ export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, q
   const entete = [el('h1', { texte: t('rg_titre') }), el('p', { class: 'ad-sous', texte: t('rg_intro') }), onglets];
   remplir(main, ...entete, el('p', { class: 'ad-sous', texte: t('chargement') }));
   let r;
-  try { r = await api('?action=reglage&nom=' + nom + (n === null ? '' : '&n=' + n)); } catch (e) { if (actif()) signaler(e, () => afficherReglages(main, ctx, nom)); return; }
+  try { r = await api('?action=reglage&nom=' + nom + (n === null ? '' : '&n=' + n + '&le=' + encodeURIComponent(String(le)))); } catch (e) {
+    if (!actif()) return;
+    if (e.statut === 409 && e.corps?.erreur === 'historique_change') { await afficherReglages(main, ctx, nom); annoncer(t('hi_change'), { ton: 'erreur' }); return; }
+    signaler(e, () => afficherReglages(main, ctx, nom, { n, quand, le })); return;
+  }
   if (!actif()) return;
   let version = r.version;
   const f = creerFormulaire(r.schema, r.contenu, { surChangement });
-  const historique = blocHistorique(nom, { api, signaler, heure, suffixe: '_rg', url: '?action=historique&reglage=' + nom, restaurer: async (v, q) => {
+  const historique = blocHistorique(nom, { api, signaler, heure, suffixe: '_rg', url: '?action=historique&reglage=' + nom, restaurer: async (v, q, l) => {
     if (sale && !window.confirm(t('hi_confirmer_rg', { d: q }))) return;
-    await afficherReglages(main, ctx, nom, { n: v, quand: q });
+    await afficherReglages(main, ctx, nom, { n: v, quand: q, le: l });
   } });
   const bouton = el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-action': 'reglage', texte: t('rg_enregistrer'), onclick: async () => {
     if (!f.verifier()) { annoncer(t('err_champs'), { ton: 'erreur' }); return; }
     bouton.disabled = true;
     try {
       const res = await api('', { action: 'reglage', nom, contenu: f.valeurs(), version });
-      version = res.version; surChangement(false);
+      version = res.version; surChangement(false); historique.recharger();
       annoncer(t('rg_ok'), { ton: 'ok' });
     } catch (e) {
       if (e.statut === 400 && e.corps?.erreurs) { f.erreursServeur(e.corps.erreurs); annoncer(t('err_champs'), { ton: 'erreur' }); }

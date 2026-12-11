@@ -255,7 +255,7 @@ async function afficherPage(id, { restaurer = null } = {}) {
     try {
       const r = await api('', { action, id, contenu: f.valeurs(), version: versions[cle] });
       versions[cle] = r.version;
-      if (action === 'publier') { versions.brouillon = null; source.className = 'ad-statut ad-statut--publie'; source.textContent = t('source_publie'); }
+      if (action === 'publier') { versions.brouillon = null; historique.recharger(); source.className = 'ad-statut ad-statut--publie'; source.textContent = t('source_publie'); }
       else { source.className = 'ad-statut ad-statut--brouillon'; source.textContent = t('source_brouillon'); }
       sale = false;
       try { localStorage.removeItem(REPRISE + id); } catch { /* rien */ }
@@ -274,9 +274,12 @@ async function afficherPage(id, { restaurer = null } = {}) {
   if (cheminApercu) bt('apercu', '', async () => { if (sale || versions.brouillon === null) { if (!(await envoyer('brouillon'))) return; } ouvrirApercu(cheminApercu); });
   bt('publier', 'ad-bt--principal', async () => { const r = await envoyer('publier'); if (r) annoncer(r.purge ? t('ok_publie') : t('ok_publie_lent'), { ton: 'ok' }); });
 
-  const historique = blocHistorique(id, { api, signaler, heure, restaurer: async (n, quand) => {
+  const historique = blocHistorique(id, { api, signaler, heure, restaurer: async (n, quand, le) => {
     if (!window.confirm(t(sale ? 'hi_confirmer_sale' : 'hi_confirmer', { d: quand }))) return;
-    try { await api('', { action: 'restaurer', id, n, version: versions.brouillon }); sale = false; await afficherPage(id); annoncer(t('hi_ok', { d: quand }), { ton: 'ok' }); } catch (e) { signaler(e, () => afficherPage(id)); }
+    try { await api('', { action: 'restaurer', id, n, le, version: versions.brouillon }); sale = false; await afficherPage(id); annoncer(t('hi_ok', { d: quand }), { ton: 'ok' }); } catch (e) {
+      if (e.statut === 409 && e.corps?.erreur === 'historique_change') { historique.recharger(); annoncer(t('hi_change'), { ton: 'erreur' }); return; }
+      signaler(e, () => afficherPage(id));
+    }
   } });
   const plus = el('div', { class: 'ad-plus' }, historique,
     el('button', { type: 'button', class: 'ad-bt ad-bt--discret', 'data-ad-action': 'retablir', texte: t('retablir'), onclick: async () => {

@@ -259,3 +259,13 @@ test('publier une page voyage purge tout le site (l’accueil reprend ses dates)
   assert.equal(r.status, 200, await r.clone().text());
   assert.deepEqual(purges.at(-1), ['site']);
 });
+
+test('historique des pages : republier le même contenu n’ajoute pas de version', async () => {
+  const b = baseMemoire();
+  const contenu = { ...DEFAUTS.privacy, titre: 'Privacy v2' };
+  const r1 = await appel(b, { methode: 'POST', corps: { action: 'publier', id: 'privacy', langue: 'en', contenu } });
+  const { version } = await r1.json();
+  await appel(b, { methode: 'POST', corps: { action: 'publier', id: 'privacy', langue: 'en', contenu, version } });
+  const h = await (await appel(b, { query: '?action=historique&id=privacy' })).json();
+  assert.equal(h.versions.length, 1, JSON.stringify(h.versions));
+});

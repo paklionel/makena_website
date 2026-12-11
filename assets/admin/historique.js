@@ -18,8 +18,10 @@ export function blocHistorique(id, { api, signaler, heure, restaurer, url = '?ac
       const quand = v.le ? heure(v.le) : t('hi_origine' + suffixe);
       return el('li', { 'data-version': v.n },
         el('span', {}, el('b', { texte: quand }), el('span', { class: 'ad-meta', texte: [v.par ? t('hi_par', { p: v.par }) : null, v.titre].filter(Boolean).join(' · ') })),
-        el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('hi_remettre' + suffixe), onclick: () => restaurer(v.n, quand) }));
+        el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('hi_remettre' + suffixe), onclick: () => restaurer(v.n, quand, v.le) }));
     })));
   });
+  /* après un enregistrement ou une publication, la liste a changé : la relire (tout de suite si elle est ouverte) */
+  bloc.recharger = () => { charge = false; if (bloc.open) bloc.dispatchEvent(new Event('toggle')); };
   return bloc;
 }

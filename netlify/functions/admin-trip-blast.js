@@ -163,7 +163,7 @@ exports.handler = async function (event) {
                 subject: (essai !== null ? '[TEST] ' : '') + mails.texte(mails.emails().annonce.sujet, { name: firstName }),
                 html: buildEmail(firstName, siteUrl)
             };
-        }));
+        }), { idempotence: essai === null });
 
         const sent = results.filter(r => r.ok).length;
         const failed = results.filter(r => !r.ok);

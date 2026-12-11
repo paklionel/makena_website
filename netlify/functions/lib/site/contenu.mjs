@@ -50,6 +50,9 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
 
 /** Une seule saisie des dates : une carte de l'accueil dont le bouton mène à une page destination ou voyage
  *  publiée reprend les dates de cette page (une page illisible laisse les dates de l'accueil). */
+/** Adresse complète du site (avec ou sans www) ramenée à son chemin. */
+const SITE = /^https?:\/\/(www\.)?makenaevents\.com(\/|$)/i;
+
 async function datesLiees(contenu, index, lireReglage) {
   const liees = index.filter(p => (p.modele === 'festival' || p.modele === 'voyage') && p.statut === 'publie');
   const dates = new Map((await Promise.all(liees.map(async p => {
@@ -58,7 +61,7 @@ async function datesLiees(contenu, index, lireReglage) {
     return d && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || '') ? [p.chemin, { debut: d.debut, fin: d.fin || null }] : null;
   }))).filter(Boolean));
   if (!dates.size) return contenu;
-  const relier = l => (Array.isArray(l) ? l.map(e => { const d = dates.get(normaliser(e?.bouton?.href || '')); return d ? { ...e, ...d } : e; }) : l);
+  const relier = l => (Array.isArray(l) ? l.map(e => { const d = dates.get(normaliser(String(e?.bouton?.href || '').replace(SITE, '/'))); return d ? { ...e, ...d } : e; }) : l);
   return { ...contenu, evenements: relier(contenu.evenements), voyages: relier(contenu.voyages) };
 }
 

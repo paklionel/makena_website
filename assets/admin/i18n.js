@@ -185,6 +185,7 @@ const T = {
   hi_remettre_rg: ['Remettre dans le formulaire', 'Put back in the form'],
   hi_confirmer_rg: ['Vos modifications non enregistrées seront perdues. Remettre la version du {d} dans le formulaire ?', 'Your unsaved changes will be lost. Put the version from {d} back in the form?'],
   hi_ok_rg: ['Version du {d} remise dans le formulaire. Relisez-la, puis enregistrez : rien n’a changé pour l’instant.', 'Version from {d} put back in the form. Check it, then save: nothing has changed yet.'],
+  hi_change: ['La liste des versions a changé entre-temps. Elle vient d’être relue : choisissez à nouveau.', 'The list of versions changed in the meantime. It was just reloaded: choose again.'],
   hi_ok: ['Version du {d} remise dans le brouillon. Relisez-la, puis publiez.', 'Version from {d} put back in the draft. Check it, then publish.'],
   pas_acces: ['Votre rôle ne donne pas accès à cet écran.', 'Your role does not give access to this screen.'],
   msg: { requis: ['obligatoire', 'required'], long: ['texte trop long', 'text too long'], motif: ['format refusé', 'format refused'], type: ['valeur du mauvais type', 'wrong kind of value'] },

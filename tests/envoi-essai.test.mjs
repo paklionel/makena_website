@@ -120,3 +120,39 @@ test('annonce séjour : adresse d’essai invalide refusée', async () => {
   assert.equal(r.statusCode, 400);
   assert.equal(n.appels.length, 0);
 });
+
+test('lots : une adresse refusée n’empêche pas les 99 autres (validation permissive, erreurs par index)', async () => {
+  const { envoyerParLots } = require('../netlify/functions/lib/envoi-lots.js');
+  const vrai = globalThis.fetch; const entetes = [];
+  globalThis.fetch = async (u, o) => {
+    entetes.push(o.headers);
+    const c = JSON.parse(o.body);
+    return new Response(JSON.stringify({ data: c.filter((_, i) => i !== 1).map((_, i) => ({ id: 'e' + i })), errors: [{ index: 1, message: 'Invalid `to` field' }] }), { status: 200 });
+  };
+  process.env.PAUSE_LOTS_MS = '0';
+  let r;
+  try { r = await envoyerParLots(['a@x.com', 'b@gmail', 'c@x.com'].map(to => ({ from: 'f@x.com', to, subject: 's', html: 'h' }))); } finally { globalThis.fetch = vrai; delete process.env.PAUSE_LOTS_MS; }
+  assert.deepEqual(r.map(x => x.ok), [true, false, true]);
+  assert.match(r[1].error, /Invalid/);
+  assert.equal(entetes[0]['x-batch-validation'], 'permissive');
+});
+
+test('lots : clé d’idempotence stable par lot (un nouvel essai après coupure ne double pas l’envoi)', async () => {
+  const { envoyerParLots } = require('../netlify/functions/lib/envoi-lots.js');
+  const vrai = globalThis.fetch; const cles = [];
+  globalThis.fetch = async (u, o) => { cles.push(o.headers['Idempotency-Key']); return new Response(JSON.stringify({ data: JSON.parse(o.body).map(() => ({ id: 'e' })) }), { status: 200 }); };
+  process.env.PAUSE_LOTS_MS = '0';
+  const m = [{ from: 'f@x.com', to: 'a@x.com', subject: 's', html: 'h' }];
+  try { await envoyerParLots(m); await envoyerParLots(m); await envoyerParLots([{ ...m[0], subject: 'autre' }]); } finally { globalThis.fetch = vrai; delete process.env.PAUSE_LOTS_MS; }
+  assert.ok(cles[0] && cles[0].length >= 16);
+  assert.equal(cles[0], cles[1]);
+  assert.notEqual(cles[0], cles[2]);
+});
+
+test('essai : sans clé d’idempotence (deux essais identiques partent tous les deux)', async () => {
+  const n = reseauLots(); const vrai = globalThis.fetch; const cles = [];
+  globalThis.fetch = async (u, o) => { if (String(u).includes('resend')) cles.push(o.headers['Idempotency-Key']); return vrai(u, o); };
+  utiliserBase(fausseBase({ event_tickets: [], eventbrite_imports: [] }));
+  try { await appel({ subject: 'S', body: 'B', test: 'moi@makenaevents.com' }); } finally { globalThis.fetch = vrai; n.fin(); }
+  assert.deepEqual(cles, [undefined]);
+});

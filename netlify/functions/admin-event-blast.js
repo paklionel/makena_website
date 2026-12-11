@@ -119,7 +119,7 @@ exports.handler = async function(event) {
                 subject: essai !== null ? '[TEST] ' + subject : subject,
                 html: buildBlastEmailHtml({ name: firstName, subject, body: personalBody })
             };
-        }));
+        }), { idempotence: essai === null });
 
         const sent = results.filter(r => r.ok).length;
         const failed = results.filter(r => !r.ok);
