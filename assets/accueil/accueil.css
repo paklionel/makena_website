@@ -792,25 +792,9 @@ html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
 
 /* Bordures animées (néon autour du compte à rebours, pulsante sur les events phares et « Get your spot ») :
    arc conique masqué sur l'épaisseur du bord + copie floutée pour la lueur. transform/opacity et angle seulement. */
-@property --bd-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+/* les bordures animées (.bd.neon, .bd.pulse) sont dans le socle ; ici, leurs réglages propres à l'accueil */
 .ac .hero .nx,.ac .kick{position:relative;isolation:isolate}
-.ac .bd{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3}
-.ac .bd::before,.ac .bd::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:var(--bw,2px);
- -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
- mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:bd-tour var(--bt,4s) linear infinite}
-.ac .bd::after{filter:blur(var(--bg,6px));opacity:.85}
-@keyframes bd-tour{to{--bd-a:360deg}}
-/* néon : un arc ambré qui fait le tour (Neon Border), sur fond sombre du héros */
-.ac .bd.neon{--bw:2.5px;--bt:4s;--nc:#FF8A1F}
-.ac .bd.neon::before,.ac .bd.neon::after{background:conic-gradient(from var(--bd-a),transparent 0 50%,color-mix(in srgb,var(--nc) 40%,transparent) 68%,var(--nc) 88%,#FFE2C2 94%,var(--nc) 97%,transparent)}
-.ac .bd.neon::after{--bw:4px;--bg:7px}
-/* pulsante : rose, orange et turquoise de la charte qui tournent et respirent (Pulsing Border) ; la couleur de l'event mène */
-.ac .bd.pulse{--bw:2px;--bt:6s}
-.ac .bd.pulse::before,.ac .bd.pulse::after{background:conic-gradient(from var(--bd-a),var(--pink),var(--org),var(--teal),var(--pink))}
-.ac .bd.pulse::after{--bw:5px;--bg:9px;animation:bd-tour var(--bt) linear infinite,bd-souffle 2.4s ease-in-out infinite}
-@keyframes bd-souffle{50%{opacity:.35}}
 .ac .rowb.ft .bd.pulse{--bw:3px}
-@media (prefers-reduced-motion:reduce){.ac .bd::before,.ac .bd::after{animation:none}}
 /* sur le fond rose de « More than a community », le rose s'efface : l'arc passe par l'orange, le turquoise et le sable */
 .ac .abx .kick .bd.pulse::before,.ac .abx .kick .bd.pulse::after{background:conic-gradient(from var(--bd-a),var(--org),var(--ink),var(--teal),#FFE2C2,var(--org))}
 .ac .abx .kick .bd.pulse{--bw:3px}

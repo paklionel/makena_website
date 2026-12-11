@@ -9,6 +9,10 @@
  "debut": "2027-06-05",
  "fin": "2027-06-13",
  "statut": "annonce",
+ "fomo": {
+  "chiffre": "10K+",
+  "texte": "people partied with us last year. Don’t watch this one on stories."
+ },
  "age_min": 18,
  "photo_haut": "images/accueil/boat.webp",
  "image_partage": "images/partage-portimao.jpg",

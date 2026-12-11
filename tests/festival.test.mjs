@@ -84,7 +84,6 @@ test('festival : compte à rebours juste, puis masqué après la date', async ()
 test('festival : onglets par jour, puis retour à « All » au clavier', async () => {
   const p = await page();
   await ouvrir(p); await p.waitForFunction(() => !document.querySelector('#recap .fs-seg').hidden);
-  await p.click('#recap summary');
   await p.click('#recap .fs-seg [data-j="2026-07-02"]');
   assert.deepEqual(await visibles(p), ['festival-kick-off', 'makena-boat-party', 'all-white-party']);
   assert.equal(await p.getAttribute('#recap .fs-seg [data-j="2026-07-02"]', 'aria-pressed'), 'true');

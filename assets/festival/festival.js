@@ -39,6 +39,45 @@
   if (d.fonts) d.fonts.ready.then(() => placer(actif()));
  });
 
+ /* « Last time » : un aperçu (data-apercu soirées), puis « See all » déplie le reste en douceur.
+    Choisir un jour montre toutes les soirées de ce jour. */
+ const rc = d.getElementById('recap'), tout = rc && rc.querySelector('.fs-tout');
+ if (rc && tout) {
+  const n = +rc.dataset.apercu || 4, evs = [...rc.querySelectorAll('.fs-ev')];
+  if (evs.length > n) {
+   evs.slice(n).forEach(e => e.classList.add('fs-x'));
+   rc.querySelectorAll('.fs-jour').forEach(j => { if (!j.querySelector('.fs-ev:not(.fs-x)')) j.classList.add('fs-x'); });
+   rc.classList.add('fs-court'); tout.hidden = false;
+   const vue = rc.querySelector('.fs-vue');
+   const deplier = anime => {
+    if (!rc.classList.contains('fs-court')) return;
+    const h0 = vue.offsetHeight; rc.classList.remove('fs-court'); tout.setAttribute('aria-expanded', 'true'); tout.hidden = true;
+    if (anime && !RM && vue.animate) { vue.style.overflow = 'hidden'; vue.animate([{ height: h0 + 'px' }, { height: vue.offsetHeight + 'px' }], { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = () => { vue.style.overflow = ''; }; }
+   };
+   tout.addEventListener('click', () => { deplier(true); const s = rc.querySelector('.fs-ev.fs-x a, .fs-ev.fs-x'); if (s && s.focus) s.focus({ preventScroll: true }); });
+   const seg = rc.querySelector('.fs-seg'); if (seg) seg.addEventListener('click', e => { if (e.target.closest('button[data-j]')) deplier(false); }, true);
+  }
+ }
+
+ /* « The vibe » : la bande défile seule (une photo toutes les 3,2 s, retour au début à la fin) ; pause au survol,
+    au toucher et au clavier, seulement à l'écran, jamais en mouvement réduit */
+ const bande = d.querySelector('#gal .fs-strip');
+ if (bande && !RM) {
+  let vu = false, pause = 0;
+  const arret = () => { pause = Date.now() + 6000; };
+  ['pointerdown', 'wheel', 'touchstart', 'focusin'].forEach(t => bande.addEventListener(t, arret, { passive: true }));
+  bande.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pause = Infinity; });
+  bande.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') pause = 0; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { vu = es[0].isIntersecting; }, { threshold: .4 }).observe(bande); else vu = true;
+  setInterval(() => {
+   if (!vu || Date.now() < pause || d.hidden) return;
+   const f = bande.querySelector('.fs-gp'); if (!f) return;
+   const pas = f.getBoundingClientRect().width + (parseFloat(getComputedStyle(bande).columnGap) || 8);
+   const fin = bande.scrollLeft + bande.clientWidth >= bande.scrollWidth - 4;
+   bande.scrollTo({ left: fin ? 0 : bande.scrollLeft + pas, behavior: 'smooth' });
+  }, 3200);
+ }
+
  /* apparitions au défilement (aucune avec reduced-motion) */
  const blocs = [...d.querySelectorAll('.fs-rv')];
  if (RM || !('IntersectionObserver' in window)) blocs.forEach(b => b.classList.add('in'));

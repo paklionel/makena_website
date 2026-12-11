@@ -8,7 +8,7 @@ before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 const page = async (chemin, o = {}) => { const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto(srv.url + chemin, { waitUntil: 'load' }); return p; };
 
-for (const [chemin, sel] of [['/afro-plus-dc', '#faq details'], ['/afronation', '#faq details'], ['/afronation', 'details.fs-pass']]) {
+for (const [chemin, sel] of [['/afro-plus-dc', '#faq details'], ['/afronation', '#faq details']]) {
   test(`${chemin} ${sel} : ouverture et fermeture animées`, async () => {
     const p = await page(chemin);
     const g = p.locator(sel).first();

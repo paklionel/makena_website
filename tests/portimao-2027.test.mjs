@@ -67,5 +67,5 @@ test('page Portimão : programme 2027 complet, prix « dès 15 € », édition 
   for (const [s] of PROGRAMME) assert.ok(pg.includes(`href="/events/portimao-2027-${s}"`), s);
   assert.equal((pg.match(/From €15/g) || []).length, 13);
   assert.match(html, /href="#programme"/);
-  assert.match(html, /<details class="fs-pass"/);
+  assert.match(html, /class="mk-btn mk-btn--line fs-tout"/);
 });

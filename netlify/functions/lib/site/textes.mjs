@@ -30,12 +30,12 @@ export const GROUPES = [
     ['release', 'Release'], ['prix', 'Price'], ['places', 'Tickets'],
   ] },
   { cle: 'festival', fr: 'Page d’une destination', en: 'Destination page', champs: [
-    ['presente', 'Makena presents · {city}, {country}'], ['photo', 'Makena party in {city}'], ['avant', 'until the first party'],
+    ['presente', 'Makena presents · {country}'], ['photo', 'Makena party in {city}'], ['avant', 'until the first party'],
     ['voir', 'See {year}'], ['derniere', 'Last time in *{city}.*'], ['un', '{n} event'], ['plusieurs', '{n} events'],
     ['filtre', 'Filter the {year} events by day'], ['tous_jours', 'All days'], ['tous', 'All'], ['tenue', 'Dress code: {dress}'],
     ['ambiance', 'The *vibe.*'], ['photos', 'Photos from Makena parties, scroll sideways'], ['savoir', 'Good to *know.*'],
     ['guides', 'Plan your *week.*'], ['autres', 'More with *Makena.*'],
-    ['programme', 'The *programme.*'], ['voir_programme', 'See the programme'], ['des', 'From {price}'], ['passee', 'See the {n} parties of {year}'],
+    ['programme', 'The *programme.*'], ['voir_programme', 'See the programme'], ['des', 'From {price}'], ['passee', 'See all {n} parties of {year}'], ['lire_guide', 'Read the guide'],
   ] },
   { cle: 'voyage', fr: 'Page d’un voyage et liste des voyages', en: 'Trip page and trips list', champs: [
     ['fini_statut', 'Done'], ['interet_statut', 'Interest list open'], ['etiquette', 'Makena group trip'], ['avant', 'until we fly'],

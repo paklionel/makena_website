@@ -38,6 +38,8 @@ export const schema = [
   { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day'), requis: true },
   { cle: 'statut', type: 'choix', libelle: L('Statut', 'Status'), requis: true, valeurs: ['annonce', 'en_vente', 'passe'] },
   T('etiquette', 'Étiquette sur la photo', 'Photo tag', { defaut: 'Afronation week' }),
+  { cle: 'fomo', type: 'groupe', libelle: L('Preuve sociale sous la date', 'Social proof under the date'), aide: L('Ex. « 10K+ » et « people partied with us last year. Don’t watch this one on stories. » Vide : rien ne s’affiche.', 'E.g. “10K+” and “people partied with us last year. Don’t watch this one on stories.” Empty: nothing shows.'), champs: [
+    T('chiffre', 'Chiffre mis en avant', 'Highlighted number', { max: 12 }), T('texte', 'Phrase', 'Line', { max: 140 })] },
   { cle: 'age_min', type: 'nombre', libelle: L('Âge minimum', 'Minimum age'), requis: true },
   { cle: 'photo_haut', type: 'image', libelle: L('Photo du haut', 'Top photo'), requis: true },
   { cle: 'image_partage', type: 'image', libelle: L('Image de partage 1200×630', 'Share image 1200×630'), requis: true },
@@ -75,15 +77,18 @@ const svg = n => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" st
 const img = p => e(imageSure(p) || '/images/accueil/boat.webp');
 const href = l => e(lienSur(l) || '#');
 
+/* preuve sociale sous la date : un chiffre fort + une phrase, réglables dans l'admin ; rien si vide */
+const fomo = d => { const f = d.fomo || {}; return f.chiffre || f.texte ? `\n  <p class="fs-fomo"><span class="fs-fomo-pt" aria-hidden="true"></span>${f.chiffre ? `<b>${e(f.chiffre)}</b> ` : ''}<span>${e(f.texte || '')}</span></p>` : ''; };
+
 function haut(d) {
   const ed = d.edition_passee || {};
   return `<section class="fs-hero" id="top">
  <div class="fs-hg">
  <div class="fs-ph" style="background-image:url(${img(d.photo_haut)})" role="img" aria-label="${e(tt('festival.photo', { city: d.ville }))}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span>${d.etiquette ? `<span class="fs-chip">${e(d.etiquette)}</span>` : ''}</div></div>
  <div class="fs-ht mk-wrap">
-  <p class="mk-mono fs-k">${th('festival.presente', { city: d.ville, country: d.pays })}</p>
+  <p class="mk-mono fs-k" data-1l>${th('festival.presente', { city: d.ville, country: d.pays })}</p>
   <h1>${e(d.titre)}</h1>
-  <p class="fs-quand"><b>${e(periode(d.debut, d.fin))}</b> · ${e(d.ville)}, ${e(d.pays)}</p>
+  <p class="fs-quand" data-1l><b>${e(periode(d.debut, d.fin))}</b> · ${e(d.ville)}</p>${fomo(d)}
   <p class="fs-accroche">${e(d.accroche)}</p>
   <div class="fs-cd" data-cible="${e(d.debut)}T00:00:00" aria-hidden="true" hidden>${compte('festival.avant')}</div>
   <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>${(d.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#programme">${th('festival.voir_programme')}</a>` : (ed.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#recap">${th('festival.voir', { year: ed.annee })}</a>` : ''}</div>
@@ -140,9 +145,9 @@ function recap(d) {
   const { n, html } = parJour(ed.evenements, ed.annee);
   const titre = `<h2 class="fs-h2 fs-rv">${th('festival.derniere', { city: String(d.ville).replace(/\.$/, '') })}</h2>
  <p class="mk-mono fs-sub">${e(periode(ed.debut, ed.fin))} · ${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</p>`;
-  const corps = (d.evenements || []).length
-    ? `<details class="fs-pass"><summary>${th('festival.passee', { n, year: ed.annee })}</summary>\n ${html}</details>` : html;
-  return `<section class="fs-rc${(d.evenements || []).length ? ' fs-rc2' : ''}" id="recap"><div class="mk-wrap">
+  /* quelques soirées seulement (festival.js masque le reste), puis « See all » ; tout reste lisible sans JS */
+  const corps = `${html}\n <button type="button" class="mk-btn mk-btn--line fs-tout" aria-expanded="false" aria-controls="recap" hidden>${th('festival.passee', { n, year: ed.annee })}</button>`;
+  return `<section class="fs-rc${(d.evenements || []).length ? ' fs-rc2' : ''}" id="recap" data-apercu="${(d.evenements || []).length ? 2 : 4}"><div class="mk-wrap">
  ${titre}
  ${corps}
 </div></section>`;
@@ -151,7 +156,7 @@ function recap(d) {
 const section = (cls, id, titre, corps) => `<section class="${cls}" id="${id}"><div class="mk-wrap">\n <h2 class="fs-h2 fs-rv">${titre}</h2>\n ${corps}\n</div></section>`;
 
 const galerie = d => (d.galerie.length ? section('fs-gal', 'gal', th('festival.ambiance'),
-  `<div class="fs-strip" tabindex="0" role="group" aria-label="${e(tt('festival.photos'))}">${d.galerie.map(g => `<img src="${img(g.photo)}" alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async">`).join('')}</div>`) : '');
+  `<div class="fs-strip" tabindex="0" role="group" aria-label="${e(tt('festival.photos'))}">${d.galerie.map(g => `<figure class="fs-gp"><img src="${img(g.photo)}" alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async"><span class="bd pulse" aria-hidden="true"></span></figure>`).join('')}</div>`) : '');
 
 const infos = d => (d.infos.length ? section('fs-gk', 'know', th('festival.savoir'),
   `<ul class="fs-gl">${d.infos.map(i => `<li class="fs-gi"><span class="fs-ico">${svg(i.icone)}</span><div><h3>${e(i.titre)}</h3><p>${e(i.texte)}</p></div></li>`).join('')}</ul>`) : '');
@@ -164,7 +169,7 @@ function faq(d) {
 }
 
 const guides = d => (d.guides.length ? section('fs-gu', 'guides', th('festival.guides'),
-  `<ul class="fs-gds">${d.guides.map(g => `<li><a class="fs-gd" href="${href(g.lien)}"><b>${e(g.titre)}</b><span>${e(g.texte)}</span></a></li>`).join('')}</ul>`) : '');
+  `<ul class="fs-gds">${d.guides.map(g => `<li><a class="fs-gd" href="${href(g.lien)}"><b>${e(g.titre)}</b><span>${e(g.texte)}</span><span class="fs-go">${th('festival.lire_guide')} <i aria-hidden="true">→</i></span></a></li>`).join('')}</ul>`) : '');
 
 const autres = d => (d.autres.length ? section('fs-mo', 'more', th('festival.autres'),
   `<ul class="fs-nxs">${d.autres.map(a => `<li><a class="fs-nx" href="${href(a.lien)}"><b>${e(a.ville)}</b><span>${e(a.dates)}</span><i aria-hidden="true">→</i></a></li>`).join('')}</ul>`) : '');
