@@ -58,11 +58,19 @@ async function datesLiees(contenu, index, lireReglage) {
   const dates = new Map((await Promise.all(liees.map(async p => {
     const r = await chargerPage({ id: p.id, lireReglage }).catch(() => null);
     const d = r?.contenu;
-    return d && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || '') ? [p.chemin, { debut: d.debut, fin: d.fin || null, statut_lie: d.statut || '' }] : null;
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || '') ? [p.chemin, d] : null;
   }))).filter(Boolean));
   if (!dates.size) return contenu;
-  const relier = l => (Array.isArray(l) ? l.map(e => { const d = dates.get(normaliser(String(e?.bouton?.href || '').replace(SITE, '/'))); return d ? { ...e, ...d } : e; }) : l);
+  const relier = l => (Array.isArray(l) ? l.map(e => { const d = dates.get(normaliser(String(e?.bouton?.href || '').replace(SITE, '/'))); return d ? { ...e, debut: d.debut, fin: d.fin || null, ...venteLiee(e, d) } : e; }) : l);
   return { ...contenu, evenements: relier(contenu.evenements), voyages: relier(contenu.voyages) };
+}
+
+/** Vente d'une carte de l'accueil liée à une page : statut de la page (en vente dès sa date d'ouverture atteinte)
+ *  et date d'ouverture de la page, sauf si la carte a la sienne. */
+export function venteLiee(carte, page, auj = new Date().toISOString().slice(0, 10)) {
+  const o = /^\d{4}-\d{2}-\d{2}$/.test(page.ouverture || '') ? page.ouverture : '';
+  const statut_lie = page.statut === 'annonce' && o && o <= auj ? 'en_vente' : page.statut || '';
+  return o && !carte.ouverture ? { statut_lie, ouverture: o } : { statut_lie };
 }
 
 /** Chiffres clés de l'accueil marqués « auto » : comptés depuis les pages publiées (une page illisible est ignorée). */

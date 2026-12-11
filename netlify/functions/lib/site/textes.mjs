@@ -33,7 +33,7 @@ export const GROUPES = [
     ['filtre', 'Filter the {year} events by day'], ['tous_jours', 'All days'], ['tous', 'All'], ['tenue', 'Dress code: {dress}'],
     ['ambiance', 'The *vibe.*'], ['photos', 'Photos from Makena parties, scroll sideways'], ['savoir', 'Good to *know.*'],
     ['guides', 'Plan your *week.*'], ['autres', 'More with *Makena.*'],
-    ['programme', 'The *programme.*'], ['voir_programme', 'See the programme'], ['des', 'From {price}'], ['passee', 'See all {n} parties of {year}'], ['lire_guide', 'Read the guide'],
+    ['programme', 'The *programme.*'], ['voir_programme', 'See the programme'], ['des', 'From {price}'], ['vente_le', 'Tickets on sale {date}'], ['bientot', 'On sale {date}'], ['passee', 'See all {n} parties of {year}'], ['lire_guide', 'Read the guide'],
   ] },
   { cle: 'passes', fr: 'Packages (pass) d’une page destination', en: 'Destination page passes', champs: [
     ['titre', 'Pick your *pass.*'], ['unite', 'Just one night? Single tickets are in the programme'], ['nombre', '{n} parties of your choice'],

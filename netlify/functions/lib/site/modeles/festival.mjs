@@ -23,6 +23,7 @@ const EVENEMENT = [
   { cle: 'page', type: 'lien', libelle: L('Page de la soirée', 'Party page') },
   { cle: 'billets', type: 'lien', libelle: L('Lien billets', 'Tickets link') },
   T('billet_id', 'Identifiant du billet (prix « dès »)', 'Ticket id (“from” price)', { max: 60, motif: '^[a-z0-9_]+$' }),
+  { cle: 'ouverture', type: 'date', libelle: L('Ouverture des billets (vide : celle de la page)', 'Tickets open (empty: the page’s date)') },
 ];
 const LIEN = [T('texte', 'Texte du lien', 'Link text', { requis: true }), { cle: 'href', type: 'lien', libelle: L('Adresse', 'URL'), requis: true }];
 
@@ -37,6 +38,8 @@ export const schema = [
   { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true },
   { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day'), requis: true },
   { cle: 'statut', type: 'choix', libelle: L('Statut', 'Status'), requis: true, valeurs: ['annonce', 'en_vente', 'passe'] },
+  { cle: 'ouverture', type: 'date', libelle: L('Ouverture des billets', 'Tickets open'),
+    aide: L('Date passée et statut « annonce » : la page passe en vente toute seule. Date future : « Tickets on sale » et la date. Chaque event du programme et la carte de l’accueil reprennent cette date, sauf s’ils ont la leur.', 'Past date and status “announced”: the page goes on sale by itself. Future date: “Tickets on sale” and the date. Every programme event and the home page card use this date unless they have their own.') },
   T('etiquette', 'Étiquette sur la photo', 'Photo tag', { defaut: 'Afronation week' }),
   { cle: 'fomo', type: 'groupe', libelle: L('Preuve sociale sous la date', 'Social proof under the date'), aide: L('Ex. « 10K+ » et « people partied with us last year. Don’t watch this one on stories. » Vide : rien ne s’affiche.', 'E.g. “10K+” and “people partied with us last year. Don’t watch this one on stories.” Empty: nothing shows.'), champs: [
     T('chiffre', 'Chiffre mis en avant', 'Highlighted number', { max: 12 }), T('texte', 'Phrase', 'Line', { max: 140 })] },
@@ -104,17 +107,27 @@ function haut(d) {
   <p class="fs-quand" data-1l><b>${e(periode(d.debut, d.fin))}</b> · ${e(d.ville)}</p>${fomo(d)}
   <p class="fs-accroche">${e(d.accroche)}</p>
   <div class="fs-cd" data-cible="${e(d.debut)}T00:00:00" aria-hidden="true" hidden>${compte('festival.avant')}</div>
+  ${d.statut === 'annonce' && bientot(ouv(d.ouverture)) ? `<p class="fs-ouv mk-mono">${th('festival.vente_le', { date: `${jourMois(d.ouverture)}, ${d.ouverture.slice(0, 4)}` })}</p>` : ''}
   <div class="fs-bt">${lesPasses(d).length ? `<a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a>` : `<a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>`}${(d.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#programme">${th('festival.voir_programme')}</a>` : (ed.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#recap">${th('festival.voir', { year: ed.annee })}</a>` : ''}</div>
  </div></div>
 </section>`;
 }
+
+/* ouverture des billets : date ISO valide ou '' ; « aujourd'hui » en UTC, comme les dates saisies */
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const ouv = x => (ISO.test(x || '') ? x : '');
+const auj = () => new Date().toISOString().slice(0, 10);
+const bientot = o => o && o > auj();
+const jourMois = iso => { const t = jour(iso); return `${MOIS[t.m - 1]} ${t.j}`; };
+/** Statut « annonce » et date d'ouverture atteinte : la page est en vente. */
+const avecOuverture = d => (d.statut === 'annonce' && ouv(d.ouverture) && !bientot(ouv(d.ouverture)) ? { ...d, statut: 'en_vente' } : d);
 
 function carte(ev) {
   const lieu = [ev.lieu, ev.adresse].filter(Boolean).join(', ');
   return `<article class="fs-ev" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">`
     + `<div class="fs-eb"><h4>${ev.page ? `<a href="${href(ev.page)}">${e(ev.nom)}</a>` : e(ev.nom)}</h4><p class="fs-m"><i aria-hidden="true"></i>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</p>`
     + (lieu ? `<p class="fs-lieu">${e(lieu)}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
-    + `<p class="fs-ds">${e(ev.description)}</p>${prixDes(ev) ? `<p class="fs-px">${e(prixDes(ev))}</p>` : ''}</div></article>`;
+    + `<p class="fs-ds">${e(ev.description)}</p>${bientot(ev._ouv) ? `<p class="fs-px fs-bientot">${th('festival.bientot', { date: jourMois(ev._ouv) })}</p>` : prixDes(ev) ? `<p class="fs-px">${e(prixDes(ev))}</p>` : ''}</div></article>`;
 }
 
 /** « From €15 » : le plus petit prix des paliers du billet (catalogue du serveur). */
@@ -211,7 +224,7 @@ const desPass = ps => { const l = ps.map(({ b }) => ({ a: catalogue.getTicketTie
 /** Programme de l'édition à venir. */
 function programme(d) {
   if (!(d.evenements || []).length) return '';
-  const { n, html } = parJour(d.evenements, String(d.debut).slice(0, 4));
+  const { n, html } = parJour(d.evenements.map(ev => ({ ...ev, _ouv: ouv(ev.ouverture) || ouv(d.ouverture) })), String(d.debut).slice(0, 4));
   return `<section class="fs-rc fs-pg" id="programme"><div class="mk-wrap">
  <h2 class="fs-h2 fs-rv">${th('festival.programme')}</h2>
  <p class="mk-mono fs-sub">${e(periode(d.debut, d.fin))} · ${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</p>
@@ -255,7 +268,8 @@ const guides = d => (d.guides.length ? section('fs-gu', 'guides', th('festival.g
 const autres = d => (d.autres.length ? section('fs-mo', 'more', th('festival.autres'),
   `<ul class="fs-nxs">${d.autres.map(a => `<li><a class="fs-nx" href="${href(a.lien)}"><b>${e(a.ville)}</b><span>${e(a.dates)}</span><i aria-hidden="true">→</i></a></li>`).join('')}</ul>`) : '');
 
-export function rendre(d, ctx) {
+export function rendre(d0, ctx) {
+  const d = avecOuverture(d0);
   const quand = periode(d.debut, d.fin);
   return {
     titre: `${d.titre} · ${quand} | ${ctx.marque.nom}`,

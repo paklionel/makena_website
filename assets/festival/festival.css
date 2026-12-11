@@ -130,6 +130,8 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs .fs-pg{background:var(--sand2)}
 .fs .fs-rc2{background:var(--sand,#efe6d8)}
 .fs-px{display:inline-flex;margin-top:8px;padding:4px 10px;border-radius:99px;background:var(--ink,#1a1410);color:var(--sand,#f4ede2);font:600 14px var(--body,inherit);white-space:nowrap}
+.fs-bientot{background:transparent;color:var(--ink,#1a1410);box-shadow:inset 0 0 0 1.5px currentColor}
+.fs-ouv{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-size:13px;letter-spacing:.06em;text-transform:uppercase}.fs-ouv::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--org)}
 /* édition précédente repliée : un bouton plein écran, la liste s'ouvre en dessous */
 .fs-pass{margin-top:16px}
 .fs-pass>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 20px;border-radius:99px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font-weight:600;cursor:pointer;list-style:none}
