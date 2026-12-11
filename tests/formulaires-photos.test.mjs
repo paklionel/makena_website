@@ -1,0 +1,45 @@
+// Pages Ambassador et Sign up : photos du site choisies dans l'admin pour se projeter, avantages lisibles, étapes alignées sur PC.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { chromium, serveur, horsLigne } from './aide.mjs';
+import { MODELES } from '../netlify/functions/lib/site/modeles/index.mjs';
+let srv, b;
+before(async () => { srv = await serveur(); b = await chromium.launch(); });
+after(async () => { await b.close(); srv.close(); });
+
+test('schéma formulaire : liste de photos (image + description) modifiable dans l’admin', () => {
+  const ph = MODELES.formulaire.schema.find(c => c.cle === 'photos');
+  assert.ok(ph && ph.type === 'liste', 'champ photos');
+  assert.deepEqual(ph.champs.map(c => c.type), ['image', 'texte']);
+});
+
+for (const chemin of ['/ambassador', '/sign-up']) for (const w of [375, 1280]) for (const sombre of [false, true]) test(`${chemin} à ${w} px${sombre ? ' (sombre)' : ''} : mur de photos, avantages à icônes, sans débordement`, async () => {
+  const ctx = await b.newContext({ viewport: { width: w, height: 900 }, colorScheme: sombre ? 'dark' : 'light' }); await horsLigne(ctx);
+  const p = await ctx.newPage(); await p.goto(srv.url + chemin);
+  await p.waitForFunction(() => [...document.querySelectorAll('.fo-mur img')].every(i => i.complete && i.naturalWidth > 0));
+  const r = await p.evaluate(() => {
+    const imgs = [...document.querySelectorAll('.fo-mur img')];
+    const pts = [...document.querySelectorAll('.fo-pts li')];
+    const vis = imgs.filter(i => { const c = i.getBoundingClientRect(); return c.width > 40 && c.height > 40; });
+    return {
+      n: imgs.length, vis: vis.length, alts: imgs.every(i => i.alt.trim().length > 3),
+      pts: pts.map(li => ({ svg: !!li.querySelector('svg'), t: parseFloat(getComputedStyle(li).fontSize) })),
+      ov: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
+  assert.ok(r.n >= 3, `photos : ${r.n}`);
+  assert.ok(r.vis >= 3, `photos visibles : ${r.vis}`);
+  assert.ok(r.alts, 'chaque photo a sa description');
+  assert.ok(r.pts.length >= 3 && r.pts.every(x => x.svg && x.t >= 15), `avantages : ${JSON.stringify(r.pts)}`);
+  assert.equal(r.ov, 0, 'pas de débordement horizontal');
+  await ctx.close();
+});
+
+test('/ambassador sur PC : les 3 étapes sur une seule ligne', async () => {
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); await horsLigne(ctx);
+  const p = await ctx.newPage(); await p.goto(srv.url + '/ambassador');
+  const tops = await p.$$eval('.fo-et > li', l => l.map(x => Math.round(x.getBoundingClientRect().top)));
+  assert.equal(tops.length, 3);
+  assert.equal(new Set(tops).size, 1, `hauts : ${tops}`);
+  await ctx.close();
+});

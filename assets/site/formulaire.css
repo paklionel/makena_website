@@ -5,8 +5,18 @@
 .fo .fo-main,.fo .fo-side{min-width:0}
 .fo .fo-side{display:grid;gap:14px;align-content:start}
 
-.fo .fo-anc{margin:20px 0 0}
-.fo .fo-pts{margin-top:22px}
+.fo .fo-anc{margin:22px 0 0}
+.fo .fo-pts{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px;max-width:560px}
+.fo .fo-pts li{display:flex;align-items:flex-start;gap:10px;font-size:16px;line-height:1.45;color:var(--ink)}
+.fo .fo-pts .fo-ic{flex:none;margin-top:1px;color:var(--sunt,#a8350a)}
+/* Mur de photos : trois souvenirs inclinés, comme posés sur une table. */
+.fo .fo-mur{display:flex;justify-content:center;align-items:center;margin:26px 0 10px;padding:10px 0}
+.fo .fo-ph{margin:0 -3%;width:36%;max-width:190px;aspect-ratio:4/5;border-radius:18px;overflow:hidden;border:4px solid var(--paper);box-shadow:0 14px 34px -14px rgba(26,20,16,.45);transform:rotate(-6deg);transition:transform .5s var(--e,ease)}
+.fo .fo-ph:nth-child(2){position:relative;z-index:1;transform:translateY(-10px) rotate(2deg)}
+.fo .fo-ph:nth-child(3){transform:rotate(7deg)}
+.fo .fo-ph img{display:block;width:100%;height:100%;object-fit:cover}
+@media (hover:hover) and (pointer:fine){.fo .fo-mur:hover .fo-ph{transform:rotate(0) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.fo .fo-ph{transition:none}}
 .fo .fo-carte{padding:22px 18px;border-radius:24px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08);scroll-margin-top:84px}
 .fo .fo-h2{font:700 clamp(24px,3vw,30px)/1.1 var(--dsp);letter-spacing:-.03em;margin:0}
 .fo .fo-t{margin:8px 0 16px;font-size:16px;line-height:1.5}
@@ -17,17 +27,17 @@
 .fo .vo-ch textarea{font:inherit;font-size:16px;line-height:1.5;padding:10px 14px;border-radius:14px;border:1px solid rgba(0,0,0,.2);background:#fff;color:#1a1410;width:100%;resize:vertical;min-height:120px}
 .fo .fo-aide{margin:0;font-size:14px;line-height:1.4;opacity:.75}
 .fo .fo-next{margin:28px 0 0;max-width:520px}
-.fo .fo-s{margin-top:52px}
+.fo .fo-s{margin-top:44px}
 .fo .fo-nv{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
-.fo .fo-n{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:22px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08)}
-.fo .fo-n.is-top{background:#1a1410;color:#f4ede2;border-color:#1a1410}
+.fo .fo-n{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:22px;background:var(--paper,#fff);border:1px solid var(--line)}
+.fo .fo-n.is-top{background:var(--noir,#1a1410);color:var(--creme,#f4ede2);border:2px solid var(--org)}
 .fo .fo-n>.mk-mono{font-size:12px;opacity:.75}
 .fo .fo-n>b{font:700 32px/1 var(--dsp);letter-spacing:-.03em}
 .fo .fo-st{font-size:15px;opacity:.8}
 .fo .fo-n ul{margin:10px 0 0;padding-left:1.2em;display:grid;gap:6px;font-size:16px;line-height:1.45}
 .fo .fo-et{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
-.fo .fo-et li{padding:18px;border-radius:20px;border:1px solid rgba(0,0,0,.1)}
-.fo .fo-et .mk-mono{font-size:12px;color:#a8350a}
+.fo .fo-et li{padding:18px;border-radius:20px;border:1px solid var(--line);background:var(--paper)}
+.fo .fo-et .mk-mono{font-size:12px;color:var(--sunt,#a8350a)}
 .fo .fo-et b{display:block;margin-top:6px;font-size:19px;font-weight:600}
 .fo .fo-et p{margin:6px 0 0;font-size:15px;line-height:1.5}
 .fo .vo-ok-box:not([hidden]){display:grid;gap:12px;justify-items:start}
@@ -38,6 +48,8 @@
  .fo .fo-side{position:sticky;top:88px}
  .fo .fo-carte{padding:30px}
  .fo .fo-anc{display:none}
+ .fo .fo-et{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .fo .fo-mur{justify-content:flex-start;padding-left:4%}
 }
 /* Téléphone, liste d'invités : le formulaire passe avant le compte à rebours pour agir sans défiler. */
 @media (max-width:1099.98px){
