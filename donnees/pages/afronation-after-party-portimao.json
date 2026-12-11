@@ -1,0 +1,75 @@
+{
+ "slug": "guide-best-after-party",
+ "etiquette": "Portimão guide",
+ "titre": "The best Afronation after party in Portimão",
+ "intro": "If you only do one night, start with these. Our most requested night parties from Afronation week 2026.",
+ "sections": [
+  {
+   "titre": "Our top picks",
+   "texte": "Chosen from what sold out first in 2026.",
+   "cartes": [
+    {
+     "nom": "French Connection",
+     "quand": "Jul 1, 2026 · 10 PM",
+     "type": "nuit",
+     "texte": "A late-night French Connection party with global sounds and Portimão energy.",
+     "photo": "images/festival/portimao/french-connection.webp",
+     "lien": "/events/portimao-french-connection"
+    },
+    {
+     "nom": "All White Party",
+     "quand": "Jul 2, 2026 · 10 PM",
+     "type": "nuit",
+     "texte": "Dress in all white for the most photographed night of the week.",
+     "photo": "images/festival/portimao/all-white-party.webp",
+     "lien": "/events/portimao-all-white-party"
+    },
+    {
+     "nom": "Soca X Reggaeton X Kompa Caribbean Energy",
+     "quand": "Jul 4, 2026 · 10 PM",
+     "type": "nuit",
+     "texte": "Soca x Reggaeton x Kompa. Limited crowd, real vibes.",
+     "photo": "images/festival/portimao/soca-reggaeton-kompa.webp",
+     "lien": "/events/portimao-soca-reggaeton-kompa"
+    }
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "When is Afronation week 2027?",
+   "r": "Makena's Afronation week runs June 5–13, 2027 in Portimão. Tap Get notified to hear first when tickets open."
+  },
+  {
+   "q": "How old do I need to be?",
+   "r": "18 or older, with a photo ID checked at the door."
+  }
+ ],
+ "liens": [
+  {
+   "titre": "After parties",
+   "texte": "Every night party of the week, night by night.",
+   "lien": "/afronation-after-parties-portimao"
+  },
+  {
+   "titre": "Pool and day parties",
+   "texte": "Daytime events: pool, R&B, all orange.",
+   "lien": "/pool-parties-portimao"
+  },
+  {
+   "titre": "Portimão FAQ",
+   "texte": "Tickets, timing, age, refunds.",
+   "lien": "/afronation-portimao-faq"
+  }
+ ],
+ "seo_titre": "Best Afronation After Party Portimão 2027 | Makena",
+ "seo_description": "The best Afronation after party in Portimão: Makena's top night picks. Afronation week 2027 runs June 5–13. Get notified first.",
+ "cible": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation",
+  "bouton": "See the week",
+  "inscription": "/sign-up"
+ }
+}

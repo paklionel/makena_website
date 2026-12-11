@@ -1,5 +1,5 @@
 const Stripe = require('stripe');
-const { requireAdmin } = require('./lib/admin-auth');
+const { requireRole } = require('./lib/admin-auth');
 
 function json(statusCode, body) {
     return {
@@ -12,7 +12,7 @@ function json(statusCode, body) {
 exports.handler = async function(event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
 
-    const admin = requireAdmin(event);
+    const admin = await requireRole(event, 'gestion');
     if (!admin) return json(401, { error: 'Unauthorized' });
 
     if (!process.env.STRIPE_SECRET_KEY) return json(500, { error: 'Stripe is not configured.' });

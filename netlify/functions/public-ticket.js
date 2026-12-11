@@ -14,15 +14,7 @@ function cleanCode(code) {
     return String(code || '').trim().toUpperCase();
 }
 
-function getBaseUrl(event) {
-    if (process.env.SITE_URL) {
-        return process.env.SITE_URL.replace(/\/$/, '');
-    }
-
-    const proto = event.headers['x-forwarded-proto'] || 'https';
-    const host = event.headers.host;
-    return host ? `${proto}://${host}` : '';
-}
+const { getBaseUrl } = require('./lib/url-site');
 
 exports.handler = async function(event) {
     if (event.httpMethod !== 'GET') {
@@ -41,7 +33,7 @@ exports.handler = async function(event) {
 
     const { data: ticket, error } = await supabase
         .from('event_tickets')
-        .select('ticket_code, event_name, event_date, event_time, event_location, ticket_tier_name, holder_name, holder_email, status, checked_in, checked_in_at')
+        .select('ticket_code, event_name, event_date, event_time, event_location, ticket_tier_name, holder_name, status, checked_in, checked_in_at')
         .eq('ticket_code', ticketCode)
         .maybeSingle();
 
@@ -71,7 +63,6 @@ exports.handler = async function(event) {
             eventLocation: (contentOverride && contentOverride.location) || ticket.event_location,
             tierName: ticket.ticket_tier_name,
             holderName: ticket.holder_name || 'Guest',
-            holderEmail: ticket.holder_email,
             status: ticket.checked_in ? 'Already Checked In' : 'Valid',
             checkedInAt: ticket.checked_in_at,
             qrImageUrl: `${baseUrl}/.netlify/functions/ticket-qr?ticket=${encodeURIComponent(ticket.ticket_code)}`,

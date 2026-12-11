@@ -1,0 +1,96 @@
+// Modèle « commun » : ce qui est partagé par toutes les pages (marque, en-tête, menu, pied de page, réseaux).
+import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
+import { PIED_DISQUE, PIED_BRAS, ICONES_RESEAUX } from './deco.mjs';
+import { tt, th } from '../textes.mjs';
+/* Logo par défaut : 120 px suffit à l'écran (58 px affichés), 240 px pour les écrans très denses. */
+const LOGO = '<img src="/assets/socle/logo-120.webp" srcset="/assets/socle/logo-120.webp 120w, /assets/socle/logo.webp 240w" sizes="58px"';
+
+const L = (fr, en) => ({ fr, en });
+const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
+const LIEN = (cle, fr, en, o = {}) => ({ cle, type: 'lien', libelle: L(fr, en), ...o });
+const BOUTON = [T('texte', 'Texte', 'Text', { requis: true }), LIEN('href', 'Lien', 'Link', { requis: true })];
+
+export const schema = [
+  { cle: 'marque', type: 'groupe', requis: true, libelle: L('Marque', 'Brand'), champs: [
+    T('nom', 'Nom', 'Name', { requis: true }), T('nom_long', 'Nom complet', 'Full name', { requis: true }),
+    T('email', 'E-mail de contact', 'Contact email', { requis: true }), { cle: 'logo', type: 'image', libelle: L('Logo (Google)', 'Logo (Google)'), requis: true },
+    { cle: 'logo_entete', type: 'image', libelle: L('Logo de l’en-tête (facultatif)', 'Header logo (optional)'), aide: L('Image large et basse, affichée en 58 × 52 px. Vide : le logo actuel.', 'Wide, short image shown at 58 × 52 px. Empty: the current logo.') },
+    { cle: 'icone', type: 'image', libelle: L('Icône d’onglet (facultatif)', 'Tab icon (optional)'), aide: L('Image carrée (PNG 180 × 180 px conseillé). Vide : l’icône actuelle.', 'Square image (PNG 180 × 180 px recommended). Empty: the current icon.') }] },
+  { cle: 'reseaux', type: 'groupe', requis: true, libelle: L('Réseaux', 'Social'), champs: [
+    LIEN('instagram', 'Instagram', 'Instagram'), T('instagram_nom', 'Nom Instagram', 'Instagram handle'),
+    LIEN('whatsapp', 'Communauté WhatsApp', 'WhatsApp community'), LIEN('eventbrite', 'Eventbrite', 'Eventbrite')] },
+  { cle: 'entete_bouton', type: 'groupe', requis: true, libelle: L('Bouton de l\'en-tête', 'Header button'), champs: BOUTON },
+  { cle: 'menu', type: 'liste', requis: true, libelle: L('Menu', 'Menu'), aide: L('Un élément avec des sous-liens devient un groupe dépliable. Cochez « Ajouter les destinations publiées » : chaque page destination y apparaît toute seule, avec ses dates.', 'An item with sub-links becomes a collapsible group. Tick “Add published destinations”: every destination page shows up there by itself, with its dates.'), champs: [...BOUTON,
+    { cle: 'auto', type: 'booleen', libelle: L('Ajouter les destinations publiées (ville, dates, photo)', 'Add published destinations (city, dates, photo)') },
+    { cle: 'sous', type: 'liste', libelle: L('Sous-liens (facultatif)', 'Sub-links (optional)'), champs: [...BOUTON,
+      T('info', 'Détail (dates…)', 'Detail (dates…)'), { cle: 'image', type: 'image', libelle: L('Photo au survol (PC)', 'Photo on hover (desktop)') }] }] },
+  { cle: 'face_a', type: 'liste', requis: true, libelle: L('Pied de page : face A', 'Footer: side A'), aide: L('4 liens au plus.', '4 links at most.'), champs: [
+    T('titre', 'Titre', 'Title', { requis: true }), T('sous', 'Sous-titre', 'Subtitle'), LIEN('href', 'Lien', 'Link', { requis: true })] },
+  { cle: 'face_b', type: 'liste', libelle: L('Pied de page : face B', 'Footer: side B'), champs: BOUTON },
+  { cle: 'liste', type: 'groupe', requis: true, libelle: L('Liste d\'invités (pied de page)', 'Guest list (footer)'), champs: [
+    T('titre', 'Début du titre', 'Title start', { requis: true }), T('accent', 'Mot en couleur', 'Coloured words'), T('fin', 'Fin du titre', 'Title end'), T('bouton', 'Bouton', 'Button', { requis: true })] },
+  { cle: 'mentions', type: 'groupe', requis: true, libelle: L('Mentions', 'Legal'), champs: [
+    T('copyright', 'Copyright', 'Copyright', { requis: true }), { cle: 'liens', type: 'liste', libelle: L('Liens', 'Links'), champs: BOUTON }] },
+];
+
+const href = l => e(lienSur(l) || '#');
+const ANGLES = [0, 5.6, 11.6, 17.9];
+const num = i => String(i + 1).padStart(2, '0');
+
+export const entete = c => `<header class="mk-top" id="mk-top">
+ <a class="mk-logo" href="/" aria-label="${e(tt('commun.logo', { name: c.marque.nom.split(' ')[0] }))}">${imageSure(c.marque.logo_entete) ? `<img src="${e(imageSure(c.marque.logo_entete))}"` : LOGO} width="58" height="52" alt=""></a>
+ <div class="mk-tr">
+  <a class="mk-pill mk-pill--ink" href="${href(c.entete_bouton.href)}" data-mk-ev="header_tickets">${e(c.entete_bouton.texte)}</a>
+  <a class="mk-pill" id="mk-mb" href="#mk-menu" role="button" aria-controls="mk-menu" aria-expanded="false">${th('commun.menu')}</a>
+ </div>
+</header>`;
+
+const tete = (m, i) => `<span class="mk-menu-n" aria-hidden="true">${num(i)}</span><span class="mk-menu-l">${e(m.texte)}</span>`;
+const sousLien = s => { const im = imageSure(s.image); return `<a href="${href(s.href)}"><span class="mk-menu-c">${e(s.texte)}</span>${s.info ? `<span class="mk-menu-i">${e(s.info)}</span>` : ''}${im ? `<img class="mk-menu-ph" src="${e(im)}" alt="" loading="lazy" decoding="async">` : ''}</a>`; };
+/* élément simple → lien ; élément avec sous-liens → groupe dépliable (fonctionne sans JS) */
+const lienMenu = (m, i) => Array.isArray(m.sous) && m.sous.length
+  ? `  <details class="mk-menu-grp" open><summary>${tete(m, i)}</summary><div class="mk-menu-sub">${m.sous.map(sousLien).join('')}</div></details>`
+  : `  <a href="${href(m.href)}">${tete(m, i)}</a>`;
+
+export const menu = c => `<div class="mk-menu" id="mk-menu">
+ <div class="mk-menu-hd"><span class="mk-menu-t">${th('commun.menu')}</span><a class="mk-menu-x" href="#main" role="button"><span class="mk-vh">${th('commun.fermer')}</span><span aria-hidden="true">×</span></a></div>
+ <nav aria-label="${e(tt('commun.nav_principale'))}">
+${c.menu.map((m, i) => lienMenu(m, i)).join('\n')}
+ </nav>
+ <a class="mk-menu-cta" href="${href(c.entete_bouton.href)}" data-mk-ev="menu_tickets">${e(c.entete_bouton.texte)}<span aria-hidden="true">→</span></a>
+ <div class="mk-menu-ft"><a href="mailto:${e(c.marque.email)}">${e(c.marque.email)}</a>${c.reseaux.instagram ? `<a href="${href(c.reseaux.instagram)}" target="_blank" rel="noopener">${e(c.reseaux.instagram_nom || 'Instagram')}</a>` : ''}</div>
+ <span class="mk-menu-disc" aria-hidden="true"></span>
+</div>`;
+
+const RESEAUX = [['instagram', () => 'Instagram'], ['whatsapp', () => tt('commun.whatsapp')], ['eventbrite', () => 'Eventbrite']];
+
+export function pied(c, sansListe = false) {
+  const a = c.face_a.slice(0, 4);
+  const sub = (i, x) => `${tt('commun.face_a')} · ${num(i)}${x.sous ? ' · ' + x.sous : ''}`;
+  const pistes = a.map((x, i) => `<li><a href="${href(x.href)}" data-k="${e(x.titre.toLowerCase())}" data-a="${ANGLES[i]}" data-sub="${e(sub(i, x))}"><span class="vy-tn">${num(i)}</span><b>${e(x.titre)}</b>${x.sous ? `<small>${e(x.sous)}</small>` : ''}</a></li>`).join('');
+  const b = c.face_b.map((x, i) => `<a href="${href(x.href)}"${/^mailto:/.test(x.href) ? ' data-mk-ev="footer_email"' : ''} data-a="20.5" data-sub="${e(tt('commun.face_b'))} · ${num(i)}">${e(x.texte)}</a>`).join('');
+  const soc = RESEAUX.filter(([k]) => lienSur(c.reseaux[k])).map(([k, nom]) => `<a href="${href(c.reseaux[k])}" target="_blank" rel="noopener"${k === 'whatsapp' ? ' id="vymfwa"' : ''} aria-label="${e(tt('commun.nouvel_onglet', { name: nom() }))}" data-mk-ev="footer_social" data-s="${k}">${ICONES_RESEAUX[k]}</a>`).join('');
+  const l = c.liste;
+  return `<footer class="vy${sansListe ? ' vy-nogl' : ''}" id="vyrc"><div class="mk-wrap vy-rcw">
+ <div class="vy-np" aria-live="off"><p class="vy-k">${th('commun.en_lecture')}</p><b id="vynpt">${e(a[0]?.titre || '')}</b><small id="vynps">${a[0] ? e(sub(0, a[0])) : ''}</small></div>
+ <div class="vy-deck" aria-hidden="true"><div class="vy-disc">${PIED_DISQUE}</div><div class="vy-arm" id="vyarm">${PIED_BRAS}</div></div>
+ <nav class="vy-sa" aria-label="${e(tt('commun.nav_pied'))}"><p class="vy-sh"><span>${th('commun.face_a')}</span><span>${e(c.marque.nom.split(' ')[0])}</span></p><ol class="vy-tkr" id="vytrk">${pistes}</ol></nav>
+ <nav class="vy-sb2" aria-label="${e(tt('commun.nav_aide'))}"><span>${th('commun.face_b')}</span>${b}</nav>
+${sansListe ? '' : ` <section class="vy-gl3" aria-labelledby="vyglt"><h2 id="vyglt">${e(l.titre)}${l.accent ? ` <em>${e(l.accent)}</em>` : ''}${l.fin ? ' ' + e(l.fin) : ''}</h2>
+  <form id="vyglform" action="/sign-up" method="get" novalidate><label class="vy-vh" for="vyglm">${th('commun.email')}</label><div class="vy-glf" id="vyglf"><input id="vyglm" type="email" placeholder="${e(tt('commun.email_exemple'))}" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" aria-describedby="vygle"><button type="submit">${e(l.bouton)}</button></div><p class="vy-gle" id="vygle" aria-live="polite"></p></form>
+ </section>
+`} <div class="vy-bt">
+  <div class="vy-soc">${soc}</div>
+  <div class="vy-lg"><span>${e(c.mentions.copyright)}</span>${c.mentions.liens.map(x => `<a href="${href(x.href)}">${e(x.texte)}</a>`).join('')}</div>
+  <a class="vy-tp" href="#top">${th('commun.haut')}</a>
+ </div>
+</div></footer>`;
+}
+
+export const organisation = (c, base) => ({
+  '@context': 'https://schema.org', '@type': 'Organization', name: c.marque.nom, alternateName: c.marque.nom_long,
+  url: base + '/', logo: absolue(base, imageSure(c.marque.logo) || ''), email: c.marque.email,
+  sameAs: [c.reseaux.instagram, c.reseaux.eventbrite].filter(x => lienSur(x)),
+});
+
+export const rendre = () => { throw new Error('commun ne se rend pas seul'); };

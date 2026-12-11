@@ -882,8 +882,25 @@ const ticketCatalog = {
     }
 };
 
+// Billets ajoutés dans l'admin du site (voir site-tickets.js) : lus après ceux du code, jamais à leur place.
+let siteCatalog = {};
+
+function setSiteTickets(list) {
+    siteCatalog = {};
+    (Array.isArray(list) ? list : []).forEach(ticket => {
+        if (ticket && ticket.id && !Object.prototype.hasOwnProperty.call(ticketCatalog, ticket.id)) {
+            const { id, ...definition } = ticket;
+            siteCatalog[id] = definition;
+        }
+    });
+}
+
+function isSiteTicketActive(ticketId) {
+    return Boolean(siteCatalog[ticketId] && siteCatalog[ticketId].siteActive);
+}
+
 function getTicketDefinition(ticketId) {
-    return ticketCatalog[ticketId] || null;
+    return ticketCatalog[ticketId] || siteCatalog[ticketId] || null;
 }
 
 function getTicketTiers(ticket) {
@@ -919,11 +936,11 @@ function getTicketDefinitionByName(name) {
         return null;
     }
 
-    return Object.values(ticketCatalog).find(ticket => ticket.name.trim().toLowerCase() === normalized) || null;
+    return [...Object.values(ticketCatalog), ...Object.values(siteCatalog)].find(ticket => ticket.name.trim().toLowerCase() === normalized) || null;
 }
 
 function listTicketDefinitions() {
-    return Object.entries(ticketCatalog).map(([id, ticket]) => ({
+    return [...Object.entries(ticketCatalog), ...Object.entries(siteCatalog)].map(([id, ticket]) => ({
         id,
         ...ticket,
         tiers: getTicketTiers(ticket)
@@ -955,7 +972,15 @@ function isPackageTicket(ticketId) {
     return Boolean(ticket && Array.isArray(ticket.includedEventIds) && ticket.includedEventIds.length > 0);
 }
 
+/** Pass « au choix » déclaré dans le catalogue : { nombre, soirees } ; sinon null.
+ *  Seul le catalogue peut autoriser un choix de soirées ou un groupe : le navigateur n'en décide jamais. */
+function choixDuPass(ticketId) {
+    const c = getTicketDefinition(ticketId)?.choix;
+    return c && Number.isInteger(c.nombre) && c.nombre > 0 && Array.isArray(c.soirees) && c.soirees.length ? c : null;
+}
+
 module.exports = {
+    choixDuPass,
     getTicketDefinition,
     getTicketDefinitionByName,
     getTicketTiers,
@@ -963,5 +988,7 @@ module.exports = {
     listTicketDefinitions,
     summarizePurchasedItems,
     getPackageEventDefinitions,
-    isPackageTicket
+    isPackageTicket,
+    setSiteTickets,
+    isSiteTicketActive
 };

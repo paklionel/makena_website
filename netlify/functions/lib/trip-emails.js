@@ -1,47 +1,16 @@
-const TRIP_EMAIL_CONFIG = {
-    PC2026: {
-        tripName: 'Punta Cana 2026',
-        destination: 'Punta Cana, Dominican Republic',
-        resort: 'Adults-Only 5-Star All-Inclusive',
-        dates: 'Nov 11–15, 2026 · 5 Days',
-        closingEmoji: '🌴',
-        closingText: 'See you in Punta Cana.',
-        whatsappLink: 'https://chat.whatsapp.com/JNc6URa4lsh5qwROm2Inxn?mode=gi_t',
-        whatsappConfirmText: 'Join the official Makena Punta Cana group chat. All trip updates, logistics, balance payment info, and coordination happen here.',
-        whatsappRoommateText: 'Join the official group chat now. This is where your roommate intro will happen, plus all trip updates, logistics, and balance payment info.',
-        whatsappBalanceText: 'All trip updates, itinerary details, and logistics will be shared in the WhatsApp group. Make sure you\'re in there.',
-        returnPage: 'trips.html',
-        roomLabels: {
-            triple: (isRoommate) => isRoommate ? 'Triple Share Room (Roommate Matching)' : 'Triple Share Room (3 guests)',
-            double: (isRoommate) => isRoommate ? 'Double Share Room (Roommate Matching)' : 'Double Share Room (2 guests)',
-            single: () => 'Single Private Room'
-        },
-        depositPerPerson: 250,
-        depositFee: 7.77
-    },
-    AS2027: {
-        tripName: 'Stay & Slay 2027 · Afriskii x Makena',
-        destination: 'Tannersville, PA',
-        resort: 'Private Airbnb',
-        dates: 'Feb 4–8, 2027 · 5 Days',
-        closingEmoji: '❄️',
-        closingText: 'See you at Camelback.',
-        whatsappLink: null,
-        whatsappConfirmText: 'All Stay & Slay trip updates, logistics, and balance payment details will be sent directly to this email. We\'ll share the group chat link soon.',
-        whatsappRoommateText: 'All Stay & Slay trip updates, logistics, and balance payment details will be sent directly to this email. We\'ll share the group chat link soon.',
-        whatsappBalanceText: 'All trip updates, itinerary details, and logistics will be sent directly to this email. We\'ll be in touch with everything you need.',
-        returnPage: 'afriskii-snow-escape.html',
-        roomLabels: {
-            shared: () => 'Stay & Slay — Shared King Room',
-            private: () => 'Stay & Slay Solo — Private Room'
-        },
-        depositPerPerson: 200,
-        depositFee: 6.29
-    }
-};
+// Textes et chiffres des séjours : lib/trips.js (valeurs du code + écran « Séjours » de l'admin).
+const { configEmail, chargerSejours } = require('./trips');
+const mails = require('./emails-site');
 
+const echapper = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** Config d'e-mail du séjour, textes échappés pour le HTML ; `brut` garde les textes pour les sujets. */
 function getTripConfig(tripId) {
-    return TRIP_EMAIL_CONFIG[tripId] || TRIP_EMAIL_CONFIG.PC2026;
+    const brut = configEmail(tripId) || configEmail('PC2026');
+    const c = { brut };
+    for (const [k, v] of Object.entries(brut)) c[k] = typeof v === 'string' ? echapper(v) : v;
+    c.roomLabels = Object.fromEntries(Object.entries(brut.roomLabels).map(([k, f]) => [k, r => echapper(f(r))]));
+    return c;
 }
 
 function getRoomLabel(config, roomType, isRoommate) {
@@ -50,8 +19,35 @@ function getRoomLabel(config, roomType, isRoommate) {
     return labelFn(isRoommate);
 }
 
+/** Le service d'e-mail doit être configuré : sinon l'envoi échoue au lieu d'être compté comme fait. */
+function exigerEnvoi() {
+    if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) throw new Error('Email sending is not configured (RESEND_API_KEY / TICKET_FROM_EMAIL).');
+}
+
+async function envoyerUn(to, subject, html) {
+    const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: process.env.TICKET_FROM_EMAIL, to, subject, html })
+    });
+    if (!res.ok) {
+        const errBody = await res.text().catch(() => '');
+        throw new Error(`Resend API error ${res.status} (${to}): ${errBody}`);
+    }
+}
+
+/** Envoie à chaque destinataire ; un refus n'empêche pas les suivants, puis l'échec est signalé avec les adresses concernées. */
+async function envoyerATous(destinataires, subject, html) {
+    const echecs = [];
+    for (const to of destinataires) {
+        try { await envoyerUn(to, subject, html); } catch (err) { echecs.push(err.message); }
+    }
+    if (echecs.length) throw new Error(`${echecs.length}/${destinataires.length} email(s) not sent: ${echecs.join(' | ')}`);
+}
+
 async function sendTripConfirmationEmail(supabase, bookingId) {
-    if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) return;
+    await Promise.all([chargerSejours(), mails.chargerEmails()]);
+    exigerEnvoi();
 
     const { data: booking } = await supabase
         .from('trip_bookings')
@@ -59,7 +55,7 @@ async function sendTripConfirmationEmail(supabase, bookingId) {
         .eq('id', bookingId)
         .single();
 
-    if (!booking) return;
+    if (!booking) throw new Error('Trip booking not found: ' + bookingId);
 
     const config = getTripConfig(booking.trip_id);
     const bookingRef = booking.booking_ref;
@@ -79,8 +75,8 @@ async function sendTripConfirmationEmail(supabase, bookingId) {
     const guestRows = (guests || []).map((g, i) =>
         `<tr style="border-bottom:1px solid #2a2a2a">
             <td style="padding:10px 12px;color:#aaa;font-size:13px">Guest ${i + 1}${i === 0 ? ' (You)' : ''}</td>
-            <td style="padding:10px 12px;color:#fff;font-size:13px">${g.first_name}${g.last_name ? ' ' + g.last_name : ''}</td>
-            <td style="padding:10px 12px;color:#aaa;font-size:13px">${g.email}</td>
+            <td style="padding:10px 12px;color:#fff;font-size:13px">${mails.echapper(g.first_name)}${g.last_name ? ' ' + mails.echapper(g.last_name) : ''}</td>
+            <td style="padding:10px 12px;color:#aaa;font-size:13px">${mails.echapper(g.email)}</td>
         </tr>`
     ).join('');
 
@@ -92,10 +88,10 @@ async function sendTripConfirmationEmail(supabase, bookingId) {
         : '';
 
     const heroEmoji   = isRoommate ? '🤝' : '🎉';
-    const heroTitle   = isRoommate ? "You're on the List!" : 'Deposit Confirmed!';
-    const heroSubtext = isRoommate
-        ? `Your deposit is confirmed for <strong style="color:#fff">${config.tripName}</strong>.<br>Makena will personally match you with compatible roommate(s) and make introductions before the trip.`
-        : `You're locked in for <strong style="color:#fff">${config.tripName}</strong>.<br>Your spot is secured — here's everything you need.`;
+    const modele      = mails.emails()[isRoommate ? 'colocation' : 'acompte'];
+    const valeurs     = { trip: config.brut.tripName, ref: booking.booking_ref, name: booking.primary_first_name || 'there' };
+    const heroTitle   = mails.html(modele.titre, valeurs);
+    const heroSubtext = mails.html(modele.intro, valeurs);
 
     const whatsappSubtext = isRoommate ? config.whatsappRoommateText : config.whatsappConfirmText;
 
@@ -213,7 +209,7 @@ async function sendTripConfirmationEmail(supabase, bookingId) {
 
   <!-- Footer -->
   <div style="text-align:center;color:rgba(255,255,255,0.2);font-size:11px;line-height:1.8">
-    <p style="margin:0">© 2026 Makena Entertainment · makenaevents.com</p>
+    <p style="margin:0">${mails.html(mails.emails().pied)}</p>
     <p style="margin:4px 0 0">Questions? Message us on WhatsApp or reply to this email.</p>
   </div>
 
@@ -222,9 +218,7 @@ async function sendTripConfirmationEmail(supabase, bookingId) {
 </body>
 </html>`;
 
-    const subject = isRoommate
-        ? `🤝 You're on the List — ${config.tripName} · ${bookingRef}`
-        : `🎉 Deposit Confirmed — ${config.tripName} · ${bookingRef}`;
+    const subject = mails.texte(modele.sujet, valeurs);
 
     const allEmails = [...new Set(
         [booking.primary_email, ...(guests || []).map(g => g.email)]
@@ -232,37 +226,20 @@ async function sendTripConfirmationEmail(supabase, bookingId) {
             .map(e => e.toLowerCase().trim())
     )];
 
-    for (const recipientEmail of allEmails) {
-        const res = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                from: process.env.TICKET_FROM_EMAIL,
-                to: recipientEmail,
-                subject,
-                html
-            })
-        });
-
-        if (!res.ok) {
-            const errBody = await res.text().catch(() => '');
-            throw new Error(`Resend API error ${res.status} (${recipientEmail}): ${errBody}`);
-        }
-    }
+    await envoyerATous(allEmails, subject, html);
 
     console.log('trip-emails: trip confirmation email sent to', allEmails.join(', '));
 }
 
 async function sendAbandonedBookingEmail(booking) {
-    if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) return;
+    await Promise.all([chargerSejours(), mails.chargerEmails()]);
+    exigerEnvoi();
 
     const config = getTripConfig(booking.trip_id);
     const firstName = booking.primary_first_name || booking.first_name || 'there';
     const siteUrl = process.env.SITE_URL || 'https://makenaevents.com';
     const roomLabel = getRoomLabel(config, booking.room_type, false);
+    const rv = { name: firstName, trip: config.brut.tripName, ref: booking.booking_ref || '' };
     const pricePerPerson = booking.price_per_person
         ? `$${(booking.price_per_person / 100).toLocaleString()}`
         : 'Contact us';
@@ -301,8 +278,8 @@ async function sendAbandonedBookingEmail(booking) {
   <!-- Hero -->
   <div style="background:linear-gradient(135deg,#0b2a1a,#0a1612);border:1px solid rgba(134,239,172,0.2);border-radius:16px;padding:32px 28px;text-align:center;margin-bottom:24px">
     <div style="font-size:36px;margin-bottom:12px">👀</div>
-    <h1 style="color:#86EFA9;font-size:22px;font-weight:800;margin:0 0 12px">Hey ${firstName}, you left something behind</h1>
-    <p style="color:rgba(255,255,255,0.65);font-size:14px;margin:0;line-height:1.65">You started booking <strong style="color:#fff">${config.tripName}</strong> but never completed your deposit.<br>Your spot is <strong style="color:#ff6b6b">NOT</strong> reserved yet.</p>
+    <h1 style="color:#86EFA9;font-size:22px;font-weight:800;margin:0 0 12px">${mails.html(mails.emails().relance.titre, rv)}</h1>
+    <p style="color:rgba(255,255,255,0.65);font-size:14px;margin:0;line-height:1.65">${mails.html(mails.emails().relance.intro, rv)}</p>
   </div>
 
   <!-- Details card -->
@@ -331,7 +308,7 @@ async function sendAbandonedBookingEmail(booking) {
   <!-- Urgency note -->
   <div style="background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:10px;padding:16px 18px;margin-bottom:24px">
     <p style="color:rgba(255,255,255,0.65);font-size:13px;line-height:1.7;margin:0">
-      <strong style="color:rgba(251,191,36,0.9)">Heads up:</strong> Spots are filling up fast — don't lose yours.
+      ${mails.html(mails.emails().relance.urgence, rv, 'color:rgba(251,191,36,0.9)')}
     </p>
   </div>
 
@@ -339,13 +316,13 @@ async function sendAbandonedBookingEmail(booking) {
   <div style="text-align:center;margin-bottom:16px">
     <a href="${siteUrl}/${config.returnPage}"
        style="display:inline-block;background:#86EFA9;color:#060d07;font-size:15px;font-weight:800;padding:15px 36px;border-radius:10px;text-decoration:none;letter-spacing:-0.2px">
-      Complete My Booking →
+      ${mails.html(mails.emails().relance.bouton, rv)}
     </a>
   </div>
 
   <!-- Footer -->
   <div style="text-align:center;color:rgba(255,255,255,0.2);font-size:11px;line-height:1.8">
-    <p style="margin:0">© 2026 Makena Entertainment</p>
+    <p style="margin:0">${mails.html(mails.emails().pied)}</p>
   </div>
 
 </div>
@@ -353,32 +330,16 @@ async function sendAbandonedBookingEmail(booking) {
 </body>
 </html>`;
 
-    const subject = `${firstName}, your ${config.tripName} spot isn't reserved yet`;
+    const subject = mails.texte(mails.emails().relance.sujet, rv);
 
-    const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-            'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            from: process.env.TICKET_FROM_EMAIL,
-            to: booking.primary_email,
-            subject,
-            html
-        })
-    });
-
-    if (!res.ok) {
-        const errBody = await res.text().catch(() => '');
-        throw new Error(`Resend API error ${res.status}: ${errBody}`);
-    }
+    await envoyerUn(booking.primary_email, subject, html);
 
     console.log('trip-emails: abandoned booking reminder sent to', booking.primary_email);
 }
 
 async function sendBalanceConfirmationEmail(supabase, bookingId) {
-    if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) return;
+    await Promise.all([chargerSejours(), mails.chargerEmails()]);
+    exigerEnvoi();
 
     const { data: booking } = await supabase
         .from('trip_bookings')
@@ -386,10 +347,11 @@ async function sendBalanceConfirmationEmail(supabase, bookingId) {
         .eq('id', bookingId)
         .single();
 
-    if (!booking) return;
+    if (!booking) throw new Error('Trip booking not found: ' + bookingId);
 
     const config = getTripConfig(booking.trip_id);
     const bookingRef = booking.booking_ref;
+    const sv = { trip: config.brut.tripName, ref: bookingRef, name: booking.primary_first_name || 'there' };
 
     const { data: guests } = await supabase
         .from('trip_booking_guests')
@@ -403,8 +365,8 @@ async function sendBalanceConfirmationEmail(supabase, bookingId) {
     const guestRows = (guests || []).map((g, i) =>
         `<tr style="border-bottom:1px solid #2a2a2a">
             <td style="padding:10px 12px;color:#aaa;font-size:13px">Guest ${i + 1}${i === 0 ? ' (You)' : ''}</td>
-            <td style="padding:10px 12px;color:#fff;font-size:13px">${g.first_name}${g.last_name ? ' ' + g.last_name : ''}</td>
-            <td style="padding:10px 12px;color:#aaa;font-size:13px">${g.email}</td>
+            <td style="padding:10px 12px;color:#fff;font-size:13px">${mails.echapper(g.first_name)}${g.last_name ? ' ' + mails.echapper(g.last_name) : ''}</td>
+            <td style="padding:10px 12px;color:#aaa;font-size:13px">${mails.echapper(g.email)}</td>
         </tr>`
     ).join('');
 
@@ -454,10 +416,9 @@ async function sendBalanceConfirmationEmail(supabase, bookingId) {
   <!-- Hero -->
   <div style="background:linear-gradient(135deg,#0b2a1a,#0a1612);border:1px solid rgba(134,239,172,0.25);border-radius:16px;padding:32px 28px;text-align:center;margin-bottom:24px">
     <div style="font-size:40px;margin-bottom:12px">🎊</div>
-    <h1 style="color:#86EFA9;font-size:24px;font-weight:900;margin:0 0 10px;letter-spacing:-0.5px">You're Fully Paid!</h1>
+    <h1 style="color:#86EFA9;font-size:24px;font-weight:900;margin:0 0 10px;letter-spacing:-0.5px">${mails.html(mails.emails().solde.titre, sv)}</h1>
     <p style="color:rgba(255,255,255,0.65);font-size:14px;margin:0 0 22px;line-height:1.65">
-      Your payment is complete — you are <strong style="color:#fff">100% confirmed</strong> for<br>
-      <strong style="color:#fff">${config.tripName}</strong>. We can't wait to see you there.
+      ${mails.html(mails.emails().solde.intro, sv)}
     </p>
     <div style="display:inline-block;background:rgba(134,239,172,0.1);border:1px solid rgba(134,239,172,0.3);border-radius:10px;padding:10px 24px">
       <div style="font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:rgba(134,239,172,0.7);margin-bottom:4px">Booking Reference</div>
@@ -516,7 +477,7 @@ async function sendBalanceConfirmationEmail(supabase, bookingId) {
 
   <!-- Footer -->
   <div style="text-align:center;color:rgba(255,255,255,0.2);font-size:11px;line-height:1.8">
-    <p style="margin:0">© 2026 Makena Entertainment · makenaevents.com</p>
+    <p style="margin:0">${mails.html(mails.emails().pied)}</p>
     <p style="margin:4px 0 0">Questions? Message us on WhatsApp or reply to this email.</p>
   </div>
 
@@ -525,7 +486,7 @@ async function sendBalanceConfirmationEmail(supabase, bookingId) {
 </body>
 </html>`;
 
-    const subject = `🎊 You're Fully Paid — ${config.tripName} · ${bookingRef}`;
+    const subject = mails.texte(mails.emails().solde.sujet, sv);
 
     const allEmails = [...new Set(
         [booking.primary_email, ...(guests || []).map(g => g.email)]
@@ -533,26 +494,7 @@ async function sendBalanceConfirmationEmail(supabase, bookingId) {
             .map(e => e.toLowerCase().trim())
     )];
 
-    for (const recipientEmail of allEmails) {
-        const res = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                from: process.env.TICKET_FROM_EMAIL,
-                to: recipientEmail,
-                subject,
-                html
-            })
-        });
-
-        if (!res.ok) {
-            const errBody = await res.text().catch(() => '');
-            throw new Error(`Resend API error ${res.status} (${recipientEmail}): ${errBody}`);
-        }
-    }
+    await envoyerATous(allEmails, subject, html);
 
     console.log('trip-emails: balance confirmation email sent to', allEmails.join(', '));
 }

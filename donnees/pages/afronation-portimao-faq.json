@@ -1,0 +1,68 @@
+{
+ "slug": "guide-faq",
+ "etiquette": "Portimão",
+ "titre": "Afronation Portimão FAQ",
+ "intro": "Answers about tickets, timing and the best Makena events during Afronation week in Portimão.",
+ "sections": [],
+ "faq": [
+  {
+   "q": "When is Afronation week 2027?",
+   "r": "Makena's Afronation week runs June 5–13, 2027 in Portimão. Tap Get notified to hear first when tickets open."
+  },
+  {
+   "q": "How old do I need to be?",
+   "r": "18 or older, with a photo ID checked at the door."
+  },
+  {
+   "q": "Where do I buy tickets?",
+   "r": "On makenaevents.com, from each party's page, once sales open. Join the list to be told first."
+  },
+  {
+   "q": "What are your biggest after parties?",
+   "r": "Welcome Party, French Connection, All White Party, Soca X Reggaeton X Kompa, Red Flag Party and the Closing Party."
+  },
+  {
+   "q": "What is your top pool event?",
+   "r": "Wet Dreams Pool Party is our most requested day event."
+  },
+  {
+   "q": "Is there an all access pass?",
+   "r": "In 2026 there was a Portimão all access pass covering the week. The 2027 passes are announced when tickets open."
+  },
+  {
+   "q": "How early should I book?",
+   "r": "As soon as sales open: pool parties and the boat party sold out first in 2026."
+  },
+  {
+   "q": "Can I get a refund?",
+   "r": "See our refund policy at makenaevents.com/refunds before you buy."
+  }
+ ],
+ "liens": [
+  {
+   "titre": "After parties",
+   "texte": "Every night party of the week, night by night.",
+   "lien": "/afronation-after-parties-portimao"
+  },
+  {
+   "titre": "Pool and day parties",
+   "texte": "Daytime events: pool, R&B, all orange.",
+   "lien": "/pool-parties-portimao"
+  },
+  {
+   "titre": "Boat party",
+   "texte": "The day on the water.",
+   "lien": "/boat-parties-portimao"
+  }
+ ],
+ "seo_titre": "Afronation Portimão FAQ 2027 | Makena",
+ "seo_description": "Afronation Portimão FAQ: tickets, timing, age, refunds and Makena's best events. Afronation week 2027 runs June 5–13.",
+ "cible": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation",
+  "bouton": "See the week",
+  "inscription": "/sign-up"
+ }
+}

@@ -1,11 +1,11 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, serveur } from './aide.mjs';
+import { chromium, serveur, horsLigne } from './aide.mjs';
 
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
-const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
+const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
 const ouvrir = (p, h = '/') => p.goto(srv.url + h, { waitUntil: 'domcontentloaded' });
 
 test('événements : le tableau passe avant les voyages, Portimão dedans', async () => {
@@ -60,7 +60,7 @@ test('villes : puces dans le haut, dans l\'ordre, assez grandes, sans débordeme
   await ouvrir(p); await p.waitForTimeout(300);
   const r = await p.evaluate(() => { const n = document.querySelector('.hero nav.cities[aria-label="Choose a city"]');
     return { l: [...n.querySelectorAll('a')].map(a => [a.textContent.trim(), a.getAttribute('href'), a.classList.contains('alt')]), h: Math.min(...[...n.querySelectorAll('a')].map(a => a.getBoundingClientRect().height)), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
-  assert.deepEqual(r.l, [['Portimão', '#ev-portimao', false], ['Paris', '#ev-paris', false], ['D.C.', '#ev-dc', false], ['Berlin', '#ev-berlin', false], ['London', '#ev-london', false], ['Albania', '#ev-albania', false], ['Group trips', '#trips', true]]);
+  assert.deepEqual(r.l, [['Portimão', '#ev-portimao', false], ['Paris', '#ev-paris', false], ['D.C.', '#ev-dc', false], ['Berlin', '#ev-berlin', false], ['London', '#ev-london', false], ['Albania', '#ev-albania', false]]); /* pas de pastille « Group trips » : le bouton du héros y mène déjà */
   assert.ok(r.h >= 44, 'hauteur ' + r.h);
   assert.equal(r.ov, 0);
 });
@@ -83,7 +83,10 @@ test('villes : une ville cachée par « Featured » réapparaît', async () => {
   await ouvrir(p); await p.waitForTimeout(300);
   await p.locator('#ac-cfl [data-f="feat"]').scrollIntoViewIfNeeded(); await p.click('#ac-cfl [data-f="feat"]');
   await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200);
-  await p.click('.cities a[href="#ev-berlin"]'); await p.waitForTimeout(900);
+  await p.click('.cities a[href="#ev-berlin"]');
+  /* attend la fin du défilement doux plutôt qu'une durée fixe (lent quand la suite tourne en parallèle) */
+  await p.waitForFunction(() => { const r = document.getElementById('ev-berlin'), q = r.getBoundingClientRect();
+    return q.top < innerHeight && q.bottom > 0 && r.querySelector('.bk2').getAttribute('aria-expanded') === 'true'; }, null, { timeout: 8000 });
   const r = await ouvert(p, 'ev-berlin');
   assert.equal(r.cache, false); assert.equal(r.exp, 'true'); assert.equal(r.vue, true);
   assert.equal(await p.getAttribute('#ac-cfl [data-f="all"]', 'aria-pressed'), 'true');
@@ -140,7 +143,7 @@ test('barre du bas : « See events » par défaut, puis l\'événement ouvert', 
   assert.match(t0, /Upcoming events/); assert.equal(h0, '#events'); assert.equal(b0, 'See events');
   await p.click('.cities a[href="#ev-paris"]'); await p.waitForTimeout(900);
   const [t1, h1, b1] = await barre(p);
-  assert.match(t1, /Jun 18–22/); assert.match(t1, /Paris · Fête de la Musique/); assert.equal(h1, '/sign-up'); assert.equal(b1, 'Get notified');
+  assert.match(t1, /Jun 18–22/); assert.match(t1, /Paris · Fête de la Musique/); assert.equal(h1, '/fete-de-la-musique'); assert.equal(b1, 'See the week');
   await p.evaluate(() => scrollTo(0, 0));
   await p.click('.cities a[href="#ev-portimao"]'); await p.waitForTimeout(900);
   const [t2, h2, b2] = await barre(p);
@@ -151,7 +154,9 @@ test('barre du bas : « See events » par défaut, puis l\'événement ouvert', 
 test('premier écran : boutons et villes visibles sans défiler', async () => {
   for (const [width, height] of [[390, 844], [1280, 800], [1440, 900], [1920, 1080]]) {
     const p = await page({ viewport: { width, height }, hasTouch: false });
-    await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
+    await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
+    /* mise en page finale (polices et requêtes de conteneur appliquées) : lente quand la suite tourne en parallèle */
+    await p.waitForFunction(() => document.querySelector('.hero .cities').getBoundingClientRect().bottom <= innerHeight, null, { timeout: 4000 }).catch(() => {});
     const r = await p.evaluate(() => ({ bas: document.querySelector('.hero .cities').getBoundingClientRect().bottom, h: innerHeight, h1: document.querySelector('.hero h1').getBoundingClientRect().height }));
     assert.ok(r.bas <= r.h, `${width}×${height} : villes à ${Math.round(r.bas)} px pour ${r.h}`);
     assert.ok(r.h1 > height * .12, 'le titre reste visible : ' + Math.round(r.h1)); /* taille réduite à la demande du propriétaire */

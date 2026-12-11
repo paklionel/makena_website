@@ -1,0 +1,125 @@
+// Modèle « soirée » : une seule fête (/events/<slug>) — date, heures, lieu, ce qui attend, billets, festival parent.
+// Les billets restent ceux qui existent (lien d'achat, paliers lus en direct par ticket-availability) : rien n'est vendu ici.
+import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
+import { tt, th, compte } from '../textes.mjs';
+import { periode, horaire, dateLongue } from '../format.mjs';
+
+const L = (fr, en) => ({ fr, en });
+const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
+const TL = (cle, fr, en, o = {}) => ({ cle, type: 'texte_long', libelle: L(fr, en), ...o });
+const LIEN = (cle, fr, en, o = {}) => ({ cle, type: 'lien', libelle: L(fr, en), ...o });
+
+export const schema = [
+  T('slug', 'Code statistiques', 'Analytics code', { requis: true, max: 60 }),
+  T('nom', 'Nom de la soirée', 'Party name', { requis: true, max: 80 }),
+  TL('accroche', 'Accroche', 'Intro line', { requis: true, max: 300 }),
+  { cle: 'statut', type: 'choix', libelle: L('Statut', 'Status'), requis: true, valeurs: ['annonce', 'en_vente', 'passe'],
+    aide: L('annonce : bouton « Get notified » ; en vente : bouton billets ; passé : renvoi vers la prochaine édition.', 'announced: “Get notified” button; on sale: tickets button; past: points to the next edition.') },
+  { cle: 'type', type: 'choix', libelle: L('Type', 'Kind'), requis: true, valeurs: ['jour', 'nuit', 'bateau'] },
+  { cle: 'date', type: 'date', libelle: L('Date', 'Date'), requis: true },
+  { cle: 'debut', type: 'heure', libelle: L('Début', 'Start'), requis: true },
+  { cle: 'fin', type: 'heure', libelle: L('Fin', 'End') },
+  T('lieu', 'Lieu', 'Venue'),
+  T('adresse', 'Adresse (lien vers la carte)', 'Address (links to the map)'),
+  T('ville', 'Ville', 'City', { requis: true }),
+  T('pays', 'Pays', 'Country', { requis: true }),
+  T('code_pays', 'Code pays (PT, US…)', 'Country code (PT, US…)', { max: 2 }),
+  T('ville_google', 'Ville pour Google (si différente)', 'City for Google (if different)', { aide: L('Ex. Beltsville quand la page affiche Washington DC.', 'E.g. Beltsville when the page shows Washington DC.') }),
+  T('region', 'Région ou État (MD, VA…)', 'Region or state (MD, VA…)', { max: 40 }),
+  T('tenue', 'Tenue', 'Dress code'),
+  { cle: 'age_min', type: 'nombre', libelle: L('Âge minimum', 'Minimum age'), requis: true },
+  { cle: 'photo', type: 'image', libelle: L('Affiche ou photo', 'Flyer or photo'), requis: true },
+  T('photo_alt', 'Description de l\'image', 'Image description', { requis: true }),
+  { cle: 'festival', type: 'groupe', libelle: L('Destination parente', 'Parent destination'), champs: [
+    T('nom', 'Nom', 'Name', { requis: true }), LIEN('lien', 'Page de la destination', 'Destination page', { requis: true })] },
+  T('titre_section', 'Titre du texte', 'Text title', { max: 80 }),
+  TL('texte', 'Texte', 'Text'),
+  { cle: 'points', type: 'liste', libelle: L('Ce qui vous attend', 'What to expect'), champs: [T('texte', 'Point', 'Point', { requis: true, max: 140 })] },
+  { cle: 'affiche', type: 'liste', libelle: L('Line-up', 'Line-up'), champs: [T('role', 'Rôle (Headliner…)', 'Role (Headliner…)', { requis: true, max: 40 }), T('nom', 'Nom', 'Name', { requis: true, max: 60 })] },
+  T('prix_des', 'Prix affiché « à partir de »', '“From” price shown', { max: 20, aide: L('Ex. $20. Vide : rien.', 'E.g. $20. Empty: nothing.') }),
+  T('billet_id', 'Identifiant du billet (Stripe)', 'Ticket id (Stripe)', { max: 60, motif: '^[a-z0-9_]+$',
+    aide: L('Celui des billets existants, ex. dc_welcome_party. Affiche les paliers en direct.', 'The existing ticket id, e.g. dc_welcome_party. Shows live tiers.') }),
+  LIEN('billets', 'Lien d\'achat', 'Buy link'),
+  LIEN('inscription', 'Lien « Get notified »', '“Get notified” link', { defaut: '/sign-up' }),
+  { cle: 'suite', type: 'groupe', libelle: L('Prochaine édition (soirée passée)', 'Next edition (past party)'), champs: [
+    T('titre', 'Titre', 'Title', { requis: true }), { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true },
+    { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') }, LIEN('lien', 'Lien', 'Link', { requis: true })] },
+  TL('regles', 'Règles affichées en bas', 'Rules shown at the bottom', { defaut: 'By attending, you agree to respect the venue, staff and guests. Any inappropriate behaviour means immediate removal.' }),
+];
+
+const NOM_TYPE = { jour: 'evenement.jour', nuit: 'evenement.nuit', bateau: 'evenement.bateau' };
+const img = p => e(imageSure(p) || '/images/accueil/boat.webp');
+const href = l => e(lienSur(l) || '#');
+const carte = a => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}`;
+const aSuite = d => d.statut === 'passe' && d.suite && d.suite.lien && d.suite.debut;
+
+/** Le bouton principal dépend du statut : billets, prochaine édition ou inscription. */
+function action(d) {
+  if (d.statut === 'en_vente' && d.billets) return { texte: d.prix_des ? tt('evenement.billets_des', { price: d.prix_des }) : tt('evenement.billets'), lien: d.billets, ev: 'event_tickets' };
+  if (aSuite(d)) return { texte: tt('evenement.suite'), lien: d.suite.lien, ev: 'event_next' };
+  return { texte: tt('partage.inscrire'), lien: d.inscription || '/sign-up', ev: 'event_notify' };
+}
+
+function haut(d) {
+  const a = action(d), lieu = [d.lieu, d.ville].filter(Boolean).join(' · ');
+  const avenir = d.statut !== 'passe';
+  return `<section class="fs-hero ev-hero" id="top"><div class="fs-hg">
+ <div class="fs-ph ev-ph" style="--ev-img:url(${img(d.photo)})"><img src="${img(d.photo)}" alt="${e(d.photo_alt)}" width="900" height="450" fetchpriority="high" decoding="async"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${NOM_TYPE[d.type] ? th(NOM_TYPE[d.type]) : ''}</span></div></div>
+ <div class="fs-ht mk-wrap">
+  <p class="mk-mono fs-k">${d.festival && d.festival.nom ? `<a href="${href(d.festival.lien)}">${e(d.festival.nom)}</a> · ` : ''}${e(d.ville)}</p>
+  <h1>${e(d.nom)}</h1>
+  <p class="fs-quand"><b>${e(dateLongue(d.date))}</b> · ${e(horaire(d))}${lieu ? ` · ${e(lieu)}` : ''}</p>
+  <p class="fs-accroche">${e(d.accroche)}</p>
+  ${avenir ? `<div class="fs-cd" data-cible="${e(d.date)}T${e(d.debut)}:00" aria-hidden="true" hidden>${compte('evenement.avant')}</div>` : ''}
+  ${d.statut === 'en_vente' && d.billet_id ? `<p class="ev-pal" data-ticket-id="${e(d.billet_id)}" aria-live="polite" hidden></p>` : ''}
+  ${aSuite(d) ? `<p class="ev-fini"><b>${th('evenement.fini')}</b> ${e(d.suite.titre)}: <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}
+  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>${d.festival && d.festival.lien ? `<a class="mk-btn mk-btn--line" href="${href(d.festival.lien)}">${th('evenement.toutes', { festival: d.festival.nom })}</a>` : ''}</div>
+ </div></div></section>`;
+}
+
+function infos(d) {
+  const ligne = (k, v) => (v ? `<li><span class="mk-mono">${k}</span><b>${v}</b></li>` : '');
+  const adr = d.adresse ? `<a href="${e(carte(d.adresse))}" rel="noopener" target="_blank">${e(d.adresse)} ↗</a>` : '';
+  return `<section class="ev-inf" id="details"><div class="mk-wrap"><ul class="ev-grille">${ligne(th('evenement.date'), e(dateLongue(d.date)))}${ligne(th('evenement.heure'), e(horaire(d)))}${ligne(th('evenement.lieu'), e([d.lieu, d.ville].filter(Boolean).join(', ')))}${ligne(th('evenement.adresse'), adr)}${ligne(th('partage.tenue'), e(d.tenue || ''))}${ligne(th('evenement.age'), th('evenement.age_texte', { age: d.age_min }))}</ul></div></section>`;
+}
+
+function texte(d) {
+  if (!d.texte && !d.points.length && !d.affiche.length) return '';
+  const pts = d.points.length ? `<ul class="ev-pts">${d.points.map(p => `<li>${e(p.texte)}</li>`).join('')}</ul>` : '';
+  const lu = d.affiche.length ? `<div class="ev-lu"><h3 class="mk-mono">${th('evenement.programme')}</h3><ul>${d.affiche.map(a => `<li><small>${e(a.role)}</small><b>${e(a.nom)}</b></li>`).join('')}</ul></div>` : '';
+  return `<section class="ev-tx" id="about"><div class="mk-wrap ev-cols"><div><h2 class="fs-h2 fs-rv">${d.titre_section ? e(d.titre_section) : th('evenement.attendre')}</h2>${d.texte ? `<p class="ev-p">${e(d.texte)}</p>` : ''}</div><div>${pts}${lu}</div></div></section>`;
+}
+
+const regles = d => (d.regles ? `<p class="mk-wrap ev-rg">${e(d.regles)}</p>` : '');
+
+/* paliers en direct (lecture seule, montants en centimes) : prix du palier actif, places restantes si peu, prix suivant, complet — uniquement ce que renvoie ticket-availability */
+const SCRIPT_PALIERS = '<script src="/assets/site/paliers.js" defer></script>';
+
+/** Jour suivant (AAAA-MM-JJ) : une soirée qui finit après minuit. */
+const lendemain = j => { const t = new Date(j + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); };
+
+export function rendre(d, ctx) {
+  const a = action(d), quand = dateLongue(d.date);
+  const debut = `${d.date}T${d.debut}`;
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'Event', name: d.nom, description: d.accroche, startDate: debut, url: ctx.url,
+    eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    image: absolue(ctx.base, imageSure(d.photo) || ''),
+    location: { '@type': 'Place', name: d.lieu || d.ville, address: { '@type': 'PostalAddress', streetAddress: d.adresse || '', addressLocality: d.ville_google || d.ville, ...(d.region ? { addressRegion: d.region } : {}), addressCountry: d.code_pays || '' } },
+    organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
+  };
+  if (d.fin) ld.endDate = `${d.fin < d.debut ? lendemain(d.date) : d.date}T${d.fin}`;
+  if (d.festival && d.festival.lien) ld.superEvent = { '@type': 'Event', name: d.festival.nom, url: ctx.base + (lienSur(d.festival.lien) || '') };
+  if (d.statut === 'en_vente' && d.billets) ld.offers = { '@type': 'Offer', url: /^https?:/.test(d.billets) ? d.billets : ctx.base + d.billets, availability: 'https://schema.org/InStock' };
+  return {
+    titre: `${d.nom} · ${d.ville} · ${quand} | ${ctx.marque.nom}`,
+    description: `${d.accroche} ${quand}, ${horaire(d)}${d.lieu ? ', ' + d.lieu : ''}.`.slice(0, 300),
+    image: imageSure(d.photo),
+    image_alt: d.photo_alt,
+    ld,
+    tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<script src="/assets/festival/festival.js" defer></script>`,
+    classe: 'fs ev',
+    corps: [haut, infos, texte, regles].map(f => f(d)).filter(Boolean).join('\n') + (d.statut === 'en_vente' && d.billet_id ? SCRIPT_PALIERS : ''),
+    barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.nom)}</b></span><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a></div>`,
+  };
+}

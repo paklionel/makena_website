@@ -1,6 +1,8 @@
+const { chargerBilletsSite } = require('./site-tickets'); // billets ajoutés dans l'admin du site
 const { getSupabase } = require('./supabase');
 const { sendTicketEmail, sendBundleTicketEmail } = require('../send-ticket-email');
 const {
+    choixDuPass,
     getTicketDefinition,
     getTicketDefinitionByName,
     getTierDefinition,
@@ -14,6 +16,7 @@ function buildTicketCode(sessionId, index) {
 }
 
 async function saveTicketsToSupabase(session, lineItems) {
+    await chargerBilletsSite();
     const supabase = getSupabase();
     if (!supabase) return { stored: false, reason: 'Supabase is not configured.' };
 
@@ -92,10 +95,13 @@ async function saveTicketsToSupabase(session, lineItems) {
         const ticketId = metadata.ticket_id;
 
         // Group mode: N people all attend the same single event
+        // Ces métadonnées viennent du navigateur : honorées seulement pour un pass « au choix » du catalogue,
+        // pour une de ses soirées et dans sa limite (jamais plus de personnes ni d'autres soirées que payées).
+        const choix = ticketId ? choixDuPass(ticketId) : null;
         const groupModeKey = `group_mode_${ticketId}`;
-        if (ticketId && session.metadata && session.metadata[groupModeKey] === 'true') {
-            const groupEventId = session.metadata[`group_event_${ticketId}`];
-            const groupCount = parseInt(session.metadata[`group_count_${ticketId}`], 10) || 1;
+        const groupEventId = session.metadata && session.metadata[`group_event_${ticketId}`];
+        if (choix && session.metadata && session.metadata[groupModeKey] === 'true' && choix.soirees.includes(groupEventId)) {
+            const groupCount = Math.min(Math.max(parseInt(session.metadata[`group_count_${ticketId}`], 10) || 1, 1), choix.nombre * lineItem.quantity);
             const groupEventDef = groupEventId ? getTicketDefinition(groupEventId) : null;
             return Array.from({ length: groupCount }, () => ({
                 order_id: order.id,
@@ -117,9 +123,9 @@ async function saveTicketsToSupabase(session, lineItems) {
 
         // Solo mode: use the events the buyer actually selected in the picker
         const pkgEventsKey = `pkg_events_${String(ticketId).slice(0, 30)}`;
-        if (ticketId && session.metadata && session.metadata[pkgEventsKey]) {
+        if (choix && session.metadata && session.metadata[pkgEventsKey]) {
             try {
-                const selectedIds = JSON.parse(session.metadata[pkgEventsKey]);
+                const selectedIds = [...new Set(JSON.parse(session.metadata[pkgEventsKey]))].filter(id => choix.soirees.includes(id)).slice(0, choix.nombre);
                 if (Array.isArray(selectedIds) && selectedIds.length > 0) {
                     const selectedEventDefs = selectedIds
                         .map(id => ({ id, ...getTicketDefinition(id) }))
@@ -195,10 +201,12 @@ async function saveTicketsToSupabase(session, lineItems) {
 
     if (ticketsError) throw ticketsError;
 
-    await supabase
+    // Places réservées non passées à « payé » : elles expireraient et seraient revendues → erreur (Stripe réessaie, écritures idempotentes).
+    const { error: placesErreur } = await supabase
         .from('event_ticket_reservations')
         .update({ status: 'paid', updated_at: new Date().toISOString() })
         .eq('stripe_session_id', session.id);
+    if (placesErreur) throw placesErreur;
 
     const { data: tickets, error: readError } = await supabase
         .from('event_tickets')
@@ -214,10 +222,25 @@ async function saveTicketsToSupabase(session, lineItems) {
 async function markOrderEmailStatus(orderId, values) {
     const supabase = getSupabase();
     if (!supabase) return;
-    await supabase
+    const { error } = await supabase
         .from('event_orders')
         .update({ ...values, updated_at: new Date().toISOString() })
         .eq('id', orderId);
+    if (error) throw new Error('Unable to update the order email status: ' + (error.message || error));
+}
+
+/** Réserve l'envoi des billets d'une commande : une seule des requêtes simultanées (webhook, page de succès) l'obtient. */
+async function reserverEnvoi(orderId) {
+    const supabase = getSupabase();
+    if (!supabase) return true;
+    const { data, error } = await supabase
+        .from('event_orders')
+        .update({ ticket_email_sent_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq('id', orderId)
+        .is('ticket_email_sent_at', null)
+        .select('id');
+    if (error) throw new Error('Unable to reserve the ticket email: ' + (error.message || error));
+    return Boolean(data && data.length);
 }
 
 async function sendTicketsAutomatically(netlifyEvent, order, tickets) {
@@ -231,24 +254,35 @@ async function sendTicketsAutomatically(netlifyEvent, order, tickets) {
         return { sent: true, reason: 'Tickets were already emailed.' };
     }
 
+    if (!(await reserverEnvoi(order.id))) {
+        return { sent: true, reason: 'Tickets were already emailed.' };
+    }
+
     const uniqueEvents = new Set(tickets.map(t => t.event_name));
     const isPackage = uniqueEvents.size > 1;
 
-    if (isPackage) {
-        await sendBundleTicketEmail({ event: netlifyEvent, tickets, to: order.customer_email });
-    } else {
-        for (const ticket of tickets) {
-            await sendTicketEmail({ event: netlifyEvent, ticket, to: order.customer_email });
+    try {
+        if (isPackage) {
+            await sendBundleTicketEmail({ event: netlifyEvent, tickets, to: order.customer_email });
+        } else {
+            for (const ticket of tickets) {
+                await sendTicketEmail({ event: netlifyEvent, ticket, to: order.customer_email });
+            }
         }
+    } catch (err) {
+        // Envoi raté : on libère la réservation pour qu'un nouvel essai (Stripe, page de succès) puisse renvoyer.
+        try { await markOrderEmailStatus(order.id, { ticket_email_sent_at: null, ticket_email_error: err.message || 'Unable to send ticket email.' }); }
+        catch (e) { console.error('ticket email: could not release the send reservation for order', order.id, e.message); }
+        throw err;
     }
 
-    await markOrderEmailStatus(order.id, {
-        ticket_email_sent_at: new Date().toISOString(),
-        ticket_email_error: null
-    });
+    await markOrderEmailStatus(order.id, { ticket_email_error: null });
 
     return { sent: true };
 }
+
+/** Motif ilike qui n'accepte que le code exact (casse ignorée) : % et _ venus du client ne sont pas des jokers. */
+const motifExact = code => String(code).replace(/[\\%_]/g, c => '\\' + c);
 
 async function recordAmbassadorSale(stripe, session, storage) {
     const supabase = getSupabase();
@@ -279,7 +313,7 @@ async function recordAmbassadorSale(stripe, session, storage) {
             .from('ambassador_applications')
             .select('id')
             .eq('status', 'approved')
-            .ilike('discount_code', codeString)
+            .ilike('discount_code', motifExact(codeString))
             .maybeSingle();
 
         if (!ambassador) return;
@@ -290,7 +324,7 @@ async function recordAmbassadorSale(stripe, session, storage) {
         const amountBeforeDiscount = amountPaid + discountAmount;
         const eventNames = [...new Set((storage.tickets || []).map(t => t.event_name).filter(Boolean))].join(', ');
 
-        await supabase
+        const { error: venteErreur } = await supabase
             .from('ambassador_sales')
             .upsert({
                 ambassador_id: ambassador.id,
@@ -305,6 +339,7 @@ async function recordAmbassadorSale(stripe, session, storage) {
                 discount_amount_cents: discountAmount,
                 purchased_at: new Date(session.created * 1000).toISOString()
             }, { onConflict: 'stripe_session_id,discount_code' });
+        if (venteErreur) throw new Error('Unable to record the ambassador sale for ' + session.id + ': ' + (venteErreur.message || venteErreur));
         return;
     }
 
@@ -316,7 +351,7 @@ async function recordAmbassadorSale(stripe, session, storage) {
         .from('ambassador_applications')
         .select('id')
         .eq('status', 'approved')
-        .ilike('discount_code', referralCode)
+        .ilike('discount_code', motifExact(referralCode))
         .maybeSingle();
 
     if (!ambassador) return;
@@ -325,7 +360,7 @@ async function recordAmbassadorSale(stripe, session, storage) {
     const amountPaid = session.amount_total || 0;
     const eventNames = [...new Set((storage.tickets || []).map(t => t.event_name).filter(Boolean))].join(', ');
 
-    await supabase
+    const { error: venteErreur } = await supabase
         .from('ambassador_sales')
         .upsert({
             ambassador_id: ambassador.id,
@@ -340,6 +375,7 @@ async function recordAmbassadorSale(stripe, session, storage) {
             discount_amount_cents: 0,
             purchased_at: new Date(session.created * 1000).toISOString()
         }, { onConflict: 'stripe_session_id,discount_code' });
+    if (venteErreur) throw new Error('Unable to record the ambassador sale for ' + session.id + ': ' + (venteErreur.message || venteErreur));
 }
 
 module.exports = {

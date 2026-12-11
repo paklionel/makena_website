@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { RACINE } from './aide.mjs';
+import { RACINE, rendu } from './aide.mjs';
 
-const html = readFileSync(join(RACINE, 'index.html'), 'utf8');
+const html = await rendu('/');
 const taille = f => { const b = readFileSync(join(RACINE, f)); if (b[0] === 0x89) return [b.readUInt32BE(16), b.readUInt32BE(20)];
   for (let i = 2; i < b.length;) { const m = b[i + 1], l = b.readUInt16BE(i + 2); if (m >= 0xC0 && m <= 0xC2) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + l; } };
 const ld = () => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => { const j = JSON.parse(m[1]); return j['@graph'] || [j]; });
@@ -31,8 +31,8 @@ test('référencement : données structurées Organization et 3 événements, sa
   assert.equal(org.logo, 'https://makenaevents.com/images/logo-makena-2026.png');
   const ev = t.filter(x => x['@type'] === 'Event');
   assert.deepEqual(ev.map(e => [e.name, e.startDate, e.endDate, e.url]), [
-    ['Afriskii Ski Trip', '2027-02-04', '2027-02-07', 'https://makenaevents.com/afriskii'],
-    ['Jamaica Group Trip', '2027-04-14', '2027-04-19', 'https://makenaevents.com/jamaica'],
+    ['Afriskii Ski Trip', '2027-02-04', '2027-02-08', 'https://makenaevents.com/afriskii'],
+    ['Jamaica Group Trip', '2027-04-21', '2027-04-27', 'https://makenaevents.com/jamaica'],
     ['Afronation Portugal with Makena', '2027-06-05', '2027-06-13', 'https://makenaevents.com/afronation'],
   ]);
   for (const e of ev) {

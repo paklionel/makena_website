@@ -1,0 +1,149 @@
+// Textes d'interface du site (boutons, titres de section, libellés, messages des formulaires) :
+// réglage « site:textes » de l'admin (Réglages › Textes). Valeur vide = texte d'origine.
+// Mots entre accolades remplacés à l'affichage ({city}, {n}…) ; *mot* = mot en couleur dans un titre.
+import { echappe } from './echappe.mjs';
+
+export const CLE = 'site:textes';
+
+/* [clé, texte d'origine, envoyé aux scripts de la page ?] — le texte d'origine sert aussi de libellé dans l'admin. */
+export const GROUPES = [
+  { cle: 'commun', fr: 'En-tête, menu et pied de page', en: 'Header, menu and footer', champs: [
+    ['evitement', 'Skip to content'], ['barre', 'Quick booking'], ['logo', '{name} home'], ['menu', 'Menu', 1], ['en_lecture', 'Now playing'],
+    ['face_a', 'Side A'], ['face_b', 'Side B'], ['email', 'Your email'], ['email_exemple', 'your@email.com'],
+    ['haut', 'Back to top ↑'], ['nouvel_onglet', '{name} (opens a new tab)'], ['whatsapp', 'WhatsApp community'],
+    ['nav_principale', 'Main'], ['nav_pied', 'Footer'], ['nav_aide', 'Help'], ['fermer', 'Close', 1], ['liste_vide', 'Enter your email to get the code.', 1], ['liste_invalide', 'Check the email: it looks incomplete.', 1],
+  ] },
+  { cle: 'partage', fr: 'Repris sur plusieurs pages', en: 'Used on several pages', champs: [
+    ['inscrire', 'Get notified'], ['reponses', 'Quick *answers.*'], ['prochain', 'Next: {title}'],
+    ['jours', 'days'], ['heures', 'hrs'], ['minutes', 'min'], ['type_jour', 'Day'], ['type_nuit', 'Night'], ['type_bateau', 'Boat'],
+    ['tenue', 'Dress code'], ['par_personne', '/ person'], ['complet', 'Sold out', 1], ['en_vente', 'On sale'], ['reserver', 'Book now'],
+  ] },
+  { cle: 'evenement', fr: 'Page d’une soirée', en: 'Party page', champs: [
+    ['jour', 'Day party'], ['nuit', 'Night party'], ['bateau', 'Boat party'],
+    ['billets', 'Get tickets'], ['billets_des', 'Get tickets · from {price}'], ['suite', 'See the next edition'], ['fini', 'This party is over.'],
+    ['toutes', 'All {festival} parties'], ['avant', 'until the doors open'],
+    ['date', 'Date'], ['heure', 'Time'], ['lieu', 'Venue'], ['adresse', 'Address'], ['age', 'Age'], ['age_texte', '{age}+ with photo ID'],
+    ['programme', 'Line-up'], ['attendre', 'What to expect.'],
+    ['palier_reste', ' · only {n} left at this price', 1], ['palier_puis', ' · then {price}', 1],
+  ] },
+  { cle: 'festival', fr: 'Page d’une destination', en: 'Destination page', champs: [
+    ['presente', 'Makena presents · {city}, {country}'], ['photo', 'Makena party in {city}'], ['avant', 'until the first party'],
+    ['voir', 'See {year}'], ['derniere', 'Last time in *{city}.*'], ['un', '{n} event'], ['plusieurs', '{n} events'],
+    ['filtre', 'Filter the {year} events by day'], ['tous_jours', 'All days'], ['tous', 'All'], ['tenue', 'Dress code: {dress}'],
+    ['ambiance', 'The *vibe.*'], ['photos', 'Photos from Makena parties, scroll sideways'], ['savoir', 'Good to *know.*'],
+    ['guides', 'Plan your *week.*'], ['autres', 'More with *Makena.*'],
+  ] },
+  { cle: 'voyage', fr: 'Page d’un voyage et liste des voyages', en: 'Trip page and trips list', champs: [
+    ['fini_statut', 'Done'], ['interet_statut', 'Interest list open'], ['etiquette', 'Makena group trip'], ['avant', 'until we fly'],
+    ['voir_suite', 'See {title}'], ['fini', 'This trip is over.'], ['complet', 'Sold out.'], ['prochain', 'Next: {title},'],
+    ['voir_prix', 'See prices'], ['acheter', 'Buy now'], ['populaire', 'Most popular'], ['panier', 'Your cart'], ['prix', 'Prices.'],
+    ['semaine', 'How the *week looks.*'], ['jour', 'Day {n}'], ['inclus', 'Everything’s *covered.*'], ['non_inclus', 'Not included'],
+    ['chambre', 'Room preference'], ['combien', 'How many people, you included?'], ['seul', 'Just me'], ['deux', '2 people'], ['trois', '3 people'],
+    ['quatre', '4+ people'], ['whatsapp', 'Join the WhatsApp group'], ['suffixe', 'Makena Group Trips'],
+    ['liste', 'Group Trips'], ['rejoindre', 'Join the list'], ['voir', 'See the trip'], ['recap', 'See the recap'], ['des', 'From'], ['passes', 'Past *trips.*'],
+    ['erreur_tel', 'Enter a phone number we can reach you on.', 1], ['erreur_pays', 'Choose your country.', 1],
+    ['erreur_envoi', 'We could not save your details. Check your connection and try again.', 1],
+  ] },
+  { cle: 'reservation', fr: 'Réservation d’un séjour', en: 'Trip booking', champs: [
+    ['choisir', 'Choose your room'], ['choisir_titre', 'Choose your *room.*'], ['chambre', 'Room'],
+    ['acompte_solde', '{deposit} to reserve{fee} · {balance} balance'], ['frais_carte', ' + {fee} card fee'], ['combien', 'How many people are you booking for?'],
+    ['moi', 'just me'], ['personnes', 'people'], ['choisir_dabord', 'Choose a room first', 1], ['titre', 'Book your spot'],
+    ['confirmer', 'Confirm your booking'], ['details', 'Enter guest details'], ['invites', 'Guest details'], ['retour', 'Back'],
+    ['verifier', 'Review'], ['payer_titre', 'Review and pay'], ['paiement', 'Payment'], ['acompte', 'Deposit only'],
+    ['acompte_sous', 'Pay the balance later'], ['complet', 'Pay in full'], ['complet_sous', 'No balance due'],
+    ['payer', 'Proceed to payment', 1], ['securiser', 'Secure your spot'], ['reference', 'Your booking reference is:'],
+    ['groupe', 'Join the group chat'], ['suffixe', 'Makena'],
+    ['combien_court', 'How many people?', 1], ['reserver_un', 'Reserve {n} spot · {amount} deposit', 1],
+    ['reserver_plus', 'Reserve {n} spots · {amount} deposit', 1], ['solde_du', '{amount}/person due by {date}', 1],
+    ['aujourdhui', 'Charged today: {today} · Balance: about {balance} (+ processing fee when due)', 1],
+    ['invites_un', '{n} person: fill in details for each guest', 1], ['invites_plus', '{n} people: fill in details for each guest', 1],
+    ['invite', 'Guest {n}', 1], ['invite_principal', 'Guest {n} (primary contact)', 1],
+    ['erreur_invite', 'Guest {n}: enter a first name and a valid email.', 1], ['erreur_tel', 'Guest 1: enter a phone number and a country.', 1],
+    ['principal', 'Primary: {name} · {email}', 1], ['erreur_conditions', 'Accept the deposit terms to continue.', 1],
+    ['paie_acompte', 'Paying {amount} deposit + {fee} processing fee', 1], ['paie_complet', 'Paying {amount} in full + {fee} processing fee', 1],
+    ['chargement', 'Loading…', 1], ['erreur_serveur', 'Server error ({status}). Try again.', 1], ['erreur_connexion', 'Connection error. Try again.', 1],
+    ['stripe_chargement', 'Loading payment form…', 1], ['stripe_erreur', 'The payment form did not load. Try again.', 1],
+    ['stripe_reseau', 'The payment form did not load. Check your connection and try again.', 1],
+  ] },
+  { cle: 'formulaires', fr: 'Champs et messages des formulaires', en: 'Form fields and messages', champs: [
+    ['prenom', 'First name'], ['nom', 'Last name'], ['nom_option', 'Last name (optional)'], ['email', 'Email'], ['telephone', 'Phone'],
+    ['pays', 'Country'], ['choisir_pays', 'Select country'], ['indicatif', 'Country code'], ['indicatif_autre', 'Other'], ['indicatif_saisie', 'Your country code'], ['instagram', 'Instagram (optional)'],
+    ['instagram_exemple', '@yourhandle'], ['ville', 'City'], ['connu', 'How did you hear about Makena? (optional)'], ['choisir', 'Select one'],
+    ['connu_ami', 'A friend'], ['connu_venu', 'Attended a Makena event'], ['connu_flyer', 'Flyer / poster'], ['connu_autre', 'Other'],
+    ['pourquoi', 'Why do you want to join?'], ['pourquoi_aide', 'Your community, how you’d share our events. 20 characters minimum.'],
+    ['voir_evenements', 'See upcoming events'], ['prochain_evenement', 'Next event'],
+    ['envoi', 'Sending…', 1], ['erreur_email_vide', 'Enter your email.', 1], ['erreur_email', 'Enter an email like name@example.com.', 1],
+    ['erreur_prenom', 'Enter your first name.', 1], ['erreur_nom', 'Enter your last name.', 1],
+    ['erreur_tel', 'Enter 6 to 15 digits, without the country code.', 1], ['erreur_indicatif', 'Enter your country code, like +212.', 1],
+    ['erreur_ville', 'Enter your city.', 1], ['erreur_pourquoi', 'Tell us a bit more: 20 characters minimum.', 1],
+    ['deja_inscrit', 'This email is already on the list. Use another email to sign up a friend.', 1],
+    ['erreur_candidature', 'We could not send your application. Try again in a minute.', 1],
+    ['erreur_reseau', 'We could not send this. Check your connection and try again.', 1],
+  ] },
+  { cle: 'accueil', fr: 'Page d’accueil', en: 'Home page', champs: [
+    ['villes', 'Choose a city'], ['a_la_une', 'Featured'], ['afficher', 'Show'], ['tous', 'All'], ['a_venir', 'Upcoming events, scroll'],
+    ['par_jour', 'Events per day'], ['evenements', 'events'], ['prochain_aria', '{label}: {title} in {city}, {dates}'], ['passes', 'Past events, scroll'], ['rejouer', '{label}, {value}. Tap to replay'],
+    ['liste_vide', 'Enter your email to get on the list.', 1],
+  ] },
+  { cle: 'pages', fr: 'Guides et pages de texte', en: 'Guides and text pages', champs: [
+    ['guide', 'Makena guide'], ['prochaine', 'Next edition'], ['lire', 'Read *next.*'], ['sommaire', 'On this page'], ['maj', 'Last updated {date}'], ['voir_soiree', 'See the party →'],
+  ] },
+  { cle: 'commande', fr: 'Paiement réussi et page billet', en: 'Payment success and ticket page', champs: [
+    ['aide', 'If you do not receive the QR code, email {contact}.', 1], ['billet', 'Makena ticket', 1], ['palier', 'Tier', 1],
+    ['date', 'Date', 1], ['heure', 'Time', 1], ['lieu', 'Location', 1], ['qr', 'QR code for {code}', 1], ['code', 'Ticket code', 1],
+    ['ouvrir', 'Open ticket page', 1], ['aucune', 'No order found', 1],
+    ['sans_session', 'No session ID found. If you completed a purchase, check your email for your tickets.', 1],
+    ['chargement', 'Loading your tickets…', 1], ['erreur_billets', 'Unable to load tickets.', 1], ['reussi', 'Payment successful', 1],
+    ['pret', 'Your tickets are ready. See you at the event!', 1], ['evenement', 'Event', 1], ['nom', 'Name', 1], ['invite', 'Guest', 1],
+    ['email', 'Email', 1], ['montant', 'Amount paid', 1], ['billets', 'Tickets', 1],
+    ['merci', 'Thanks for your purchase of {items}. Please check your email for your ticket information.', 1],
+    ['un_billet', 'ticket', 1], ['plusieurs_billets', 'tickets', 1], ['envoye', 'Your ticket email has been sent automatically.', 1],
+    ['probleme', 'Something went wrong', 1], ['bientot', '{error} — if you completed payment, your tickets will arrive by email shortly.', 1],
+    ['sans_code', 'Missing ticket code.', 1], ['erreur_billet', 'Unable to load ticket.', 1],
+  ] },
+];
+
+export const DEFAUTS_TEXTES = Object.fromEntries(GROUPES.map(g => [g.cle, Object.fromEntries(g.champs.map(([k, v]) => [k, v]))]));
+const CLIENT = GROUPES.flatMap(g => g.champs.filter(c => c[2]).map(([k]) => [g.cle, k]));
+
+const L = (fr, en) => ({ fr, en });
+const AIDE = L('Vide : le texte d’origine (en titre du champ). Les mots entre accolades, ex. {city}, sont remplacés à l’affichage ; *mot* s’affiche en couleur.',
+  'Empty: the original text (the field title). Words in braces, e.g. {city}, are replaced when shown; *word* shows in colour.');
+export const SCHEMA_TEXTES = GROUPES.map(g => ({ cle: g.cle, type: 'groupe', replie: true, libelle: L(g.fr, g.en), aide: AIDE,
+  champs: g.champs.map(([k, v]) => ({ cle: k, type: 'texte', libelle: L(v, v), max: 300 })) }));
+
+/** Fusionne un réglage enregistré avec les textes d'origine : clé inconnue ignorée, vide ou non-texte = origine. */
+export function fusionner(reglage) {
+  const r = reglage && typeof reglage === 'object' ? reglage : {};
+  return Object.fromEntries(GROUPES.map(g => {
+    const s = r[g.cle] && typeof r[g.cle] === 'object' ? r[g.cle] : {};
+    return [g.cle, Object.fromEntries(g.champs.map(([k, v]) => [k, typeof s[k] === 'string' && s[k].trim() ? s[k] : v]))];
+  }));
+}
+
+let actuels = DEFAUTS_TEXTES;
+/** Textes de la page en cours de rendu (le rendu est synchrone : appelé juste avant). */
+export function definirTextes(reglage) { actuels = reglage ? fusionner(reglage) : DEFAUTS_TEXTES; }
+
+const remplacer = (s, v, f) => s.replace(/\{([a-z]+)\}/g, (m, k) => (v && Object.hasOwn(v, k) ? f(String(v[k])) : m));
+/** Texte brut (titres, attributs : l'appelant échappe), *…* retiré. */
+export function tt(chemin, v) {
+  const [g, k] = chemin.split('.');
+  const s = (actuels[g] && actuels[g][k]) ?? DEFAUTS_TEXTES[g]?.[k] ?? chemin;
+  return remplacer(s.replace(/\*([^*]+)\*/g, '$1'), v, x => x);
+}
+/** Texte HTML prêt à insérer : échappé, *mot* → <em>mot</em>, valeurs échappées. */
+export function th(chemin, v) {
+  const [g, k] = chemin.split('.');
+  const s = (actuels[g] && actuels[g][k]) ?? DEFAUTS_TEXTES[g]?.[k] ?? chemin;
+  return remplacer(echappe(s).replace(/\*([^*]+)\*/g, '<em>$1</em>'), v, echappe);
+}
+
+/** Textes utilisés par les scripts de la page, en JSON sûr dans un <script type="application/json">. */
+export function textesClient() {
+  const o = Object.fromEntries(CLIENT.map(([g, k]) => [`${g}.${k}`, actuels[g][k]]));
+  return `<script type="application/json" id="mk-textes">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+}
+
+/** Compte à rebours des pages (chiffres remplis par le script) ; avant = clé du texte qui suit. */
+export const compte = avant => `<span class="fs-u"><span><b data-u="d">0</b><small>${th('partage.jours')}</small></span><span><b data-u="h">0</b><small>${th('partage.heures')}</small></span><span><b data-u="m">0</b><small>${th('partage.minutes')}</small></span></span>${avant ? `<span class="fs-cl">${th(avant)}</span>` : ''}`;

@@ -24,6 +24,23 @@
 </head>
 <body>
 <a class="mk-skip" href="#top">Skip to content</a>
+
+<!--SOCLE:MENU-->
+<div class="mk-menu" id="mk-menu">
+ <div class="mk-menu-hd"><span class="mk-menu-t">Menu</span><a class="mk-menu-x" href="#top" role="button"><span class="mk-vh">Close</span><span aria-hidden="true">×</span></a></div>
+ <nav aria-label="Main">
+  <details class="mk-menu-grp" open><summary><span class="mk-menu-n" aria-hidden="true">01</span><span class="mk-menu-l">Destinations</span></summary><div class="mk-menu-sub"><a href="/afronation"><span class="mk-menu-c">Portimão</span><span class="mk-menu-i">Jun 5–13</span><img class="mk-menu-ph" src="/images/accueil/boat.webp" alt="" loading="lazy" decoding="async"></a><a href="/fete-de-la-musique"><span class="mk-menu-c">Paris</span><span class="mk-menu-i">Jun 18–22</span><img class="mk-menu-ph" src="/images/accueil/roof.webp" alt="" loading="lazy" decoding="async"></a><a href="/afro-plus-dc"><span class="mk-menu-c">Washington D.C.</span><span class="mk-menu-i">Sep 2–6</span><img class="mk-menu-ph" src="/images/accueil/white.webp" alt="" loading="lazy" decoding="async"></a><a href="/#events"><span class="mk-menu-c">All events</span></a></div></details>
+  <a href="/trips"><span class="mk-menu-n" aria-hidden="true">02</span><span class="mk-menu-l">Trips</span></a>
+  <a href="/ticket"><span class="mk-menu-n" aria-hidden="true">03</span><span class="mk-menu-l">My tickets</span></a>
+  <a href="/ambassador"><span class="mk-menu-n" aria-hidden="true">04</span><span class="mk-menu-l">Ambassadors</span></a>
+  <a href="/#faq"><span class="mk-menu-n" aria-hidden="true">05</span><span class="mk-menu-l">FAQ</span></a>
+ </nav>
+ <a class="mk-menu-cta" href="/#events" data-mk-ev="menu_tickets">Tickets<span aria-hidden="true">→</span></a>
+ <div class="mk-menu-ft"><a href="mailto:admin@makenaevents.com">admin@makenaevents.com</a><a href="https://www.instagram.com/makena_entertainment" target="_blank" rel="noopener">@makena_entertainment</a></div>
+ <span class="mk-menu-disc" aria-hidden="true"></span>
+</div>
+<!--/SOCLE:MENU-->
+<div class="mk-page" id="mk-page">
 <!--SOCLE:ENTETE-->
 <header class="mk-top" id="mk-top">
  <a class="mk-logo" href="/" aria-label="Makena home"><img src="/assets/socle/logo.webp" width="58" height="52" alt=""></a>
@@ -33,19 +50,6 @@
  </div>
 </header>
 <!--/SOCLE:ENTETE-->
-<!--SOCLE:MENU-->
-<div class="mk-menu" id="mk-menu">
- <nav aria-label="Main">
-  <a href="/#events">Events</a>
-  <a href="/afro-plus-dc">Festival</a>
-  <a href="/trips">Trips</a>
-  <a href="/ticket">My tickets</a>
-  <a href="/ambassador">Ambassadors</a>
-  <a href="/#faq">FAQ</a>
- </nav>
- <div class="mk-menu-ft"><a href="mailto:admin@makenaevents.com">admin@makenaevents.com</a><a href="https://www.instagram.com/makena_entertainment" target="_blank" rel="noopener">@makena_entertainment</a></div>
-</div>
-<!--/SOCLE:MENU-->
 <main id="top">
 <section class="demo"><div class="mk-wrap">
  <p class="mk-mono" style="color:var(--sun)">Makena · socle visuel</p>
@@ -90,6 +94,7 @@
 </div></footer>
 <!--/SOCLE:PIED-->
 <div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">Next party · May 22</span><b>Welcome Party</b></span><a class="mk-btn mk-btn--org" href="/#events" data-mk-ev="sticky_bar">Get tickets</a></div>
+</div>
 <div class="mk-toast" id="mk-toast" role="status" aria-live="polite"></div>
 <script>document.getElementById('dtoast').addEventListener('click',()=>{const t=document.getElementById('mk-toast');t.textContent='Saved. See you on the dance floor.';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)})</script>
 </body>

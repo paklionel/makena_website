@@ -1,0 +1,91 @@
+/* Formulaires (liste d'invités, candidature ambassadeur) : vérifie chaque champ quand on le quitte,
+   efface l'erreur dès qu'on corrige, puis envoie exactement le même contenu que les anciennes pages. */
+(() => {
+ const f = document.querySelector('[data-formulaire]');
+ if (!f) return;
+ const TX = (() => { try { return JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { return {}; } })();
+ const T = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
+ const type = f.dataset.formulaire;
+ const ok = document.querySelector('[data-formulaire-ok]'), errG = f.querySelector('[data-formulaire-err]'), btn = f.querySelector('button[type="submit"]');
+ const SHEET = 'https://script.google.com/macros/s/AKfycbx_OtILjzBuiIfS9UXeMK03KIgNYgyjyy2LxJSx5xjJapjGZyNzqZiPKHvYqv0bF8FH/exec';
+ const val = n => (f.elements[n] ? String(f.elements[n].value || '').trim() : '');
+ const courriel = v => (!v ? T('formulaires.erreur_email_vide', 'Enter your email.') : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : T('formulaires.erreur_email', 'Enter an email like name@example.com.'));
+ const REGLES = {
+  firstName: v => (v ? '' : T('formulaires.erreur_prenom', 'Enter your first name.')),
+  lastName: v => (v ? '' : T('formulaires.erreur_nom', 'Enter your last name.')),
+  email: courriel,
+ };
+ if (type === 'inscription') {
+  REGLES.phone = v => (/^[0-9]{6,15}$/.test(v.replace(/[\s.-]/g, '')) ? '' : T('formulaires.erreur_tel', 'Enter 6 to 15 digits, without the country code.'));
+  REGLES.customCountryCode = v => (f.elements.countryCode.value !== 'other' || /^\+[0-9]{1,4}$/.test(v) ? '' : T('formulaires.erreur_indicatif', 'Enter your country code, like +212.'));
+ } else {
+  REGLES.city = v => (v ? '' : T('formulaires.erreur_ville', 'Enter your city.'));
+  REGLES.why = v => (v.length >= 20 ? '' : T('formulaires.erreur_pourquoi', 'Tell us a bit more: 20 characters minimum.'));
+ }
+ const montrer = (n, msg) => {
+  const c = f.elements[n], p = document.getElementById(n + '-err');
+  if (!c || !p) return;
+  p.textContent = msg; c.setAttribute('aria-invalid', msg ? 'true' : 'false');
+ };
+ Object.keys(REGLES).forEach(n => {
+  const c = f.elements[n]; if (!c) return;
+  c.addEventListener('blur', () => { if (val(n) || c.dataset.touche) montrer(n, REGLES[n](val(n))); c.dataset.touche = '1'; });
+  c.addEventListener('input', () => { montrer(n, ''); errG.textContent = ''; });
+ });
+
+ if (type === 'inscription') {
+  /* L'e-mail tapé dans la liste d'invités (accueil, pied de page) est repris puis effacé du stockage. */
+  try {
+   const m = sessionStorage.getItem('mk-gl-email');
+   if (m && !f.elements.email.value) f.elements.email.value = m.toLowerCase();
+   sessionStorage.removeItem('mk-gl-email');
+  } catch (e) { /* stockage interdit : le champ reste vide */ }
+  const code = f.elements.countryCode, autre = f.elements.customCountryCode;
+  code.addEventListener('change', () => { autre.hidden = code.value !== 'other'; if (autre.hidden) { autre.value = ''; montrer('customCountryCode', ''); } else autre.focus(); });
+ }
+
+ const empreinte = async m => {
+  try {
+   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m));
+   return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch (e) { return ''; }
+ };
+ const lire = () => { try { return JSON.parse(localStorage.getItem('makenaSubmittedHashes') || '[]'); } catch (e) { return []; } };
+
+ async function envoyer() {
+  if (type === 'inscription') {
+   const email = val('email').toLowerCase();
+   const h = await empreinte(email);
+   if (h && lire().includes(h)) throw new Error(T('formulaires.deja_inscrit', 'This email is already on the list. Use another email to sign up a friend.'));
+   const indicatif = f.elements.countryCode.value === 'other' ? val('customCountryCode') : f.elements.countryCode.value;
+   const corps = { firstName: val('firstName'), lastName: val('lastName'), email, phone: indicatif + val('phone').replace(/[\s.-]/g, ''), timestamp: new Date().toISOString() };
+   await fetch(SHEET, { method: 'POST', mode: 'no-cors', body: JSON.stringify(corps) });
+   try {
+    localStorage.setItem('makenaSignedUp', 'true');
+    if (h) localStorage.setItem('makenaSubmittedHashes', JSON.stringify([...lire(), h]));
+   } catch (e) { /* stockage interdit : l'inscription est faite quand même */ }
+   return;
+  }
+  const corps = { firstName: val('firstName'), lastName: val('lastName'), email: val('email'), instagram: val('instagram'), city: val('city'), howHeard: val('howHeard'), why: val('why') };
+  const r = await fetch('/.netlify/functions/ambassador-apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || T('formulaires.erreur_candidature', 'We could not send your application. Try again in a minute.'));
+ }
+
+ f.addEventListener('submit', async ev => {
+  ev.preventDefault();
+  errG.textContent = '';
+  const fautes = Object.keys(REGLES).filter(n => f.elements[n]).map(n => [n, REGLES[n](val(n))]).filter(x => x[1]);
+  fautes.forEach(([n, m]) => montrer(n, m));
+  if (fautes.length) { f.elements[fautes[0][0]].focus(); return; }
+  const texte = btn.textContent; btn.disabled = true; btn.textContent = T('formulaires.envoi', 'Sending…');
+  try {
+   await envoyer();
+   f.hidden = true; ok.hidden = false; ok.focus();
+   try { if (typeof window.plausible === 'function') window.plausible(type === 'inscription' ? 'signup_sent' : 'ambassador_sent', { props: { page: f.dataset.s } }); } catch (e) { /* les statistiques ne bloquent jamais */ }
+  } catch (e) {
+   errG.textContent = e && e.message && !/fetch|network/i.test(e.message) ? e.message : T('formulaires.erreur_reseau', 'We could not send this. Check your connection and try again.');
+   btn.disabled = false; btn.textContent = texte;
+  }
+ });
+})();

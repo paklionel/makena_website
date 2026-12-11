@@ -1,5 +1,5 @@
 const { getSupabase } = require('./lib/supabase');
-const { requireAdmin } = require('./lib/admin-auth');
+const { requireRole } = require('./lib/admin-auth');
 
 function json(statusCode, body) {
     return {
@@ -9,7 +9,7 @@ function json(statusCode, body) {
     };
 }
 
-function checkAuth(event) {
+async function checkAuth(event) {
     // Accept either the partner token or a valid admin session
     const partnerToken = (event.queryStringParameters || {}).token
         || event.headers['x-partner-token'];
@@ -19,7 +19,7 @@ function checkAuth(event) {
         return { role: 'partner' };
     }
 
-    const admin = requireAdmin(event);
+    const admin = await requireRole(event, 'gestion');
     if (admin) {
         return { role: 'admin' };
     }
@@ -34,7 +34,7 @@ exports.handler = async function(event) {
 
     if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
 
-    const auth = checkAuth(event);
+    const auth = await checkAuth(event);
     if (!auth) return json(401, { error: 'Unauthorized' });
 
     const supabase = getSupabase();

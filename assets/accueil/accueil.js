@@ -2,6 +2,8 @@
 (() => {
  const d = document, root = d.documentElement, main = d.querySelector('main.ac');
  if (!main) return;
+ const TX = (() => { try { return JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { return {}; } })();
+ const tx = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
  const $ = (s, r = d) => r.querySelector(s), $$ = (s, r = d) => [...r.querySelectorAll(s)];
  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ez = x => x * x * (3 - 2 * x);
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -9,14 +11,23 @@
  const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); } catch (e) { /* analytics never breaks the page */ } };
  if (!RM) root.classList.add('ac-js');
 
- /* comptes à rebours vers la semaine Afronation à Portimão */
- const T = new Date('2027-06-05T00:00:00').getTime(), p2 = n => String(n).padStart(2, '0');
+ /* comptes à rebours vers le prochain événement (date posée par la page : data-cible) */
+ const cible = $('#ac-cd'), T = cible ? new Date(cible.dataset.cible).getTime() : 0, p2 = n => String(n).padStart(2, '0');
  const tick = () => {
   let q = Math.max(0, Math.floor((T - now()) / 1000));
   const v = { d: Math.floor(q / 86400) }; q -= v.d * 86400; v.h = Math.floor(q / 3600); q -= v.h * 3600; v.m = Math.floor(q / 60); v.s = q - v.m * 60;
   $$('#ac-cd [data-u], #ac-cd2 [data-u]').forEach(b => { const u = b.dataset.u; b.textContent = u === 'd' ? v.d : p2(v[u]); });
  };
  tick(); if (!RM) setInterval(tick, 1000);
+
+ /* photos de fond posées en approchant de l'écran (data-bg → background-image, data-bgi → --bgi) */
+ const poser = el => { if (el.dataset.bg) el.style.backgroundImage = el.dataset.bg; if (el.dataset.bgi) el.style.setProperty('--bgi', el.dataset.bgi); delete el.dataset.bg; delete el.dataset.bgi; };
+ /* on observe la section : ses blocs rognés (galeries, panneaux épinglés) ne croisent jamais l'écran eux-mêmes */
+ const fonds = $$('[data-bg], [data-bgi]');
+ if ('IntersectionObserver' in window) {
+  const lz = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { [e.target, ...$$('[data-bg], [data-bgi]', e.target)].forEach(poser); lz.unobserve(e.target); } }), { rootMargin: '600px 0px' });
+  new Set(fonds.map(f => f.closest('section') || f)).forEach(s => lz.observe(s));
+ } else fonds.forEach(poser);
 
  /* révélations au défilement */
  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
@@ -136,9 +147,9 @@
  const mo = $('#mo');
  const specs = () => { if (!mo) return; const r = mo.getBoundingClientRect(), p = clamp((innerHeight * .88 - r.top) / (innerHeight * .5), 0, 1); [...mo.children].forEach((li, k) => li.classList.toggle('on', RM || p > k / 3 + .04)); };
  const k20 = $('#k20');
- if (k20 && !RM) { const set = v => { k20.textContent = v + 'K+'; }; set(0);
+ if (k20 && !RM) { const N = +k20.dataset.n || 0, S = k20.dataset.s || ''; const set = v => { k20.textContent = v + S; }; set(0);
   new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); const t0 = performance.now();
-   (function f(t) { const q = Math.min(1, (t - t0) / 1600); set(Math.round(20 * (1 - Math.pow(1 - q, 3)))); if (q < 1) requestAnimationFrame(f); })(t0); }, { threshold: .6 }).observe(k20); }
+   (function f(t) { const q = Math.min(1, (t - t0) / 1600); set(Math.round(N * (1 - Math.pow(1 - q, 3)))); if (q < 1) requestAnimationFrame(f); })(t0); }, { threshold: .6 }).observe(k20); }
 
  /* titre de l'accueil : une ligne à la fois, la lumière suit */
  const hero = $('#hero'), hb = $('#hb');
@@ -196,13 +207,13 @@
  /* « Get on the list » : contrôle à la sortie du champ et à l'envoi, effacé pendant la saisie, puis suite sur sign-up */
  const jf = $('#ac-jf'), je = $('#ac-je'), jm = $('#ac-jm');
  if (jf && je && jm) {
-  const bad = v => !v.trim() ? 'Enter your email to get on the list.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? 'Check the email: it looks incomplete.' : '';
+  const bad = v => !v.trim() ? tx('accueil.liste_vide', 'Enter your email to get on the list.') : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? tx('commun.liste_invalide', 'Check the email: it looks incomplete.') : '';
   const show = msg => { jm.textContent = msg; if (msg) je.setAttribute('aria-invalid', 'true'); else je.removeAttribute('aria-invalid'); };
   je.addEventListener('blur', () => { if (je.value) show(bad(je.value)); });
   je.addEventListener('input', () => { if (je.getAttribute('aria-invalid')) show(''); });
   jf.addEventListener('submit', e => { e.preventDefault(); const msg = bad(je.value); show(msg); if (msg) { je.focus(); return; }
    try { sessionStorage.setItem('mk-gl-email', je.value.trim()); } catch (err) { /* stockage refusé : sign-up redemandera l'e-mail */ }
-   const s = $$('#ac-chips button[aria-pressed="true"]').map(b => b.textContent.trim()).filter(t => ['Events', 'Group trips', 'Festivals'].includes(t)).join(', ');
+   const s = $$('#ac-chips button[aria-pressed="true"]').map(b => b.textContent.trim().slice(0, 40)).filter(Boolean).join(', '); /* libellés des puces écrits dans l'admin, jamais une saisie du visiteur */
    track('home_signup', s ? { s } : undefined); location.assign('/sign-up'); });
  }
 

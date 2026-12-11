@@ -1,0 +1,75 @@
+// Assemble le document complet : <head> SEO, socle (en-tête, menu, pied), contenu rendu par le modèle.
+import { echappe as e, absolue, imageSure } from './echappe.mjs';
+import { DEFAUTS } from './defauts.gen.mjs';
+import { completer } from './champs.mjs';
+import { entete, menu, pied, organisation } from './modeles/commun.mjs';
+import { MODELES } from './modeles/index.mjs';
+import { BASE } from './contenu.mjs';
+import { definirTextes, tt, textesClient } from './textes.mjs';
+
+const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/assets/socle/polices/bricolage-grotesque-400-700-latin.woff2" crossorigin>
+<link rel="stylesheet" href="/assets/socle/polices.css">
+<link rel="stylesheet" href="/assets/socle/socle.css">
+<script src="/assets/socle/socle.js" defer></script>`;
+
+const ld = o => JSON.stringify(o, null, 1).replace(/</g, '\\u003c');
+
+/** Icône d'onglet : celle de la marque (admin) si elle est sûre, sinon les fichiers d'origine. */
+const icones = icone => (icone
+  ? `    <link rel="icon" href="${e(icone)}">\n    <link rel="apple-touch-icon" href="${e(icone)}">`
+  : '    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">\n    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">');
+
+export function rendrePage(page, contenu, { apercu = false, commun, textes = null } = {}) {
+  definirTextes(textes);
+  const c = commun || completer(MODELES.commun.schema, DEFAUTS.commun);
+  const url = BASE + (page.chemin === '/' ? '/' : page.chemin);
+  const r = MODELES[page.modele].rendre(contenu, { base: BASE, url, page, marque: c.marque });
+  const titre = contenu.seo_titre || r.titre;
+  const desc = contenu.seo_description || r.description || '';
+  /* image de partage : champ Google de la page, sinon celle du modèle, sinon l'image du site ; la taille n'est annoncée que pour une vraie image de partage 1200×630 */
+  const imagePartage = imageSure(contenu.seo_image);
+  const image = imagePartage ? absolue(BASE, imagePartage) : r.image ? absolue(BASE, r.image) : BASE + '/images/partage-accueil.jpg';
+  const grande = Boolean(imagePartage || !r.image || r.image_partage);
+  const robots = r.noindex || apercu ? '\n    <meta name="robots" content="noindex">' : '';
+  return `<!DOCTYPE html>
+<html lang="en" class="mk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#F4EDE2">
+${icones(imageSure(c.marque?.icone))}
+    <title>${e(titre)}</title>
+    <meta name="description" content="${e(desc)}">${robots}
+${r.noindex ? '' : `    <link rel="canonical" href="${e(url)}">\n`}    <meta property="og:title" content="${e(titre)}">
+    <meta property="og:description" content="${e(desc)}">
+    <meta property="og:type" content="website">
+${r.noindex ? '' : `    <meta property="og:url" content="${e(url)}">\n`}    <meta property="og:image" content="${e(image)}">
+${grande ? '    <meta property="og:image:width" content="1200">\n    <meta property="og:image:height" content="630">\n' : ''}    <meta property="og:image:alt" content="${e(r.image_alt || titre)}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${e(titre)}">
+    <meta name="twitter:description" content="${e(desc)}">
+    <meta name="twitter:image" content="${e(image)}">
+${[...(r.organisation ? [organisation(c, BASE)] : []), ...[].concat(r.ld || [])].map(o => `<script type="application/ld+json">${ld(o)}</script>`).join('\n')}
+    <script src="/theme-init.js"></script>
+    <script defer data-domain="makenaevents.com" src="https://plausible.io/js/script.js"></script>
+${SOCLE_HEAD}
+${r.tete || ''}
+${textesClient()}
+</head>
+<body>
+<a class="mk-skip" href="#main">${e(tt('commun.evitement'))}</a>
+${menu(c)}
+<div class="mk-page" id="mk-page">
+${entete(c)}
+<main id="main" class="${e(r.classe || '')}">
+${r.corps}
+</main>
+${r.barre ? `<aside class="mk-sb-z" aria-label="${e(tt('commun.barre'))}">
+${r.barre}
+</aside>` : ''}
+${pied(c, r.sans_liste)}
+</div>
+</body>
+</html>
+`;
+}

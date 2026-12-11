@@ -1,4 +1,4 @@
-const { requireAdmin } = require('./lib/admin-auth');
+const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const { sendAbandonedBookingEmail } = require('./lib/trip-emails');
 
@@ -11,7 +11,7 @@ function json(statusCode, body) {
 }
 
 exports.handler = async function(event) {
-    const admin = requireAdmin(event);
+    const admin = await requireRole(event, 'gestion');
     if (!admin) return json(401, { error: 'Unauthorized' });
 
     const supabase = getSupabase();
@@ -79,10 +79,11 @@ exports.handler = async function(event) {
             try {
                 await sendAbandonedBookingEmail(booking);
 
-                await supabase
+                const { error: marque } = await supabase
                     .from('trip_bookings')
                     .update({ reminder_sent_at: new Date().toISOString() })
                     .eq('id', booking.id);
+                if (marque) console.error('admin-send-reminder: reminder sent but not recorded for', booking.id, marque);
 
                 sent++;
             } catch (err) {

@@ -1,4 +1,6 @@
 const { getSupabase } = require('./lib/supabase');
+const { champTropLong } = require('./lib/champs');
+const mails = require('./lib/emails-site');
 
 function json(statusCode, body) {
     return {
@@ -23,7 +25,8 @@ function generateReferralCode(firstName, lastName) {
 async function sendAdminNotification({ firstName, lastName, email, instagram, city, why, howHeard, referralCode }) {
     if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) return;
 
-    const adminEmail = 'admin@makenaevents.com';
+    await mails.chargerEmails();
+    const adminEmail = mails.emails().candidature.destinataire;
 
     const howHeardLabel = {
         instagram: 'Instagram',
@@ -51,7 +54,7 @@ async function sendAdminNotification({ firstName, lastName, email, instagram, ci
         </div>
     `;
 
-    await fetch('https://api.resend.com/emails', {
+    const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
             Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
@@ -64,6 +67,7 @@ async function sendAdminNotification({ firstName, lastName, email, instagram, ci
             html
         })
     });
+    if (!res.ok) throw new Error(`notification refused: HTTP ${res.status} ${await res.text().catch(() => '')}`.trim());
 }
 
 exports.handler = async function(event) {
@@ -91,6 +95,9 @@ exports.handler = async function(event) {
     const why       = String(payload.why       || '').trim();
     const howHeard  = String(payload.howHeard  || '').trim();
 
+    const tropLong = champTropLong({ firstName, lastName, email, instagram, city, why, howHeard },
+        { firstName: 100, lastName: 100, email: 254, instagram: 100, city: 100, why: 5000, howHeard: 500 });
+    if (tropLong) return json(400, { error: `The ${tropLong} field is too long.` });
     if (!firstName)                     return json(400, { error: 'First name is required.' });
     if (!lastName)                      return json(400, { error: 'Last name is required.' });
     if (!email || !email.includes('@')) return json(400, { error: 'A valid email address is required.' });
@@ -136,8 +143,8 @@ exports.handler = async function(event) {
         return json(500, { error: 'Unable to submit application. Please try again.' });
     }
 
-    // Notify admin — fire and forget, don't block the response
-    sendAdminNotification({ firstName, lastName, email, instagram, city, why, howHeard, referralCode })
+    // Prévenir l'équipe : attendu (une fonction arrêtée après la réponse perdrait l'e-mail), une erreur ne bloque pas
+    await sendAdminNotification({ firstName, lastName, email, instagram, city, why, howHeard, referralCode })
         .catch(err => console.error('Ambassador admin notification error:', err));
 
     return json(200, {

@@ -1,5 +1,6 @@
 const Stripe = require('stripe');
-const { requireAdmin } = require('./lib/admin-auth');
+const { chargerBilletsSite } = require('./lib/site-tickets');
+const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const { listTicketDefinitions } = require('./lib/ticket-catalog');
 
@@ -11,10 +12,16 @@ function json(statusCode, body) {
     };
 }
 
-// Packages that include dc_all_white_boat_party and how many events they cover
+// Montants fixés pour une soirée précise d'un pass ; sinon la part = prix du pass / nombre de soirées incluses.
 const PACKAGE_REFUND_RULES = {
-    'AfroPlusFest DC - Full Fest Pass': { refundAmount: 7500 }
+    dc_all_white_boat_party: { 'AfroPlusFest DC - Full Fest Pass': 7500 }
 };
+
+function partDuPass(ticketId, pass, montant) {
+    const fixe = PACKAGE_REFUND_RULES[ticketId]?.[pass.name];
+    if (fixe != null) return fixe;
+    return Math.round((montant || 0) / pass.includedEventIds.length);
+}
 
 async function enrichWithRefundStatus(orders, stripe) {
     return Promise.all(orders.map(async o => {
@@ -29,9 +36,10 @@ async function enrichWithRefundStatus(orders, stripe) {
 }
 
 exports.handler = async function(event) {
+    await chargerBilletsSite(); // billets ajoutés dans l'admin (site:billets), sans erreur si la base est en panne
     if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
 
-    const admin = requireAdmin(event);
+    const admin = await requireRole(event, 'gestion');
     if (!admin) return json(401, { error: 'Unauthorized' });
 
     if (!process.env.STRIPE_SECRET_KEY) return json(500, { error: 'Stripe is not configured.' });
@@ -62,13 +70,14 @@ exports.handler = async function(event) {
     }
 
     // Partial refund orders — bought a package that includes this event
-    const packageNames = Object.keys(PACKAGE_REFUND_RULES);
-    const { data: packageOrders, error: packageError } = await supabase
+    const passes = listTicketDefinitions().filter(t => Array.isArray(t.includedEventIds) && t.includedEventIds.includes(ticketId));
+    const packageNames = passes.map(p => p.name);
+    const { data: packageOrders, error: packageError } = packageNames.length ? await supabase
         .from('event_orders')
         .select('id, stripe_payment_intent_id, customer_name, customer_email, amount_total, currency, quantity, ticket_tier_summary, event_name, payment_status, purchased_at')
         .in('event_name', packageNames)
         .eq('payment_status', 'paid')
-        .order('purchased_at', { ascending: false });
+        .order('purchased_at', { ascending: false }) : { data: [], error: null };
 
     if (packageError) {
         console.error('admin-event-orders package error:', packageError);
@@ -80,10 +89,10 @@ exports.handler = async function(event) {
     }));
 
     const rawPartial = (packageOrders || []).map(o => {
-        const rule = PACKAGE_REFUND_RULES[o.event_name];
+        const pass = passes.find(p => p.name === o.event_name);
         return {
             ...o, refundType: 'partial',
-            refundAmount: rule ? rule.refundAmount : null,
+            refundAmount: partDuPass(ticketId, pass, o.amount_total),
             packageName: o.event_name
         };
     });
