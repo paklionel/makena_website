@@ -146,17 +146,17 @@ footer.vy *{box-sizing:border-box}footer.vy p,footer.vy h3,footer.vy ol{margin:0
 .vy-nogl .vy-gl3{display:none}
 @media(min-width:900px){footer.vy.vy-nogl .vy-rcw{grid-template-areas:"deck np ." "deck a b" "deck a so" "lg lg tp"}}
 /* ---------- footer v3: the record ---------- */
-footer.vy{background:var(--vy-sand2);padding:14px 0 calc(18px + var(--vy-pb,0px) + env(safe-area-inset-bottom));overflow:hidden}
+footer.vy{background:var(--vy-sand2);padding:8px 0 calc(18px + var(--vy-pb,0px) + env(safe-area-inset-bottom));overflow:hidden}
 .vy-rcw{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"np deck" "a a" "b b" "gl gl" "bt bt";column-gap:12px}
 .vy-np{grid-area:np;align-self:center}
 .vy-np .vy-k{font-family:var(--vy-mono);font-weight:500;font-size:12px;letter-spacing:.2em;color:var(--sunt,#a8350a);display:flex;align-items:center;gap:6px}
 .vy-np .vy-k::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--vy-pink)}
 @media(prefers-reduced-motion:no-preference){.vy.vy-on .vy-np .vy-k::before{animation:vyblink 1.2s steps(2) infinite}}
 @keyframes vyblink{50%{opacity:.2}}
-.vy-np b{display:block;margin-top:6px;font:700 clamp(30px,8.6vw,64px)/.92 var(--vy-dsp);letter-spacing:-.05em}
-.vy-np small{display:block;margin-top:4px;font:500 12px var(--vy-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--vy-mut)}
+.vy-np b{display:block;margin-top:6px;font:700 clamp(26px,7.4vw,64px)/.92 var(--vy-dsp);letter-spacing:-.05em}
+.vy-np small{display:none;margin-top:4px;font:500 12px var(--vy-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--vy-mut)}
 /* deck */
-.vy-deck{grid-area:deck;position:relative;width:clamp(160px,46vw,330px);aspect-ratio:1;margin:6px -6px 0 0}
+.vy-deck{grid-area:deck;position:relative;width:clamp(100px,28vw,330px);aspect-ratio:1;margin:6px -6px 0 0}
 .vy-disc{position:absolute;inset:6% 12% 12% 0;border-radius:50%}
 .vy-disc svg{width:100%;height:100%;display:block}
 @media(prefers-reduced-motion:no-preference){.vy-disc svg{animation:vyspin 5s linear infinite;animation-play-state:paused}.vy.vy-on .vy-disc svg{animation-play-state:running}}
@@ -168,19 +168,22 @@ footer.vy{background:var(--vy-sand2);padding:14px 0 calc(18px + var(--vy-pb,0px)
 .vy-sa{grid-area:a;margin-top:4px}
 .vy-sh{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0 6px;border-bottom:1.5px solid var(--vy-ink);font:500 12px var(--vy-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--vy-mut)}
 .vy-tkr{list-style:none;margin:0;padding:0}
-.vy-tkr a{position:relative;display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;min-height:50px;border-bottom:1px solid rgba(26,20,16,.14);color:var(--vy-ink);text-decoration:none}
+.vy-tkr a{position:relative;display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid rgba(26,20,16,.14);color:var(--vy-ink);text-decoration:none}
 .vy-tkr .vy-tn{font:500 12px var(--vy-mono);color:#a8350a}
-.vy-tkr b{font:700 clamp(22px,6vw,30px)/1 var(--vy-dsp);letter-spacing:-.04em;transition:transform .4s var(--vy-e)}
+.vy-tkr b{font:700 clamp(20px,5.4vw,28px)/1 var(--vy-dsp);letter-spacing:-.04em;transition:transform .4s var(--vy-e)}
 .vy-tkr small{font:500 12px var(--vy-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--vy-mut);text-align:right}
 .vy-tkr a.vy-cur b{color:var(--vy-ink);text-decoration:underline 3px var(--vy-pink);text-underline-offset:5px;transform:translateX(6px)}
 .vy-tkr a.vy-cur .vy-tn::before{content:"▶";font-size:9px;margin-right:3px}
 .vy-sb2{grid-area:b;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;padding:6px 0;border-bottom:1px solid rgba(26,20,16,.14)}
-.vy-sb2 span{font:500 12px var(--vy-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--vy-mut);margin-right:8px}
-.vy-sb2 a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 10px;border-radius:99px;color:var(--vy-ink);text-decoration:none;font:600 16px var(--vy-dsp);letter-spacing:-.02em}
+.vy-sb2 span{font:500 12px var(--vy-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--vy-mut);margin-right:2px}
+.vy-sb2 a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 8px;border-radius:99px;color:var(--vy-ink);text-decoration:none;font:600 15px var(--vy-dsp);letter-spacing:-.02em}
 .vy-sb2 a.vy-cur{background:var(--vy-paper);color:var(--vy-ink);box-shadow:inset 0 -3px 0 var(--vy-pink)}
 /* guest list */
-.vy-gl3{grid-area:gl;margin-top:16px;display:grid;gap:8px}
-.vy-gl3 h2{font:700 clamp(20px,5.4vw,26px)/1.1 var(--vy-dsp);letter-spacing:-.03em}.vy-gl3 h2 em{font-style:normal;color:var(--vy-sun)}
+.vy-gl3{grid-area:gl;margin-top:14px;display:grid;gap:10px;min-width:0}
+:root.mk .vy-gl3 h2{min-width:0;font:700 clamp(18px,4.8vw,22px)/1.15 var(--vy-dsp);letter-spacing:-.02em}.vy-gl3 h2 em{font-style:normal;color:var(--vy-sun)}
+.vy-cp{position:relative;padding:12px 12px 10px;border-radius:18px;background:var(--vy-paper);border:1.5px dashed color-mix(in srgb,var(--vy-ink) 30%,transparent)}
+.vy-cp h2 em{display:inline-block;padding:1px 8px;border-radius:8px;background:var(--vy-org);color:var(--vy-ink);transform:rotate(-2deg)}
+.vy-cp .vy-glf{box-shadow:inset 0 0 0 1px var(--vy-line);background:var(--vy-sand2)}
 .vy-glf{display:flex;align-items:center;gap:6px;padding:5px 5px 5px 18px;border-radius:99px;background:var(--vy-paper);box-shadow:inset 0 0 0 1.5px var(--vy-ink)}
 .vy-glf input{flex:1;min-width:0;min-height:44px;border:0;background:transparent;font:500 16px var(--vy-body);color:var(--vy-ink);padding:0}
 .vy-glf input:focus-visible{outline:none}.vy-glf:focus-within{box-shadow:inset 0 0 0 2px var(--vy-sun)}
@@ -188,23 +191,24 @@ footer.vy{background:var(--vy-sand2);padding:14px 0 calc(18px + var(--vy-pb,0px)
 .vy-glf button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;background:var(--vy-org);color:var(--vy-ink);font-weight:700}
 .vy-gle{font-size:14px;font-weight:600;color:var(--vy-sun)}.vy-gle:empty{display:none}
 /* bottom */
-.vy-bt{grid-area:bt;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin-top:18px;padding-top:12px;border-top:1px solid rgba(26,20,16,.2)}
+.vy-bt{grid-area:bt;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(26,20,16,.2)}
 .vy-soc{display:flex;gap:6px}
 .vy-soc a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--vy-paper);box-shadow:inset 0 0 0 1px var(--vy-line);color:var(--vy-ink);transition:transform .3s var(--vy-e),background .2s}
 .vy-soc{order:1}.vy-bt .vy-tp{order:2}
-.vy-lg{order:3;width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:13px;color:var(--vy-mut)}
-.vy-lg span{width:100%;padding-top:2px}
+.vy-lg{order:3;width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;font-size:13px;color:var(--vy-mut)}
+.vy-lg span{font-size:12px;margin-right:auto}
 .vy-lg a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:var(--vy-ink);text-underline-offset:3px}
 .vy-bt .vy-tp{min-height:44px;padding:0 14px;font-size:14px}
 @media(hover:hover) and (pointer:fine){.vy-soc a:hover{background:var(--vy-org);transform:translateY(-2px)}.vy-lg a:hover{color:var(--vy-sun)}}
 @media(min-width:900px){
- .vy-rcw{grid-template-columns:330px minmax(0,1fr) minmax(0,.9fr);grid-template-areas:"deck np gl" "deck a b" "bt bt bt";column-gap:44px;row-gap:6px;align-items:start}
- .vy-deck{width:330px;margin:0}
- .vy-np b{font-size:52px;min-height:0}
+ .vy-rcw{grid-template-columns:220px minmax(0,1fr) minmax(0,.9fr);grid-template-areas:"deck np gl" "deck a b" "bt bt bt";column-gap:44px;row-gap:6px;align-items:start}
+ .vy-deck{width:220px;margin:0}
+ .vy-np b{font-size:40px;min-height:0}
  .vy-sa{margin-top:0}.vy-sb2{flex-direction:column;align-items:flex-start;border:0;padding:0}.vy-sb2 span{padding:8px 0 6px;width:100%;border-bottom:1.5px solid var(--vy-ink);margin:0 0 4px}
  .vy-sb2 a{padding:0;font-size:20px}.vy-sb2 a.vy-cur{background:none}
  .vy-rcw{grid-template-areas:"deck np gl" "deck a b" "deck a so" "lg lg tp"}
  footer.vy{padding-top:30px}
+ .vy-np small{display:block}
  .vy-gl3{margin-top:0;align-self:end}
  .vy-bt{display:contents}
  .vy-soc{grid-area:so;align-self:end;padding-bottom:6px}

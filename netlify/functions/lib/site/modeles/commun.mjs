@@ -28,7 +28,8 @@ export const schema = [
   { cle: 'face_a', type: 'liste', requis: true, libelle: L('Pied de page : face A', 'Footer: side A'), aide: L('4 liens au plus.', '4 links at most.'), champs: [
     T('titre', 'Titre', 'Title', { requis: true }), T('sous', 'Sous-titre', 'Subtitle'), LIEN('href', 'Lien', 'Link', { requis: true })] },
   { cle: 'face_b', type: 'liste', libelle: L('Pied de page : face B', 'Footer: side B'), champs: BOUTON },
-  { cle: 'liste', type: 'groupe', requis: true, libelle: L('Liste d\'invités (pied de page)', 'Guest list (footer)'), champs: [
+  { cle: 'liste', type: 'groupe', requis: true, libelle: L('Bloc 10% OFF : liste d\'invités (pied de page)', '10% OFF block: guest list (footer)'), champs: [
+    { cle: 'actif', type: 'booleen', defaut: true, libelle: L('Afficher le bloc 10% OFF', 'Show the 10% OFF block') },
     T('titre', 'Début du titre', 'Title start', { requis: true }), T('accent', 'Mot en couleur', 'Coloured words'), T('fin', 'Fin du titre', 'Title end'), T('bouton', 'Bouton', 'Button', { requis: true })] },
   { cle: 'mentions', type: 'groupe', requis: true, libelle: L('Mentions', 'Legal'), champs: [
     T('copyright', 'Copyright', 'Copyright', { requis: true }), { cle: 'liens', type: 'liste', libelle: L('Liens', 'Links'), champs: BOUTON }] },
@@ -69,6 +70,7 @@ ${c.menu.map((m, i) => lienMenu(m, i)).join('\n')}
 const RESEAUX = [['instagram', () => 'Instagram'], ['whatsapp', () => tt('commun.whatsapp')], ['eventbrite', () => 'Eventbrite']];
 
 export function pied(c, sansListe = false) {
+  sansListe = sansListe || (c.liste && c.liste.actif === false);
   const a = c.face_a.slice(0, 4);
   const sub = (i, x) => `${tt('commun.face_a')} · ${num(i)}${x.sous ? ' · ' + x.sous : ''}`;
   const pistes = a.map((x, i) => `<li><a href="${href(x.href)}" data-k="${e(x.titre.toLowerCase())}" data-a="${ANGLES[i]}" data-sub="${e(sub(i, x))}"><span class="vy-tn">${num(i)}</span><b>${e(x.titre)}</b>${x.sous ? `<small>${e(x.sous)}</small>` : ''}</a></li>`).join('');
@@ -80,7 +82,7 @@ export function pied(c, sansListe = false) {
  <div class="vy-deck" aria-hidden="true"><div class="vy-disc">${PIED_DISQUE}</div><div class="vy-arm" id="vyarm">${PIED_BRAS}</div></div>
  <nav class="vy-sa" aria-label="${e(tt('commun.nav_pied'))}"><p class="vy-sh"><span>${th('commun.face_a')}</span><span>${e(c.marque.nom.split(' ')[0])}</span></p><ol class="vy-tkr" id="vytrk">${pistes}</ol></nav>
  <nav class="vy-sb2" aria-label="${e(tt('commun.nav_aide'))}"><span>${th('commun.face_b')}</span>${b}</nav>
-${sansListe ? '' : ` <section class="vy-gl3" aria-labelledby="vyglt"><h2 id="vyglt">${e(l.titre)}${l.accent ? ` <em>${e(l.accent)}</em>` : ''}${l.fin ? ' ' + e(l.fin) : ''}</h2>
+${sansListe ? '' : ` <section class="vy-gl3 vy-cp" aria-labelledby="vyglt"><h2 id="vyglt">${e(l.titre)}${l.accent ? ` <em>${e(l.accent)}</em>` : ''}${l.fin ? ' ' + e(l.fin) : ''}</h2>
   <form id="vyglform" action="/sign-up" method="get" novalidate><label class="vy-vh" for="vyglm">${th('commun.email')}</label><div class="vy-glf" id="vyglf"><input id="vyglm" type="email" placeholder="${e(tt('commun.email_exemple'))}" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" aria-describedby="vygle"><button type="submit">${e(l.bouton)}</button></div><p class="vy-gle" id="vygle" aria-live="polite"></p></form>
  </section>
 `} <div class="vy-bt">

@@ -94,7 +94,7 @@ test('Coming up : « On sale » d’abord (choisi au chargement), puis « All »
   assert.deepEqual(await villes(), ['Portimão']);
   assert.match(await p.textContent('#ev-portimao .st2'), /On sale/);
   await p.locator('#ac-cfl [data-f="all"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
-  await p.click('#ac-cfl [data-f="all"]');
+  await p.$eval('#ac-cfl [data-f="all"]', b => b.click()); /* le filtre, pas le pointeur : l'en-tête fixe qui glisse pourrait capter un clic à la souris */
   await p.waitForSelector('#ac-cfl [data-f="all"][aria-pressed="true"]', { timeout: 5000 }).catch(() => { throw new Error('clic sur All non pris en compte'); });
   await p.waitForFunction(() => [...document.querySelectorAll('#ac-board .rowb')].filter(e => e.offsetParent).length > 1);
   const tous = await villes();

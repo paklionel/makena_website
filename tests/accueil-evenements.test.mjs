@@ -104,7 +104,7 @@ test('barre du bas : « See events » par défaut, puis l\'événement ouvert', 
   await ouvrir(p); await p.waitForTimeout(300);
   const [t0, h0, b0] = await barre(p);
   assert.match(t0, /Upcoming events/); assert.equal(h0, '#events'); assert.equal(b0, 'See events');
-  await p.locator('#ac-cfl [data-f="all"]').scrollIntoViewIfNeeded(); await p.click('#ac-cfl [data-f="all"]');
+  await p.locator('#ac-cfl [data-f="all"]').scrollIntoViewIfNeeded(); await p.$eval('#ac-cfl [data-f="all"]', b => b.click()); /* le filtre, pas le pointeur : l'en-tête fixe qui glisse pourrait capter un clic à la souris */
   await p.locator('#ev-paris .bk2').scrollIntoViewIfNeeded(); await p.click('#ev-paris .bk2'); await p.waitForTimeout(600);
   const [t1, h1, b1] = await barre(p);
   assert.match(t1, /Jun 18–22/); assert.match(t1, /Paris · Fête de la Musique/); assert.equal(h1, '/fete-de-la-musique'); assert.equal(b1, 'See the week');
