@@ -59,6 +59,32 @@
   cartBtn.addEventListener('click', () => { track('header_cart', { n: String(nbBillets()) }); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
  }
  window.MK = Object.assign(window.MK || {}, { chargerPanier, nbBillets });
+ /* fenêtre de sortie : une fois par visite, après quelques secondes ; souris vers le haut (PC) ou remontée rapide (mobile).
+    Panier rempli : rappel du panier ; panier vide : suggestions (rien à proposer : rien ne s'ouvre). */
+ const ex = d.querySelector('.mk-exit');
+ if (ex && typeof ex.showModal === 'function') {
+  const t0 = Date.now(), DELAI = 6000;
+  let fait = false; try { fait = sessionStorage.getItem('mk_exit') === '1'; } catch (e) { /* stockage interdit */ }
+  const montrer = source => {
+   if (fait || Date.now() - t0 < DELAI || root.classList.contains('mk-menu-on') || d.querySelector('dialog[open]')) return;
+   const n = nbBillets(), pn = ex.querySelector('.mk-exit-panier'), vd = ex.querySelector('.mk-exit-vide');
+   if (!n && !vd.querySelector('.mk-exit-s')) return;
+   fait = true; try { sessionStorage.setItem('mk_exit', '1'); } catch (e) { /* stockage interdit */ }
+   pn.hidden = !n; vd.hidden = !!n;
+   const nb = ex.querySelector('.mk-exit-n'); if (nb) nb.textContent = n;
+   ex.setAttribute('aria-labelledby', n ? 'mk-exit-tp' : 'mk-exit-tv');
+   ex.showModal(); track('exit_intent', { panier: n ? 'oui' : 'non', source });
+  };
+  d.addEventListener('mouseout', ev => { if (!ev.relatedTarget && ev.clientY <= 0) montrer('souris'); });
+  const mobile = matchMedia('(hover: none), (max-width: 899.98px)');
+  let my = scrollY; const vu = []; /* positions des 500 dernières ms : une remontée de 60 % d'écran dans ce laps = départ probable */
+  addEventListener('scroll', () => { const y = scrollY, t = Date.now(); my = Math.max(my, y);
+   vu.push([t, y]); while (vu.length && t - vu[0][0] > 500) vu.shift();
+   if (mobile.matches && my > innerHeight * 1.5 && Math.max(...vu.map(v => v[1])) - y > innerHeight * 0.6) montrer('remontee'); }, { passive: true });
+  ex.querySelector('.mk-exit-x').addEventListener('click', () => ex.close());
+  ex.addEventListener('click', ev => { if (ev.target === ex) ex.close(); });
+  ex.querySelector('.mk-exit-go').addEventListener('click', () => { ex.close(); track('exit_checkout'); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
+ }
  /* menu : la page (#mk-page) devient une carte qui glisse à gauche, le panneau du menu apparaît à droite.
     La page est figée à sa position de lecture (position fixe + scrollTop), rendue inerte, puis restituée à la fermeture. */
  if (menu && mb) {

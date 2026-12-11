@@ -2,7 +2,7 @@
 import { echappe as e, absolue, imageSure } from './echappe.mjs';
 import { DEFAUTS } from './defauts.gen.mjs';
 import { completer } from './champs.mjs';
-import { entete, menu, pied, organisation } from './modeles/commun.mjs';
+import { entete, menu, pied, organisation, sortie } from './modeles/commun.mjs';
 import { MODELES } from './modeles/index.mjs';
 import { BASE } from './contenu.mjs';
 import { definirTextes, tt, textesClient } from './textes.mjs';
@@ -71,6 +71,7 @@ ${r.barre}
 </aside>` : ''}
 ${pied(c, r.sans_liste)}
 </div>
+${r.sans_sortie || apercu ? '' : sortie(c)}
 </body>
 </html>
 `;

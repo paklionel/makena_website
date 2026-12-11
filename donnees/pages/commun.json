@@ -108,5 +108,14 @@
     "href": "/refunds"
    }
   ]
+ },
+ "sortie": {
+  "actif": true,
+  "titre_panier": "Your tickets are waiting.",
+  "texte_panier": "You have {n} tickets in your cart. Check out before you go.",
+  "bouton_panier": "Finish checkout",
+  "titre_vide": "Before you go…",
+  "texte_vide": "These are on sale now.",
+  "suggestions": []
  }
 }

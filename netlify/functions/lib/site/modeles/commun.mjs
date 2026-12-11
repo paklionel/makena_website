@@ -31,6 +31,16 @@ export const schema = [
   { cle: 'liste', type: 'groupe', requis: true, libelle: L('Bloc 10% OFF : liste d\'invités (pied de page)', '10% OFF block: guest list (footer)'), champs: [
     { cle: 'actif', type: 'booleen', defaut: true, libelle: L('Afficher le bloc 10% OFF', 'Show the 10% OFF block') },
     T('titre', 'Début du titre', 'Title start', { requis: true }), T('accent', 'Mot en couleur', 'Coloured words'), T('fin', 'Fin du titre', 'Title end'), T('bouton', 'Bouton', 'Button', { requis: true })] },
+  { cle: 'sortie', type: 'groupe', libelle: L('Fenêtre avant de quitter le site', 'Exit window'),
+    aide: L('S’ouvre une fois par visite quand le visiteur s’apprête à partir (souris vers le haut sur PC, remontée rapide sur mobile). Panier rempli : rappel du panier. Panier vide : suggestions. Sans suggestion saisie : les destinations du menu.', 'Opens once per visit when the visitor is about to leave (mouse to the top on desktop, fast scroll up on mobile). Cart with tickets: cart reminder. Empty cart: suggestions. With no suggestion entered: the menu destinations.'), champs: [
+    { cle: 'actif', type: 'booleen', defaut: true, libelle: L('Activer la fenêtre', 'Turn the window on') },
+    T('titre_panier', 'Titre (panier rempli)', 'Title (cart with tickets)', { max: 60 }),
+    T('texte_panier', 'Texte (panier rempli, {n} = nombre de billets)', 'Text (cart with tickets, {n} = number of tickets)', { max: 160 }),
+    T('bouton_panier', 'Bouton (panier rempli)', 'Button (cart with tickets)', { max: 40 }),
+    T('titre_vide', 'Titre (panier vide)', 'Title (empty cart)', { max: 60 }),
+    T('texte_vide', 'Texte (panier vide)', 'Text (empty cart)', { max: 160 }),
+    { cle: 'suggestions', type: 'liste', libelle: L('Suggestions (3 au plus ; vide : destinations du menu)', 'Suggestions (3 at most; empty: menu destinations)'), champs: [...BOUTON,
+      T('info', 'Détail (dates…)', 'Detail (dates…)'), { cle: 'image', type: 'image', libelle: L('Photo', 'Photo') }] }] },
   { cle: 'mentions', type: 'groupe', requis: true, libelle: L('Mentions', 'Legal'), champs: [
     T('copyright', 'Copyright', 'Copyright', { requis: true }), { cle: 'liens', type: 'liste', libelle: L('Liens', 'Links'), champs: BOUTON }] },
 ];
@@ -100,3 +110,17 @@ export const organisation = (c, base) => ({
 });
 
 export const rendre = () => { throw new Error('commun ne se rend pas seul'); };
+
+/* fenêtre de sortie : rappel du panier ou suggestions (le script du socle choisit la variante et l'ouvre une fois par visite) */
+export const sortie = c => {
+  const x = c.sortie;
+  if (!x || x.actif === false) return '';
+  const sugg = ((x.suggestions || []).length ? x.suggestions : (c.menu || []).flatMap(m => m.sous || [])).filter(s => s && s.href && s.texte).slice(0, 3);
+  const ligne = s => { const im = imageSure(s.image); return `<li><a class="mk-exit-s" href="${href(s.href)}" data-mk-ev="exit_suggestion">${im ? `<img src="${e(im)}" alt="" width="56" height="56" loading="lazy" decoding="async">` : ''}<span><b>${e(s.texte)}</b>${s.info ? `<small>${e(s.info)}</small>` : ''}</span><i aria-hidden="true">→</i></a></li>`; };
+  const texteP = e(x.texte_panier || '').replace('{n}', '<b class="mk-exit-n">0</b>');
+  return `<dialog class="mk-exit" aria-labelledby="mk-exit-tv">
+ <button type="button" class="mk-exit-x"><span class="mk-vh">${th('commun.fermer')}</span><span aria-hidden="true">×</span></button>
+ <div class="mk-exit-panier" hidden><h2 id="mk-exit-tp">${e(x.titre_panier || '')}</h2><p>${texteP}</p><button type="button" class="mk-btn mk-btn--org mk-exit-go">${e(x.bouton_panier || '')}<span aria-hidden="true"> →</span></button></div>
+ <div class="mk-exit-vide" hidden><h2 id="mk-exit-tv">${e(x.titre_vide || '')}</h2>${x.texte_vide ? `<p>${e(x.texte_vide)}</p>` : ''}${sugg.length ? `<ul>${sugg.map(ligne).join('')}</ul>` : ''}</div>
+</dialog>`;
+};

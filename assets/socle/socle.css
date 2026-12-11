@@ -303,3 +303,22 @@ html.mk[data-theme=dark] footer.vy{--vy-sand2:#1D1815;--vy-paper:#2A221E;--vy-pi
 .mk-mcart-l .mk-mcart-mt small{margin:0;white-space:nowrap}
 /* mobile : le titre « Theme » au-dessus, les trois choix sur une seule ligne (pastilles resserrées, cibles 44 px gardées) */
 @media(max-width:767.98px){.mk-theme legend{float:none;width:100%;margin:0 0 2px}html.mk-js .mk-theme{flex-wrap:nowrap;gap:4px}.mk-theme label{flex:1 1 0;min-width:0}.mk-theme span{width:100%;justify-content:center;padding:0 6px;font-size:13px}}
+/* fenêtre de sortie : feuille en bas sur mobile, carte centrée sur PC */
+.mk-exit{box-sizing:border-box;width:100%;max-width:520px;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;padding:26px 20px calc(20px + env(safe-area-inset-bottom,0px));background:var(--paper);color:var(--ink);box-shadow:inset 0 1px 0 var(--line)}
+.mk-exit::backdrop{background:rgba(20,16,14,.55)}
+.mk-exit h2{margin:0 48px 6px 0;font-size:clamp(22px,6vw,28px);line-height:1.15}
+.mk-exit p{margin:0 0 14px;color:var(--mut);font-size:16px;line-height:1.5}
+.mk-exit-n{color:var(--ink)}
+.mk-exit-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
+.mk-exit-go{width:100%;min-height:52px}
+.mk-exit ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mk-exit-s{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);text-decoration:none}
+.mk-exit-s img{flex:none;width:48px;height:48px;border-radius:10px;object-fit:cover}
+.mk-exit-s span{flex:1;min-width:0;display:flex;flex-direction:column}
+.mk-exit-s b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-exit-s small{font-size:13px;color:var(--mut)}
+.mk-exit-s i{font-style:normal;color:var(--org)}
+@media(hover:hover) and (pointer:fine){.mk-exit-s:hover{box-shadow:inset 0 0 0 1px var(--org)}.mk-exit-x:hover{background:var(--line)}}
+@media(min-width:900px){.mk-exit{margin:auto;border-radius:22px;padding:30px 28px 26px}}
+@media(prefers-reduced-motion:no-preference){.mk-exit[open]{animation:mk-exit-in .32s cubic-bezier(.2,.8,.2,1)}@keyframes mk-exit-in{from{opacity:0;transform:translateY(24px)}}}
+

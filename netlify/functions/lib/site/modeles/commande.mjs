@@ -16,7 +16,7 @@ export const schema = [
 ];
 
 export function rendre(d, ctx) {
-  return {
+  return { sans_sortie: true,
     titre: `${d.titre} | ${ctx.marque.nom}`,
     description: d.sous_titre || d.titre,
     noindex: true,
