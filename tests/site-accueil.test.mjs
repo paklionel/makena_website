@@ -100,3 +100,14 @@ test('fonction : / rendu par la fonction', async () => {
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('netlify-cache-tag'), 'site,page-accueil');
 });
+
+test('une seule saisie : la carte qui mène à une page destination reprend ses dates', async () => {
+  const portimao = { ...DEFAUTS.portimao, debut: '2027-06-06', fin: '2027-06-14' };
+  const { contenu } = await chargerPage({ chemin: '/', lireReglage: avec({ 'site:page:en:portimao': portimao }) });
+  const ev = contenu.evenements.find(e => e.bouton?.href === '/afronation');
+  assert.ok(ev, 'carte Portimão reliée à /afronation');
+  assert.equal(ev.debut, '2027-06-06');
+  assert.equal(ev.fin, '2027-06-14');
+  const autre = contenu.evenements.find(e => e.id === 'berlin');
+  assert.equal(autre.debut, DEFAUTS.accueil.evenements.find(e => e.id === 'berlin').debut, 'sans page liée : dates de l’accueil');
+});

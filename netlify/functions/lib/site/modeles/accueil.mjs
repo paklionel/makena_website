@@ -13,6 +13,7 @@ const N = (cle, fr, en, o = {}) => ({ cle, type: 'nombre', libelle: L(fr, en), .
 const BOUTON = (cle, fr, en, o = {}) => ({ cle, type: 'groupe', libelle: L(fr, en), ...o, champs: [T('texte', 'Texte', 'Text', { requis: true }), { cle: 'href', type: 'lien', libelle: L('Lien', 'Link'), requis: true }] });
 const TITRE = (cle, fr, en) => ({ cle, type: 'groupe', requis: true, libelle: L(fr, en), champs: [T('debut', 'Début', 'Start', { requis: true }), T('accent', 'Mot en couleur', 'Coloured word')] });
 const COULEUR = { cle: 'couleur', type: 'choix', libelle: L('Couleur', 'Colour'), requis: true, valeurs: ['rose', 'orange', 'turquoise'] };
+const LIE = L('Si le bouton mène à une page destination ou voyage publiée, ses dates sont reprises de cette page.', 'If the button leads to a published destination or trip page, its dates are taken from that page.');
 const SEO_LIEU = { cle: 'seo', type: 'groupe', libelle: L('Google : fiche événement', 'Google: event listing'), aide: L('Rempli : l\'événement apparaît dans Google avec ses dates.', 'Filled: the event shows in Google with its dates.'), champs: [
   T('nom', 'Nom complet', 'Full name', { requis: true }), T('description', 'Description', 'Description'), T('lieu', 'Lieu', 'Venue', { requis: true }),
   T('ville', 'Ville', 'City'), T('region', 'Région', 'Region'), T('pays', 'Code pays (PT, US…)', 'Country code (PT, US…)', { requis: true, max: 2 }), T('age', 'Âge (ex. 21-)', 'Age (e.g. 21-)')] };
@@ -31,12 +32,12 @@ export const schema = [
   TITRE('evenements_titre', 'Titre : événements à venir', 'Title: upcoming events'),
   { cle: 'evenements', type: 'liste', unique: 'id', requis: true, libelle: L('Événements à venir', 'Upcoming events'), champs: [
     T('id', 'Identifiant (lettres, tirets)', 'Id (letters, dashes)', { requis: true, max: 40 }), T('ville', 'Ville', 'City', { requis: true }), T('court', 'Nom court de la ville', 'Short city name'), N('puce', 'Place dans les villes du haut (1 = première)', 'Position in the top city chips (1 = first)'),
-    DATE('debut', 'Premier jour', 'First day', { requis: true }), DATE('fin', 'Dernier jour', 'Last day'), T('sous_titre', 'Sous-titre', 'Subtitle', { requis: true }),
+    DATE('debut', 'Premier jour', 'First day', { requis: true, aide: LIE }), DATE('fin', 'Dernier jour', 'Last day'), T('sous_titre', 'Sous-titre', 'Subtitle', { requis: true }),
     IMG('photo', 'Photo', 'Photo', { requis: true }), COULEUR, { cle: 'vedette', type: 'booleen', libelle: L('À la une', 'Featured') },
     T('etiquette', 'Étiquette (vide : automatique)', 'Tag (empty: automatic)'), BOUTON('bouton', 'Bouton', 'Button', { requis: true }), SEO_LIEU] },
   TITRE('voyages_titre', 'Titre : voyages', 'Title: trips'),
   { cle: 'voyages', type: 'liste', libelle: L('Voyages de groupe', 'Group trips'), champs: [
-    T('titre', 'Titre', 'Title', { requis: true }), T('lieu', 'Lieu', 'Place', { requis: true }), DATE('debut', 'Premier jour', 'First day', { requis: true }), DATE('fin', 'Dernier jour', 'Last day'),
+    T('titre', 'Titre', 'Title', { requis: true }), T('lieu', 'Lieu', 'Place', { requis: true }), DATE('debut', 'Premier jour', 'First day', { requis: true, aide: LIE }), DATE('fin', 'Dernier jour', 'Last day'),
     T('accroche', 'Accroche', 'Tagline'), T('badge', 'Badge', 'Badge'), IMG('photo', 'Photo', 'Photo', { requis: true }), BOUTON('bouton', 'Bouton', 'Button', { requis: true }),
     { cle: 'reserver', type: 'booleen', libelle: L('Animation « déchirer pour réserver »', '“Tear to reserve” animation') }, SEO_LIEU] },
   { cle: 'genres', type: 'liste', libelle: L('Bandeau des styles', 'Music styles band'), champs: [T('texte', 'Style', 'Style', { requis: true })] },

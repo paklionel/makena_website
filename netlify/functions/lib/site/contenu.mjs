@@ -44,7 +44,22 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   }
   contenu = contenu || DEFAUTS[page.id];
   if (!contenu || typeof contenu !== 'object') return null;
-  return { page, contenu: completer(MODELES[page.modele].schema, contenu) };
+  const complet = completer(MODELES[page.modele].schema, contenu);
+  return { page, contenu: page.modele === 'accueil' ? await datesLiees(complet, index, lireReglage) : complet };
+}
+
+/** Une seule saisie des dates : une carte de l'accueil dont le bouton mène à une page destination ou voyage
+ *  publiée reprend les dates de cette page (une page illisible laisse les dates de l'accueil). */
+async function datesLiees(contenu, index, lireReglage) {
+  const liees = index.filter(p => (p.modele === 'festival' || p.modele === 'voyage') && p.statut === 'publie');
+  const dates = new Map((await Promise.all(liees.map(async p => {
+    const r = await chargerPage({ id: p.id, lireReglage }).catch(() => null);
+    const d = r?.contenu;
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || '') ? [p.chemin, { debut: d.debut, fin: d.fin || null }] : null;
+  }))).filter(Boolean));
+  if (!dates.size) return contenu;
+  const relier = l => (Array.isArray(l) ? l.map(e => { const d = dates.get(normaliser(e?.bouton?.href || '')); return d ? { ...e, ...d } : e; }) : l);
+  return { ...contenu, evenements: relier(contenu.evenements), voyages: relier(contenu.voyages) };
 }
 
 /** Destinations publiées (modèle festival) : ville, dates courtes, photo, lien ; prochaines d'abord, passées ensuite. */
