@@ -30,7 +30,8 @@ export const schema = [
   { cle: 'etapes', type: 'liste', libelle: L('Étapes', 'Steps'), champs: [T('titre', 'Titre', 'Title', { requis: true, max: 40 }), TL('texte', 'Texte', 'Text', { requis: true, max: 400 })] },
   { cle: 'cible', type: 'groupe', libelle: L('Prochain événement (compte à rebours)', 'Next event (countdown)'), champs: [
     T('titre', 'Nom', 'Name', { max: 60 }), { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day') },
-    { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') }, LIEN('lien', 'Page', 'Page'), T('bouton', 'Bouton', 'Button', { max: 40 })] },
+    { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') }, T('lieu', 'Lieu', 'Place', { max: 60 }), TL('texte', 'Petite description', 'Short description', { max: 200 }),
+    IMG('photo', 'Photo', 'Photo'), T('photo_alt', 'Description de la photo', 'Photo description', { max: 140 }), LIEN('lien', 'Page', 'Page'), T('bouton', 'Bouton', 'Button', { max: 40 })] },
   { cle: 'form', type: 'groupe', requis: true, libelle: L('Formulaire', 'Form'), champs: [
     T('titre', 'Titre', 'Title', { requis: true, max: 80 }), TL('texte', 'Texte', 'Text', { max: 300 }), T('bouton', 'Bouton', 'Button', { requis: true, max: 40 }),
     TL('note', 'Petite note', 'Small note', { max: 300 }), T('succes_titre', 'Titre après envoi', 'Title after sending', { requis: true, max: 80 }),
@@ -63,7 +64,7 @@ const CHAMPS = {
 };
 const SUJETS = () => [['tickets', tt('formulaires.sujet_billets')], ['trips', tt('formulaires.sujet_voyages')], ['refunds', tt('formulaires.sujet_remboursement')], ['partnership', tt('formulaires.sujet_partenariat')], ['other', tt('formulaires.sujet_autre')]];
 
-const COCHE = '<svg class="fo-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".16"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const COCHE = '<svg class="fo-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 12.5l4 4L18 8.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // Mur de photos : trois cartes inclinées qui flottent ; chacune fait défiler à son tour ses photos (soirées passées déjà sur le site).
 const MUR_MAX = 12;
@@ -74,17 +75,28 @@ function mur(d) {
   return `<div class="fo-mur">${cartes.map((l, c) => `<figure class="fo-ph">${l.map((x, i) => (videoMuette(x.video, x.src, x.alt, i ? 'mk-vd' : 'mk-vd is-on') || `<img${i ? '' : ' class="is-on"'} src="${e(x.src)}" alt="${e(x.alt)}" width="640" height="320" decoding="async"${c || i ? ' loading="lazy"' : ''}>`)).join('')}</figure>`).join('')}</div>`;
 }
 
+const CAL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+const PIN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const FLECHE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+/* Carte du prochain événement, en tête de page : photo, nom, dates, lieu, description, compte à rebours, bouton. */
 function cible(d) {
   const c = d.cible;
   if (!c || !c.debut || !c.titre) return '';
-  return `<aside class="gd-next fo-next" aria-label="${e(tt('formulaires.prochain_evenement'))}"><p class="mk-mono">${th('partage.prochain', { title: c.titre })}</p><p class="gd-dates">${e(periode(c.debut, c.fin))}</p>
-  <div class="fs-cd" data-cible="${e(instant(c.debut, null, c.titre, c.lien))}" aria-hidden="true" hidden>${compte()}</div>
-  ${c.lien && c.bouton ? `<a class="mk-btn mk-btn--line" href="${href(c.lien)}">${e(c.bouton)}</a>` : ''}</aside>`;
+  const photo = imageSure(c.photo);
+  return `<aside class="fo-ev" aria-label="${e(tt('formulaires.prochain_evenement'))}">
+  <div class="fo-ev-ph"${photo ? ` style="background-image:url(${e(photo)})" role="img" aria-label="${e(c.photo_alt || c.titre)}"` : ''}><span class="fs-chip">${th('formulaires.prochain_evenement')}</span></div>
+  <div class="fo-ev-b"><p class="fo-ev-n">${e(c.titre)}</p>
+  <p class="fo-ev-m"><span class="fo-ev-d">${CAL}${e(periode(c.debut, c.fin))}</span>${c.lieu ? `<span class="fo-ev-l">${PIN}${e(c.lieu)}</span>` : ''}</p>
+  ${c.texte ? `<p class="fo-ev-t">${e(c.texte)}</p>` : ''}
+  <div class="fs-cd" data-cible="${e(instant(c.debut, null, c.titre, c.lien))}" aria-hidden="true" hidden>${compte('', true)}</div>
+  ${c.lien && c.bouton ? `<a class="fo-ev-bt" href="${href(c.lien)}">${e(c.bouton)}${FLECHE}</a>` : ''}</div></aside>`;
 }
 
 function formulaire(d) {
   const f = d.form;
   return `<div class="vo-carte fo-carte" id="apply"><h2 data-brut class="fo-h2">${e(f.titre)}</h2>${f.texte ? `<p class="fo-t">${e(f.texte)}</p>` : ''}
+ ${d.type === 'inscription' ? `<div class="fo-mc" aria-hidden="true"><span class="fo-mc-h"><span>${th('formulaires.carte_titre')}</span><span>Makena</span></span><span class="fo-mc-b"><b class="fo-mc-n is-vide" data-vide="${e(tt('formulaires.carte_nom'))}">${th('formulaires.carte_nom')}</b><small>${th('formulaires.carte_ligne')}</small></span></div>` : ''}
  <form data-formulaire="${e(d.type)}" data-s="${e(d.slug || d.type)}" novalidate>
   ${CHAMPS[d.type]()}
   <button class="mk-btn mk-btn--org vo-envoi" type="submit">${e(f.bouton)}</button>
@@ -104,8 +116,8 @@ const faq = d => (d.faq.length ? `<section class="fs-fq gd-s" id="faq"><div clas
 
 export function rendre(d, ctx) {
   const haut = `${d.etiquette ? `<p class="mk-mono fs-k">${e(d.etiquette)}</p>` : ''}<h1 class="gd-h1 fo-h1">${e(d.titre)}</h1>${d.intro ? `<p class="vo-intro">${e(d.intro)}</p>` : ''}`
-    + mur(d)
-    + (d.points.length ? `<ul class="fo-pts">${d.points.map(p => `<li>${COCHE}<span>${e(p.texte)}</span></li>`).join('')}</ul>` : '')
+    + cible(d) + mur(d)
+    + (d.points.length ? `<ul class="fo-pts">${d.points.map(p => `<li><span class="fo-ic-b">${COCHE}</span><span>${e(p.texte)}</span></li>`).join('')}</ul>` : '')
     + (d.ancre ? `<p class="fo-anc"><a class="mk-btn mk-btn--org" href="#apply">${e(d.ancre)}</a></p>` : '');
   const ld = d.faq.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: d.faq.map(q => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.r } })) } : null;
   return {
@@ -115,7 +127,7 @@ export function rendre(d, ctx) {
     tete: '<link rel="stylesheet" href="/assets/festival/festival.css"><link rel="stylesheet" href="/assets/site/voyage.css"><link rel="stylesheet" href="/assets/site/guide.css"><link rel="stylesheet" href="/assets/site/formulaire.css"><script src="/assets/festival/festival.js" defer></script><script src="/assets/site/formulaire.js" defer></script>',
     classe: `fs vo gd fo fo--${d.type}`,
     corps: `<section class="fo-top"><div class="mk-wrap fo-g">
- <div class="fo-main">${haut}${cible(d)}${niveaux(d)}${etapes(d)}</div>
+ <div class="fo-main">${haut}${niveaux(d)}${etapes(d)}</div>
  <div class="fo-side">${formulaire(d)}</div>
 </div></section>
 ${faq(d)}`,

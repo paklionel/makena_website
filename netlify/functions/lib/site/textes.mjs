@@ -16,7 +16,7 @@ export const GROUPES = [
   ] },
   { cle: 'partage', fr: 'Repris sur plusieurs pages', en: 'Used on several pages', champs: [
     ['inscrire', 'Get notified'], ['reponses', 'Quick *answers.*'], ['discussion', 'Hey! What would you like to know?'], ['questions', 'Questions'], ['prochain', 'Next: {title}'],
-    ['jours', 'days'], ['heures', 'hrs'], ['minutes', 'min'], ['type_jour', 'Day'], ['type_nuit', 'Night'], ['type_bateau', 'Boat'],
+    ['jours', 'days'], ['heures', 'hrs'], ['minutes', 'min'], ['secondes', 'sec'], ['type_jour', 'Day'], ['type_nuit', 'Night'], ['type_bateau', 'Boat'],
     ['tenue', 'Dress code'], ['par_personne', '/ person'], ['complet', 'Sold out', 1], ['en_vente', 'On sale'], ['reserver', 'Book now'],
   ] },
   { cle: 'evenement', fr: 'Page d’une soirée', en: 'Party page', champs: [
@@ -79,7 +79,7 @@ export const GROUPES = [
     ['stripe_reseau', 'The payment form did not load. Check your connection and try again.', 1],
   ] },
   { cle: 'formulaires', fr: 'Champs et messages des formulaires', en: 'Form fields and messages', champs: [
-    ['prenom', 'First name'], ['nom', 'Last name'], ['nom_option', 'Last name (optional)'], ['email', 'Email'], ['telephone', 'Phone'],
+    ['carte_titre', 'Guest list'], ['carte_nom', 'Your name'], ['carte_ligne', 'Early access · First-buyer offers'], ['prenom', 'First name'], ['nom', 'Last name'], ['nom_option', 'Last name (optional)'], ['email', 'Email'], ['telephone', 'Phone'],
     ['pays', 'Country'], ['choisir_pays', 'Select country'], ['indicatif', 'Country code'], ['indicatif_autre', 'Other'], ['indicatif_saisie', 'Your country code'], ['instagram', 'Instagram (optional)'],
     ['instagram_exemple', '@yourhandle'], ['ville', 'City'], ['connu', 'How did you hear about Makena? (optional)'], ['choisir', 'Select one'],
     ['connu_ami', 'A friend'], ['connu_venu', 'Attended a Makena event'], ['connu_flyer', 'Flyer / poster'], ['connu_autre', 'Other'],
@@ -162,4 +162,4 @@ export function textesClient() {
 }
 
 /** Compte à rebours des pages (chiffres remplis par le script) ; avant = clé du texte qui suit. */
-export const compte = avant => `<span class="fs-u"><span><b data-u="d">0</b><small>${th('partage.jours')}</small></span><span><b data-u="h">0</b><small>${th('partage.heures')}</small></span><span><b data-u="m">0</b><small>${th('partage.minutes')}</small></span></span>${avant ? `<span class="fs-cl">${th(avant)}</span>` : ''}`;
+export const compte = (avant, sec) => `<span class="fs-u"><span><b data-u="d">0</b><small>${th('partage.jours')}</small></span><span><b data-u="h">0</b><small>${th('partage.heures')}</small></span><span><b data-u="m">0</b><small>${th('partage.minutes')}</small></span>${sec ? `<span><b data-u="s">0</b><small>${th('partage.secondes')}</small></span>` : ''}</span>${avant ? `<span class="fs-cl">${th(avant)}</span>` : ''}`;

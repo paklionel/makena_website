@@ -32,8 +32,9 @@
  };
  Object.keys(REGLES).forEach(n => {
   const c = f.elements[n]; if (!c) return;
-  c.addEventListener('blur', () => { if (val(n) || c.dataset.touche) montrer(n, REGLES[n](val(n))); c.dataset.touche = '1'; });
-  c.addEventListener('input', () => { montrer(n, ''); errG.textContent = ''; });
+  const boite = c.closest('.vo-ch'), cocher = () => { if (boite) boite.classList.toggle('is-ok', !!val(n) && !REGLES[n](val(n))); };
+  c.addEventListener('blur', () => { if (val(n) || c.dataset.touche) montrer(n, REGLES[n](val(n))); c.dataset.touche = '1'; cocher(); });
+  c.addEventListener('input', () => { montrer(n, ''); errG.textContent = ''; if (boite && (!val(n) || boite.classList.contains('is-ok'))) cocher(); });
  });
 
  if (type === 'inscription') {
@@ -43,6 +44,13 @@
    if (m && !f.elements.email.value) f.elements.email.value = m.toLowerCase();
    sessionStorage.removeItem('mk-gl-email');
   } catch (e) { /* stockage interdit : le champ reste vide */ }
+  /* Carte de membre : le nom tapé s'y écrit en direct. */
+  const carte = document.querySelector('.fo-mc-n');
+  if (carte) {
+   const ecrire = () => { const n = (val('firstName') + ' ' + val('lastName')).trim(); carte.textContent = n || carte.dataset.vide; carte.classList.toggle('is-vide', !n); };
+   ['firstName', 'lastName'].forEach(n => f.elements[n].addEventListener('input', ecrire));
+   ecrire();
+  }
   const code = f.elements.countryCode, autre = f.elements.customCountryCode;
   code.addEventListener('change', () => { autre.hidden = code.value !== 'other'; if (autre.hidden) { autre.value = ''; montrer('customCountryCode', ''); } else autre.focus(); });
  }

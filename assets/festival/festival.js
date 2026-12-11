@@ -15,9 +15,10 @@
    u('d').textContent = Math.floor(min / 1440);
    u('h').textContent = String(Math.floor(min / 60) % 24).padStart(2, '0');
    u('m').textContent = String(min % 60).padStart(2, '0');
+   if (u('s')) u('s').textContent = String(Math.floor(reste / 1000) % 60).padStart(2, '0');
    cd.hidden = false; return true;
   };
-  if (tic()) setInterval(tic, 30000);
+  if (tic()) setInterval(tic, u('s') ? 1000 : 30000);
  }
 
  /* onglets par jour (un jeu par section) : la bulle glisse sous le bouton choisi, les autres jours se masquent */
