@@ -872,3 +872,37 @@ html.mk[data-theme=dark] .ac .pm .bdy .mono{color:#B6A798}
 /* thème sombre : la vague sous « Coming up » prend la couleur de la section suivante (plus de bande crème) */
 html.mk[data-theme=dark] .ac .cmg.dk .sep{--f:var(--suite,#14100E)!important}
 @media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac .cmg.dk .sep{--f:var(--suite,#14100E)!important}}
+/* Group trips : nom + date sur une ligne (le nom rétrécit s'il est long), lieu, puis une ligne de résumé toujours réservée */
+.ac .pm .hd{display:flex;align-items:center;gap:8px;min-height:32px}
+.ac .pm .bdy{padding-inline:16px}
+.ac .pm .hd h3{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ac .pm .dte{flex:none;padding:6px 8px;border-radius:99px;background:var(--c1);color:#1A1410;font:500 12px/1 var(--mono);letter-spacing:-.02em;white-space:nowrap}
+.ac .pm .rcp{margin:10px 0 0;min-height:1.4em;font-weight:500;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* la bande de cartes défile d'un bord à l'autre de l'écran, hors de tout cadre */
+@media(max-width:999.98px){.ac .tks{margin-inline:calc(50% - 50vw);padding-inline:max(var(--pad),calc(50vw - 50%))}}
+/* pas de vide entre une séparation et le titre qui suit */
+.ac .cal{padding-top:18px}
+.ac .join{padding-top:24px}
+.ac .glr{padding-top:22px}
+.ac .tks .pass{min-width:0}
+.ac .pm .bdy{min-width:0}
+.ac .pm .bdy .mono{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* talon du billet : couleur principale du thème (orange en clair, cyan en sombre) */
+.ac .ps,.ac a.ps{background:var(--c1);color:#1A1410}
+.ac .ps .ar{background:#1A1410;color:var(--c1)}
+/* la carte voyage se détache de la page : fond papier et filet */
+.ac .pm{background:var(--paper);border:1px solid var(--line);border-bottom:0}
+/* bandeau : mot qui se change en ville, point qui se change en icône */
+.ac .band span::after{content:none}
+.ac .band .bw{display:inline-block;font-weight:700;white-space:nowrap;overflow:hidden;vertical-align:bottom;line-height:1.15;transition:width .45s var(--e)}
+.ac .band .bw.sort{animation:bw-s .22s ease-in forwards}
+.ac .band .bw.entre{animation:bw-e .34s var(--e) both}
+.ac .band .bw.v{color:var(--c1s)}
+@keyframes bw-s{to{opacity:0;transform:translateY(-55%) scale(.96);filter:blur(3px)}}
+@keyframes bw-e{from{opacity:0;transform:translateY(55%) scale(.96);filter:blur(3px)}}
+.ac .band .bi{flex:none;display:grid;place-items:center;width:.9em;height:.9em;color:var(--c1)}
+.ac .band .bi::before{content:"";width:.26em;height:.26em;border-radius:50%;background:currentColor}
+.ac .band .bi:has(svg)::before{content:none}
+.ac .band .bi svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:bi-p .4s var(--e) both}
+.ac .band .bi:nth-child(2n) svg{color:var(--c2)}
+@keyframes bi-p{from{opacity:0;transform:scale(.2) rotate(-90deg)}}

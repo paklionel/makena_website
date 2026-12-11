@@ -1,4 +1,4 @@
-// Titres de section en « affiche » : majuscules, dernier mot en contour, autocollant d'icône choisi d'après le titre, repère numéroté.
+// Titres de section en « affiche » : majuscules, dernier mot en couleur, autocollant d'icône choisi d'après le titre, sur la même ligne.
 // Appliqué par le moteur à chaque <h2> du contenu (sauf data-brut) : un titre saisi dans l'admin prend le style sans rien régler.
 
 const ICONES = {
@@ -42,12 +42,11 @@ const decode = s => s.replace(/&(amp|lt|gt|quot|#39|#x27);/g, (m, x) => ({ amp: 
 /* Largeur du titre en em (Unbounded 600, majuscules, approche -.035em) : la feuille de style en tire la taille qui tient sur une ligne. */
 const LARGEURS = { A: 94, B: 87, C: 93, D: 92, E: 79, F: 76, G: 96, H: 93, I: 33, J: 80, K: 86, L: 76, M: 122, N: 96, O: 96, P: 80, Q: 96, R: 84, S: 83, T: 81, U: 87, V: 92, W: 135, X: 85, Y: 91, Z: 80, ' ': 25, '.': 29, ',': 29, "'": 26, '’': 29, '!': 31, ':': 32, '-': 37, '?': 69, 1: 51, 7: 74 };
 export const largeurTitre = texte => { const t = [...String(texte).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')]; return Math.round(t.reduce((s, c) => s + (LARGEURS[c] ?? 96), 0) - 3.5 * t.length) / 100; };
-/* au-delà, le titre ne tiendrait plus en grand à côté de l'autocollant sur un téléphone : l'autocollant monte sur la ligne du repère */
+/* au-delà, le titre est long : l'autocollant rétrécit pour lui laisser la place */
 const LONG = 10.2;
 
-/** Transforme chaque <h2> de `html` (sauf data-brut) en affiche, numérotée à partir de `depart` + 1. Le texte reste celui du titre, déjà échappé. */
-export function affiche(html, depart = 0) {
-  let n = depart;
+/** Transforme chaque <h2> de `html` (sauf data-brut) en affiche. Le texte reste celui du titre, déjà échappé. */
+export function affiche(html) {
   return String(html).replace(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/g, (tout, attrs, interieur) => {
     if (/\bdata-brut\b/.test(attrs)) return tout;
     const accent = interieur.match(/<(span|em|i)\b[^>]*>([\s\S]*?)<\/\1>\s*$/);
@@ -58,9 +57,11 @@ export function affiche(html, depart = 0) {
     if (!texte) return tout;
     /* attributs gardés (id, classes d'apparition…) ; le style en ligne (marges d'avant) part avec l'ancien dessin */
     const a = attrs.replace(/\sstyle="[^"]*"/, '');
-    const classes = /\bclass="/.test(a) ? a.replace(/\bclass="([^"]*)"/, (m, c) => `class="${c} mk-tt-h"`) : `${a} class="mk-tt-h"`;
-    const no = String(++n).padStart(2, '0');
+    /* les classes d'apparition (rv, fs-rv) passent au bloc : l'autocollant et le titre arrivent ensemble */
+    const apparition = ((a.match(/\bclass="([^"]*)"/) || [])[1] || '').split(/\s+/).filter(c => /^(rv|fs-rv)$/.test(c));
+    const sans = a.replace(/\bclass="([^"]*)"/, (m, c) => `class="${c.split(/\s+/).filter(x => x && !apparition.includes(x)).join(' ')}"`).replace(/\sclass=""/, '');
+    const classes = /\bclass="/.test(sans) ? sans.replace(/\bclass="([^"]*)"/, (m, c) => `class="${c} mk-tt-h"`) : `${sans} class="mk-tt-h"`;
     const w = largeurTitre(decode(texte));
-    return `<div class="mk-tt${w > LONG ? ' mk-tt--l' : ''}" style="--w:${w}"><p class="mk-tt-eb" aria-hidden="true"><span>${no}</span><i></i></p><div class="mk-tt-l"><span class="mk-tt-ic" aria-hidden="true">${svgIcone(iconeDuTitre(decode(texte)))}</span><h2${classes}>${debut}${fin ? ` <em>${fin}</em>` : ''}</h2></div></div>`;
+    return `<div class="mk-tt${w > LONG ? ' mk-tt--l' : ''}${apparition.map(c => ' ' + c).join('')}" style="--w:${w}"><div class="mk-tt-l"><span class="mk-tt-ic" aria-hidden="true">${svgIcone(iconeDuTitre(decode(texte)))}</span><h2${classes}>${debut}${fin ? ` <em>${fin}</em>` : ''}</h2></div></div>`;
   });
 }

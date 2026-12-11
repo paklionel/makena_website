@@ -131,13 +131,15 @@ function evenements(d) {
 
 function voyages(d) {
   if (!d.voyages.length) return '';
-  const cartes = d.voyages.map(v => `<div class="pass"><i class="nb"></i><i class="nb r2"></i><div class="pm"><div class="im" ${bg(v.photo)} role="img" aria-label="${e(v.titre)}"></div>${v.badge ? `<span class="adm">${e(v.badge)}</span>` : ''}<div class="bdy"><h3>${e(v.titre)}</h3><p class="mono">${e(v.lieu)}</p><div class="row"><span>${e(periode(v.debut, v.fin))}</span>${v.accroche ? `<span>${e(v.accroche)}</span>` : ''}</div></div></div><a class="ps" href="${href(v.bouton.href)}"${v.reserver ? ' data-ac-reserve' : ''} aria-label="${e(`${v.bouton.texte}: ${v.titre}`)}"><div><b>${e(v.bouton.texte)}</b></div><span class="ar" aria-hidden="true">→</span></a></div>`).join('');
+  const cartes = d.voyages.map(v => `<div class="pass"><i class="nb"></i><i class="nb r2"></i><div class="pm"><div class="im" ${bg(v.photo)} role="img" aria-label="${e(v.titre)}"></div>${v.badge ? `<span class="adm">${e(v.badge)}</span>` : ''}<div class="bdy"><div class="hd"><h3>${e(v.titre)}</h3><span class="dte">${e(periode(v.debut, v.fin))}</span></div><p class="mono">${e(v.lieu)}</p><p class="rcp">${e(v.accroche || '')}</p></div></div><a class="ps" href="${href(v.bouton.href)}"${v.reserver ? ' data-ac-reserve' : ''} aria-label="${e(`${v.bouton.texte}: ${v.titre}`)}"><div><b>${e(v.bouton.texte)}</b></div><span class="ar" aria-hidden="true">→</span></a></div>`).join('');
   return `<section class="cal" id="trips"><div class="wrap">
  <h2 class="d h2 rv sh2" style="margin-top:12px">${titre2(d.voyages_titre)}</h2>
  <div class="tks rv" id="ac-tks">${cartes}</div><div class="dts" id="dts" aria-hidden="true">${d.voyages.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div></div>${SEP.trips}</section>`;
 }
 
-const bande = d => (d.genres.length ? `<div class="bandw"><div class="band" id="band" aria-hidden="true"><div class="bt2" data-s="1">${Array(4).fill(d.genres.map(g => `<span>${e(g.texte)}</span>`).join('')).join('')}</div></div></div>` : '');
+/* Bandeau : les genres défilent ; le script en change certains en villes (celles des événements) et certains points en icônes. */
+const bande = d => { const villes = [...new Set(d.evenements.map(v => v.court || v.ville).filter(Boolean))];
+  return d.genres.length ? `<div class="bandw"><div class="band" id="band" aria-hidden="true" data-villes="${e(villes.join('|'))}"><div class="bt2" data-s="1">${Array(4).fill(d.genres.map(g => `<span><b class="bw">${e(g.texte)}</b><i class="bi"></i></span>`).join('')).join('')}</div></div></div>` : ''; };
 
 function records(d) {
   const r = d.records;

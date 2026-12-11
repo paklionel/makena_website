@@ -1,4 +1,4 @@
-// Titres de section : style « Affiche » (majuscules, dernier mot en contour) avec un autocollant d'icône, sur toutes les pages.
+// Titres de section : style « Affiche » (majuscules, dernier mot en couleur) avec un autocollant d'icône sur la même ligne, sur toutes les pages.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, serveur, horsLigne, rendu } from './aide.mjs';
@@ -20,17 +20,17 @@ test('icône : choisie d’après le titre, une icône par défaut sinon', () =>
   assert.equal(iconeDuTitre('Un titre sans mot connu'), 'eclat');
 });
 
-test('affiche : mot accentué en contour, sinon le dernier mot ; attributs du titre gardés ; texte échappé intact', () => {
+test('affiche : mot accentué en couleur, sinon le dernier mot ; attributs du titre gardés ; texte échappé intact', () => {
   const a = affiche('<section><h2 class="d h2 rv" style="margin:6px 0 14px">Coming <span class="gt it">up.</span></h2></section>');
-  assert.match(a, /<div class="mk-tt" style="--w:7\.\d+">/);
-  assert.match(a, /<p class="mk-tt-eb" aria-hidden="true"><span>01<\/span><i><\/i><\/p>/);
+  assert.match(a, /<div class="mk-tt rv" style="--w:7\.\d+">/);
+  assert.ok(!/mk-tt-eb|<span>01<\/span>/.test(a), 'plus de numéro ni de ligne au-dessus');
   assert.match(a, /<span class="mk-tt-ic" aria-hidden="true"><svg/);
-  assert.match(a, /<h2 class="d h2 rv mk-tt-h">Coming <em>up\.<\/em><\/h2>/);
+  assert.match(a, /<h2 class="d h2 mk-tt-h">Coming <em>up\.<\/em><\/h2>/);
   const c = affiche('<h2>Good times,<br><span class="it" style="color:#FFC285">on record.</span></h2><h2 class="x">Tom &amp; Jerry &lt;3</h2>');
   assert.match(c, /<h2 class="mk-tt-h">Good times, <em>on record\.<\/em><\/h2>/);
-  assert.match(c, /<span>02<\/span>[\s\S]*<h2 class="x mk-tt-h">Tom &amp; Jerry <em>&lt;3<\/em><\/h2>/);
+  assert.match(c, /<h2 class="x mk-tt-h">Tom &amp; Jerry <em>&lt;3<\/em><\/h2>/);
   assert.match(affiche('<h2>Questions</h2>'), /<h2 class="mk-tt-h">Questions<\/h2>/);
-  assert.match(affiche('<h2>Content from past events</h2>', 4), /<div class="mk-tt mk-tt--l" style="--w:1\d\.\d+">[\s\S]*<span>05<\/span>/);
+  assert.match(affiche('<h2>Content from past events</h2>'), /<div class="mk-tt mk-tt--l" style="--w:1\d\.\d+"><div class="mk-tt-l"><span class="mk-tt-ic"/);
   assert.equal(affiche('<h2 data-brut class="k">Petit titre</h2>'), '<h2 data-brut class="k">Petit titre</h2>');
 });
 
@@ -55,7 +55,7 @@ for (const [w, theme] of [[375, 'light'], [375, 'dark'], [1280, 'light']]) test(
       return [...document.querySelectorAll('main .mk-tt')].filter(t => t.offsetParent).map(t => {
       const h = t.querySelector('.mk-tt-h'), ic = t.querySelector('.mk-tt-ic'), cs = getComputedStyle(h), q = h.getBoundingClientRect(), z = t.getBoundingClientRect();
       const rg = document.createRange(); rg.selectNodeContents(h); const txt = rg.getBoundingClientRect();
-      return { t: h.textContent, lignes: Math.round(q.height / parseFloat(cs.lineHeight || cs.fontSize)), coupe: Math.round(txt.right - z.right), fs: parseFloat(cs.fontSize), maj: cs.textTransform, ic: Math.round(ic.getBoundingClientRect().width), trait: h.querySelector('em') ? ratio(getComputedStyle(h.querySelector('em')).webkitTextStrokeColor, fond(h)) : 9, no: ratio(getComputedStyle(t.querySelector('.mk-tt-eb')).color, fond(h)) };
+      return { t: h.textContent, lignes: Math.round(q.height / parseFloat(cs.lineHeight || cs.fontSize)), coupe: Math.round(txt.right - z.right), fs: parseFloat(cs.fontSize), maj: cs.textTransform, ic: Math.round(ic.getBoundingClientRect().width), trait: h.querySelector('em') ? ratio(getComputedStyle(h.querySelector('em')).color, fond(h)) : 9, plein: getComputedStyle(h.querySelector('em') || h).webkitTextStrokeWidth, ligne: Math.abs((ic.getBoundingClientRect().top + ic.getBoundingClientRect().bottom) / 2 - (q.top + q.bottom) / 2) < 6, eb: !!t.querySelector('.mk-tt-eb') };
     }); });
     if (c === '/') assert.ok(r.length >= 5, 'accueil : ' + r.length + ' affiches');
     for (const x of r) {
@@ -63,7 +63,8 @@ for (const [w, theme] of [[375, 'light'], [375, 'dark'], [1280, 'light']]) test(
       assert.ok(x.lignes <= 1, `${c} « ${x.t} » sur ${x.lignes} lignes`);
       assert.ok(x.fs >= 12, `${c} « ${x.t} » ${x.fs}px`);
       assert.equal(x.maj, 'uppercase');
-      assert.ok(x.trait >= 3, `${c} « ${x.t} » contour à ${x.trait}:1`); assert.ok(x.no >= 4.5, `${c} « ${x.t} » repère à ${x.no}:1`); assert.ok(x.ic <= 44 && x.ic >= 30, `${c} autocollant ${x.ic}px`);
+      assert.ok(x.trait >= 3, `${c} « ${x.t} » mot en couleur à ${x.trait}:1`); assert.equal(x.plein, '0px', 'mot plein, sans contour');
+      assert.ok(x.ligne, `${c} « ${x.t} » : autocollant sur la ligne du titre`); assert.ok(!x.eb, 'ni numéro ni ligne au-dessus'); assert.ok(x.ic <= 44 && x.ic >= 30, `${c} autocollant ${x.ic}px`);
     }
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), c + ' : pas de débordement');
   }

@@ -39,8 +39,13 @@
  const tks = $('#ac-tks');
  if (tks) {
   tks.addEventListener('scroll', () => { const w = tks.firstElementChild.offsetWidth + 14, i = clamp(Math.round(tks.scrollLeft / w), 0, tks.children.length - 1); $$('.dts i', main).forEach((x, k) => x.classList.toggle('on', k === i)); }, { passive: true });
+  /* le nom d'un voyage tient sur sa ligne à côté de la date : il rétrécit s'il est trop long */
+  const noms = () => $$('.pm h3', tks).forEach(h => { h.style.fontSize = ''; let f = parseFloat(getComputedStyle(h).fontSize); while (h.scrollWidth > h.clientWidth + 1 && f > 14) h.style.fontSize = --f + 'px'; });
+  noms(); addEventListener('resize', noms); if (d.fonts) d.fonts.ready.then(noms);
   $$('.pass', tks).forEach(pass => {
    const ps = $('.ps', pass); if (!ps) return;
+   /* retour sur la page (cache du navigateur) : le talon arraché reprend sa place */
+   addEventListener('pageshow', () => { if (!pass.classList.contains('torn')) return; pass.classList.remove('torn'); ps.classList.remove('gone'); ps.style.transition = RM ? 'none' : 'transform .6s var(--e),opacity .4s'; ps.style.transform = ''; ps.style.opacity = ''; });
    let g = null, glisse = false;
    const go = () => { if (ps.hasAttribute('data-ac-reserve')) track('home_reserve', { s: 'tear' }); location.assign(ps.getAttribute('href')); };
    const tear = () => { ps.classList.add('gone'); pass.classList.add('torn'); ps.style.transition = 'transform .9s cubic-bezier(.5,0,.9,.4),opacity .9s'; ps.style.transform = 'translate(60vw,160px) rotate(40deg)'; ps.style.opacity = '0'; setTimeout(go, RM ? 0 : 500); };
@@ -81,6 +86,8 @@
   if (cfl) { cfl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) filtrer(b); }); const parDefaut = matchMedia('(min-width:1100px)').matches ? $('[data-f="all"]', cfl) : $('[aria-pressed="true"]', cfl); if (parDefaut) filtrer(parDefaut); }
   cscr.addEventListener('scroll', fondu, { passive: true });
   size(); addEventListener('resize', size); if (d.fonts) d.fonts.ready.then(size);
+  /* la liste change de hauteur (filtre, polices) : le fondu se recale tout seul */
+  if (window.ResizeObserver) { const ro = new ResizeObserver(fondu); ro.observe(cscr); const bd0 = $('#ac-board'); if (bd0) ro.observe(bd0); }
   /* adresse /#ev-ville : remet « All » si besoin, ouvre la ligne (sans la refermer), y amène la vue et le focus */
   const openRow = (id, now) => { const row = id && d.getElementById(id); if (!row || !board.contains(row)) return false;
    if (row.hidden && cfl) { const all = $('[data-f="all"]', cfl); if (all) all.click(); }
@@ -98,6 +105,26 @@
    bands.forEach(b => { const s = +b.dataset.s; b.x -= s * .7 + sv * .5 * s; const w = b.scrollWidth / 4; if (b.x < -w) b.x += w; if (b.x > 0) b.x -= w; b.style.transform = `translate3d(${b.x}px,0,0)`; });
    rq = requestAnimationFrame(f); };
   new IntersectionObserver(es => { vu = es.some(e => e.isIntersecting); lastY = scrollY; if (vu && !rq) rq = requestAnimationFrame(f); }).observe(bands[0].closest('.bandw') || bands[0]); /* pause hors de l'écran */
+  /* pendant le défilement : au hasard, un genre devient une ville (puis revient), un point devient une icône (puis revient). Les quatre tours changent ensemble : la boucle reste sans saut. */
+  const bd = $('#band'), piste = bands[0], villes = bd && (bd.dataset.villes || '').split('|').filter(Boolean);
+  if (bd && villes.length) {
+   const ICO = ['<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+    '<path d="M3 9V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a3 3 0 0 0 0 6v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a3 3 0 0 0 0-6z"/><path d="M14 6v2M14 11v2M14 16v2"/>',
+    '<path d="M12 2v3"/><circle cx="12" cy="13" r="8"/><path d="M4 13h16M12 5c-3 2.5-3 13.5 0 16M12 5c3 2.5 3 13.5 0 16M5.5 9h13M5.5 17h13"/>',
+    '<rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M12 6h.01M12 14h.01"/>',
+    '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M6 12a6 6 0 0 1 6-6"/>',
+    '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+    '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/>',
+    '<path d="M8 22h8M12 11v11M5 3h14l-7 8z"/><path d="M7.5 6h9"/>',
+    '<path d="M13 8c0-2.8-2.2-5-5-5C6.7 3 5.5 3.5 4.6 4.300M15.4 10.900c2-2 2-5.2 0-7.1-.6-.6-1.3-1-2.1-1.300M13 8c1.3-1.3 3.3-1.3 4.6 0 .9.9 1.3 2 1.3 3.200M13 8c-1.8-1.8-4.8-1.8-6.6 0-.6.6-1 1.3-1.2 2M13 8c-1 4.7-2 9.3-2 14h3c0-4.7-.3-9.3-1-14z"/>'];
+   const n = piste.children.length / 4, tour = (k, sel) => [0, 1, 2, 3].map(t => $(sel, piste.children[t * n + k])), genre = [...Array(n)].map((_, k) => $('.bw', piste.children[k]).textContent);
+   const etatMot = Array(n).fill(''), etatIco = Array(n).fill(-1), hasard = m => Math.floor(Math.random() * m);
+   const mot = k => { const va = !etatMot[k], libres = villes.filter(v => !etatMot.includes(v)), txt = va ? libres[hasard(libres.length)] : genre[k]; if (!txt) return; etatMot[k] = va ? txt : '';
+    tour(k, '.bw').forEach(el => { const w0 = el.offsetWidth; el.style.width = w0 + 'px'; el.classList.remove('entre'); el.classList.add('sort');
+     setTimeout(() => { el.textContent = txt; el.classList.toggle('v', va); el.style.width = 'auto'; const w = el.offsetWidth; el.style.width = w0 + 'px'; void el.offsetWidth; el.style.width = w + 'px'; el.classList.remove('sort'); el.classList.add('entre'); }, 220); }); };
+   const ico = k => { const va = etatIco[k] < 0 || Math.random() < .6; etatIco[k] = va ? hasard(ICO.length) : -1; tour(k, '.bi').forEach(el => { el.innerHTML = va ? `<svg viewBox="0 0 24 24">${ICO[etatIco[k]]}</svg>` : ''; }); };
+   let tic = 0; setInterval(() => { if (!vu || d.hidden) return; tic++; if (tic % 2) { /* au plus la moitié des mots en ville à la fois */ const k = hasard(n); if (etatMot[k] || etatMot.filter(Boolean).length < Math.ceil(n / 2)) mot(k); else mot(etatMot.findIndex(Boolean)); } else ico(hasard(n)); }, 900);
+  }
  }
 
  /* chiffres : compteurs et petites visualisations, rejouables au toucher */
