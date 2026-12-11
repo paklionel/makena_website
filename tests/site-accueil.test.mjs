@@ -111,3 +111,16 @@ test('une seule saisie : la carte qui mène à une page destination reprend ses 
   const autre = contenu.evenements.find(e => e.id === 'berlin');
   assert.equal(autre.debut, DEFAUTS.accueil.evenements.find(e => e.id === 'berlin').debut, 'sans page liée : dates de l’accueil');
 });
+
+test('marque : logo d’en-tête et icône d’onglet modifiables ; vides, les fichiers d’origine', async () => {
+  const commun = { ...DEFAUTS.commun, marque: { ...DEFAUTS.commun.marque, logo_entete: 'images/logo-makena-2026.png', icone: 'images/accueil/boat.webp' } };
+  const lire = avec({ 'site:page:en:commun': commun });
+  const { page, contenu } = await chargerPage({ chemin: '/privacy', lireReglage: lire });
+  const html = rendrePage(page, contenu, { commun: await chargerCommun(lire) });
+  assert.match(html, /class="mk-logo"[^>]*><img src="\/images\/logo-makena-2026\.png"/);
+  assert.match(html, /<link rel="icon"[^>]*href="\/images\/accueil\/boat\.webp"/);
+  assert.match(html, /<link rel="apple-touch-icon"[^>]*href="\/images\/accueil\/boat\.webp"/);
+  const defaut = rendrePage(page, contenu, { commun: await chargerCommun(sans) });
+  assert.match(defaut, /<img src="\/assets\/socle\/logo\.webp"/);
+  assert.match(defaut, /<link rel="icon" type="image\/png" sizes="32x32" href="\/favicon\.png">/);
+});

@@ -11,7 +11,9 @@ const BOUTON = [T('texte', 'Texte', 'Text', { requis: true }), LIEN('href', 'Lie
 export const schema = [
   { cle: 'marque', type: 'groupe', requis: true, libelle: L('Marque', 'Brand'), champs: [
     T('nom', 'Nom', 'Name', { requis: true }), T('nom_long', 'Nom complet', 'Full name', { requis: true }),
-    T('email', 'E-mail de contact', 'Contact email', { requis: true }), { cle: 'logo', type: 'image', libelle: L('Logo (Google)', 'Logo (Google)'), requis: true }] },
+    T('email', 'E-mail de contact', 'Contact email', { requis: true }), { cle: 'logo', type: 'image', libelle: L('Logo (Google)', 'Logo (Google)'), requis: true },
+    { cle: 'logo_entete', type: 'image', libelle: L('Logo de l’en-tête (facultatif)', 'Header logo (optional)'), aide: L('Image large et basse, affichée en 58 × 52 px. Vide : le logo actuel.', 'Wide, short image shown at 58 × 52 px. Empty: the current logo.') },
+    { cle: 'icone', type: 'image', libelle: L('Icône d’onglet (facultatif)', 'Tab icon (optional)'), aide: L('Image carrée (PNG 180 × 180 px conseillé). Vide : l’icône actuelle.', 'Square image (PNG 180 × 180 px recommended). Empty: the current icon.') }] },
   { cle: 'reseaux', type: 'groupe', requis: true, libelle: L('Réseaux', 'Social'), champs: [
     LIEN('instagram', 'Instagram', 'Instagram'), T('instagram_nom', 'Nom Instagram', 'Instagram handle'),
     LIEN('whatsapp', 'Communauté WhatsApp', 'WhatsApp community'), LIEN('eventbrite', 'Eventbrite', 'Eventbrite')] },
@@ -34,7 +36,7 @@ const ANGLES = [0, 5.6, 11.6, 17.9];
 const num = i => String(i + 1).padStart(2, '0');
 
 export const entete = c => `<header class="mk-top" id="mk-top">
- <a class="mk-logo" href="/" aria-label="${e(tt('commun.logo', { name: c.marque.nom.split(' ')[0] }))}"><img src="/assets/socle/logo.webp" width="58" height="52" alt=""></a>
+ <a class="mk-logo" href="/" aria-label="${e(tt('commun.logo', { name: c.marque.nom.split(' ')[0] }))}"><img src="${e(imageSure(c.marque.logo_entete) || '/assets/socle/logo.webp')}" width="58" height="52" alt=""></a>
  <div class="mk-tr">
   <a class="mk-pill mk-pill--ink" href="${href(c.entete_bouton.href)}" data-mk-ev="header_tickets">${e(c.entete_bouton.texte)}</a>
   <a class="mk-pill" id="mk-mb" href="#mk-menu" role="button" aria-controls="mk-menu" aria-expanded="false">${th('commun.menu')}</a>

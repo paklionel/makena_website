@@ -14,6 +14,11 @@ const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/asset
 
 const ld = o => JSON.stringify(o, null, 1).replace(/</g, '\\u003c');
 
+/** Icône d'onglet : celle de la marque (admin) si elle est sûre, sinon les fichiers d'origine. */
+const icones = icone => (icone
+  ? `    <link rel="icon" href="${e(icone)}">\n    <link rel="apple-touch-icon" href="${e(icone)}">`
+  : '    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">\n    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">');
+
 export function rendrePage(page, contenu, { apercu = false, commun, textes = null } = {}) {
   definirTextes(textes);
   const c = commun || completer(MODELES.commun.schema, DEFAUTS.commun);
@@ -32,8 +37,7 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#F4EDE2">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+${icones(imageSure(c.marque?.icone))}
     <title>${e(titre)}</title>
     <meta name="description" content="${e(desc)}">${robots}
 ${r.noindex ? '' : `    <link rel="canonical" href="${e(url)}">\n`}    <meta property="og:title" content="${e(titre)}">

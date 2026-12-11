@@ -52,7 +52,7 @@ html.mk :focus-visible{outline:2.5px solid var(--ink);outline-offset:3px;border-
 .mk-top.sc{background:rgba(244,237,226,.96);box-shadow:0 1px 0 var(--line)}
 .mk-top.hid{transform:translateY(-100%)}
 .mk-logo{display:grid;place-items:center;min-width:48px;min-height:52px;border-radius:14px}
-.mk-logo img{display:block;width:58px;height:52px}
+.mk-logo img{display:block;width:58px;height:52px;object-fit:contain}
 .mk-tr{display:flex;gap:8px}
 .mk-pill{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:99px;background:var(--sand);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);font-weight:700;text-decoration:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .mk-pill--ink{background:var(--ink);color:var(--sand);box-shadow:none}
