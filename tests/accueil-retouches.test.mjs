@@ -137,9 +137,15 @@ test('events phares et « Get your spot » : bordure pulsante aux couleurs de la
     assert.equal(await p.$$eval('.rowb:not(.ft) > .bd', l => l.length), 0, 'seuls les phares ont la bordure');
     const [k] = await bordure(p, '.abx .kick');
     assert.ok(k, 'Get your spot a sa bordure'); assert.match(k.cls, /\bpulse\b/);
-    assert.equal(await p.$eval('.rowb.ft', el => getComputedStyle(el).animationName), 'none', 'ancien halo retiré');
+    const r = await p.$eval('.rowb.ft', el => { const bd = el.querySelector('.bd'), b = getComputedStyle(bd, '::before'), cs = getComputedStyle(el);
+      return { bw: parseFloat(b.paddingTop), anim: cs.animationName, ombre: cs.boxShadow, couleurs: new Set(b.backgroundImage.match(/rgba?\([^)]*\)/g) || []).size }; });
+    assert.ok(r.bw <= 2, `contour fin (${r.bw}px)`);
+    assert.match(r.anim, /mk-halo/, 'halo animé');
+    assert.notEqual(r.ombre, 'none', 'halo visible');
+    assert.ok(r.couleurs >= 2 && r.couleurs <= 3, `3 couleurs max (${r.couleurs})`);
     assert.deepEqual(p.errs, []);
   }
   const p = await page(375, 812, { reducedMotion: 'reduce' });
   assert.ok((await bordure(p, '.rowb.ft')).every(f => f.anim === 'none'));
+  assert.equal(await p.$eval('.rowb.ft', el => getComputedStyle(el).animationName), 'none', 'halo fixe en mouvement réduit');
 });
