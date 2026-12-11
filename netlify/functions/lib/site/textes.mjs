@@ -8,7 +8,7 @@ export const CLE = 'site:textes';
 /* [clé, texte d'origine, envoyé aux scripts de la page ?] — le texte d'origine sert aussi de libellé dans l'admin. */
 export const GROUPES = [
   { cle: 'commun', fr: 'En-tête, menu et pied de page', en: 'Header, menu and footer', champs: [
-    ['evitement', 'Skip to content'], ['logo', '{name} home'], ['menu', 'Menu', 1], ['en_lecture', 'Now playing'],
+    ['evitement', 'Skip to content'], ['barre', 'Quick booking'], ['logo', '{name} home'], ['menu', 'Menu', 1], ['en_lecture', 'Now playing'],
     ['face_a', 'Side A'], ['face_b', 'Side B'], ['email', 'Your email'], ['email_exemple', 'your@email.com'],
     ['haut', 'Back to top ↑'], ['nouvel_onglet', '{name} (opens a new tab)'], ['whatsapp', 'WhatsApp community'],
     ['nav_principale', 'Main'], ['nav_pied', 'Footer'], ['nav_aide', 'Help'], ['fermer', 'Close', 1], ['liste_vide', 'Enter your email to get the code.', 1], ['liste_invalide', 'Check the email: it looks incomplete.', 1],

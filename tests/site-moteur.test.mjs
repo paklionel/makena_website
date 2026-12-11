@@ -143,3 +143,16 @@ test('défauts générés à jour avec donnees/pages', async () => {
   const { execFileSync } = await import('node:child_process');
   execFileSync('node', ['outils/site/genere.mjs', '--verifier'], { cwd: new URL('..', import.meta.url) });
 });
+
+test('barre collante dans un repère de page (aside étiqueté), comme le reste du contenu', async () => {
+  const { rendu } = await import('./aide.mjs');
+  for (const c of ['/', '/afronation', '/trips', '/afriskii', '/events/portimao-welcome-party']) {
+    const h = await rendu(c);
+    assert.match(h, /<aside class="mk-sb-z" aria-label="Quick booking">\s*<div class="mk-sb"/, c);
+  }
+});
+
+test('pied de page : le titre de la liste d’invités est un h2 (pas de saut de niveau après le h1)', async () => {
+  const { rendu } = await import('./aide.mjs');
+  assert.match(await rendu('/privacy'), /<h2 id="vyglt">/);
+});

@@ -64,7 +64,9 @@ ${entete(c)}
 <main id="main" class="${e(r.classe || '')}">
 ${r.corps}
 </main>
-${r.barre || ''}
+${r.barre ? `<aside class="mk-sb-z" aria-label="${e(tt('commun.barre'))}">
+${r.barre}
+</aside>` : ''}
 ${pied(c, r.sans_liste)}
 </div>
 </body>
