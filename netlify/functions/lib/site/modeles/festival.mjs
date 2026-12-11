@@ -156,7 +156,7 @@ function recap(d) {
 const section = (cls, id, titre, corps) => `<section class="${cls}" id="${id}"><div class="mk-wrap">\n <h2 class="fs-h2 fs-rv">${titre}</h2>\n ${corps}\n</div></section>`;
 
 const galerie = d => (d.galerie.length ? section('fs-gal', 'gal', th('festival.ambiance'),
-  `<div class="fs-strip" tabindex="0" role="group" aria-label="${e(tt('festival.photos'))}">${d.galerie.map(g => `<figure class="fs-gp"><img src="${img(g.photo)}" alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async"><span class="bd pulse" aria-hidden="true"></span></figure>`).join('')}</div>`) : '');
+  `<div class="fs-strip" tabindex="0" role="group" aria-label="${e(tt('festival.photos'))}">${d.galerie.map(g => `<figure class="fs-gp"><img src="${img(g.photo)}" alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async"></figure>`).join('')}</div>`) : '');
 
 const infos = d => (d.infos.length ? section('fs-gk', 'know', th('festival.savoir'),
   `<ul class="fs-gl">${d.infos.map(i => `<li class="fs-gi"><span class="fs-ico">${svg(i.icone)}</span><div><h3>${e(i.titre)}</h3><p>${e(i.texte)}</p></div></li>`).join('')}</ul>`) : '');

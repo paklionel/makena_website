@@ -59,13 +59,13 @@ test('« Last time » : quelques soirées seulement, puis « See all »', async 
   assert.equal(await q.$$eval('#recap .fs-ev', l => l.filter(e => e.getClientRects().length).length), 14, 'sans JS : tout est lisible');
 });
 
-test('The vibe : les photos défilent seules, encadrées d’une bordure pulsante', async () => {
+test('The vibe : les photos défilent seules, sans contour multicolore', async () => {
   for (const w of [375, 1280]) {
     const p = await page('/afronation', { w });
     await p.locator('#gal').scrollIntoViewIfNeeded();
     const s = p.locator('#gal .fs-strip');
     assert.ok(await s.evaluate(x => x.scrollWidth > x.clientWidth + 10), `${w} : la bande défile`);
-    assert.ok(await p.$$eval('#gal .fs-gp', l => l.length && l.every(f => f.querySelector('img') && f.querySelector('.bd.pulse'))), 'bordure sur chaque photo');
+    assert.ok(await p.$$eval('#gal .fs-gp', l => l.length && l.every(f => f.querySelector('img') && !f.querySelector('.bd'))), 'aucun contour multicolore');
     const x0 = await s.evaluate(x => x.scrollLeft);
     await p.waitForTimeout(4600);
     assert.ok(await s.evaluate(x => x.scrollLeft) > x0 + 20, `${w} : défilement automatique`);

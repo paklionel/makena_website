@@ -58,7 +58,6 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-strip::-webkit-scrollbar{display:none}
 .fs-gp{position:relative;flex:0 0 62%;min-width:0;margin:0;aspect-ratio:4/5;border-radius:20px;scroll-snap-align:start;isolation:isolate}
 .fs-strip img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;background:var(--sand2)}
-.fs-gp .bd.pulse{--bw:3px}
 
 /* ---------- bon à savoir ---------- */
 .fs .fs-gk{background:var(--sand2)}
