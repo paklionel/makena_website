@@ -4,6 +4,7 @@ import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { periode } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
+import { faits } from './faits.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -78,7 +79,7 @@ function haut(d) {
  <div class="fs-ht mk-wrap">
   <p class="mk-mono fs-k">${d.etiquette ? e(d.etiquette) : th('voyage.etiquette')} · ${e(d.lieu)}</p>
   <h1>${e(d.titre)}</h1>
-  <p class="fs-quand"><b>${e(quand)}</b>${d.duree ? ` · ${e(d.duree)}` : ''} · ${e(d.pays)}</p>
+  ${faits([['date', quand], ['duree', d.duree], ['lieu', d.pays]])}
   <p class="fs-accroche">${e(d.accroche)}</p>
   ${fini(d) ? '' : `<div class="fs-cd" data-cible="${e(d.debut)}T00:00:00" aria-hidden="true" hidden>${compte('voyage.avant')}</div>`}
   ${avecSuite(d) ? `<p class="ev-fini"><b>${th(d.statut === 'passe' ? 'voyage.fini' : 'voyage.complet')}</b> ${th('voyage.prochain', { title: d.suite.titre })} <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}

@@ -25,7 +25,7 @@ export const GROUPES = [
     ['toutes', 'All {festival} parties'], ['avant', 'until the doors open'],
     ['date', 'Date'], ['heure', 'Time'], ['lieu', 'Venue'], ['adresse', 'Address'], ['age', 'Age'], ['age_texte', '{age}+ with photo ID'],
     ['programme', 'Line-up'], ['attendre', 'What to expect.'],
-    ['palier_bas', ' · almost gone at this price', 1], ['palier_puis', ' · then {price}', 1],
+    ['palier_bas', ' · almost gone at this price', 1], ['lieu_annonce', 'Venue to be announced'], ['palier_puis', ' · then {price}', 1],
   ] },
   { cle: 'festival', fr: 'Page d’une destination', en: 'Destination page', champs: [
     ['presente', 'Makena presents · {country}'], ['photo', 'Makena party in {city}'], ['avant', 'until the first party'],

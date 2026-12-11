@@ -4,6 +4,7 @@ import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { periode, horaire, dateLongue } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
+import { faits } from './faits.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -77,7 +78,7 @@ function haut(d) {
  <div class="fs-ht mk-wrap">
   <p class="mk-mono fs-k">${d.festival && d.festival.nom ? `<a href="${href(d.festival.lien)}">${e(d.festival.nom)}</a> · ` : ''}${e(d.ville)}</p>
   <h1>${e(d.nom)}</h1>
-  <p class="fs-quand"><b>${e(dateLongue(d.date))}</b> · ${e(horaire(d))}${lieu ? ` · ${e(lieu)}` : ''}</p>
+  ${faits([['date', dateLongue(d.date)], ['duree', horaire(d)], ['lieu', d.lieu ? lieu : [tt('evenement.lieu_annonce'), d.ville].filter(Boolean).join(' · ')]])}
   <p class="fs-accroche">${e(d.accroche)}</p>
   ${avenir ? `<div class="fs-cd" data-cible="${e(d.date)}T${e(d.debut)}:00" aria-hidden="true" hidden>${compte('evenement.avant')}</div>` : ''}
   ${d.statut === 'en_vente' && d.billet_id ? `<p class="ev-pal" data-ticket-id="${e(d.billet_id)}" aria-live="polite" hidden></p>` : ''}
@@ -89,7 +90,7 @@ function haut(d) {
 function infos(d) {
   const ligne = (k, v, uneLigne) => (v ? `<li><span class="mk-mono">${k}</span><b${uneLigne ? ' data-1l' : ''}>${v}</b></li>` : '');
   const adr = d.adresse ? `<a href="${e(carte(d.adresse))}" rel="noopener" target="_blank">${e(d.adresse)} ↗</a>` : '';
-  return `<section class="ev-inf" id="details"><div class="mk-wrap"><ul class="ev-grille">${ligne(th('evenement.date'), e(dateLongue(d.date)), 1)}${ligne(th('evenement.heure'), e(horaire(d)), 1)}${ligne(th('evenement.lieu'), e([d.lieu, d.ville].filter(Boolean).join(', ')))}${ligne(th('evenement.adresse'), adr)}${ligne(th('partage.tenue'), e(d.tenue || ''))}${ligne(th('evenement.age'), th('evenement.age_texte', { age: d.age_min }))}</ul></div></section>`;
+  return `<section class="ev-inf" id="details"><div class="mk-wrap"><ul class="ev-grille">${ligne(th('evenement.adresse'), adr)}${ligne(th('partage.tenue'), e(d.tenue || ''))}${ligne(th('evenement.age'), th('evenement.age_texte', { age: d.age_min }))}</ul></div></section>`;
 }
 
 function texte(d) {
