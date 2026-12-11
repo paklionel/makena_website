@@ -51,8 +51,10 @@ export const schema = [
   TITRE('passes_titre', 'Titre : événements passés', 'Title: past events'),
   { cle: 'passes', type: 'liste', libelle: L('Événements passés', 'Past events'), champs: [
     T('nom', 'Nom', 'Name', { requis: true }), T('edition', 'Édition', 'Edition'), T('lieu', 'Lieu', 'Place'), DATE('debut', 'Premier jour', 'First day', { requis: true }), DATE('fin', 'Dernier jour', 'Last day'), COULEUR,
-    { cle: 'jours', type: 'liste', libelle: L('Événements par jour', 'Events per day'), champs: [T('jour', 'Jour', 'Day', { requis: true }), { cle: 'n', type: 'nombre', libelle: L('Nombre d\'événements', 'Number of events'), requis: true }] },
-    { cle: 'photos', type: 'liste', libelle: L('Photos (4)', 'Photos (4)'), champs: [IMG('photo', 'Photo', 'Photo', { requis: true })] }] },
+    { cle: 'jours', type: 'liste', libelle: L('Événements par jour', 'Events per day'), champs: [T('jour', 'Jour', 'Day', { requis: true }), { cle: 'n', type: 'nombre', libelle: L('Nombre d\'événements', 'Number of events'), requis: true }] }] },
+  TITRE('galerie_titre', 'Titre : photos des événements passés', 'Title: photos from past events'),
+  { cle: 'galerie', type: 'liste', libelle: L('Photos des événements passés (galerie 3D)', 'Photos from past events (3D gallery)'), champs: [
+    IMG('photo', 'Photo', 'Photo', { requis: true }), T('alt', 'Description de la photo', 'Photo description', { requis: true })] },
   { cle: 'manifeste', type: 'groupe', requis: true, libelle: L('Phrase', 'Statement'), champs: [T('texte', 'Texte', 'Text', { requis: true }), T('accent', 'Fin en couleur', 'Coloured end')] },
   { cle: 'histoire', type: 'groupe', requis: true, libelle: L('Section rose', 'Pink section'), champs: [
     T('titre', 'Titre', 'Title', { requis: true }), T('accent', 'Suite du titre', 'Title continued'), TL('texte', 'Texte', 'Text'),
@@ -134,10 +136,20 @@ function passes(d) {
   if (!d.passes.length) return '';
   const n = d.passes.length, deux = i => String(i).padStart(2, '0');
   const eds = d.passes.map((p, i) => { const total = p.jours.reduce((s, j) => s + j.n, 0);
-    return `<div class="pg2" style="--ac:${HEX[p.couleur]}"><div class="stg2" data-n="${deux(i + 1)}"><span class="mono kk">${deux(i + 1)} / ${deux(n)}${p.edition ? ' · ' + e(p.edition) : ''}</span><h3>${e(p.nom)}</h3>${p.lieu ? `<p class="mono">${e(p.lieu)}</p>` : ''}<p class="mono">${e(periode(p.debut, p.fin))}</p><div class="dt"><div class="nmb"><div class="cnt"><div><b aria-hidden="true" data-v="${total}">${total}</b><span class="mk-vh">${total} ${th('accueil.evenements')}</span><span class="mono" aria-hidden="true">${th('accueil.evenements')}</span></div><div><b aria-hidden="true" data-v="${p.jours.length}">${p.jours.length}</b><span class="mk-vh">${p.jours.length} ${th('partage.jours')}</span><span class="mono" aria-hidden="true">${th('partage.jours')}</span></div></div><span class="mono cap">${th('accueil.par_jour')}</span><div class="prg" style="--n:${p.jours.length}">${p.jours.map(j => `<div class="dy"><span class="stk">${'<i></i>'.repeat(Math.max(0, Math.min(12, j.n)))}</span><b class="dnum">${e(j.jour)}</b></div>`).join('')}</div></div></div><div class="gp">${p.photos.map(f => `<div class="sl"><div class="ph" ${bg(f.photo)}></div></div>`).join('')}</div></div></div>`; }).join('');
+    return `<div class="pg2" style="--ac:${HEX[p.couleur]}"><div class="stg2" data-n="${deux(i + 1)}"><span class="mono kk">${deux(i + 1)} / ${deux(n)}${p.edition ? ' · ' + e(p.edition) : ''}</span><h3>${e(p.nom)}</h3>${p.lieu ? `<p class="mono">${e(p.lieu)}</p>` : ''}<p class="mono">${e(periode(p.debut, p.fin))}</p><div class="dt"><div class="nmb"><div class="cnt"><div><b aria-hidden="true" data-v="${total}">${total}</b><span class="mk-vh">${total} ${th('accueil.evenements')}</span><span class="mono" aria-hidden="true">${th('accueil.evenements')}</span></div><div><b aria-hidden="true" data-v="${p.jours.length}">${p.jours.length}</b><span class="mk-vh">${p.jours.length} ${th('partage.jours')}</span><span class="mono" aria-hidden="true">${th('partage.jours')}</span></div></div><span class="mono cap">${th('accueil.par_jour')}</span><div class="prg" style="--n:${p.jours.length}">${p.jours.map(j => `<div class="dy"><span class="stk">${'<i></i>'.repeat(Math.max(0, Math.min(12, j.n)))}</span><b class="dnum">${e(j.jour)}</b></div>`).join('')}</div></div></div></div></div>`; }).join('');
   return `<section class="pst" id="pst"><div class="wrap"><h2 class="d h2 rv" style="margin-top:8px">${titre2(d.passes_titre, 'it', ' style="color:#C93F0A"')}</h2>
  <div class="pb" id="pb"><div class="rail" id="rail" aria-hidden="true"><i class="rl"><u id="rlf"></u></i>${'<b class="nd"></b>'.repeat(n)}<span class="cab" id="cab"></span></div>
  <div class="ps2" id="ps2" tabindex="0" role="region" aria-label="${e(tt('accueil.passes'))}"><div id="pl">${eds}</div></div></div></div>${SEP.pst}</section>`;
+}
+
+/** Galerie 3D des photos d'événements passés : coverflow (script), simple bande qui défile sans script. */
+function galerie(d) {
+  if (!d.galerie.length) return '';
+  const n = d.galerie.length;
+  const cartes = d.galerie.map((g, i) => `<button type="button" class="cf-c" data-i="${i}" aria-current="${i === 0}" aria-label="${e(tt('accueil.photo_n', { n: i + 1, total: n }))}"><img data-src="${e(img(g.photo))}" alt="${e(g.alt)}" decoding="async" draggable="false"><noscript><img src="${e(img(g.photo))}" alt="" loading="lazy"></noscript></button>`).join('');
+  return `<section class="glr" id="galerie"><div class="wrap"><h2 class="d h2 rv">${titre2(d.galerie_titre, 'it', ' style="color:#C93F0A"')}</h2>
+ <div class="cf" id="ac-cf" tabindex="0" role="group" aria-roledescription="carousel" aria-label="${e(tt('accueil.galerie'))}"><div class="cf-st">${cartes}</div></div>
+ <div class="cf-nav"><button type="button" class="cf-p" aria-label="${e(tt('accueil.photo_prec'))}"><span aria-hidden="true">←</span></button><span class="cf-k mono" aria-live="polite">1 / ${n}</span><button type="button" class="cf-n" aria-label="${e(tt('accueil.photo_suiv'))}"><span aria-hidden="true">→</span></button></div></div></section>`;
 }
 
 function manifeste(d) {
@@ -196,7 +208,7 @@ export function rendre(d, ctx) {
       : `<link rel="preload" as="image" href="${e(h)}" fetchpriority="high">`)
       + `\n<link rel="stylesheet" href="/assets/accueil/accueil.css">\n<style>${fondu}${hm ? `@media (min-width:768px){.ac{--p-hero:url(${e(h)})}}@media (max-width:767.98px){.ac{--p-hero:url(${e(hm)})}}` : `.ac{--p-hero:url(${e(h)})}`}</style>\n<script src="/assets/accueil/accueil.js" defer></script>`,
     classe: 'ac', sans_liste: true,
-    corps: [hero(d, prochain), evenements(d), voyages(d), bande(d), records(d), passes(d), manifeste(d), histoire(d, prochain), faq(d), liste(d)].filter(Boolean).join('\n'),
+    corps: [hero(d, prochain), evenements(d), voyages(d), bande(d), records(d), passes(d), galerie(d), manifeste(d), histoire(d, prochain), faq(d), liste(d)].filter(Boolean).join('\n'),
     barre: `<div class="mk-sb" data-mk-manual><span class="mk-sb-l">${d.barre.etiquette ? `<span class="mk-mono">${e(d.barre.etiquette)}</span>` : ''}<b>${e(d.barre.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.barre.bouton.href)}" data-mk-ev="sticky_bar">${e(d.barre.bouton.texte)}</a></div>`,
   };
 }

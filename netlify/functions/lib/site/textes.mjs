@@ -85,7 +85,7 @@ export const GROUPES = [
   ] },
   { cle: 'accueil', fr: 'Page d’accueil', en: 'Home page', champs: [
     ['a_la_une', 'Featured'], ['afficher', 'Show'], ['tous', 'All'], ['a_venir', 'Upcoming events, scroll'],
-    ['par_jour', 'Events per day'], ['evenements', 'events'], ['prochain_aria', '{label}: {title} in {city}, {dates}'], ['passes', 'Past events, scroll'], ['rejouer', '{label}, {value}. Tap to replay'],
+    ['par_jour', 'Events per day'], ['evenements', 'events'], ['prochain_aria', '{label}: {title} in {city}, {dates}'], ['passes', 'Past events, scroll'], ['galerie', 'Photos from past events, use the arrows'], ['photo_n', 'Photo {n} of {total}'], ['photo_prec', 'Previous photo'], ['photo_suiv', 'Next photo'], ['rejouer', '{label}, {value}. Tap to replay'],
     ['liste_vide', 'Enter your email to get on the list.', 1],
   ] },
   { cle: 'pages', fr: 'Guides et pages de texte', en: 'Guides and text pages', champs: [

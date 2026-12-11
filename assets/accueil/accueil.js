@@ -21,11 +21,12 @@
  tick(); if (!RM) setInterval(tick, 1000);
 
  /* photos de fond posées en approchant de l'écran (data-bg → background-image, data-bgi → --bgi) */
- const poser = el => { if (el.dataset.bg) el.style.backgroundImage = el.dataset.bg; if (el.dataset.bgi) el.style.setProperty('--bgi', el.dataset.bgi); delete el.dataset.bg; delete el.dataset.bgi; };
+ const poser = el => { if (el.dataset.bg) el.style.backgroundImage = el.dataset.bg; if (el.dataset.bgi) el.style.setProperty('--bgi', el.dataset.bgi); if (el.dataset.src) el.src = el.dataset.src; delete el.dataset.bg; delete el.dataset.bgi; delete el.dataset.src; };
  /* on observe la section : ses blocs rognés (galeries, panneaux épinglés) ne croisent jamais l'écran eux-mêmes */
- const fonds = $$('[data-bg], [data-bgi]');
+ const SEL = '[data-bg], [data-bgi], img[data-src]';
+ const fonds = $$(SEL);
  if ('IntersectionObserver' in window) {
-  const lz = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { [e.target, ...$$('[data-bg], [data-bgi]', e.target)].forEach(poser); lz.unobserve(e.target); } }), { rootMargin: '600px 0px' });
+  const lz = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { [e.target, ...$$(SEL, e.target)].forEach(poser); lz.unobserve(e.target); } }), { rootMargin: '600px 0px' });
   new Set(fonds.map(f => f.closest('section') || f)).forEach(s => lz.observe(s));
  } else fonds.forEach(poser);
 
@@ -119,18 +120,20 @@
  const pb = $('#pb'), ps2 = $('#ps2');
  if (pb && ps2) {
   const secs = $$('.pg2', ps2), rf = $('#rlf'), cab = $('#cab'), nds = $$('#rail .nd'), cols = secs.map(s => getComputedStyle(s).getPropertyValue('--ac').trim());
-  let tk = 0;
+  let tk = 0, vu0 = 0;
   const size = () => { const bh = ps2.clientHeight; pb.style.setProperty('--bh', bh + 'px'); const gh = bh * 1.9, mx = Math.max(1, secs.length * gh - bh); nds.forEach((n, i) => { n.style.top = (i * gh / mx * 100) + '%'; }); };
   const upd = () => { tk = 0; if (RM) return; const s = ps2.scrollTop, bh = ps2.clientHeight, gh = bh * 1.9, mx = Math.max(1, ps2.scrollHeight - bh), p = clamp(s / mx, 0, 1);
-   secs.forEach((sc, g) => { const t = g ? clamp((s - g * gh) / (gh - bh), 0, 1) : 1, dd = ez(clamp((t - .08) / .2, 0, 1)), dys = $$('.dy', sc), n = dys.length;
+   /* première édition : se dévoile pendant que la frise entre à l'écran (puis reste pleine) */
+   const r = pb.getBoundingClientRect(), entree = clamp((innerHeight * .92 - r.top) / (innerHeight * .55), 0, 1); vu0 = Math.max(vu0, entree);
+   secs.forEach((sc, g) => { const t = g ? clamp((s - g * gh) / (gh - bh), 0, 1) : vu0, dd = ez(clamp((t - .05) / (g ? .3 : .95), 0, 1)), dys = $$('.dy', sc), n = dys.length;
     const dt = $('.dt', sc); if (dt) dt.style.setProperty('--d', dd.toFixed(3));
     dys.forEach((y, j) => y.style.setProperty('--v', clamp(dd * (n + 1) - j, 0, 1).toFixed(3)));
-    $$('.cnt b', sc).forEach(b => { b.textContent = Math.round(+b.dataset.v * dd); });
-    $$('.ph', sc).forEach((q, m) => q.style.setProperty('--q', ez(clamp((t - (.38 + .14 * m)) / .12, 0, 1)).toFixed(3))); });
+    $$('.cnt b', sc).forEach(b => { b.textContent = Math.round(+b.dataset.v * dd); }); });
    if (rf) rf.style.transform = 'scaleY(' + p.toFixed(3) + ')';
    if (cab) { cab.style.top = (p * 100) + '%'; cab.style.background = cols[clamp(Math.floor((s + bh * .5) / gh), 0, secs.length - 1)] || ''; }
    nds.forEach((n, i) => n.classList.toggle('on', s >= i * gh - 4)); };
   ps2.addEventListener('scroll', () => { if (!tk) tk = requestAnimationFrame(upd); }, { passive: true });
+  addEventListener('scroll', () => { if (vu0 < 1 && !tk) tk = requestAnimationFrame(upd); }, { passive: true });
   addEventListener('resize', () => { size(); upd(); }); size(); upd();
  }
 
@@ -215,6 +218,31 @@
    try { sessionStorage.setItem('mk-gl-email', je.value.trim()); } catch (err) { /* stockage refusé : sign-up redemandera l'e-mail */ }
    const s = $$('#ac-chips button[aria-pressed="true"]').map(b => b.textContent.trim().slice(0, 40)).filter(Boolean).join(', '); /* libellés des puces écrits dans l'admin, jamais une saisie du visiteur */
    track('home_signup', s ? { s } : undefined); location.assign('/sign-up'); });
+ }
+
+ /* galerie 3D des événements passés : la photo active droite, les voisines inclinées en perspective */
+ const cf = $('#ac-cf');
+ if (cf) {
+  const cs = $$('.cf-c', cf), n = cs.length, k = $('#galerie .cf-k');
+  let a = 0, verrou = 0;
+  const placer = () => { const w = cs[0].offsetWidth || 300;
+   cs.forEach((c, i) => { let r = i - a; if (r > n / 2) r -= n; if (r < -n / 2) r += n; const x = Math.abs(r), vis = x <= 2;
+    c.style.transform = `translate(-50%,-50%) translateX(${(r * w * .6).toFixed(1)}px) translateZ(${-x * 240}px) rotateY(${-r * 12}deg) rotateZ(${r * 8}deg) scale(${Math.max(.4, 1 - x * .16)})`;
+    c.style.opacity = vis ? 1 : 0; c.style.zIndex = 10 - x; c.style.setProperty('--dim', r ? .4 : 0); c.style.pointerEvents = vis ? '' : 'none';
+    c.setAttribute('aria-current', String(!r)); c.tabIndex = r ? -1 : 0; c.setAttribute('aria-hidden', String(!vis)); });
+   if (k) k.textContent = `${a + 1} / ${n}`; };
+  /* pendant qu'une photo se déplace, les clics sur les cartes attendent (pas d'à-coups) ; flèches et clavier passent toujours */
+  const aller = (i, force) => { const t = performance.now(); if (!force && t < verrou) return; verrou = t + (RM ? 0 : 450); a = ((i % n) + n) % n; placer(); };
+  cf.classList.add('on'); placer(); addEventListener('resize', placer);
+  cs.forEach((c, i) => c.addEventListener('click', () => aller(i === a ? a + 1 : i)));
+  $('#galerie .cf-p').addEventListener('click', () => aller(a - 1, true));
+  $('#galerie .cf-n').addEventListener('click', () => aller(a + 1, true));
+  cf.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); aller(a + (e.key === 'ArrowRight' ? 1 : -1), true); } });
+  /* glisser au doigt : un geste horizontal franc change de photo, le défilement vertical reste au navigateur */
+  let x0 = null, y0 = 0;
+  cf.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
+  cf.addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) aller(a + (dx < 0 ? 1 : -1), true); });
+  cf.addEventListener('pointercancel', () => { x0 = null; });
  }
 
  /* puces du formulaire */

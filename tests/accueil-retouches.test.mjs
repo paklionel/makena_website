@@ -67,3 +67,47 @@ test('chiffres clés : « calculer automatiquement » compte les pages publiées
   const champs = MODELES.accueil.schema.find(c => c.cle === 'records').champs;
   for (const k of ['evenements', 'destinations', 'voyages']) assert.ok(champs.find(c => c.cle === k).champs.some(c => c.cle === 'auto' && c.type === 'booleen'), k);
 });
+
+test('Past events : plus de photos dans la frise ; galerie « Photos from past events » juste après, gérée dans l\'admin', async () => {
+  const { MODELES } = await import('../netlify/functions/lib/site/modeles/index.mjs');
+  const s = MODELES.accueil.schema;
+  assert.ok(!s.find(c => c.cle === 'passes').champs.some(c => c.cle === 'photos'), 'plus de photos par édition');
+  const g = s.find(c => c.cle === 'galerie');
+  assert.equal(g.type, 'liste'); assert.ok(g.champs.some(c => c.cle === 'photo' && c.type === 'image'));
+  const p = await page(1280, 800);
+  const r = await p.evaluate(() => ({ ph: document.querySelectorAll('#pst .ph, #pst .gp').length, suivant: document.querySelector('#pst + section')?.id,
+    h2: document.querySelector('#galerie h2')?.textContent.trim(), n: document.querySelectorAll('#galerie .cf-c').length, imgs: [...document.querySelectorAll('#galerie .cf-c img')].every(i => i.alt && (i.getAttribute('src') || i.dataset.src)) }));
+  assert.equal(r.ph, 0); assert.equal(r.suivant, 'galerie'); assert.equal(r.h2, 'Photos from past events.');
+  assert.ok(r.n >= 5, `${r.n} photos`); assert.ok(r.imgs, 'chaque photo a sa description');
+});
+
+test('galerie : coverflow 3D — clic, flèches, clavier, glisser ; boutons de 44 px', async () => {
+  for (const [w, h] of [[375, 812], [1280, 800]]) {
+    const p = await page(w, h, { hasTouch: w < 768 });
+    await p.locator('#galerie').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+    const actif = () => p.evaluate(() => [...document.querySelectorAll('#galerie .cf-c')].findIndex(c => c.getAttribute('aria-current') === 'true'));
+    assert.equal(await actif(), 0);
+    const t = await p.evaluate(() => { const c = document.querySelectorAll('#galerie .cf-c'); return [getComputedStyle(c[0]).transform, getComputedStyle(c[1]).transform]; });
+    assert.notEqual(t[0], t[1], 'les voisines sont inclinées');
+    await p.click('#galerie .cf-n'); await p.waitForTimeout(700); assert.equal(await actif(), 1);
+    await p.click('#galerie .cf-p'); await p.waitForTimeout(700); assert.equal(await actif(), 0);
+    await p.click('#galerie .cf-p'); await p.waitForTimeout(700);
+    const n = await p.$$eval('#galerie .cf-c', l => l.length); assert.equal(await actif(), n - 1, 'en boucle');
+    await p.focus('#galerie .cf'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(700); assert.equal(await actif(), 0);
+    const b = await p.$$eval('#galerie .cf-p, #galerie .cf-n', l => l.map(x => Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height)));
+    assert.ok(b.every(x => x >= 44), 'boutons ' + b);
+    const ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); assert.equal(ov, 0);
+    assert.deepEqual(p.errs, []);
+  }
+});
+
+test('Past events : la première édition se dévoile au défilement, pas d\'emblée', async () => {
+  const p = await page(1280, 800);
+  await p.waitForTimeout(400);
+  const avant = await p.evaluate(() => { const s = document.querySelector('#pl .pg2'); return { n: s.querySelector('.cnt b').textContent, v: getComputedStyle(s.querySelector('.dy')).getPropertyValue('--v').trim() }; });
+  assert.equal(avant.n, '0'); assert.ok(!avant.v || +avant.v === 0, 'barres encore vides : ' + avant.v);
+  await p.evaluate(() => { const r = document.getElementById('pb').getBoundingClientRect(); scrollTo({ top: scrollY + r.top - 80, behavior: 'instant' }); });
+  await p.waitForTimeout(400);
+  const apres = await p.evaluate(() => { const s = document.querySelector('#pl .pg2'), b = s.querySelector('.cnt b'); return { n: +b.textContent, v: +b.dataset.v }; });
+  assert.equal(apres.n, apres.v, 'compteur plein une fois la frise en vue');
+});

@@ -295,20 +295,6 @@
      "jour": "7",
      "n": 2
     }
-   ],
-   "photos": [
-    {
-     "photo": "images/accueil/white.webp"
-    },
-    {
-     "photo": "images/accueil/orange.webp"
-    },
-    {
-     "photo": "images/accueil/red.webp"
-    },
-    {
-     "photo": "images/accueil/tall.webp"
-    }
    ]
   },
   {
@@ -347,20 +333,6 @@
      "jour": "6",
      "n": 2
     }
-   ],
-   "photos": [
-    {
-     "photo": "images/accueil/roof.webp"
-    },
-    {
-     "photo": "images/accueil/boat.webp"
-    },
-    {
-     "photo": "images/accueil/wet.webp"
-    },
-    {
-     "photo": "images/accueil/villa.webp"
-    }
    ]
   },
   {
@@ -383,21 +355,61 @@
      "jour": "21",
      "n": 2
     }
-   ],
-   "photos": [
-    {
-     "photo": "images/accueil/allacc.webp"
-    },
-    {
-     "photo": "images/accueil/night.webp"
-    },
-    {
-     "photo": "images/accueil/hero.webp"
-    },
-    {
-     "photo": "images/accueil/kamer.webp"
-    }
    ]
+  }
+ ],
+ "galerie_titre": {
+  "debut": "Photos from",
+  "accent": "past events."
+ },
+ "galerie": [
+  {
+   "photo": "images/accueil/white.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/orange.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/red.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/tall.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/roof.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/boat.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/wet.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/villa.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/allacc.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/night.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/hero.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/kamer.webp",
+   "alt": "Photo from Fête de la Musique"
   }
  ],
  "manifeste": {

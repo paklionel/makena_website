@@ -475,20 +475,16 @@ html.ac-js .ac .rv:not(.in){opacity:0;transform:translateY(34px)}
 .ac .dy .mono{color:#C9B9A8}
 .ac .stk{display:flex;flex-direction:column-reverse;gap:3px;height:42px;justify-content:flex-start}
 .ac .stk i{display:block;height:11px;border-radius:3px;background:var(--ac);transform:scaleY(var(--v,0));opacity:var(--v,0);transform-origin:bottom}
-.ac .gp{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;margin-top:18px;flex:1;min-height:0}
-.ac .sl{min-height:0;min-width:0}
 .ac .stg2{position:sticky}
 .ac .stg2::after{content:attr(data-n);position:absolute;right:14px;top:4px;font:700 110px/1 'Unbounded',var(--dsp);color:transparent;-webkit-text-stroke:1.5px rgba(244,237,226,.14);pointer-events:none}
-.ac .stg2 .ph{width:100%;height:100%;border-radius:14px;background:var(--ink2) center/cover;opacity:var(--q,0);transform:translateY(calc((1 - var(--q,0))*30px)) scale(calc(.82 + .18*var(--q,0))) rotate(calc((1 - var(--q,0))*-3deg))}
 @media(min-width:900px){.ac .stg2{padding-right:30px}
-.ac .gp{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}
 .ac .pb{min-height:560px}}
 @media(prefers-reduced-motion:reduce){.ac .pb{height:auto}
 .ac .ps2{height:auto;overflow:visible}
 .ac .pg2{height:auto}
 .ac .stg2{position:static;height:auto}
 .ac .rail{display:none}
-.ac .dt,.ac .stg2 .ph,.ac .stk i{opacity:1;transform:none}
+.ac .dt,.ac .stk i{opacity:1;transform:none}
 .ac .cnt b{}}
 /* about tighten */
 .ac .abl{margin-top:20px;gap:18px}
@@ -770,3 +766,30 @@ html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
 .ac .cnt b{font-size:clamp(26px,2vw + 16px,36px)}
 .ac .fcta{font-size:clamp(30px,3.6vw + 14px,56px)}
 .ac .band{font-size:clamp(20px,2vw + 12px,34px)}
+
+/* Past events sans photos : frise plus courte */
+.ac .pb{height:min(64svh,540px);min-height:430px}
+@media(min-width:900px){.ac .pb{min-height:450px}}
+
+/* Galerie 3D « Photos from past events » : coverflow posé par le script (.on) ; sans script, une bande qui défile */
+.ac .glr{position:relative;padding:30px 0 44px;overflow:clip}
+.ac .glr .h2{margin:8px 0 10px}
+.ac .cf{--cw:min(400px,70vw);position:relative;outline:none;border-radius:22px}
+.ac .cf:focus-visible{box-shadow:0 0 0 2px var(--sun)}
+.ac .cf-st{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 0}
+.ac .cf-st::-webkit-scrollbar{display:none}
+.ac .cf-c{position:relative;flex:none;width:var(--cw);aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--ink);scroll-snap-align:center;padding:0;cursor:pointer}
+.ac .cf-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ac .cf-c::after{content:"";position:absolute;inset:0;background:var(--ink);opacity:var(--dim,0);transition:opacity .6s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.ac .cf.on{height:calc(var(--cw) + 36px);display:flex;align-items:center;justify-content:center;perspective:1600px;overflow:hidden;touch-action:pan-y}
+.ac .cf.on .cf-st{position:relative;display:block;width:var(--cw);height:var(--cw);overflow:visible;padding:0;transform-style:preserve-3d}
+.ac .cf.on .cf-c{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .6s cubic-bezier(.22,1,.36,1)}
+.ac .cf.on .cf-c[aria-current=true]{cursor:default}
+.ac .cf-nav{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:12px}
+.ac .cf-nav button{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink);font-size:18px;transition:background .25s,color .25s}
+.ac .cf-nav button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.ac .cf-k{min-width:5ch;text-align:center;color:var(--mut)}
+@media (hover:hover) and (pointer:fine){.ac .cf-nav button:hover{background:var(--ink);color:var(--sand)}}
+@media(prefers-reduced-motion:reduce){.ac .cf.on .cf-c,.ac .cf-c::after{transition:none}}
+
+.ac .cf-c img[data-src]{opacity:0}
