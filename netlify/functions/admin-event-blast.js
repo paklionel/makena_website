@@ -1,4 +1,5 @@
 const mails = require('./lib/emails-site');
+const { envoyerParLots } = require('./lib/envoi-lots');
 const { requireRole } = require('./lib/admin-auth');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { getSupabase } = require('./lib/supabase');
@@ -108,32 +109,17 @@ exports.handler = async function(event) {
         const buyers = essai !== null ? [{ name: tous[0]?.name || 'Guest', email: essai }] : tous;
         if (!buyers.length) return json(200, { sent: 0, message: 'No buyers found for this event.' });
 
-        const results = [];
-        for (const buyer of buyers) {
+        const results = await envoyerParLots(buyers.map(buyer => {
             // Personalise the body: replace {name} with their first name
             const firstName = (buyer.name || 'Guest').split(' ')[0];
             const personalBody = body.replace(/\{name\}/g, firstName);
-
-            try {
-                const res = await fetch('https://api.resend.com/emails', {
-                    method: 'POST',
-                    headers: {
-                        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        from: process.env.TICKET_FROM_EMAIL,
-                        to: buyer.email,
-                        subject: essai !== null ? '[TEST] ' + subject : subject,
-                        html: buildBlastEmailHtml({ name: firstName, subject, body: personalBody })
-                    })
-                });
-                const data = await res.json();
-                results.push({ email: buyer.email, ok: res.ok, error: res.ok ? null : (data.message || 'Failed') });
-            } catch (err) {
-                results.push({ email: buyer.email, ok: false, error: err.message });
-            }
-        }
+            return {
+                from: process.env.TICKET_FROM_EMAIL,
+                to: buyer.email,
+                subject: essai !== null ? '[TEST] ' + subject : subject,
+                html: buildBlastEmailHtml({ name: firstName, subject, body: personalBody })
+            };
+        }));
 
         const sent = results.filter(r => r.ok).length;
         const failed = results.filter(r => !r.ok);

@@ -1,3 +1,4 @@
+const { envoyerParLots } = require('./lib/envoi-lots');
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 
@@ -148,33 +149,15 @@ exports.handler = async function (event) {
         }
 
         await mails.chargerEmails();
-        const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-        const results = [];
-        for (const contact of contacts) {
+        const results = await envoyerParLots(contacts.map(contact => {
             const firstName = contact.first_name || 'Hey';
-            try {
-                const res = await fetch('https://api.resend.com/emails', {
-                    method: 'POST',
-                    headers: {
-                        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        from: process.env.TICKET_FROM_EMAIL,
-                        to: contact.email,
-                        subject: mails.texte(mails.emails().annonce.sujet, { name: firstName }),
-                        html: buildEmail(firstName, siteUrl)
-                    })
-                });
-                const data = await res.json();
-                results.push({ email: contact.email, ok: res.ok, error: res.ok ? null : (data.message || 'Failed') });
-            } catch (err) {
-                results.push({ email: contact.email, ok: false, error: err.message });
-            }
-            // Stay well under Resend's 10 req/sec rate limit
-            await sleep(150);
-        }
+            return {
+                from: process.env.TICKET_FROM_EMAIL,
+                to: contact.email,
+                subject: mails.texte(mails.emails().annonce.sujet, { name: firstName }),
+                html: buildEmail(firstName, siteUrl)
+            };
+        }));
 
         const sent = results.filter(r => r.ok).length;
         const failed = results.filter(r => !r.ok);

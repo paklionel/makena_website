@@ -13,7 +13,7 @@ const { listTicketDefinitions } = require('../netlify/functions/lib/ticket-catal
 function reseau() {
   const envois = []; const vrai = globalThis.fetch;
   globalThis.fetch = async (u, o) => {
-    if (String(u).includes('api.resend.com')) { envois.push(JSON.parse(o.body)); return new Response('{"id":"e1"}', { status: 200 }); }
+    if (String(u).includes('api.resend.com')) { envois.push(...[].concat(JSON.parse(o.body))); return new Response('{"id":"e1"}', { status: 200 }); }
     return new Response('[]', { status: 200 });
   };
   process.env.SUPABASE_URL = 'https://base.test'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'cle';
@@ -45,4 +45,57 @@ test('essai : adresse invalide refusée, rien n’est envoyé', async () => {
   try { r = await appel({ subject: 'S', body: 'B', test: 'pas-une-adresse' }); } finally { n.fin(); }
   assert.equal(r.statusCode, 400);
   assert.equal(n.envois.length, 0);
+});
+
+/** Resend simulé : note chaque appel ; `refuser(n)` fait échouer l'appel n (0, 1…). */
+function reseauLots(refuser = () => false) {
+  const appels = []; const vrai = globalThis.fetch;
+  globalThis.fetch = async (u, o) => {
+    const url = String(u);
+    if (url.includes('api.resend.com')) {
+      const n = appels.push({ url, corps: JSON.parse(o.body) }) - 1;
+      if (refuser(n)) return new Response('{"message":"rate limit"}', { status: 429 });
+      const c = JSON.parse(o.body);
+      return new Response(JSON.stringify(Array.isArray(c) ? { data: c.map((_, i) => ({ id: 'e' + i })) } : { id: 'e1' }), { status: 200 });
+    }
+    return new Response('[]', { status: 200 });
+  };
+  process.env.SUPABASE_URL = 'https://base.test'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'cle';
+  process.env.RESEND_API_KEY = 're'; process.env.TICKET_FROM_EMAIL = 'tickets@makenaevents.com'; process.env.PAUSE_LOTS_MS = '0';
+  return { appels, fin: () => { globalThis.fetch = vrai; for (const k of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'RESEND_API_KEY', 'TICKET_FROM_EMAIL', 'PAUSE_LOTS_MS']) delete process.env[k]; } };
+}
+
+const acheteurs = n => Array.from({ length: n }, (_, i) => ({ holder_name: 'P' + i, holder_email: `p${i}@example.com`, ticket_code: 'T' + i, event_name: def.name, status: 'valid' }));
+
+test('envoi à tous : par lots de 100 (2 appels pour 150), chacun personnalisé', async () => {
+  const n = reseauLots();
+  utiliserBase(fausseBase({ event_tickets: acheteurs(150), eventbrite_imports: [] }));
+  let r;
+  try { r = await appel({ subject: 'S', body: 'Hi {name}' }); } finally { n.fin(); }
+  assert.equal(r.statusCode, 200, r.body);
+  assert.deepEqual(n.appels.map(a => [a.url.endsWith('/emails/batch'), a.corps.length]), [[true, 100], [true, 50]]);
+  assert.match(n.appels[1].corps[0].html, /Hi P100/);
+  assert.equal(n.appels[1].corps[0].to, 'p100@example.com');
+  assert.deepEqual(JSON.parse(r.body), { sent: 150, failed: [], total: 150 });
+});
+
+test('envoi à tous : un lot refusé compte ses adresses en échec, les autres partent', async () => {
+  const n = reseauLots(i => i === 1);
+  utiliserBase(fausseBase({ event_tickets: acheteurs(120), eventbrite_imports: [] }));
+  let r;
+  try { r = await appel({ subject: 'S', body: 'B' }); } finally { n.fin(); }
+  const c = JSON.parse(r.body);
+  assert.equal(c.sent, 100);
+  assert.equal(c.failed.length, 20);
+  assert.equal(c.failed[0].email, 'p100@example.com');
+});
+
+test('annonce séjour : par lots aussi', async () => {
+  const n = reseauLots();
+  utiliserBase(fausseBase({ trip_interests: Array.from({ length: 101 }, (_, i) => ({ first_name: 'A' + i, last_name: null, email: `a${i}@example.com` })) }));
+  let r;
+  try { r = await require('../netlify/functions/admin-trip-blast.js').handler({ httpMethod: 'POST', headers: { authorization: 'Bearer ' + createAdminToken('lea') }, body: '{}' }); } finally { n.fin(); }
+  assert.equal(r.statusCode, 200, r.body);
+  assert.deepEqual(n.appels.map(a => a.corps.length), [100, 1]);
+  assert.equal(JSON.parse(r.body).sent, 101);
 });

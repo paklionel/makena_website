@@ -18,7 +18,7 @@ function reseau(reglages = {}) {
   const vrai = globalThis.fetch;
   globalThis.fetch = async (u, o) => {
     const url = String(u);
-    if (url.includes('api.resend.com')) { envois.push(JSON.parse(o.body)); return new Response('{"id":"e1"}', { status: 200 }); }
+    if (url.includes('api.resend.com')) { envois.push(...[].concat(JSON.parse(o.body))); return new Response('{"id":"e1"}', { status: 200 }); }
     const cle = Object.keys(reglages).find(k => url.includes(encodeURIComponent(k)));
     return new Response(JSON.stringify(cle ? [{ value: JSON.stringify(reglages[cle]) }] : []), { status: 200 });
   };
