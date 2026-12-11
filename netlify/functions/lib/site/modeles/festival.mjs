@@ -19,8 +19,8 @@ const EVENEMENT = [
   { cle: 'type', type: 'choix', libelle: L('Type', 'Kind'), requis: true, valeurs: ['jour', 'nuit', 'bateau'] },
   T('lieu', 'Lieu', 'Venue'),
   T('adresse', 'Adresse', 'Address'),
-  { cle: 'lieu_ref', type: 'ref', source: 'lieux', libelle: L('Lieu (répertoire)', 'Venue (directory)'), aide: L('Choisi dans Commun → Répertoire : lieux. Remplace le lieu saisi à la main. Aucun lieu : « Venue TBA ».', 'Picked from Common → Directory: venues. Replaces the venue typed by hand. No venue: “Venue TBA”.') },
-  { cle: 'lineup', type: 'liste', libelle: L('Line-up (répertoire)', 'Line-up (directory)'), aide: L('Artistes choisis dans Commun → Répertoire : artistes. Vide : « Line-up TBA ».', 'Artists picked from Common → Directory: artists. Empty: “Line-up TBA”.'), champs: [{ cle: 'artiste', type: 'ref', source: 'artistes', requis: true, libelle: L('Artiste', 'Artist') }] },
+  { cle: 'lieu_ref', type: 'ref', source: 'lieux', libelle: L('Lieu (répertoire)', 'Venue (directory)'), aide: L('Choisi dans Commun → Répertoire : lieux. Remplace le lieu saisi à la main. Aucun lieu : rien ne s’affiche.', 'Picked from Common → Directory: venues. Replaces the venue typed by hand. No venue: nothing is shown.') },
+  { cle: 'lineup', type: 'liste', libelle: L('Line-up (répertoire)', 'Line-up (directory)'), aide: L('Artistes choisis dans Commun → Répertoire : artistes. Vide : rien ne s’affiche.', 'Artists picked from Common → Directory: artists. Empty: nothing is shown.'), champs: [{ cle: 'artiste', type: 'ref', source: 'artistes', requis: true, libelle: L('Artiste', 'Artist') }] },
   TL('description', 'Description', 'Description', { requis: true }),
   T('tenue', 'Tenue', 'Dress code'),
   { cle: 'photo', type: 'image', libelle: L('Photo (sans texte)', 'Photo (no text)'), requis: true },
@@ -160,12 +160,23 @@ const jourMois = iso => { const t = jour(iso); return `${MOIS[t.m - 1]} ${t.j}`;
 const avecOuverture = d => (d.statut === 'annonce' && ouv(d.ouverture) && !bientot(ouv(d.ouverture)) ? { ...d, statut: 'en_vente' } : d);
 
 function carte(ev) {
+  /* lieu juste après l'horaire, sans libellé ; rien quand il n'est pas connu (jamais de « TBA ») */
   const lieu = [ev.lieu, ev.adresse].filter(Boolean).join(', ');
+  const artistes = (ev._artistes || []).map(a => a.nom);
   return `<article class="fs-ev" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">`
-    + `<div class="fs-eb"><h4>${ev.page ? `<a href="${href(ev.page)}">${e(ev.nom)}</a>` : e(ev.nom)}</h4><p class="fs-m"><i aria-hidden="true"></i>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</p>`
-    + (lieu ? `<p class="fs-lieu">${e(lieu)}</p>` : ev._prog ? `<p class="fs-lieu fs-tba">${th('festival.lieu_tba')}</p>` : '')
-    + (ev._prog ? `<p class="fs-lu">${(ev._artistes || []).length ? th('festival.lineup', { names: ev._artistes.map(a => a.nom).join(' · ') }) : th('festival.lineup_tba')}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
-    + `<p class="fs-ds">${e(ev.description)}</p>${bientot(ev._ouv) ? `<p class="fs-px fs-bientot">${th('festival.bientot', { date: jourMois(ev._ouv) })}</p>` : prixDes(ev) ? `<p class="fs-px">${e(prixDes(ev))}</p>` : ''}</div></article>`;
+    + `<div class="fs-eb"><h4>${ev.page ? `<a href="${href(ev.page)}">${e(ev.nom)}</a>` : e(ev.nom)}</h4><p class="fs-m"><i aria-hidden="true"></i><span>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</span>${lieu ? `<span class="fs-lieu" title="${e(lieu)}">${e(lieu)}</span>` : ''}</p>`
+    + (ev._prog && artistes.length ? `<p class="fs-lu">${th('festival.lineup', { names: artistes.join(' · ') })}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
+    + `<p class="fs-ds">${e(ev.description)}</p>${achat(ev)}</div></article>`;
+}
+
+/** Bas de carte : « On sale … » avant l'ouverture ; sinon le prix et, au programme, le bouton qui ajoute la soirée au panier. */
+function achat(ev) {
+  if (bientot(ev._ouv)) return `<p class="fs-px fs-bientot">${th('festival.bientot', { date: jourMois(ev._ouv) })}</p>`;
+  const px = prixDes(ev);
+  if (!px) return '';
+  const b = ev._prog && catalogue.getTicketDefinition(ev.billet_id);
+  if (!b) return `<p class="fs-px">${e(px)}</p>`;
+  return `<div class="fs-ac"><p class="fs-px">${e(px)}</p><button type="button" class="mk-btn mk-btn--org fs-cmd" data-ticket-id="${e(ev.billet_id)}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(b.currency || 'eur')}" data-mk-ev="fest_event_cart" aria-label="${e(tt('festival.commander_n', { name: ev.nom }))}">${th('festival.commander')}</button></div>`;
 }
 
 /** « From €15 » : le plus petit prix des paliers du billet (catalogue du serveur). */

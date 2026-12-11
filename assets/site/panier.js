@@ -159,6 +159,13 @@ document.addEventListener('keydown', (e) => {
         openCartPanel();
     }
 
+    /* billet d'une soirée posé par la page (catalogue du serveur) : nom, prix et devise connus avant l'ajout */
+    function addTicket(p) {
+        if (!p || !p.id) return;
+        if (!TICKETS[p.id]) TICKETS[p.id] = { name: String(p.name || p.id).slice(0, 120), price: Number(p.price) || 0, currency: p.currency || 'eur' };
+        addToCart(p.id);
+    }
+
     /* pass d'une page destination : nom, prix de la release en cours, et pour un pass au choix les soirées choisies
        (gardées dans la ligne du panier ; le serveur ne garde que les soirées du pass, dans sa limite) */
     function addPass(p) {
@@ -634,6 +641,7 @@ document.addEventListener('keydown', (e) => {
     window.MakenaCart = {
         open: openCartPanel,
         addPass: addPass,
+        add: addTicket,
         sync: syncCartUI,
         count: cartCount,
         checkout: function () { var items = getCart(); if (items.length) openCheckout(null, null, items); else openCartPanel(); }

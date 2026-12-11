@@ -93,4 +93,13 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
   blocs.forEach(b => io.observe(b));
  }
+
+ /* « Get tickets » d'une soirée du programme : la soirée va au panier (script du panier chargé au besoin), qui s'ouvre */
+ d.querySelectorAll('.fs-cmd').forEach(bt => bt.addEventListener('click', () => {
+  const mk = window.MK && window.MK.chargerPanier;
+  if (!mk) return;
+  bt.disabled = true;
+  mk().then(c => { if (c.add) c.add({ id: bt.dataset.ticketId, name: bt.dataset.nom, price: +bt.dataset.prix, currency: bt.dataset.devise }); })
+   .catch(() => {}).finally(() => { bt.disabled = false; });
+ }));
 })();
