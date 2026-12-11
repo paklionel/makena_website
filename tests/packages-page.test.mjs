@@ -30,7 +30,7 @@ test('rendu : section Packages avant le programme, trois pass nommés, prix et p
   const h = await rendu('/afronation');
   const i = h.indexOf('id="passes"'), j = h.indexOf('id="programme"');
   assert.ok(i > 0 && i < j, 'packages avant les billets à l’unité');
-  for (const n of ['Golden Hour', 'Main Character', 'Takeover']) assert.ok(h.includes(n), n);
+  for (const n of ['3X Access Pass', 'Elite Pass', 'VIP Infinite Pass', 'The Flex Trio', 'The Squad or Marathon', 'The God Mode']) assert.ok(h.includes(n), n);
   assert.match(h, /data-pass="pt27_pass_3"[^>]*data-nombre="3"/);
   assert.match(h, /data-pass="pt27_pass_all"[^>]*data-nombre="0"/);
   assert.match(h, /€39/);
@@ -42,7 +42,7 @@ test('schéma : packages modifiables dans l’admin (billet, nom, accroche, avan
   const pk = MODELES.festival.schema.find(c => c.cle === 'packages');
   assert.ok(pk && pk.type === 'groupe');
   const l = pk.champs.find(c => c.cle === 'liste');
-  assert.deepEqual(l.champs.map(c => c.cle), ['billet_id', 'nom', 'accroche', 'avantages', 'etiquette']);
+  assert.deepEqual(l.champs.map(c => c.cle), ['billet_id', 'nom', 'accroche', 'avantages', 'etiquette', 'vedette']);
 });
 
 test('prix vivants : release en cours, release suivante, économie face aux billets seuls', async () => {
@@ -51,7 +51,11 @@ test('prix vivants : release en cours, release suivante, économie face aux bill
   await c.locator('.pk-rel:not(:empty)').waitFor();
   assert.match(await c.locator('.pk-rel').textContent(), /Early Bird/);
   assert.match(await c.locator('.pk-px').textContent(), /€49/);
-  assert.match(await c.locator('.pk-nx').textContent(), /€65/);
+  assert.equal(await c.locator('.pk-ph li').count(), 6, 'six releases visibles');
+  assert.equal(await c.locator('.pk-ph li.done').count(), 1, 'Community Release passée');
+  assert.match(await c.locator('.pk-ph li.now').textContent(), /Early Bird.*€49/);
+  assert.match(await c.locator('.pk-ph li.now + li').textContent(), /€65/);
+  assert.equal(await c.locator('.pk-nx').count(), 0, 'le prix suivant n’est plus répété hors de l’échelle');
   assert.match(await p.locator('[data-pass="pt27_pass_5"] .pk-rel').textContent(), /almost gone/i);
   assert.match(await p.locator('[data-pass="pt27_pass_all"] .pk-sv').textContent(), /save/i);
   assert.deepEqual(p.errs, []);
@@ -93,9 +97,9 @@ test('mise en page : rien ne déborde à 320, 375 et 1280 ; cartes côte à côt
   for (const w of [320, 375, 1280]) {
     const p = await page({ w, h: 900 });
     const r = await p.evaluate(() => {
-      const cs = [...document.querySelectorAll('.pk-c')].map(c => c.getBoundingClientRect());
+      const cs = [...document.querySelectorAll('.pk-c')];
       const bt = [...document.querySelectorAll('#passes button')].filter(x => x.offsetParent).map(x => x.getBoundingClientRect().height);
-      return { ov: document.documentElement.scrollWidth - innerWidth, tops: new Set(cs.map(c => Math.round(c.top))).size, n: cs.length, bt: Math.min(...bt) };
+      return { ov: document.documentElement.scrollWidth - innerWidth, tops: new Set(cs.map(c => c.offsetTop)).size, n: cs.length, bt: Math.min(...bt) };
     });
     assert.ok(r.ov <= 0, `${w} : déborde de ${r.ov}px`);
     assert.equal(r.n, 3);
@@ -121,5 +125,46 @@ test('feuille épurée : au repos un seul « + » par soirée ; une fois choisie
   assert.equal(await d.locator('.pk-dt').count(), 0, 'plus de pastilles de couleur');
   const r = await d.evaluate(el => [...el.querySelectorAll('.pk-pl')].filter(x => x.offsetParent).map(x => getComputedStyle(x).backgroundColor));
   assert.ok(r.filter(c => c === 'rgb(26, 20, 16)').length <= 1, 'plus de rangée de gros boutons noirs');
+  assert.deepEqual(p.errs, []);
+});
+
+test('Elite Pass mis en avant : une seule carte vedette, étiquette, ligne FOMO', async () => {
+  const h = await rendu('/afronation');
+  assert.equal((h.match(/pk-top/g) || []).length, 1, 'une seule vedette');
+  assert.match(h, /class="pk-c pk-top"[^>]*data-pass="pt27_pass_5"/);
+  assert.match(h, /Most chosen/);
+  assert.match(h, /class="pk-fomo[^"]*"[^>]*>[^<]*<i[^>]*><\/i>[^<]*Prices rise/);
+});
+
+test('feuille : une soirée choisie se détache nettement (cadre orange, coche)', async () => {
+  const p = await page();
+  await p.locator('[data-pass="pt27_pass_3"] .pk-ch').click();
+  const d = p.locator('#pk-sheet'); await d.waitFor({ state: 'visible' });
+  await d.locator('.pk-o[data-e="pt27_red_flag_party"] .pk-pl').click();
+  const st = await d.locator('.pk-o.on').evaluate(o => ({ sh: getComputedStyle(o).boxShadow, ck: getComputedStyle(o.querySelector('.pk-ot b'), '::before').content }));
+  assert.match(st.sh, /inset/, 'cadre');
+  assert.notEqual(st.ck, 'none', 'coche devant le nom');
+  assert.deepEqual(p.errs, []);
+});
+
+test('rendu : échelle des releases sans quantités, lisible sans script', async () => {
+  const h = await rendu('/afronation');
+  const m = h.match(/data-pass="pt27_pass_3"[\s\S]*?<ol class="pk-ph"[^>]*>([\s\S]*?)<\/ol>/);
+  assert.ok(m, 'échelle présente');
+  for (const x of ['Community', 'Early Bird', 'Final', '€39', '€49', '€129']) assert.ok(m[1].includes(x), x);
+  assert.doesNotMatch(m[1], /left|spots|\b10\b/i, 'jamais de quantités');
+});
+
+test('mobile : pass côte à côte à faire glisser, ouverture sur la carte vedette', async () => {
+  const p = await page();
+  const r = await p.evaluate(() => {
+    const g = document.querySelector('.pk-g'), cs = [...g.querySelectorAll('.pk-c')], top = g.querySelector('.pk-top').getBoundingClientRect();
+    return { tops: new Set(cs.map(c => c.offsetTop)).size, glisse: g.scrollWidth > g.clientWidth, snap: getComputedStyle(g).scrollSnapType, vis: top.left >= 0 && top.right <= innerWidth + 1, ov: document.documentElement.scrollWidth - innerWidth };
+  });
+  assert.equal(r.tops, 1, 'sur une ligne');
+  assert.ok(r.glisse, 'défilement horizontal');
+  assert.match(r.snap, /x/);
+  assert.ok(r.vis, 'Elite visible à l’arrivée');
+  assert.ok(r.ov <= 0);
   assert.deepEqual(p.errs, []);
 });

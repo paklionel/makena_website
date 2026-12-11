@@ -7,6 +7,8 @@
   const fmt = (a, c) => new Intl.NumberFormat('en-US', { style: 'currency', currency: (c || 'eur').toUpperCase(), maximumFractionDigits: 0 }).format(a / 100);
   const cartes = [...sec.querySelectorAll('.pk-c')];
   const sh = d.getElementById('pk-sheet');
+  const g = sec.querySelector('.pk-g'), top = sec.querySelector('.pk-top');
+  if (g && top && g.scrollWidth > g.clientWidth) g.scrollLeft = top.offsetLeft - (g.clientWidth - top.offsetWidth) / 2;
   const SEL = {}; /* soirées choisies par pass (identifiants, répétés pour plusieurs billets) */
   const PRIX = {}; /* prix de la release en cours par pass */
   let dispo = {};
@@ -29,8 +31,13 @@
     c.querySelector('.pk-px b').textContent = fmt(p, cur);
     const parts = n || ids.length;
     c.querySelector('.pk-pp').textContent = T('par', '{price} a party', { price: fmt(Math.round(p / parts / 100) * 100, cur) });
-    const t = v && v.tiers ? v.tiers : [], i = t.findIndex(x => x.active), nx = i > -1 ? t.slice(i + 1).find(x => !x.soldOut) : null;
-    c.querySelector('.pk-nx').textContent = nx ? T('puis', 'Next release: {price}', { price: fmt(nx.amount, nx.currency || cur) }) : '';
+    /* échelle des releases : passées barrées, en cours en avant, suivantes avec leur prix (jamais de quantités) */
+    const t = v && v.tiers ? v.tiers : [], i = t.findIndex(x => x.active);
+    c.querySelectorAll('.pk-ph li').forEach(li => {
+      const k = t.findIndex(x => x.id === li.dataset.t), x = t[k];
+      li.className = !x || i < 0 ? '' : k === i ? 'now' : (k < i || x.soldOut) ? 'done' : '';
+      if (x) li.querySelector('b').textContent = fmt(x.amount, x.currency || cur);
+    });
     const seuls = ids.map(prixSeul).filter(x => x > 0);
     const valeur = n ? Math.round(seuls.reduce((s, x) => s + x, 0) / Math.max(seuls.length, 1)) * n : seuls.reduce((s, x) => s + x, 0);
     c.querySelector('.pk-sv').textContent = valeur - p >= 100 ? T('epargne', 'Save {price} vs single tickets', { price: fmt(valeur - p, cur) }) : '';

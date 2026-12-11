@@ -22,24 +22,25 @@
   "liste": [
    {
     "billet_id": "pt27_pass_3",
-    "nom": "Golden Hour Pass",
-    "accroche": "Your first taste of Makena week: three parties, your call.",
-    "avantages": "Day or night, mix as you like\nSeveral tickets for the same party: bring your crew\nQR codes by email right after checkout",
+    "nom": "3X Access Pass",
+    "accroche": "The Flex Trio",
+    "avantages": "Solo: 3 parties, you choose when\nGroup: 3 friends enter 1 party together\nValid all week, at every venue",
     "etiquette": ""
    },
    {
     "billet_id": "pt27_pass_5",
-    "nom": "Main Character Pass",
-    "accroche": "Five parties to own the week, from the first sunset to the last song.",
-    "avantages": "Day or night, mix as you like\nSeveral tickets for the same party: bring your crew\nQR codes by email right after checkout",
-    "etiquette": "Our pick"
+    "nom": "Elite Pass",
+    "accroche": "The Squad or Marathon",
+    "avantages": "Solo: pick any 5 parties across the week\nSquad: 5 friends enter 1 party together\nMaximum nights, minimum spend",
+    "etiquette": "Most chosen",
+    "vedette": true
    },
    {
     "billet_id": "pt27_pass_all",
-    "nom": "Takeover Pass",
-    "accroche": "Every Makena party of the week. Nothing to choose, nothing to miss.",
-    "avantages": "All 13 parties, day and night\nOne QR code per party, sent by email\nNo picking: just show up",
-    "etiquette": "Best value"
+    "nom": "VIP Infinite Pass",
+    "accroche": "The God Mode. No limits.",
+    "avantages": "All 13 parties, zero exceptions\nOne QR code per party, sent by email\nNo picking: just show up",
+    "etiquette": "Golden tier"
    }
   ]
  },

@@ -630,7 +630,7 @@ const ticketCatalog = {
         tiers: portimao2027Releases
     },
     pt27_pass_3: {
-        name: 'Golden Hour Pass · Portimao 2027',
+        name: '3X Access Pass · Portimao 2027',
         description: '3 Makena parties of your choice, day or night (boat party not included). Several tickets for the same party allowed.',
         amount: 3900,
         currency: 'eur',
@@ -640,7 +640,7 @@ const ticketCatalog = {
         tiers: paliersPass([[3900, 10], [4900, 15], [6500, 25], [7900, 50], [9900, 60], [12900, 40]])
     },
     pt27_pass_5: {
-        name: 'Main Character Pass · Portimao 2027',
+        name: 'Elite Pass · Portimao 2027',
         description: '5 Makena parties of your choice, day or night (boat party not included). Several tickets for the same party allowed.',
         amount: 5900,
         currency: 'eur',
@@ -650,7 +650,7 @@ const ticketCatalog = {
         tiers: paliersPass([[5900, 10], [7900, 15], [9900, 25], [11900, 50], [15900, 60], [19900, 40]])
     },
     pt27_pass_all: {
-        name: 'Takeover Pass · Portimao 2027',
+        name: 'VIP Infinite Pass · Portimao 2027',
         description: 'Every Makena party of the week: day, night and boat. One ticket per party.',
         amount: 14900,
         currency: 'eur',

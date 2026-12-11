@@ -52,7 +52,8 @@ export const schema = [
       T('nom', 'Nom affiché', 'Display name', { requis: true, max: 40 }),
       T('accroche', 'Promesse en une phrase', 'One-line promise', { max: 120 }),
       TL('avantages', 'Avantages (un par ligne)', 'Perks (one per line)', { max: 400 }),
-      T('etiquette', 'Étiquette (ex. « Our pick », vide : aucune)', 'Tag (e.g. “Our pick”, empty: none)', { max: 24 }),
+      T('etiquette', 'Étiquette (ex. « Most chosen », vide : aucune)', 'Tag (e.g. “Most chosen”, empty: none)', { max: 24 }),
+      { cle: 'vedette', type: 'booleen', libelle: L('Mettre en avant (un seul pass : carte agrandie + message d’urgence)', 'Highlight (one pass only: larger card + urgency line)') },
     ] },
   ] },
   { cle: 'evenements', type: 'liste', unique: 'id', libelle: L('Programme de cette édition', 'This edition’s programme'), champs: EVENEMENT },
@@ -148,12 +149,12 @@ function lesPasses(d) {
 const OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const NON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
-function cartePass({ p, b }, d) {
+function cartePass({ p, b }, d, top) {
   const choix = catalogue.choixDuPass(p.billet_id);
   const soirees = choix ? choix.soirees : b.includedEventIds;
   const evs = (d.evenements || []).filter(ev => soirees.includes(ev.billet_id));
   const n = choix ? choix.nombre : soirees.length;
-  const t1 = catalogue.getTicketTiers(b)[0];
+  const tiers = catalogue.getTicketTiers(b), t1 = tiers[0];
   const cur = b.currency || 'eur';
   const types = ['jour', 'nuit', ...((d.evenements || []).some(ev => ev.type === 'bateau') ? ['bateau'] : [])];
   const inclus = types.map(ty => { const oui = evs.some(ev => ev.type === ty); return `<li class="${oui ? 'oui' : 'non'}">${oui ? OK : NON}<span>${th('passes.' + ty)}</span><span class="mk-vh">: ${th(oui ? 'passes.inclus' : 'passes.non_inclus')}</span></li>`; }).join('');
@@ -161,15 +162,15 @@ function cartePass({ p, b }, d) {
   const pick = choix ? `<div class="pk-pick"><p class="pk-cnt mk-mono"><span>${th('passes.vos')}</span><b><span class="pk-k">0</span> / ${n}</b></p><div class="pk-sl" aria-hidden="true">${'<i></i>'.repeat(n)}</div><p class="pk-sn">${th('passes.aucun')}</p></div>
   <button type="button" class="mk-btn mk-btn--org pk-ch" aria-haspopup="dialog" aria-controls="pk-sheet">${th('passes.choisir', { n })}</button>`
     : `<button type="button" class="mk-btn mk-btn--org pk-add">${th('passes.prendre', { name: p.nom })}</button>`;
-  return `<article class="pk-c${p.etiquette ? ' pk-hl' : ''}" data-pass="${e(p.billet_id)}" data-nombre="${choix ? n : 0}" data-nom="${e(b.name)}" data-titre="${e(p.nom)}" data-prix="${e(t1.amount)}" data-devise="${e(cur)}" data-soirees="${e(soirees.join(' '))}">
+  return `<article class="pk-c${top ? ' pk-top' : ''}" data-pass="${e(p.billet_id)}" data-nombre="${choix ? n : 0}" data-nom="${e(b.name)}" data-titre="${e(p.nom)}" data-prix="${e(t1.amount)}" data-devise="${e(cur)}" data-soirees="${e(soirees.join(' '))}">
   ${p.etiquette ? `<p class="pk-tag mk-mono">${e(p.etiquette)}</p>` : ''}
   <h3 class="pk-nm">${e(p.nom)}</h3>
   <p class="pk-ct mk-mono">${th(choix ? 'passes.nombre' : 'passes.tout', { n })}</p>
   ${p.accroche ? `<p class="pk-ac">${e(p.accroche)}</p>` : ''}
-  <div class="pk-prix"><p class="pk-rel mk-mono" aria-live="polite"></p><p class="pk-px"><b>${e(prixBillet(t1.amount, cur))}</b></p><p class="pk-pp">${th('passes.par', { price: prixBillet(Math.round(t1.amount / n / 100) * 100, cur) })}</p><p class="pk-nx"></p><p class="pk-sv"></p></div>
+  <div class="pk-prix"><p class="pk-rel mk-mono" aria-live="polite"></p><p class="pk-px"><b>${e(prixBillet(t1.amount, cur))}</b></p><p class="pk-pp">${th('passes.par', { price: prixBillet(Math.round(t1.amount / n / 100) * 100, cur) })}</p>${tiers.length > 1 ? `<ol class="pk-ph" aria-label="${e(tt('passes.phases'))}">${tiers.map(t => `<li data-t="${e(t.id)}"><span>${e(String(t.name).replace(/ Release$/, ''))}</span><b>${e(prixBillet(t.amount, cur))}</b></li>`).join('')}</ol>` : ''}<p class="pk-sv"></p></div>
   <ul class="pk-in">${inclus}</ul>
   ${av.length ? `<ul class="pk-li">${av.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}
-  <div class="pk-stub">${pick}</div>
+  <div class="pk-stub">${top ? pick.replace('<button', `<p class="pk-fomo"><i aria-hidden="true"></i>${th('passes.fomo')}</p><button`) : pick}</div>
 </article>`;
 }
 
@@ -197,7 +198,7 @@ function passes(d) {
   return `<section class="pk" id="passes"><div class="mk-wrap">
  <h2 class="fs-h2 fs-rv">${th('passes.titre')}</h2>
  ${acc ? `<p class="pk-in0">${e(acc)}</p>` : ''}
- <div class="pk-g">${ps.map(x => cartePass(x, d)).join('\n')}</div>
+ <div class="pk-g">${ps.map(x => cartePass(x, d, x === ps.find(y => y.p.vedette))).join('\n')}</div>
  ${(d.evenements || []).length ? `<a class="pk-un" href="#programme">${th('passes.unite')} <i aria-hidden="true">↓</i></a>` : ''}
 </div>
 ${feuille(d, ps)}

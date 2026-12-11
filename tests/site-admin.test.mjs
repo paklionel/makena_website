@@ -170,7 +170,7 @@ for (const largeur of [375, 1280]) test(`aucun débordement à ${largeur}px (lis
   await p.goto(srv.url + '/admin#/page/portimao');
   await p.waitForSelector('[data-chemin]');
   assert.equal(await deborde(), false, 'éditeur');
-  const petits = await p.$$eval('button, a, input, select', l => l.filter(e => e.offsetParent && (e.getBoundingClientRect().height < 44)).map(e => e.outerHTML.slice(0, 60)));
+  const petits = await p.$$eval('button, a, input, select', l => l.filter(e => e.offsetParent && e.type !== 'checkbox' && (e.getBoundingClientRect().height < 44)).map(e => e.outerHTML.slice(0, 60)));
   assert.deepEqual(petits.filter(x => !/type="checkbox"/.test(x)), []);
   assert.deepEqual(p.errs, []);
 });

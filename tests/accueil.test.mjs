@@ -95,6 +95,8 @@ test('Coming up : « On sale » d’abord (choisi au chargement), puis « All »
   assert.match(await p.textContent('#ev-portimao .st2'), /On sale/);
   await p.locator('#ac-cfl [data-f="all"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
   await p.click('#ac-cfl [data-f="all"]');
+  await p.waitForSelector('#ac-cfl [data-f="all"][aria-pressed="true"]', { timeout: 5000 }).catch(() => { throw new Error('clic sur All non pris en compte'); });
+  await p.waitForFunction(() => [...document.querySelectorAll('#ac-board .rowb')].filter(e => e.offsetParent).length > 1);
   const tous = await villes();
   assert.equal(tous.length, 6);
   assert.equal(tous[0], 'Portimão', 'en vente en tête');
