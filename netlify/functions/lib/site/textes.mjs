@@ -110,6 +110,7 @@ export const GROUPES = [
     ['a_la_une', 'Featured'], ['afficher', 'Show'], ['tous', 'All'], ['en_vente', 'On sale'], ['vente_le', 'On sale {date}'], ['vente_bientot', 'On sale soon'], ['a_venir', 'Upcoming events, scroll'],
     ['par_jour', 'Events per day'], ['evenements', 'events'], ['prochain_aria', '{label}: {title} in {city}, {dates}'], ['passes', 'Past events, scroll'], ['galerie', 'Content from past events: it plays by itself, swipe or use the arrow keys'], ['photo_n', 'Item {n} of {total}'], ['rejouer', '{label}, {value}. Tap to replay'],
     ['liste_vide', 'Enter your email to get on the list.', 1],
+    ['cd_j', 'days'], ['cd_h', 'hrs'], ['cd_m', 'min'], ['cd_s', 'sec'],
   ] },
   { cle: 'pages', fr: 'Guides et pages de texte', en: 'Guides and text pages', champs: [
     ['guide', 'Makena guide'], ['prochaine', 'Next edition'], ['lire', 'Read *next.*'], ['sommaire', 'On this page'], ['maj', 'Last updated {date}'], ['voir_soiree', 'See the party →'],

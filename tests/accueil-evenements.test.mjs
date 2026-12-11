@@ -129,14 +129,14 @@ const mesures = p => p.evaluate(() => { const nx = document.querySelector('.hero
     point: getComputedStyle(nx.querySelector('.nth'), '::after').content, ln: Math.max(...[...document.querySelectorAll('.hero .ln')].map(l => parseFloat(getComputedStyle(l).fontSize))),
     bt: [...document.querySelectorAll('.hero .bt a')].map(a => { const q = a.getBoundingClientRect(); return [Math.round(q.top), Math.round(q.height)]; }), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
 
-test('haut de page sobre : carte « Next » discrète, titre réduit, boutons sur une ligne en mobile', async () => {
+test('haut de page : carte « Next » compacte avec tuiles et secondes, titre réduit, boutons sur une ligne en mobile', async () => {
   for (const [w, h, lnMax, lnMin] of [[320, 640, 34, 26], [390, 844, 34, 28], [1280, 800, 54, 40], [1440, 900, 54, 40]]) {
     const p = await page({ viewport: { width: w, height: h }, hasTouch: w < 768 });
     await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
     const m = await mesures(p);
-    assert.ok(m.nxH <= 48, `${w} : carte Next ${m.nxH} px de haut`);
-    assert.ok(m.cdFs <= 13, `${w} : chiffres ${m.cdFs} px`);
-    assert.equal(m.sec, 0, 'pas de secondes qui défilent');
+    assert.ok(m.nxH <= 96, `${w} : carte Next ${m.nxH} px de haut`);
+    assert.ok(m.cdFs >= 16 && m.cdFs <= 22, `${w} : chiffres ${m.cdFs} px`);
+    assert.equal(m.sec, 1, 'les secondes défilent (demande du propriétaire)');
     assert.ok(m.point === 'none' || m.point === 'normal', 'pas de point rose clignotant');
     assert.ok(m.ln <= lnMax && m.ln >= lnMin, `${w} : titre ${m.ln} px`);
     assert.equal(m.bt[0][0], m.bt[1][0], `${w} : boutons sur la même ligne`);
@@ -155,7 +155,7 @@ test('carte Portimão : mise en avant (fond clair, halo orange, étiquette Next,
     assert.ok(R > 200 && G > 200 && B > 190, `${w} : fond clair (${r.bg})`);
     assert.match(r.sh, /rgba\(255, 138, 31/, `${w} : halo orange`);
     assert.equal(r.tag, 'Next'); assert.ok(r.fl, 'flèche');
-    assert.ok(r.h >= 44 && r.h <= 52, `${w} : hauteur ${r.h}`);
+    assert.ok(r.h >= 44 && r.h <= 96, `${w} : hauteur ${r.h}`);
     if (centre) assert.ok(Math.abs(r.g - r.d) <= 2, `${w} : centrée (${r.g} / ${r.d})`);
     else assert.ok(r.g < r.d, `${w} : alignée à gauche sur ordinateur`);
     assert.equal(r.ov, 0);

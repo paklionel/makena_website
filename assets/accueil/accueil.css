@@ -934,3 +934,44 @@ html.mk[data-theme=dark] .ac .cmg.dk .sep{--f:var(--suite,#14100E)!important}
 .ac .join{padding-top:10px}
 .ac .faq .mk-chat{margin-top:6px}
 @media(min-width:900px){.ac .faq .mk-chat{max-width:none;padding:22px}}
+
+/* A1 · compte à rebours du haut : carte « Next » en deux étages, tuiles sombres (jours, heures, minutes, secondes) qui basculent */
+.ac .hero .nx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"th nm ar" "th cd ar";align-items:center;column-gap:10px;row-gap:6px;padding:8px 12px 8px 8px;border-radius:22px;white-space:normal;width:min(400px,calc(100% - 2 * var(--pad)));max-width:none}
+.ac .hero .nx .nth{grid-area:th;width:52px;height:auto;min-height:52px;align-self:stretch;border-radius:14px}
+.ac .hero .nx .nm{grid-area:nm;display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0}
+.ac .hero .nx .tag{grid-area:nm;justify-self:start}
+.ac .hero .nx .nm{padding-left:62px}
+.ac .hero .nx .nm b{font:700 16px/1.2 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ac .hero .nx .nm .mono{font-size:12px;white-space:nowrap}
+.ac .hero .nx .cd{grid-area:cd;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0;box-shadow:none}
+.ac .hero .nx .cd>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:4px 2px 4px;border-radius:9px;background:var(--ink);perspective:120px}
+.ac .hero .nx .cd b{display:block;font:600 18px/1.05 var(--mono);color:var(--sand);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ac .hero .nx .cd>span:last-child b{color:var(--org)}
+.ac .hero .nx .cd small{font:500 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:rgba(244,237,226,.72)}
+.ac .hero .nx .cd>span.tic b{animation:cd-tic .42s cubic-bezier(.2,.7,.2,1)}
+@keyframes cd-tic{from{transform:rotateX(-80deg) translateY(-30%);opacity:.2}to{transform:none;opacity:1}}
+.ac .hero .nx .ar{grid-area:ar;font-size:18px}
+@media (max-width:767.98px){.ac .hero .nx .nm .mono{display:inline}}
+@media (max-width:359.98px){.ac .hero .nx{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm ar" "cd ar";padding-left:10px}.ac .hero .nx .nth{display:none}.ac .hero .nx .nm .mono{display:none}.ac .hero .nx .cd b{font-size:16px}}
+html.mk[data-theme=dark] .ac .hero .nx .cd>span:last-child b{color:var(--teal)}
+@media (prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac .hero .nx .cd>span:last-child b{color:var(--teal)}}
+
+/* A1 · ouverture « cinéma » : la photo dézoome et s'éclaire, les lignes montent une à une ; inactives en contour, l'active pleine */
+.ac .ln:nth-child(2){text-align:left;padding-left:.35em}
+.ac .ln:nth-child(3){padding-left:.7em}
+.ac .ln{color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.78);text-shadow:none;transition:color .6s var(--e),-webkit-text-stroke-color .6s}
+.ac .ln i{color:transparent}
+.ac .ln.on{color:#fff;-webkit-text-stroke-color:transparent;text-shadow:0 2px 26px rgba(26,20,16,.4)}
+.ac .ln.on i{color:var(--ac)}
+.ac-js .ln{animation:ln-in 1s cubic-bezier(.2,.75,.15,1) both}
+.ac-js .ln:nth-child(1){animation-delay:.14s}
+.ac-js .ln:nth-child(2){animation-delay:.32s}
+.ac-js .ln:nth-child(3){animation-delay:.5s}
+@keyframes ln-in{from{opacity:0;transform:translateY(55%) skewY(4deg);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(-20% -5% -20% -5%)}}
+.ac-js #hb{animation:hb-in 2.6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes hb-in{from{transform:scale(1.14);filter:brightness(.35)}to{transform:none;filter:none}}
+.ac-js .hero .bt{animation:bt-in .8s .85s cubic-bezier(.2,.7,.2,1) both}
+.ac-js .hero .nx{animation:bt-in .8s .2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes bt-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.ac .hero{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.ac .ln,.ac #hb,.ac .hero .bt,.ac .hero .nx{animation:none!important}.ac .ln{color:#fff;-webkit-text-stroke-color:transparent}.ac .ln i{color:var(--ac)}.ac .hero .nx .cd>span.tic b{animation:none}}

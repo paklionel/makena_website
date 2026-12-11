@@ -16,7 +16,10 @@
  const tick = () => {
   let q = Math.max(0, Math.floor((T - now()) / 1000));
   const v = { d: Math.floor(q / 86400) }; q -= v.d * 86400; v.h = Math.floor(q / 3600); q -= v.h * 3600; v.m = Math.floor(q / 60); v.s = q - v.m * 60;
-  $$('#ac-cd [data-u], #ac-cd2 [data-u]').forEach(b => { const u = b.dataset.u; b.textContent = u === 'd' ? v.d : p2(v[u]); });
+  $$('#ac-cd [data-u], #ac-cd2 [data-u]').forEach(b => { const u = b.dataset.u, t = String(u === 'd' ? v.d : p2(v[u]));
+   if (b.textContent === t) return; b.textContent = t;
+   /* tuile qui bascule quand sa valeur change (haut de page) */
+   const tu = b.closest('#ac-cd > span'); if (tu && !RM) { tu.classList.remove('tic'); void tu.offsetWidth; tu.classList.add('tic'); } });
  };
  tick(); if (!RM) setInterval(tick, 1000);
 
