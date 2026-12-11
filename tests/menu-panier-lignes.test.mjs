@@ -53,7 +53,7 @@ test('un billet ajouté sur la page d’une soirée reste dans le panier du menu
   const ctx = await b.newContext({ viewport: { width: 375, height: 812 } }); await horsLigne(ctx);
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await p.goto(srv.url + '/events/portimao-2027-welcome-party', { waitUntil: 'load' });
-  await p.click('.fs-bt .btn-cart'); await p.waitForTimeout(400);
+  await p.click('#tickets .ev-pl'); await p.click('#tickets .ev-ajout'); await p.waitForTimeout(400);
   await p.goto(srv.url + '/sign-up', { waitUntil: 'load' });
   await p.click('#mk-mb'); await p.waitForTimeout(900);
   assert.match(await p.textContent('#mk-mcart .mk-mcart-l'), /Welcome Party[\s\S]*×\s*1/);

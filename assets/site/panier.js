@@ -138,7 +138,8 @@ document.addEventListener('keydown', (e) => {
         document.dispatchEvent(new CustomEvent('makena:cart'));
     }
 
-    function addToCart(ticketId) {
+    function addToCart(ticketId, n) {
+        n = Math.max(1, Math.min(Number(n) || 1, 10));
         if (ticketAvailability[ticketId] && ticketAvailability[ticketId].soldOut) {
             alert('This event is sold out.');
             return;
@@ -153,8 +154,8 @@ document.addEventListener('keydown', (e) => {
         }
 
         var existing = cart.find(function (i) { return i.ticketId === ticketId; });
-        if (existing) { existing.quantity = Math.min(existing.quantity + 1, 10); }
-        else { cart.push(ticket ? { ticketId: ticketId, quantity: 1, name: ticket.name, price: ticket.price, currency: ticket.currency } : { ticketId: ticketId, quantity: 1 }); }
+        if (existing) { existing.quantity = Math.min(existing.quantity + n, 10); }
+        else { cart.push(ticket ? { ticketId: ticketId, quantity: n, name: ticket.name, price: ticket.price, currency: ticket.currency } : { ticketId: ticketId, quantity: n }); }
         saveCart(cart);
         openCartPanel();
     }
@@ -163,7 +164,15 @@ document.addEventListener('keydown', (e) => {
     function addTicket(p) {
         if (!p || !p.id) return;
         if (!TICKETS[p.id]) TICKETS[p.id] = { name: String(p.name || p.id).slice(0, 120), price: Number(p.price) || 0, currency: p.currency || 'eur' };
-        addToCart(p.id);
+        addToCart(p.id, p.quantity);
+    }
+
+    /* paiement direct depuis la page d'une soirée, avec la quantité choisie */
+    function buyTicket(id, n, p) {
+        if (!id) return;
+        if (p && !TICKETS[id]) TICKETS[id] = { name: String(p.name || id).slice(0, 120), price: Number(p.price) || 0, currency: p.currency || 'eur' };
+        if (ticketAvailability[id] && ticketAvailability[id].soldOut) return;
+        openCheckout(id, Math.max(1, Math.min(Number(n) || 1, 10)), null);
     }
 
     /* pass d'une page destination : nom, prix de la release en cours, et pour un pass au choix les soirées choisies
@@ -642,6 +651,7 @@ document.addEventListener('keydown', (e) => {
         open: openCartPanel,
         addPass: addPass,
         add: addTicket,
+        buy: buyTicket,
         sync: syncCartUI,
         count: cartCount,
         checkout: function () { var items = getCart(); if (items.length) openCheckout(null, null, items); else openCartPanel(); }
@@ -654,7 +664,8 @@ document.addEventListener('keydown', (e) => {
         'dc_last_last_after_party', 'dc_all_white_boat_party', 'dc_all_white_closing_party'
     ]);
 
-    var pageTicketId = (document.querySelector('.stripe-ticket-button') || {}).dataset && document.querySelector('.stripe-ticket-button').dataset.ticketId;
+    var pageBillet = document.querySelector('.stripe-ticket-button, .ev-tt[data-ticket-id]');
+    var pageTicketId = pageBillet && pageBillet.dataset.ticketId;
 
     if (pageTicketId && DC_INDIVIDUAL_IDS.has(pageTicketId) && !sessionStorage.getItem('bundleNudgeDismissed')) {
         var nudge = document.createElement('div');

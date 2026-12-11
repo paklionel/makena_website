@@ -26,6 +26,11 @@ export const GROUPES = [
     ['date', 'Date'], ['heure', 'Time'], ['lieu', 'Venue'], ['adresse', 'Address'], ['age', 'Age'], ['age_texte', '{age}+ with photo ID'],
     ['programme', 'Line-up'], ['attendre', 'What to expect.'],
     ['palier_bas', ' · almost gone at this price', 1], ['lieu_annonce', 'Venue to be announced'], ['artiste', 'Artist'], ['palier_puis', ' · then {price}', 1],
+    ['choisir', 'Pick your *tickets.*'], ['entree', 'General admission'], ['releases', 'Ticket releases'],
+    ['r_fini', 'Sold out', 1], ['r_vente', 'On sale', 1], ['r_suite', 'Next', 1], ['r_der', 'Last', 1],
+    ['vendu', '{pct}% sold', 1], ['ensuite', ' · {name} next', 1], ['peu', 'A few left at this price', 1], ['max', '{max} max per order', 1],
+    ['total', 'Total'], ['vide', 'Add a ticket to start', 1], ['billet_1', '1 ticket', 1], ['billets_n', '{n} tickets', 1],
+    ['ajouter', 'Add to cart'], ['payer', 'Checkout', 1], ['plus', 'Add one, {name}'], ['moins', 'Remove one, {name}'],
   ] },
   { cle: 'festival', fr: 'Page d’une destination', en: 'Destination page', champs: [
     ['presente', 'Makena presents · {country}'], ['photo', 'Makena party in {city}'], ['avant', 'until the first party'], ['bp_debut', 'First party'], ['bp_fin', 'Last party'], ['bp_jour', 'One day only'],

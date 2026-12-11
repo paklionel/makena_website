@@ -44,6 +44,8 @@ export const schema = [
   T('prix_des', 'Prix affiché « à partir de »', '“From” price shown', { max: 20, aide: L('Ex. $20. Vide : rien.', 'E.g. $20. Empty: nothing.') }),
   T('billet_id', 'Identifiant du billet (Stripe)', 'Ticket id (Stripe)', { max: 60, motif: '^[a-z0-9_]+$',
     aide: L('Celui des billets existants, ex. dc_welcome_party. Affiche les paliers en direct.', 'The existing ticket id, e.g. dc_welcome_party. Shows live tiers.') }),
+  T('billet_nom', 'Nom du billet affiché', 'Ticket name shown', { max: 40, defaut: 'General admission' }),
+  TL('billet_texte', 'Ce que comprend le billet', 'What the ticket includes', { max: 160, aide: L('Une phrase sous les releases. Vide : rien.', 'One line under the releases. Empty: nothing.') }),
   LIEN('billets', 'Lien d\'achat', 'Buy link'),
   LIEN('inscription', 'Lien « Get notified »', '“Get notified” link', { defaut: '/sign-up' }),
   { cle: 'suite', type: 'groupe', libelle: L('Prochaine édition (soirée passée)', 'Next edition (past party)'), champs: [
@@ -60,10 +62,33 @@ const aSuite = d => d.statut === 'passe' && d.suite && d.suite.lien && d.suite.d
 
 /** Achat direct sur la page (panier) : soirée en vente, billet du catalogue, pas de lien de billetterie externe. */
 const enLigne = d => d.statut === 'en_vente' && !d.billets && !!d.billet_id && !!catalogue.getTicketDefinition(d.billet_id);
-function boutonAchat(d) {
-  const b = catalogue.getTicketDefinition(d.billet_id);
+/** Le haut et la barre du bas renvoient vers le choix des billets (prix de départ affiché). */
+function lienBillets(d, cls = '') {
   const texte = d.prix_des ? tt('evenement.billets_des', { price: d.prix_des }) : tt('evenement.billets');
-  return `<button class="mk-btn mk-btn--org stripe-ticket-button" type="button" data-ticket-id="${e(d.billet_id)}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(b.currency || 'eur')}" data-mk-ev="event_tickets" data-s="${e(d.slug)}">${e(texte)}</button>`;
+  return `<a class="mk-btn mk-btn--org${cls}" href="#tickets" data-mk-ev="event_tickets" data-s="${e(d.slug)}">${e(texte)}</a>`;
+}
+
+const montant = (a, c) => new Intl.NumberFormat('en-US', { style: 'currency', currency: (c || 'eur').toUpperCase(), maximumFractionDigits: a % 100 ? 2 : 0 }).format(a / 100);
+const court = n => String(n || '').replace(/ Release$/, '');
+
+/** Choix des billets (maquette validée) : releases centrées avant la description, % vendu dès 80 %, compteur, total, paiement. */
+function billets(d) {
+  if (!enLigne(d)) return '';
+  const b = catalogue.getTicketDefinition(d.billet_id), cur = b.currency || 'eur';
+  const tiers = Array.isArray(b.tiers) ? b.tiers : [];
+  const i0 = Math.max(0, tiers.findIndex(t => t.amount === b.amount));
+  const rl = tiers.length > 1 ? `<ol class="ev-rl" aria-label="${e(tt('evenement.releases'))}">${tiers.map((t, k) => `<li data-t="${e(t.id)}"${k === i0 ? ' class="now"' : ''}${k > 3 ? ' hidden' : ''}><small>${th(k === i0 ? 'evenement.r_vente' : k === tiers.length - 1 ? 'evenement.r_der' : 'evenement.r_suite')}</small><span>${e(court(t.name))}</span><b>${e(montant(t.amount, cur))}</b></li>`).join('')}</ol>` : '';
+  const nom = d.billet_nom || tt('evenement.entree');
+  return `<section class="ev-tk" id="tickets"><div class="mk-wrap">
+ <h2 class="fs-h2 fs-rv">${th('evenement.choisir')}</h2>
+ <div class="ev-tt" data-ticket-id="${e(d.billet_id)}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(cur)}" data-max="10">
+  <div class="ev-th"><h3>${e(nom)}</h3><b class="ev-tp">${e(montant(b.amount, cur))}</b></div>
+  ${rl}
+  ${d.billet_texte ? `<p class="ev-td">${e(d.billet_texte)}</p>` : ''}
+  <div class="ev-tb"><div class="ev-lv" hidden><span class="ev-bar"><u></u></span><span class="ev-lt"></span></div><span class="ev-stp"><button class="ev-mi" type="button" aria-label="${e(tt('evenement.moins', { name: nom }))}" disabled>−</button><output aria-live="polite">0</output><button class="ev-pl" type="button" aria-label="${e(tt('evenement.plus', { name: nom }))}">+</button></span></div>
+ </div>
+ <div class="ev-tot"><div><span class="mk-mono">${th('evenement.total')}</span><b>${e(montant(0, cur))}</b><small>${th('evenement.vide')}</small></div><span class="ev-act"><button class="mk-btn mk-btn--line ev-ajout" type="button" disabled>${th('evenement.ajouter')}</button><button class="mk-btn mk-btn--org ev-co" type="button" data-mk-ev="event_checkout" data-s="${e(d.slug)}" disabled>${th('evenement.payer')}</button></span></div>
+</div></section>`;
 }
 
 /** Le bouton principal dépend du statut : billets, prochaine édition ou inscription. */
@@ -83,9 +108,9 @@ function haut(d) {
   ${faits([['date', dateLongue(d.date)], ['duree', horaire(d)], ['lieu', d.lieu ? lieu : [tt('evenement.lieu_annonce'), d.ville].filter(Boolean).join(' · ')]])}
   <p class="fs-accroche">${e(d.accroche)}</p>
   ${avenir ? `<div class="fs-cd" data-cible="${e(instant(d.date, d.debut, d.ville, d.lieu))}" aria-hidden="true" hidden>${compte('evenement.avant')}</div>` : ''}
-  ${d.statut === 'en_vente' && d.billet_id ? `<p class="ev-pal" data-ticket-id="${e(d.billet_id)}" aria-live="polite" hidden></p>` : ''}
+  ${d.statut === 'en_vente' && d.billet_id && !enLigne(d) ? `<p class="ev-pal" data-ticket-id="${e(d.billet_id)}" aria-live="polite" hidden></p>` : ''}
   ${aSuite(d) ? `<p class="ev-fini"><b>${th('evenement.fini')}</b> ${e(d.suite.titre)}: <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}
-  <div class="fs-bt">${enLigne(d) ? boutonAchat(d) : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}${d.festival && d.festival.lien ? `<a class="mk-btn mk-btn--line" href="${href(d.festival.lien)}">${th('evenement.toutes', { festival: d.festival.nom })}</a>` : ''}</div>
+  <div class="fs-bt">${enLigne(d) ? lienBillets(d) : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}${d.festival && d.festival.lien ? `<a class="mk-btn mk-btn--line" href="${href(d.festival.lien)}">${th('evenement.toutes', { festival: d.festival.nom })}</a>` : ''}</div>
  </div></div></section>`;
 }
 
@@ -106,6 +131,7 @@ const regles = d => (d.regles ? `<p class="mk-wrap ev-rg">${e(d.regles)}</p>` : 
 
 /* paliers en direct (lecture seule, montants en centimes) : prix du palier actif, prix suivant, complet (jamais de quantités) — uniquement ce que renvoie ticket-availability */
 const SCRIPT_PALIERS = '<script src="/assets/site/paliers.js" defer></script>';
+const SCRIPT_BILLETS = '<script src="/assets/site/billets-soiree.js" defer></script>';
 
 /** Jour suivant (AAAA-MM-JJ) : une soirée qui finit après minuit. */
 const lendemain = j => { const t = new Date(j + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); };
@@ -134,7 +160,7 @@ export function rendre(d0, ctx) {
     ld,
     tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<script src="/assets/festival/festival.js" defer></script>${enLigne(d) ? '\n<link rel="stylesheet" href="/assets/site/achat.css">\n<script src="/assets/site/panier.js" defer></script>' : ''}`,
     classe: 'fs ev',
-    corps: [haut, infos, texte, regles].map(f => f(d)).filter(Boolean).join('\n') + (d.statut === 'en_vente' && d.billet_id ? SCRIPT_PALIERS : ''),
-    barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.nom)}</b></span>${enLigne(d) ? boutonAchat(d) : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}</div>`,
+    corps: [haut, billets, texte, infos, regles].map(f => f(d)).filter(Boolean).join('\n') + (enLigne(d) ? SCRIPT_BILLETS : d.statut === 'en_vente' && d.billet_id ? SCRIPT_PALIERS : ''),
+    barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.nom)}</b></span>${enLigne(d) ? lienBillets(d, ' ev-sbb') : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}</div>`,
   };
 }

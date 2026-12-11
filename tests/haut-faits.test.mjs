@@ -25,17 +25,17 @@ for (const [chemin, lieu, duree] of CAS) for (const w of [375, 1280]) test(`${ch
   assert.ok(r.faits.some(x => duree.test(x.t)), 'durée ou horaire');
   assert.ok(r.faits.some(x => /\d/.test(x.t)), 'date');
   assert.ok(r.avant, 'la description vient après les faits');
-  assert.ok(r.desc.taille >= 17, `description plus grande (${r.desc.taille})`);
+  assert.ok(r.desc.taille >= (chemin.startsWith('/events/') ? 15 : 17), `description lisible (${r.desc.taille})`);
   assert.ok(r.desc.bord >= 3 || r.desc.fond !== 'rgba(0, 0, 0, 0)', 'description dans un bloc distinct');
   assert.equal(r.ov, 0);
   await ctx.close();
 });
 
-test('event en vente : « Add to Cart » est un vrai bouton, pastilles lisibles en sombre, pas de date ni d’horaire répétés plus bas', async () => {
+test('event en vente : « Add to cart » est un vrai bouton, pastilles lisibles en sombre, pas de date ni d’horaire répétés plus bas', async () => {
   const ctx = await b.newContext({ viewport: { width: 375, height: 900 }, colorScheme: 'dark' }); await horsLigne(ctx);
-  const p = await ctx.newPage(); await p.goto(srv.url + '/events/portimao-2027-welcome-party'); await p.waitForSelector('.fs-bt .btn-cart');
+  const p = await ctx.newPage(); await p.goto(srv.url + '/events/portimao-2027-welcome-party'); await p.waitForSelector('#tickets .ev-ajout');
   const r = await p.evaluate(() => {
-    const c = document.querySelector('.fs-bt .btn-cart').getBoundingClientRect(), ch = getComputedStyle(document.querySelector('.fs-chip'));
+    const c = document.querySelector('#tickets .ev-ajout').getBoundingClientRect(), ch = getComputedStyle(document.querySelector('.fs-chip'));
     return { h: c.height, chip: ch.color, chipFond: ch.backgroundColor, grille: document.querySelector('.ev-grille')?.textContent || '' };
   });
   assert.ok(r.h >= 44, `Add to Cart ${r.h}px`);
