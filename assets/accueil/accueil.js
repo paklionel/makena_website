@@ -153,9 +153,14 @@
  const pb = $('#pb'), ps2 = $('#ps2');
  if (pb && ps2) {
   const secs = $$('.pg2', ps2), rf = $('#rlf'), cab = $('#cab'), nds = $$('#rail .nd'), cols = secs.map(s => getComputedStyle(s).getPropertyValue('--ac').trim());
+  const scene = $('.pbs', pb), HAUT = parseFloat(getComputedStyle(scene).top) || 0;
   let tk = 0, vu0 = 0;
   const size = () => { const bh = ps2.clientHeight; pb.style.setProperty('--bh', bh + 'px'); const gh = bh * 1.9, mx = Math.max(1, secs.length * gh - bh); nds.forEach((n, i) => { n.style.top = (i * gh / mx * 100) + '%'; }); };
-  const upd = () => { tk = 0; if (RM) return; const s = ps2.scrollTop, bh = ps2.clientHeight, gh = bh * 1.9, mx = Math.max(1, ps2.scrollHeight - bh), p = clamp(s / mx, 0, 1);
+  const upd = () => { tk = 0; if (RM) return;
+   /* la page fait avancer les éditions : la scène colle à l'écran, sa position dans le bloc donne l'avancement */
+   const cadre = pb.getBoundingClientRect(), course = cadre.height - scene.offsetHeight;
+   if (course > 1) ps2.scrollTop = clamp((HAUT - cadre.top) / course, 0, 1) * (ps2.scrollHeight - ps2.clientHeight);
+   const s = ps2.scrollTop, bh = ps2.clientHeight, gh = bh * 1.9, mx = Math.max(1, ps2.scrollHeight - bh), p = clamp(s / mx, 0, 1);
    /* première édition : se dévoile pendant que la frise entre à l'écran (puis reste pleine) */
    const r = pb.getBoundingClientRect(), entree = clamp((innerHeight * .92 - r.top) / (innerHeight * .55), 0, 1); vu0 = Math.max(vu0, entree);
    secs.forEach((sc, g) => { const t = g ? clamp((s - g * gh) / (gh - bh), 0, 1) : vu0, dd = ez(clamp((t - .05) / (g ? .3 : .95), 0, 1)), dys = $$('.dy', sc), n = dys.length;
@@ -166,7 +171,7 @@
    if (cab) { cab.style.top = (p * 100) + '%'; cab.style.background = cols[clamp(Math.floor((s + bh * .5) / gh), 0, secs.length - 1)] || ''; }
    nds.forEach((n, i) => n.classList.toggle('on', s >= i * gh - 4)); };
   ps2.addEventListener('scroll', () => { if (!tk) tk = requestAnimationFrame(upd); }, { passive: true });
-  addEventListener('scroll', () => { if (vu0 < 1 && !tk) tk = requestAnimationFrame(upd); }, { passive: true });
+  addEventListener('scroll', () => { if (!tk) tk = requestAnimationFrame(upd); }, { passive: true });
   addEventListener('resize', () => { size(); upd(); }); size(); upd();
  }
 
@@ -279,10 +284,18 @@
   cf.addEventListener('pointermove', e => { if (x0 != null && Math.abs(e.clientX - x0) > 10) bouge = true; });
   addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; main(); if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) aller(a + (dx < 0 ? 1 : -1), true); setTimeout(() => { bouge = false; }, 0); });
   cf.addEventListener('pointercancel', () => { x0 = null; bouge = false; });
-  /* défile seul toutes les 3,4 s : seulement à l'écran, onglet visible, jamais en mouvement réduit ; 6 s de répit après un geste */
+  /* défile seul : seulement à l'écran, onglet visible, jamais en mouvement réduit ; 6 s de répit après un geste */
   if (!RM) {
    if ('IntersectionObserver' in window) new IntersectionObserver(es => { vu = es[0].isIntersecting; }, { threshold: .4 }).observe(cf); else vu = true;
-   setInterval(() => { if (vu && !document.hidden && Date.now() >= pause && x0 == null) aller(a + 1, true); }, 3400);
+   /* une photo reste 2 s ; une vidéo est lue jusqu'au bout (retour au début ou fin), 30 s au plus */
+   let vue = -1, debut = 0, avant = 0;
+   setInterval(() => { if (!vu || document.hidden || x0 != null) { debut = Date.now(); return; }
+    const v = $('video', cs[a]), t = Date.now();
+    if (vue !== a) { vue = a; debut = t; avant = 0; if (v && !v.hidden) { try { v.currentTime = 0; } catch (e) {} } return; }
+    if (t < pause) { debut = t; return; }
+    if (v && !v.hidden && !v.error && !v.paused && t - debut < 30000) { const c = v.currentTime, fini = v.ended || c < avant - .05; avant = c; if (!fini) return; }
+    else if (t - debut < 2000) return;
+    aller(a + 1, true); }, 100);
   }
  }
 

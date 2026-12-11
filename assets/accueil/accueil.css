@@ -906,3 +906,21 @@ html.mk[data-theme=dark] .ac .cmg.dk .sep{--f:var(--suite,#14100E)!important}
 .ac .band .bi svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:bi-p .4s var(--e) both}
 .ac .band .bi:nth-child(2n) svg{color:var(--c2)}
 @keyframes bi-p{from{opacity:0;transform:scale(.2) rotate(-90deg)}}
+
+/* Past events : la scène colle à l'écran pendant que la page défile (aucune zone de défilement à part) */
+.ac .pst{padding-top:14px}
+.ac .pst .mk-tt{margin-bottom:0}
+.ac .pb{--sh:clamp(430px,64svh,540px);height:calc(var(--sh)*(1 + var(--n,3)*.75));min-height:0;margin-top:4px;overflow:visible;border:0;border-radius:0}
+.ac .pbs{position:sticky;top:72px;height:var(--sh);overflow:hidden}
+.ac .ps2{overflow:hidden}
+.ac .stg2{padding-top:8px}
+@media(prefers-reduced-motion:reduce){.ac .pb{height:auto}
+.ac .pbs{position:static;height:auto;overflow:visible}
+.ac .ps2{overflow:visible}}
+/* Content from past events : même fond que le bloc suivant (une seule séparation, celle de Past events), photos verticales */
+.ac .glr{background:var(--sand2);padding-bottom:26px}
+.ac .cf{--cw:min(300px,62vw)}
+.ac .cf-c{aspect-ratio:3/4}
+.ac .cf.on{height:calc(var(--cw)*4/3 + 36px)}
+.ac .cf.on .cf-st{height:calc(var(--cw)*4/3)}
+.ac .glr+.ab{padding-top:14px}

@@ -63,7 +63,7 @@ test('lisibilité : « Past events » lisible sans JavaScript', async () => {
 test('vitesse : le rail des éditions passées se remplit par transform, sans changer sa hauteur', async () => {
   const p = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   await p.goto(srv.url + '/', { waitUntil: 'load' });
-  await p.evaluate(() => { const s = document.getElementById('ps2'); s.scrollTop = s.scrollHeight / 2; });
+  await p.evaluate(() => { const r = document.getElementById('pb').getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) / 2, behavior: 'instant' }); });
   await p.waitForTimeout(300);
   const r = await p.evaluate(() => { const u = document.getElementById('rlf'); return { h: u.style.height, t: getComputedStyle(u).transform }; });
   assert.equal(r.h, '');

@@ -160,9 +160,9 @@ function passes(d) {
   const n = d.passes.length, deux = i => String(i).padStart(2, '0');
   const eds = d.passes.map((p, i) => { const total = p.jours.reduce((s, j) => s + j.n, 0);
     return `<div class="pg2" style="--ac:${HEX[p.couleur]}"><div class="stg2" data-n="${deux(i + 1)}"><span class="mono kk">${deux(i + 1)} / ${deux(n)}${p.edition ? ' · ' + e(p.edition) : ''}</span><h3>${e(p.nom)}</h3>${p.lieu ? `<p class="mono">${e(p.lieu)}</p>` : ''}<p class="mono">${e(periode(p.debut, p.fin))}</p><div class="dt"><div class="nmb"><div class="cnt"><div><b aria-hidden="true" data-v="${total}">${total}</b><span class="mk-vh">${total} ${th('accueil.evenements')}</span><span class="mono" aria-hidden="true">${th('accueil.evenements')}</span></div><div><b aria-hidden="true" data-v="${p.jours.length}">${p.jours.length}</b><span class="mk-vh">${p.jours.length} ${th('partage.jours')}</span><span class="mono" aria-hidden="true">${th('partage.jours')}</span></div></div><span class="mono cap">${th('accueil.par_jour')}</span><div class="prg" style="--n:${p.jours.length}">${p.jours.map(j => `<div class="dy"><span class="stk">${'<i></i>'.repeat(Math.max(0, Math.min(12, j.n)))}</span><b class="dnum">${e(j.jour)}</b></div>`).join('')}</div></div></div></div></div>`; }).join('');
-  return `<section class="pst" id="pst"><div class="wrap"><h2 class="d h2 rv" style="margin-top:8px">${titre2(d.passes_titre, 'it', ' style="color:#C93F0A"')}</h2>
- <div class="pb" id="pb"><div class="rail" id="rail" aria-hidden="true"><i class="rl"><u id="rlf"></u></i>${'<b class="nd"></b>'.repeat(n)}<span class="cab" id="cab"></span></div>
- <div class="ps2" id="ps2" tabindex="0" role="region" aria-label="${e(tt('accueil.passes'))}"><div id="pl">${eds}</div></div></div></div>${SEP.pst}</section>`;
+  return `<section class="pst" id="pst"><div class="wrap"><h2 class="d h2 rv">${titre2(d.passes_titre, 'it', ' style="color:#C93F0A"')}</h2>
+ <div class="pb" id="pb" style="--n:${n}"><div class="pbs"><div class="rail" id="rail" aria-hidden="true"><i class="rl"><u id="rlf"></u></i>${'<b class="nd"></b>'.repeat(n)}<span class="cab" id="cab"></span></div>
+ <div class="ps2" id="ps2" role="region" aria-label="${e(tt('accueil.passes'))}"><div id="pl">${eds}</div></div></div></div></div>${SEP.pst}</section>`;
 }
 
 /** Galerie 3D des photos d'événements passés : coverflow (script), simple bande qui défile sans script. */
