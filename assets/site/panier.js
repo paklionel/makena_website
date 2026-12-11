@@ -119,11 +119,13 @@ document.addEventListener('keydown', (e) => {
     var CART_KEY = 'makena_cart';
 
     function getCart() {
+        if (memoire) return memoire;
         try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; }
     }
 
+    var memoire = null; /* stockage refusé (navigation privée stricte) : panier gardé en mémoire */
     function saveCart(cart) {
-        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); memoire = null; } catch (e) { memoire = cart; }
         syncCartUI();
     }
 
@@ -212,16 +214,17 @@ document.addEventListener('keydown', (e) => {
         list.innerHTML = cart.map(function (item) {
             var t = TICKETS[item.ticketId];
             if (!t) return '';
-            return '<div class="cart-item" data-id="' + item.ticketId + '">' +
+            var id = escapeHtml(item.ticketId);
+            return '<div class="cart-item" data-id="' + id + '">' +
                 '<div class="cart-item__info">' +
-                    '<span class="cart-item__name">' + t.name + '</span>' +
+                    '<span class="cart-item__name">' + escapeHtml(t.name) + '</span>' +
                     '<span class="cart-item__price">' + fmt(t.price, t.currency) + ' each</span>' +
                 '</div>' +
                 '<div class="cart-item__controls">' +
-                    '<button class="cart-item__qty-btn" data-action="dec" data-id="' + item.ticketId + '" aria-label="Decrease">−</button>' +
+                    '<button class="cart-item__qty-btn" data-action="dec" data-id="' + id + '" aria-label="Decrease">−</button>' +
                     '<span class="cart-item__qty">' + item.quantity + '</span>' +
-                    '<button class="cart-item__qty-btn" data-action="inc" data-id="' + item.ticketId + '" aria-label="Increase">+</button>' +
-                    '<button class="cart-item__remove" data-id="' + item.ticketId + '" aria-label="Remove">×</button>' +
+                    '<button class="cart-item__qty-btn" data-action="inc" data-id="' + id + '" aria-label="Increase">+</button>' +
+                    '<button class="cart-item__remove" data-id="' + id + '" aria-label="Remove">×</button>' +
                 '</div>' +
             '</div>';
         }).join('');
@@ -271,7 +274,7 @@ document.addEventListener('keydown', (e) => {
 
             if (availability.activeTier) {
                 updateTicketPrice(ticketId, availability.activeTier.amount, availability.activeTier.currency);
-                button.textContent = 'Buy Now - ' + fmt(availability.activeTier.amount, availability.activeTier.currency);
+                button.textContent = (button.dataset.libelle || 'Buy Now') + ' · ' + fmt(availability.activeTier.amount, availability.activeTier.currency);
             }
 
             if (availability.soldOut) {
@@ -349,20 +352,46 @@ document.addEventListener('keydown', (e) => {
         });
     }
 
+    /* panneau et fenêtre de paiement : dialogue modal (page inerte, focus dedans, rendu au bouton d'origine) */
+    var retourFocus = null, couches = 0;
+    function ouvrirCouche(el, etiquette, boutonFermer) {
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-modal', 'true');
+        el.setAttribute('aria-label', etiquette);
+        if (!couches && !retourFocus) retourFocus = document.activeElement;
+        couches++;
+        var page = document.getElementById('mk-page');
+        if (page) page.inert = true;
+        if (boutonFermer) boutonFermer.focus({ preventScroll: true });
+    }
+    function fermerCouche() {
+        couches = Math.max(0, couches - 1);
+        if (couches) return;
+        var page = document.getElementById('mk-page');
+        if (page) page.inert = false;
+        if (retourFocus && document.contains(retourFocus)) retourFocus.focus({ preventScroll: true });
+        retourFocus = null;
+    }
+
     function openCartPanel() {
         if (!document.getElementById('makena-cart-panel')) buildCartPanel();
         renderCartItems();
-        document.getElementById('makena-cart-panel').classList.add('cart-panel--open');
+        var panel = document.getElementById('makena-cart-panel');
+        if (panel.classList.contains('cart-panel--open')) return;
+        panel.classList.add('cart-panel--open');
         document.getElementById('makena-cart-overlay').classList.add('cart-overlay--open');
         document.body.classList.add('checkout-modal-open');
+        ouvrirCouche(panel, 'Your cart', document.getElementById('makena-cart-close'));
     }
 
     function closeCartPanel() {
         var p = document.getElementById('makena-cart-panel');
         var o = document.getElementById('makena-cart-overlay');
-        if (p) p.classList.remove('cart-panel--open');
+        if (!p || !p.classList.contains('cart-panel--open')) return;
+        p.classList.remove('cart-panel--open');
         if (o) o.classList.remove('cart-overlay--open');
         document.body.classList.remove('checkout-modal-open');
+        fermerCouche();
     }
 
     // ── Navbar cart icon ──────────────────────────────────────────────────────
@@ -397,13 +426,19 @@ document.addEventListener('keydown', (e) => {
                 '<div id="makena-checkout-container" class="checkout-modal__container"></div>' +
             '</div>';
         document.body.appendChild(modal);
-        modal.querySelector('.checkout-modal__backdrop').addEventListener('click', closeCheckoutModal);
+        /* le second clic d'un double-clic sur « Buy Now » tombe sur le fond : on l'ignore juste après l'ouverture */
+        modal.querySelector('.checkout-modal__backdrop').addEventListener('click', function () {
+            if (Date.now() - checkoutOpenedAt < 600) return;
+            closeCheckoutModal();
+        });
         modal.querySelector('.checkout-modal__close').addEventListener('click', closeCheckoutModal);
     }
 
     function closeCheckoutModal() {
         var modal = document.getElementById('makena-checkout-modal');
-        if (modal) modal.classList.remove('checkout-modal--open');
+        if (!modal || !modal.classList.contains('checkout-modal--open')) return;
+        modal.classList.remove('checkout-modal--open');
+        fermerCouche();
         document.body.classList.remove('checkout-modal-open');
         if (embeddedCheckout) { embeddedCheckout.destroy(); embeddedCheckout = null; }
         var c = document.getElementById('makena-checkout-container');
@@ -422,9 +457,15 @@ document.addEventListener('keydown', (e) => {
     }
 
     // ticketId+quantity for Buy Now, items[] for cart checkout
+    var checkoutOpenedAt = 0;
     async function openCheckout(ticketId, quantity, items) {
         if (!document.getElementById('makena-checkout-modal')) buildCheckoutModal();
-        document.getElementById('makena-checkout-modal').classList.add('checkout-modal--open');
+        checkoutOpenedAt = Date.now();
+        var modalEl = document.getElementById('makena-checkout-modal');
+        if (!modalEl.classList.contains('checkout-modal--open')) {
+            modalEl.classList.add('checkout-modal--open');
+            ouvrirCouche(modalEl.querySelector('.checkout-modal__dialog'), 'Secure checkout', modalEl.querySelector('.checkout-modal__close'));
+        }
         document.body.classList.add('checkout-modal-open');
         var container = document.getElementById('makena-checkout-container');
         container.innerHTML = '<p class="checkout-modal__loading">Loading secure checkout…</p>';
@@ -461,12 +502,15 @@ document.addEventListener('keydown', (e) => {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body)
             });
-            var data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Unable to start checkout.');
+            /* une panne (page HTML 502/504) ne doit pas montrer une erreur d'analyse JSON */
+            var data = await response.json().catch(function () { return {}; });
+            if (!response.ok || !data.clientSecret) throw new Error(data.error || 'Unable to start checkout. Please try again in a moment.');
 
             await loadStripeJs();
             if (!stripeInstance) stripeInstance = window.Stripe(data.publishableKey);
             if (embeddedCheckout) { embeddedCheckout.destroy(); embeddedCheckout = null; }
+            /* fenêtre refermée pendant le chargement : ne rien monter dans une fenêtre cachée */
+            if (!document.getElementById('makena-checkout-modal').classList.contains('checkout-modal--open')) return;
             container.innerHTML = '';
             embeddedCheckout = await stripeInstance.initEmbeddedCheckout({ clientSecret: data.clientSecret });
             embeddedCheckout.mount('#makena-checkout-container');
@@ -490,8 +534,19 @@ document.addEventListener('keydown', (e) => {
     document.querySelectorAll('.stripe-ticket-button').forEach(function (button) {
         var ticketId = button.dataset.ticketId;
         if (!ticketId) return;
+        /* billet absent du catalogue du script : nom, prix et devise posés par la page (catalogue du serveur) */
+        if (!TICKETS[ticketId]) {
+            var carte = button.closest('.vo-carte, .vo-px, article, li');
+            var titre = carte && carte.querySelector('h3');
+            TICKETS[ticketId] = {
+                name: button.dataset.nom || (titre && titre.textContent.trim()) || ticketId,
+                price: Number(button.dataset.prix) || 0,
+                currency: button.dataset.devise || 'usd'
+            };
+        }
 
-        button.textContent = 'Buy Now';
+        /* libellé posé par la page (choisi dans l'admin) ; le prix du palier s'y ajoute ensuite */
+        button.dataset.libelle = button.textContent.trim() || 'Buy Now';
 
         var addBtn = document.createElement('button');
         addBtn.type = 'button';

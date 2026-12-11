@@ -114,7 +114,8 @@
       etape(n);
     });
   });
-  $$('input', dlg).forEach(function (i) { i.addEventListener('input', function () { $('#sj-err-2').textContent = ''; }); });
+  /* délégué : les champs des invités sont créés plus tard depuis un <template> */
+  dlg.addEventListener('input', function (ev) { if (ev.target.closest('[data-sj-invites]')) $('#sj-err-2').textContent = ''; });
   $('#sj-conditions').addEventListener('change', function () { $('#sj-err-3').textContent = ''; });
 
   function erreur3(m) { $('#sj-err-3').textContent = m; etape(3); }
@@ -162,7 +163,8 @@
 
   var q = new URLSearchParams(location.search);
   var demande = q.get('room');
-  var radio = demande && $('input[name="sj-chambre"][value="' + demande.replace(/[^a-z]/g, '') + '"]');
+  /* même format que les codes de chambre du serveur (lettres, chiffres, _) */
+  var radio = demande && /^[a-z0-9_]{1,30}$/.test(demande) && $('input[name="sj-chambre"][value="' + demande + '"]');
   if (radio) { radio.checked = true; choisirChambre(radio.value); }
   if (q.get('booking') === 'success' && q.get('ref')) { $('[data-sj-ref]').textContent = q.get('ref'); etape(5); ouvrir(); }
 })();

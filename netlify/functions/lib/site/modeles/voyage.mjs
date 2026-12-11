@@ -3,6 +3,7 @@
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { periode } from '../format.mjs';
+import catalogue from '../../ticket-catalog.js';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -89,10 +90,13 @@ const section = (cls, id, titre, corps) => `<section class="${cls}" id="${id}"><
 
 const enLigne = d => d.statut === 'en_vente' && !!(d.tarifs && d.tarifs.liste.some(c => c.billet_id));
 
+/* Nom, prix et devise du billet pour le panier (le catalogue du serveur fait foi ; le prix du palier en direct le remplace ensuite). */
+const infosBillet = id => { const b = catalogue.getTicketDefinition(id); return b ? ` data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(b.currency || 'usd')}"` : ''; };
+
 function achat(d, c) {
   if (d.statut !== 'en_vente') return '';
   const btn = c.billet_id
-    ? `<div class="ticket-actions vo-acts"><button class="mk-btn mk-btn--org stripe-ticket-button" type="button" data-ticket-id="${e(c.billet_id)}">${c.bouton ? e(c.bouton) : th('voyage.acheter')}</button></div>`
+    ? `<div class="ticket-actions vo-acts"><button class="mk-btn mk-btn--org stripe-ticket-button" type="button" data-ticket-id="${e(c.billet_id)}"${infosBillet(c.billet_id)}>${c.bouton ? e(c.bouton) : th('voyage.acheter')}</button></div>`
     : c.lien ? `<div class="vo-acts"><a class="mk-btn mk-btn--org" href="${href(c.lien)}" data-mk-ev="trip_book" data-s="${e(d.slug)}">${c.bouton ? e(c.bouton) : th('partage.reserver')}</a></div>` : '';
   return btn + (c.mention ? `<p class="vo-men">${e(c.mention)}</p>` : '');
 }

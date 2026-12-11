@@ -23,7 +23,8 @@
   let y = 0, tm = 0;
   menu.querySelectorAll('nav a').forEach(a => { const u = new URL(a.href, location.href); if (u.origin === location.origin && !u.hash && u.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '')) a.setAttribute('aria-current', 'page'); });
   if (!pg) menu.classList.add('mk-menu--seul'); /* page sans enveloppe : le panneau passe au-dessus */
-  const liberer = () => { root.classList.remove('mk-menu-fix'); pg.scrollTop = 0; scrollTo({ top: y, behavior: 'instant' }); };
+  let cible = null; /* ancre de la même page choisie dans le menu : on y va une fois la page restituée */
+  const liberer = () => { root.classList.remove('mk-menu-fix'); pg.scrollTop = 0; scrollTo({ top: y, behavior: 'instant' }); if (cible) { cible.scrollIntoView({ behavior: 'instant' }); cible = null; } };
   const set = open => {
    if (open === menu.classList.contains('on')) return;
    menu.classList.toggle('on', open); mb.setAttribute('aria-expanded', open); mb.textContent = open ? T('commun.fermer', 'Close') : T('commun.menu', 'Menu');
@@ -39,7 +40,11 @@
   const fermer = () => { set(false); mb.focus({ preventScroll: true }); };
   mb.addEventListener('click', e => { e.preventDefault(); set(!menu.classList.contains('on')); });
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('on')) fermer(); });
-  menu.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.classList.contains('mk-menu-x')) { e.preventDefault(); fermer(); } else set(false); });
+  menu.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.classList.contains('mk-menu-x')) { e.preventDefault(); fermer(); return; }
+   const u = new URL(a.href, location.href), el = u.hash && u.origin === location.origin && u.pathname === location.pathname && d.getElementById(decodeURIComponent(u.hash.slice(1)));
+   /* page figée pendant le menu : le saut natif vers l'ancre serait perdu à la restitution */
+   if (el && carte) { e.preventDefault(); cible = el; history.pushState(null, '', u.hash); }
+   set(false); });
   /* toucher la carte (ou le fond) ferme le menu */
   d.addEventListener('click', e => { if (menu.classList.contains('on') && !e.target.closest('#mk-menu,#mk-mb')) fermer(); });
   /* garde le focus dans le menu tant qu'il est ouvert */

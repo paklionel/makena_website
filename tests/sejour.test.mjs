@@ -57,7 +57,9 @@ test('chambre partagée pour 2 : même requête de paiement qu’avant ; erreur 
   await p.selectOption('#sj-0-country', 'Ghana');
   await p.click('[data-sj-aller="3"]');
   assert.match(await p.textContent('#sj-err-2'), /\S/, 'invité 2 incomplet');
-  await p.fill('#sj-1-firstName', 'Kofi'); await p.fill('#sj-1-email', 'kofi@x.y');
+  await p.fill('#sj-1-firstName', 'Kofi');
+  assert.equal((await p.textContent('#sj-err-2')).trim(), '', 'l’erreur s’efface dès qu’on corrige');
+  await p.fill('#sj-1-email', 'kofi@x.y');
   await p.click('[data-sj-aller="3"]');
   assert.match(await p.textContent('[data-sj-recap]'), /<b>Ama<\/b>/);
   assert.equal(await p.textContent('[data-sj-prix-acompte]'), '$412.58');

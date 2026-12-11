@@ -61,3 +61,14 @@ test('billet : QR, code et détails ; code manquant signalé', async () => {
   await q.waitForFunction(() => /Missing ticket code/.test(document.querySelector('[data-cmd-message]').textContent));
   assert.deepEqual([...p.errs, ...q.errs], []);
 });
+
+test('panne de passerelle (réponse HTML ou texte) : message clair, jamais d’erreur d’analyse JSON', async () => {
+  const p = await ouvrir('/checkout-success?session_id=cs_x', { '**/.netlify/functions/get-checkout-session*': r => r.fulfill({ status: 502, contentType: 'text/html', body: '<!DOCTYPE html><p>Bad gateway</p>' }) });
+  await p.waitForFunction(() => /Something went wrong/i.test(document.querySelector('h1').textContent));
+  const m1 = await p.textContent('[data-cmd-message]');
+  assert.doesNotMatch(m1, /Unexpected token|JSON/); assert.match(m1, /Unable to load tickets/);
+  const q = await ouvrir('/ticket?ticket=MK-1', { '**/.netlify/functions/public-ticket*': r => r.fulfill({ status: 504, contentType: 'text/plain', body: 'upstream timeout' }) });
+  await q.waitForFunction(() => document.querySelector('[data-cmd-message]').textContent.trim().length > 0);
+  const m2 = await q.textContent('[data-cmd-message]');
+  assert.doesNotMatch(m2, /Unexpected token|JSON/); assert.match(m2, /Unable to load ticket/);
+});

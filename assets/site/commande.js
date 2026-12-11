@@ -31,7 +31,7 @@
   msg.textContent = T('commande.chargement', 'Loading your tickets…');
   try {
    const r = await fetch(`/.netlify/functions/get-checkout-session?session_id=${encodeURIComponent(id)}`);
-   const d = await r.json();
+   const d = await r.json().catch(() => ({}));
    if (!r.ok) throw new Error(d.error || T('commande.erreur_billets', 'Unable to load tickets.'));
    titre.textContent = T('commande.reussi', 'Payment successful');
    sous.textContent = T('commande.pret', 'Your tickets are ready. See you at the event!');
@@ -58,7 +58,7 @@
   if (!code) { msg.textContent = T('commande.sans_code', 'Missing ticket code.'); return; }
   try {
    const r = await fetch(`/.netlify/functions/public-ticket?ticket=${encodeURIComponent(code)}`);
-   const d = await r.json();
+   const d = await r.json().catch(() => ({}));
    if (!r.ok) throw new Error(d.error || T('commande.erreur_billet', 'Unable to load ticket.'));
    grille.innerHTML = carte(d.ticket, d.ticket.qrImageUrl, null);
   } catch (e) { msg.textContent = e.message; }

@@ -76,3 +76,64 @@ for (const w of [320, 375, 1280]) test(`/afriskii à ${w} px : pas de débordeme
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await ctx.close();
 });
+
+test('panier Afriskii : « Add to Cart » ajoute une vraie ligne (nom, prix du palier, total)', async () => {
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); await horsLigne(ctx);
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.route('**/.netlify/functions/ticket-availability', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ events: [{ ticketId: 'afriskii_all_access_pass', soldOut: false, activeTier: { name: 'Tier 2', amount: 28500, currency: 'usd' }, tiers: [] }] }) }));
+  await p.goto(srv.url + '/afriskii');
+  await p.waitForFunction(() => /285/.test(document.querySelector('[data-ticket-id="afriskii_all_access_pass"]').textContent));
+  await p.locator('.vo-acts:has([data-ticket-id="afriskii_all_access_pass"]) button:has-text("Add to Cart")').click();
+  await p.waitForSelector('.cart-item');
+  assert.match(await p.textContent('.cart-item__name'), /Apres Ski All Access/);
+  assert.match(await p.textContent('#makena-cart-total'), /\$2\d\d\.\d\d/);
+  assert.doesNotMatch(await p.textContent('#makena-cart-total'), /\$0\.00/);
+  /* le second pass, sans prix en direct, prend celui du catalogue */
+  await p.keyboard.press('Escape');
+  await p.locator('.vo-acts:has([data-ticket-id="afriskii_ski_pass"]) button:has-text("Add to Cart")').click();
+  await p.waitForFunction(() => document.querySelectorAll('.cart-item').length === 2);
+  assert.match(await p.textContent('.cart-item:nth-child(2) .cart-item__name'), /Ski & Snowboard/);
+  assert.deepEqual(errs, []);
+  await ctx.close();
+});
+
+test('paiement Afriskii : un double-clic sur « Buy Now » ne referme pas la fenêtre ; une panne HTML donne un message clair', async () => {
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); await horsLigne(ctx);
+  const p = await ctx.newPage();
+  await p.route('**/.netlify/functions/create-checkout-session', r => r.fulfill({ status: 502, contentType: 'text/html', body: '<!DOCTYPE html><html><body>Bad gateway</body></html>' }));
+  await p.goto(srv.url + '/afriskii');
+  await p.locator('[data-ticket-id="afriskii_all_access_pass"]').dblclick();
+  await p.waitForSelector('.checkout-modal__error');
+  assert.ok(await p.locator('.checkout-modal--open').count(), 'fenêtre de paiement restée ouverte');
+  const msg = await p.textContent('.checkout-modal__error');
+  assert.doesNotMatch(msg, /Unexpected token|JSON/);
+  assert.match(msg, /checkout/i);
+  await ctx.close();
+});
+
+test('bouton d’achat : le libellé choisi dans l’admin est gardé, le prix du palier s’y ajoute', async () => {
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); await horsLigne(ctx);
+  const p = await ctx.newPage();
+  await p.route('**/.netlify/functions/ticket-availability', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ events: [{ ticketId: 'afriskii_all_access_pass', soldOut: false, activeTier: { name: 'Tier 2', amount: 28500, currency: 'usd' }, tiers: [] }] }) }));
+  await p.goto(srv.url + '/afriskii');
+  await p.waitForFunction(() => /285/.test(document.querySelector('[data-ticket-id="afriskii_all_access_pass"]').textContent));
+  assert.equal((await p.textContent('[data-ticket-id="afriskii_all_access_pass"]')).trim(), 'Buy now · $285.00');
+  await ctx.close();
+});
+
+test('panier au clavier : le focus entre dans le panneau, la page derrière est inerte, Échap le rend au bouton', async () => {
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); await horsLigne(ctx);
+  const p = await ctx.newPage();
+  await p.goto(srv.url + '/afriskii');
+  const ajout = p.locator('.vo-acts:has([data-ticket-id="afriskii_all_access_pass"]) button:has-text("Add to Cart")');
+  await ajout.focus(); await p.keyboard.press('Enter');
+  await p.waitForSelector('.cart-panel--open');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'makena-cart-close');
+  assert.equal(await p.getAttribute('#makena-cart-panel', 'role'), 'dialog');
+  assert.equal(await p.getAttribute('#makena-cart-panel', 'aria-modal'), 'true');
+  assert.equal(await p.evaluate(() => document.getElementById('mk-page').inert), true);
+  await p.keyboard.press('Escape');
+  assert.equal(await p.evaluate(() => document.activeElement.textContent.trim()), 'Add to Cart');
+  assert.equal(await p.evaluate(() => document.getElementById('mk-page').inert), false);
+  await ctx.close();
+});

@@ -275,3 +275,16 @@ test('téléphone : les photos de fond hors écran ne se téléchargent qu’en 
   assert.ok(vues.size >= auDebut + 4, `après défilement : ${vues.size} images`);
   assert.deepEqual(p.errs, []);
 });
+
+test('menu de l’accueil : « FAQ » et « Events » mènent bien à leur section', async () => {
+  for (const ancre of ['faq', 'events']) {
+    const p = await page({ viewport: { width: 1280, height: 800 }, hasTouch: false });
+    await p.goto(srv.url + '/', { waitUntil: 'load' });
+    await p.click('#mk-mb');
+    await p.locator(`#mk-menu a[href$="#${ancre}"]`).first().click();
+    await p.waitForTimeout(1200); /* après la fermeture du menu et la restitution de la page */
+    assert.ok(await p.evaluate(a => { const r = document.getElementById(a).getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }, ancre), ancre + ' visible');
+    assert.equal(new URL(p.url()).hash, '#' + ancre);
+    assert.deepEqual(p.errs, []);
+  }
+});
