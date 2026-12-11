@@ -164,10 +164,9 @@ function cartePass({ p, b }, d, top) {
     : `<button type="button" class="mk-btn mk-btn--org pk-add">${th('passes.prendre', { name: p.nom })}</button>`;
   return `<article class="pk-c${top ? ' pk-top' : ''}" data-pass="${e(p.billet_id)}" data-nombre="${choix ? n : 0}" data-nom="${e(b.name)}" data-titre="${e(p.nom)}" data-prix="${e(t1.amount)}" data-devise="${e(cur)}" data-soirees="${e(soirees.join(' '))}">
   ${p.etiquette ? `<p class="pk-tag mk-mono">${e(p.etiquette)}</p>` : ''}
-  <h3 class="pk-nm">${e(p.nom)}</h3>
+  <div class="pk-hd1"><h3 class="pk-nm" data-1l="libre">${e(p.nom)}</h3>${p.accroche ? `<p class="pk-al">${e(p.accroche)}</p>` : ''}</div>
   <p class="pk-ct mk-mono">${th(choix ? 'passes.nombre' : 'passes.tout', { n })}</p>
-  ${p.accroche ? `<p class="pk-ac">${e(p.accroche)}</p>` : ''}
-  <div class="pk-prix"><p class="pk-rel mk-mono" aria-live="polite"></p><p class="pk-px"><b>${e(prixBillet(t1.amount, cur))}</b></p><p class="pk-pp">${th('passes.par', { price: prixBillet(Math.round(t1.amount / n / 100) * 100, cur) })}</p>${tiers.length > 1 ? `<ol class="pk-ph" aria-label="${e(tt('passes.phases'))}">${tiers.map(t => `<li data-t="${e(t.id)}"><span>${e(String(t.name).replace(/ Release$/, ''))}</span><b>${e(prixBillet(t.amount, cur))}</b></li>`).join('')}</ol>` : ''}<p class="pk-sv"></p></div>
+  <div class="pk-prix"><p class="pk-rel mk-mono" aria-live="polite"></p><p class="pk-px"><b>${e(prixBillet(t1.amount, cur))}</b><span class="pk-pp">${th('passes.par', { price: prixBillet(Math.round(t1.amount / n / 100) * 100, cur) })}</span></p>${tiers.length > 1 ? `<ol class="pk-ph" aria-label="${e(tt('passes.phases'))}">${tiers.map((t, k) => `<li data-t="${e(t.id)}"${k > 3 ? ' hidden' : ''}><span>${e(String(t.name).replace(/ Release$/, ''))}</span><b>${e(prixBillet(t.amount, cur))}</b></li>`).join('')}</ol>` : ''}<p class="pk-sv"></p></div>
   <ul class="pk-in">${inclus}</ul>
   ${av.length ? `<ul class="pk-li">${av.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}
   <div class="pk-stub">${top ? pick.replace('<button', `<p class="pk-fomo"><i aria-hidden="true"></i>${th('passes.fomo')}</p><button`) : pick}</div>

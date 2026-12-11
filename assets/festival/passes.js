@@ -27,13 +27,18 @@
     const a = v && v.activeTier ? v.activeTier : null;
     const p = a ? a.amount : +c.dataset.prix;
     PRIX[id] = p;
-    if (a) rel.textContent = a.name + (a.lowInventory ? ' · ' + T('bas', 'almost gone at this price') : '');
+    rel.textContent = a && a.lowInventory ? T('bas', 'almost gone at this price') : ''; /* le nom de la release est dans l'échelle */
     c.querySelector('.pk-px b').textContent = fmt(p, cur);
     const parts = n || ids.length;
     c.querySelector('.pk-pp').textContent = T('par', '{price} a party', { price: fmt(Math.round(p / parts / 100) * 100, cur) });
     /* échelle des releases : passées barrées, en cours en avant, suivantes avec leur prix (jamais de quantités) */
     const t = v && v.tiers ? v.tiers : [], i = t.findIndex(x => x.active);
-    c.querySelectorAll('.pk-ph li').forEach(li => {
+    /* une seule ligne : la release passée juste avant, l'en-cours et les deux suivantes (les extrêmes sont masqués) */
+    const lis = [...c.querySelectorAll('.pk-ph li')], ph = c.querySelector('.pk-ph');
+    const nb = ph && ph.clientWidth < 380 ? 3 : 4; /* carte étroite : 3 phases, pour que chaque nom tienne en entier */
+    const j = Math.max(0, lis.findIndex(li => t[i] && li.dataset.t === t[i].id)), d0 = Math.max(0, Math.min(j - 1, lis.length - nb));
+    lis.forEach((li, m) => { li.hidden = m < d0 || m > d0 + nb - 1; });
+    lis.forEach(li => {
       const k = t.findIndex(x => x.id === li.dataset.t), x = t[k];
       li.className = !x || i < 0 ? '' : k === i ? 'now' : (k < i || x.soldOut) ? 'done' : '';
       if (x) li.querySelector('b').textContent = fmt(x.amount, x.currency || cur);
