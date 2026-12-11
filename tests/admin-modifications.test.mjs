@@ -154,3 +154,21 @@ test('éditeur : les champs lien proposent les adresses des pages (datalist)', a
     await p.context().close();
   } finally { await nav.close(); srv.close(); }
 });
+
+test('en-tête, menu et pied : bouton Aperçu qui ouvre l’accueil avec le brouillon', async () => {
+  const { serveur, chromium } = await import('./aide.mjs');
+  const { ouvrirAdmin } = await import('./aide-admin.mjs');
+  const srv = await serveur(); const nav = await chromium.launch();
+  try {
+    const p = await ouvrirAdmin(nav, srv, {});
+    const vus = [];
+    await p.route('**/?apercu=1', r => { vus.push(r.request().url()); r.fulfill({ status: 200, contentType: 'text/html', body: '<!DOCTYPE html><title>a</title><p>ok</p>' }); });
+    await p.goto(srv.url + '/admin#/page/commun');
+    await p.waitForSelector('[data-ad-action="apercu"]');
+    await p.click('[data-ad-action="apercu"]');
+    await p.waitForFunction(() => document.querySelector('#ad-apercu')?.open || document.querySelector('#ad-apercu iframe'));
+    assert.equal(vus.length, 1);
+    assert.match(vus[0], /\/\?apercu=1$/);
+    await p.context().close();
+  } finally { await nav.close(); srv.close(); }
+});

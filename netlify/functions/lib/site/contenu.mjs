@@ -76,9 +76,13 @@ export async function chargerDestinations(lireReglage, { maintenant = new Date()
 
 /** Contenu commun (en-tête, menu, pied) : publié, sinon celui du dépôt ; toujours complété.
  *  Un élément du menu marqué « auto » reçoit les destinations publiées avant ses sous-liens saisis à la main. */
-export async function chargerCommun(lireReglage, langue = 'en', { maintenant } = {}) {
+export async function chargerCommun(lireReglage, langue = 'en', { maintenant, apercu = false } = {}) {
   let c = null;
-  for (const l of langue === 'en' ? ['en'] : [langue, 'en']) { c = await lireJson(lireReglage, cle.page(l, 'commun')); if (c) break; }
+  for (const l of langue === 'en' ? ['en'] : [langue, 'en']) {
+    if (apercu) c = await lireJson(lireReglage, cle.brouillon(l, 'commun')); /* aperçu : le brouillon d'abord */
+    c = c || await lireJson(lireReglage, cle.page(l, 'commun'));
+    if (c) break;
+  }
   const commun = completer(MODELES.commun.schema, c && typeof c === 'object' ? c : DEFAUTS.commun);
   if (!commun.menu.some(m => m.auto)) return commun;
   const dest = await chargerDestinations(lireReglage, { maintenant });

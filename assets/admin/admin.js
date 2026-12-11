@@ -269,7 +269,9 @@ async function afficherPage(id, { restaurer = null } = {}) {
 
   const bt = (cle, classe, faire) => (boutons[cle] = el('button', { type: 'button', class: 'ad-bt ' + classe, 'data-ad-action': cle, texte: t(cle === 'brouillon' ? 'enregistrer' : cle), onclick: faire }));
   bt('brouillon', '', async () => { if (await envoyer('brouillon')) annoncer(t('ok_brouillon'), { ton: 'ok' }); });
-  if (d.page.chemin) bt('apercu', '', async () => { if (sale || versions.brouillon === null) { if (!(await envoyer('brouillon'))) return; } ouvrirApercu(d.page.chemin); });
+  /* commun (en-tête, menu, pied) : aperçu sur l'accueil */
+  const cheminApercu = d.page.id === 'commun' ? '/' : d.page.chemin;
+  if (cheminApercu) bt('apercu', '', async () => { if (sale || versions.brouillon === null) { if (!(await envoyer('brouillon'))) return; } ouvrirApercu(cheminApercu); });
   bt('publier', 'ad-bt--principal', async () => { const r = await envoyer('publier'); if (r) annoncer(r.purge ? t('ok_publie') : t('ok_publie_lent'), { ton: 'ok' }); });
 
   const historique = blocHistorique(id, { api, signaler, heure, restaurer: async (n, quand) => {

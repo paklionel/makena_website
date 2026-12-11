@@ -124,3 +124,10 @@ test('marque : logo d’en-tête et icône d’onglet modifiables ; vides, les f
   assert.match(defaut, /<img src="\/assets\/socle\/logo\.webp"/);
   assert.match(defaut, /<link rel="icon" type="image\/png" sizes="32x32" href="\/favicon\.png">/);
 });
+
+test('aperçu : l’en-tête, le menu et le pied en brouillon s’affichent ; jamais en ligne', async () => {
+  const brouillon = { ...DEFAUTS.commun, marque: { ...DEFAUTS.commun.marque, nom: 'Brouillon Events' } };
+  const lire = avec({ 'site:brouillon:en:commun': brouillon });
+  assert.equal((await chargerCommun(lire, 'en', { apercu: true })).marque.nom, 'Brouillon Events');
+  assert.equal((await chargerCommun(lire)).marque.nom, DEFAUTS.commun.marque.nom);
+});

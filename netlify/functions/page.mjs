@@ -59,7 +59,7 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
     return new Response('Unauthorized', { status: 401, headers: { 'content-type': 'text/plain', 'cache-control': 'private, no-store', 'netlify-cdn-cache-control': 'no-store' } });
   }
   const base = surveiller(lireReglage);
-  const [trouve, commun, textes] = await Promise.all([chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage: base.lire }), chargerCommun(base.lire), lireTextes(base.lire)]);
+  const [trouve, commun, textes] = await Promise.all([chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage: base.lire }), chargerCommun(base.lire, 'en', { apercu }), lireTextes(base.lire)]);
   const mode = ok => (apercu ? 'prive' : ok && !base.echec ? 'durable' : 'court');
   if (trouve) {
     if (trouve.page.modele === 'reservation') {
