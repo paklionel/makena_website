@@ -150,7 +150,7 @@ export function rendre(d, ctx) {
       location: { '@type': 'Place', name: `${d.lieu}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.lieu, addressCountry: d.code_pays || '' } },
       organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
     },
-    tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/voyage.js" defer></script>${enLigne(d) ? '\n<link rel="stylesheet" href="/assets/site/achat.css">\n<script src="/script.js" defer></script>' : ''}`,
+    tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/voyage.js" defer></script>${enLigne(d) ? '\n<link rel="stylesheet" href="/assets/site/achat.css">\n<script src="/assets/site/panier.js" defer></script>' : ''}`,
     classe: 'fs ev vo',
     corps: [haut, tarifs, programme, inclus, interet, faq].map(f => f(d)).filter(Boolean).join('\n'),
     barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a></div>`,

@@ -15,13 +15,14 @@ test('/afriskii : page voyage en vente, vrais billets Stripe, réservation des c
   assert.match(h, /href="\/afriskii-snow-escape\?room=private"/);
   assert.match(h, /21\+/);
   assert.match(h, /Feb 4–8, 2027/);
-  assert.match(h, /<script src="\/script.js" defer><\/script>/);
+  assert.match(h, /<script src="\/assets\/site\/panier.js" defer><\/script>/);
+  assert.doesNotMatch(h, /src="\/script\.js"/, 'plus l’ancien script de 68 Ko');
   assert.match(h, /<ul class="nav-links vo-cart"/);
 });
 
 test('un voyage sans billet en ligne ne charge pas le panier', async () => {
   const h = await rendu('/jamaica');
-  assert.doesNotMatch(h, /src="\/script\.js"/);
+  assert.doesNotMatch(h, /src="\/script\.js"|panier\.js/);
 });
 
 let srv, b;
@@ -56,7 +57,16 @@ test('panier Afriskii : seul le bouton du panier apparaît (pas de sélecteur de
   await p.waitForSelector('.vo-cart .cart-nav-btn');
   const visibles = await p.$$eval('.vo-cart > li', l => l.filter(x => x.offsetParent !== null).map(x => x.className || x.querySelector('button')?.id));
   assert.deepEqual(visibles, ['makena-cart-nav-btn']);
+  assert.equal(await p.locator('.vo-cart > li').count(), 1, 'ni devise ni thème injectés');
   await ctx.close();
+});
+
+test('/afriskii : aucune requête vers des services tiers inutiles (images Unsplash, géolocalisation, taux de change)', async () => {
+  const ctx = await b.newContext({ viewport: { width: 375, height: 800 } }); await horsLigne(ctx);
+  const p = await ctx.newPage(); const tiers = [];
+  p.on('request', r => { if (/unsplash|ipapi|er-api/.test(r.url())) tiers.push(r.url()); });
+  await p.goto(srv.url + '/afriskii', { waitUntil: 'load' }); await p.waitForTimeout(500);
+  assert.deepEqual(tiers, []);
 });
 
 for (const w of [320, 375, 1280]) test(`/afriskii à ${w} px : pas de débordement`, async () => {
