@@ -56,7 +56,10 @@ const enTetes = (tag, mode) => ({
 /** Enveloppe le lecteur pour savoir si la base a échoué pendant la requête. */
 export function surveiller(lireReglage) {
   const etat = { echec: false };
-  etat.lire = async k => { try { return await lireReglage(k); } catch (e) { etat.echec = true; throw e; } };
+  /* une lecture par clé et par requête : la page, le menu et le pied relisent souvent le même réglage */
+  const deja = new Map();
+  const lireUneFois = async k => { try { return await lireReglage(k); } catch (e) { etat.echec = true; throw e; } };
+  etat.lire = k => { if (!deja.has(k)) deja.set(k, lireUneFois(k)); return deja.get(k); };
   return etat;
 }
 

@@ -9,7 +9,7 @@ for (const c of ['/checkout-success', '/ticket']) test(`${c} : nouveau gabarit, 
   assert.ok(h, 'rendue');
   assert.ok(!existsSync(join(RACINE, c.slice(1) + '.html')), 'ancien fichier supprimé');
   assert.match(h, /<meta name="robots" content="noindex">/);
-  assert.match(h, /src="\/assets\/site\/commande.js"/);
+  assert.match(h, /src="\/assets\/site\/commande\.js\?v=\w+"/);
 });
 
 let srv, b;

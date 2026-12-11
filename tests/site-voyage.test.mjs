@@ -12,7 +12,7 @@ test('jamaica : formulaire d\'intérêt avec les mêmes champs qu\'avant, voyage
   const h = await rendu('/jamaica');
   assert.match(h, /<form[^>]+data-voyage-interet[^>]+data-trip="jamaica-april-2027"/);
   for (const n of ['firstName', 'lastName', 'email', 'phone', 'country', 'guests', 'roomPreference']) assert.match(h, new RegExp(`name="${n}"`), n);
-  assert.match(h, /<script src="\/assets\/site\/voyage\.js" defer>/);
+  assert.match(h, /<script src="\/assets\/site\/voyage\.js\?v=\w+" defer>/);
   assert.match(h, /"@type":\s*"Event"/);
   assert.match(h, /April 21|Apr 21/);
 });

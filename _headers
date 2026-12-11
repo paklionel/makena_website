@@ -13,19 +13,19 @@
 /admin/*
   Content-Security-Policy: default-src 'self'; script-src 'self' https://plausible.io https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://plausible.io; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 
-# Cache navigateur des fichiers du site (sans version dans l'URL) : frais 1 h, puis resservis pendant la vérification.
-# Images : une semaine. L'admin n'a pas de règle ici : ses modules restent toujours frais.
+# Fichiers du site : chaque page les cite avec ?v=empreinte (outils/site/genere.mjs), donc un an et immuable.
+# Ne jamais citer un de ces fichiers sans empreinte. Images : une semaine. L'admin n'a pas de règle ici : ses modules restent toujours frais.
 /assets/socle/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+  Cache-Control: public, max-age=31536000, immutable
 
 /assets/accueil/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+  Cache-Control: public, max-age=31536000, immutable
 
 /assets/festival/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+  Cache-Control: public, max-age=31536000, immutable
 
 /assets/site/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+  Cache-Control: public, max-age=31536000, immutable
 
 /images/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=604800

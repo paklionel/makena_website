@@ -1,6 +1,7 @@
 /* MAKENA socle — en-tête, menu, pied de page, barre collante, toast. Autonome : ne dépend pas de script.js. */
 (() => {
  const d = document, root = d.documentElement; root.classList.add('mk-js');
+ const MOI = (d.currentScript && d.currentScript.dataset) || {}, ACHAT = MOI.achat || '/assets/site/achat.css', PANIER = MOI.panier || '/assets/site/panier.js';
  const TX = (() => { try { return JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { return {}; } })();
  const T = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,9 +47,9 @@
   dernierNb = n; };
  let chargement = null;
  const chargerPanier = () => window.MakenaCart ? Promise.resolve(window.MakenaCart) : (chargement = chargement || new Promise((ok, ko) => {
-  if (!d.querySelector('link[href="/assets/site/achat.css"]')) { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/site/achat.css'; d.head.appendChild(l); }
-  let sc = d.querySelector('script[src="/assets/site/panier.js"]');
-  if (!sc) { sc = d.createElement('script'); sc.src = '/assets/site/panier.js'; sc.async = true; d.head.appendChild(sc); }
+  if (!d.querySelector('link[href^="/assets/site/achat.css"]')) { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = ACHAT; d.head.appendChild(l); }
+  let sc = d.querySelector('script[src^="/assets/site/panier.js"]');
+  if (!sc) { sc = d.createElement('script'); sc.src = PANIER; sc.async = true; d.head.appendChild(sc); }
   sc.addEventListener('load', () => window.MakenaCart ? ok(window.MakenaCart) : ko(new Error('panier indisponible')));
   sc.addEventListener('error', () => { chargement = null; ko(new Error('panier indisponible')); });
  }));

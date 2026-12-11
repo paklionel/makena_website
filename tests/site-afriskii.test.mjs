@@ -15,14 +15,14 @@ test('/afriskii : page voyage en vente, vrais billets Stripe, réservation des c
   assert.match(h, /href="\/afriskii-snow-escape\?room=private"/);
   assert.match(h, /21\+/);
   assert.match(h, /Feb 4–8, 2027/);
-  assert.match(h, /<script src="\/assets\/site\/panier.js" defer><\/script>/);
+  assert.match(h, /<script src="\/assets\/site\/panier\.js\?v=\w+" defer><\/script>/);
   assert.doesNotMatch(h, /src="\/script\.js"/, 'plus l’ancien script de 68 Ko');
   assert.match(h, /<ul class="nav-links vo-cart"/);
 });
 
 test('un voyage sans billet en ligne ne charge pas le panier', async () => {
   const h = await rendu('/jamaica');
-  assert.doesNotMatch(h, /src="\/script\.js"|panier\.js/);
+  assert.doesNotMatch(h, /src="\/script\.js"|<script src="[^"]*panier\.js/);
 });
 
 let srv, b;

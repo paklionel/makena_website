@@ -4,18 +4,41 @@
 // Écrit netlify/functions/lib/site/defauts.gen.mjs. --verifier : n'écrit rien, échoue si le fichier n'est pas à jour.
 // Vérifie aussi chaque contenu avec le schéma de son modèle et l'existence des images du dépôt.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODELES } from '../../netlify/functions/lib/site/modeles/index.mjs';
 import { valider } from '../../netlify/functions/lib/site/champs.mjs';
 import { imageSure } from '../../netlify/functions/lib/site/echappe.mjs';
-import { rendrePage } from '../../netlify/functions/lib/site/rendu.mjs';
+import { rendrePage, definirFichiers } from '../../netlify/functions/lib/site/rendu.mjs';
 import { chargerCommun } from '../../netlify/functions/lib/site/contenu.mjs';
 
 const RACINE = fileURLToPath(new URL('../..', import.meta.url));
 const CIBLE = join(RACINE, 'netlify/functions/lib/site/defauts.gen.mjs');
 const CIBLE_IMAGES = join(RACINE, 'assets/admin/images-site.json');
 const CIBLE_404 = join(RACINE, '404.html');
+const CIBLE_VERSIONS = join(RACINE, 'netlify/functions/lib/site/versions.gen.mjs');
+const DOSSIERS_VERSIONNES = ['socle', 'accueil', 'festival', 'site'];
+
+/** Empreinte de chaque fichier du site (le moteur l'ajoute à son adresse) et polices à écrire dans la page. */
+export function fichiersDuSite() {
+  const versions = {};
+  for (const d of DOSSIERS_VERSIONNES) {
+    for (const x of readdirSync(join(RACINE, 'assets', d), { recursive: true, withFileTypes: true })) {
+      if (!x.isFile() || /\.txt$/i.test(x.name)) continue;
+      const f = join(x.parentPath || x.path, x.name);
+      versions['/' + f.slice(RACINE.length).split('\\').join('/').replace(/^\//, '')] = createHash('sha256').update(readFileSync(f)).digest('hex').slice(0, 10);
+    }
+  }
+  const tries = Object.fromEntries(Object.entries(versions).sort(([a], [b]) => (a < b ? -1 : 1)));
+  const polices = readFileSync(join(RACINE, 'assets/socle/polices.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/ ?([{};:,]) ?/g, '$1').trim();
+  return { versions: tries, polices };
+}
+export function texteVersions({ versions, polices } = fichiersDuSite()) {
+  return '// Fichier généré par outils/site/genere.mjs : relancer l\'outil après toute modification de assets/{socle,accueil,festival,site}.\n'
+    + `export const VERSIONS = ${JSON.stringify(versions, null, 1)};\n`
+    + `export const POLICES = ${JSON.stringify(polices)};\n`;
+}
 
 /** Images du dépôt proposées dans l'admin (images/…, WebP, JPEG, PNG), triées. */
 export function imagesDuSite() {
@@ -45,6 +68,7 @@ export function adressesStatiques() {
 
 /** 404.html : la page 404 par défaut, pour les adresses que Netlify sert sans le moteur (/assets, /admin…). */
 export async function page404() {
+  const f = fichiersDuSite(); definirFichiers(f.versions, f.polices);
   const page = JSON.parse(lire('donnees/pages/index.json')).find(p => p.id === '404');
   /* commun lu comme le moteur (menu « Destinations » rempli depuis les pages du dépôt) */
   const fichier = k => (k === 'site:index' ? 'donnees/pages/index.json' : (k.match(/^site:page:en:([\w-]+)$/) || [])[1] && `donnees/pages/${k.slice(13)}.json`);
@@ -84,12 +108,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const images = imagesDuSite();
   const imagesActuelles = existsSync(CIBLE_IMAGES) ? readFileSync(CIBLE_IMAGES, 'utf8') : null;
   const p404 = await page404(), p404Actuelle = existsSync(CIBLE_404) ? readFileSync(CIBLE_404, 'utf8') : null;
+  const versions = texteVersions(), versionsActuelles = existsSync(CIBLE_VERSIONS) ? readFileSync(CIBLE_VERSIONS, 'utf8') : null;
   if (process.argv.includes('--verifier')) {
-    if (actuel !== texte || imagesActuelles !== images || p404Actuelle !== p404) { console.error('fichiers générés pas à jour : lancer node outils/site/genere.mjs'); process.exit(1); }
+    if (actuel !== texte || imagesActuelles !== images || p404Actuelle !== p404 || versionsActuelles !== versions) { console.error('fichiers générés pas à jour : lancer node outils/site/genere.mjs'); process.exit(1); }
   } else {
     if (actuel !== texte) writeFileSync(CIBLE, texte);
     if (imagesActuelles !== images) writeFileSync(CIBLE_IMAGES, images);
     if (p404Actuelle !== p404) writeFileSync(CIBLE_404, p404);
+    if (versionsActuelles !== versions) writeFileSync(CIBLE_VERSIONS, versions);
   }
   console.log('ok');
 }
