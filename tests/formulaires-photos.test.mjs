@@ -68,3 +68,13 @@ test('mouvement réduit : photos fixes, aucune animation', async () => {
   assert.equal(await p.$eval('.fo-ph', f => getComputedStyle(f).animationName), 'none');
   await ctx.close();
 });
+
+for (const [nom, o] of [['toucher', { hasTouch: true, viewport: { width: 375, height: 900 } }], ['souris, mouvement réduit', { viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }]]) test(`mur de photos : un clic ou un toucher montre la photo suivante (${nom})`, async () => {
+  const ctx = await b.newContext(o); await horsLigne(ctx);
+  const p = await ctx.newPage(); await p.goto(srv.url + '/ambassador');
+  const src = () => p.$eval('.fo-ph:nth-child(2) img.is-on', i => i.getAttribute('src'));
+  const avant = await src();
+  if (o.hasTouch) await p.tap('.fo-ph:nth-child(2)', { force: true }); else await p.click('.fo-ph:nth-child(2)');
+  assert.notEqual(await src(), avant);
+  await ctx.close();
+});

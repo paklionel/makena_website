@@ -88,3 +88,14 @@ test('Good to know en cartes, Plan your week clairement cliquable', async () => 
     assert.deepEqual(p.errs, []);
   }
 });
+
+test('The vibe sur PC : la bande se fait glisser à la souris', async () => {
+  const p = await page('/afronation', { w: 1280, h: 900 });
+  await p.locator('#gal').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  const s = p.locator('#gal .fs-strip');
+  const r = await s.evaluate(x => { x.style.scrollBehavior = 'auto'; const b = x.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, l: x.scrollLeft }; });
+  await p.mouse.move(r.x, r.y); await p.mouse.down(); await p.mouse.move(r.x - 150, r.y, { steps: 8 }); await p.mouse.move(r.x - 300, r.y, { steps: 8 }); await p.mouse.up();
+  await p.waitForTimeout(600);
+  assert.ok(await s.evaluate(x => x.scrollLeft) > r.l + 100, 'la bande a suivi la souris');
+  assert.deepEqual(p.errs, []);
+});

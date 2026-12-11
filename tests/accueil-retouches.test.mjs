@@ -68,7 +68,7 @@ test('chiffres clés : « calculer automatiquement » compte les pages publiées
   for (const k of ['evenements', 'destinations', 'voyages']) assert.ok(champs.find(c => c.cle === k).champs.some(c => c.cle === 'auto' && c.type === 'booleen'), k);
 });
 
-test('Past events : plus de photos dans la frise ; galerie « Photos from past events » juste après, gérée dans l\'admin', async () => {
+test('Past events : plus de photos dans la frise ; galerie « Content from past events » juste après, gérée dans l\'admin', async () => {
   const { MODELES } = await import('../netlify/functions/lib/site/modeles/index.mjs');
   const s = MODELES.accueil.schema;
   assert.ok(!s.find(c => c.cle === 'passes').champs.some(c => c.cle === 'photos'), 'plus de photos par édition');
@@ -77,28 +77,35 @@ test('Past events : plus de photos dans la frise ; galerie « Photos from past e
   const p = await page(1280, 800);
   const r = await p.evaluate(() => ({ ph: document.querySelectorAll('#pst .ph, #pst .gp').length, suivant: document.querySelector('#pst + section')?.id,
     h2: document.querySelector('#galerie h2')?.textContent.trim(), n: document.querySelectorAll('#galerie .cf-c').length, imgs: [...document.querySelectorAll('#galerie .cf-c img')].every(i => i.alt && (i.getAttribute('src') || i.dataset.src)) }));
-  assert.equal(r.ph, 0); assert.equal(r.suivant, 'galerie'); assert.equal(r.h2, 'Photos from past events.');
+  assert.equal(r.ph, 0); assert.equal(r.suivant, 'galerie'); assert.equal(r.h2, 'Content from past events.');
   assert.ok(r.n >= 5, `${r.n} photos`); assert.ok(r.imgs, 'chaque photo a sa description');
 });
 
-test('galerie : coverflow 3D — clic, flèches, clavier, glisser ; boutons de 44 px', async () => {
+test('galerie : coverflow 3D sans flèches — défile seule, clic, clavier, glisser au doigt ou à la souris', async () => {
   for (const [w, h] of [[375, 812], [1280, 800]]) {
     const p = await page(w, h, { hasTouch: w < 768 });
     await p.locator('#galerie').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
     const actif = () => p.evaluate(() => [...document.querySelectorAll('#galerie .cf-c')].findIndex(c => c.getAttribute('aria-current') === 'true'));
-    assert.equal(await actif(), 0);
+    assert.equal(await p.$$eval('#galerie .cf-nav, #galerie .cf-p, #galerie .cf-n', l => l.length), 0, 'plus de flèches');
     const t = await p.evaluate(() => { const c = document.querySelectorAll('#galerie .cf-c'); return [getComputedStyle(c[0]).transform, getComputedStyle(c[1]).transform]; });
     assert.notEqual(t[0], t[1], 'les voisines sont inclinées');
-    await p.click('#galerie .cf-n'); await p.waitForTimeout(700); assert.equal(await actif(), 1);
-    await p.click('#galerie .cf-p'); await p.waitForTimeout(700); assert.equal(await actif(), 0);
-    await p.click('#galerie .cf-p'); await p.waitForTimeout(700);
-    const n = await p.$$eval('#galerie .cf-c', l => l.length); assert.equal(await actif(), n - 1, 'en boucle');
-    await p.focus('#galerie .cf'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(700); assert.equal(await actif(), 0);
-    const b = await p.$$eval('#galerie .cf-p, #galerie .cf-n', l => l.map(x => Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height)));
-    assert.ok(b.every(x => x >= 44), 'boutons ' + b);
+    const a0 = await actif(); await p.waitForTimeout(4200);
+    assert.notEqual(await actif(), a0, 'défilement automatique');
+    const n = await p.$$eval('#galerie .cf-c', l => l.length);
+    const b = await p.$eval('#galerie .cf', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    const a1 = await actif();
+    await p.mouse.move(b.x + 80, b.y); await p.mouse.down(); await p.mouse.move(b.x - 40, b.y, { steps: 5 }); await p.mouse.move(b.x - 80, b.y, { steps: 5 }); await p.mouse.up();
+    await p.waitForTimeout(300); assert.equal(await actif(), (a1 + 1) % n, 'glisser à la souris vers la gauche : photo suivante');
+    await p.focus('#galerie .cf'); const a2 = await actif(); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(300); assert.equal(await actif(), (a2 - 1 + n) % n, 'clavier');
     const ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); assert.equal(ov, 0);
     assert.deepEqual(p.errs, []);
   }
+});
+
+test('galerie : immobile en mouvement réduit', async () => {
+  const p = await page(1280, 800, { reducedMotion: 'reduce' });
+  await p.locator('#galerie').scrollIntoViewIfNeeded(); await p.waitForTimeout(4200);
+  assert.equal(await p.evaluate(() => [...document.querySelectorAll('#galerie .cf-c')].findIndex(c => c.getAttribute('aria-current') === 'true')), 0);
 });
 
 test('Past events : la première édition se dévoile au défilement, pas d\'emblée', async () => {
@@ -148,4 +155,15 @@ test('events phares et « Get your spot » : bordure pulsante aux couleurs de la
   const p = await page(375, 812, { reducedMotion: 'reduce' });
   assert.ok((await bordure(p, '.rowb.ft')).every(f => f.anim === 'none'));
   assert.equal(await p.$eval('.rowb.ft', el => getComputedStyle(el).animationName), 'none', 'halo fixe en mouvement réduit');
+});
+
+test('galerie : attend pendant le survol à la souris, repart ensuite', async () => {
+  const p = await page(1280, 800);
+  await p.locator('#galerie').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  const actif = () => p.evaluate(() => [...document.querySelectorAll('#galerie .cf-c')].findIndex(c => c.getAttribute('aria-current') === 'true'));
+  const b = await p.$eval('#galerie .cf', e => { const r = e.getBoundingClientRect(); return { x: r.left + 20, y: r.top + 20 }; });
+  await p.mouse.move(b.x, b.y); const a0 = await actif(); await p.waitForTimeout(4000);
+  assert.equal(await actif(), a0, 'immobile au survol');
+  await p.mouse.move(5, 5); await p.waitForTimeout(5200);
+  assert.notEqual(await actif(), a0, 'repart après le survol');
 });

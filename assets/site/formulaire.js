@@ -100,17 +100,22 @@
  });
 })();
 
-/* Mur de photos : chaque carte montre à son tour la photo suivante ; en pause hors écran, onglet caché ou mouvement réduit. */
+/* Mur de photos : chaque carte montre à son tour la photo suivante (en pause hors écran, onglet caché ou mouvement réduit) ;
+   un clic ou un toucher sur une carte montre sa photo suivante, un glissé vers la droite la précédente. */
 (() => {
  const mur = document.querySelector('.fo-mur');
- if (!mur || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+ if (!mur) return;
  const cartes = [...mur.querySelectorAll('.fo-ph')].filter(c => c.querySelectorAll('img').length > 1);
  if (!cartes.length) return;
- let visible = true, tour = 0;
+ const suivante = (c, pas = 1) => { const l = [...c.querySelectorAll('img')], i = l.findIndex(x => x.classList.contains('is-on'));
+  l[i].classList.remove('is-on'); l[(i + pas + l.length) % l.length].classList.add('is-on'); };
+ let visible = true, tour = 0, pause = 0, x0 = null;
+ cartes.forEach(c => {
+  c.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  c.addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; pause = Date.now() + 6000; suivante(c, dx > 40 ? -1 : 1); });
+  c.addEventListener('pointercancel', () => { x0 = null; });
+ });
+ if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
  if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(mur);
- setInterval(() => {
-  if (!visible || document.hidden) return;
-  const c = cartes[tour++ % cartes.length], l = [...c.querySelectorAll('img')], i = l.findIndex(x => x.classList.contains('is-on'));
-  l[i].classList.remove('is-on'); l[(i + 1) % l.length].classList.add('is-on');
- }, 2800);
+ setInterval(() => { if (visible && !document.hidden && Date.now() >= pause) suivante(cartes[tour++ % cartes.length]); }, 2800);
 })();

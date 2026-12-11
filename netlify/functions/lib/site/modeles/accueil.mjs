@@ -55,8 +55,8 @@ export const schema = [
   { cle: 'passes', type: 'liste', libelle: L('Événements passés', 'Past events'), champs: [
     T('nom', 'Nom', 'Name', { requis: true }), T('edition', 'Édition', 'Edition'), T('lieu', 'Lieu', 'Place'), DATE('debut', 'Premier jour', 'First day', { requis: true }), DATE('fin', 'Dernier jour', 'Last day'), COULEUR,
     { cle: 'jours', type: 'liste', libelle: L('Événements par jour', 'Events per day'), champs: [T('jour', 'Jour', 'Day', { requis: true }), { cle: 'n', type: 'nombre', libelle: L('Nombre d\'événements', 'Number of events'), requis: true }] }] },
-  TITRE('galerie_titre', 'Titre : photos des événements passés', 'Title: photos from past events'),
-  { cle: 'galerie', type: 'liste', libelle: L('Photos des événements passés (galerie 3D)', 'Photos from past events (3D gallery)'), champs: [
+  TITRE('galerie_titre', 'Titre : contenus des événements passés', 'Title: content from past events'),
+  { cle: 'galerie', type: 'liste', libelle: L('Contenus des événements passés (galerie 3D, défile seule)', 'Content from past events (3D gallery, plays by itself)'), champs: [
     IMG('photo', 'Photo', 'Photo', { requis: true }), T('alt', 'Description de la photo', 'Photo description', { requis: true })] },
   { cle: 'manifeste', type: 'groupe', requis: true, libelle: L('Phrase', 'Statement'), champs: [T('texte', 'Texte', 'Text', { requis: true }), T('accent', 'Fin en couleur', 'Coloured end')] },
   { cle: 'histoire', type: 'groupe', requis: true, libelle: L('Section rose', 'Pink section'), champs: [
@@ -169,7 +169,7 @@ function galerie(d) {
   const cartes = d.galerie.map((g, i) => `<button type="button" class="cf-c" data-i="${i}" aria-current="${i === 0}" aria-label="${e(tt('accueil.photo_n', { n: i + 1, total: n }))}"><img data-src="${e(img(g.photo))}" alt="${e(g.alt)}" decoding="async" draggable="false"><noscript><img src="${e(img(g.photo))}" alt="" loading="lazy"></noscript></button>`).join('');
   return `<section class="glr" id="galerie"><div class="wrap"><h2 class="d h2 rv">${titre2(d.galerie_titre, 'it', ' style="color:#C93F0A"')}</h2>
  <div class="cf" id="ac-cf" tabindex="0" role="group" aria-roledescription="carousel" aria-label="${e(tt('accueil.galerie'))}"><div class="cf-st">${cartes}</div></div>
- <div class="cf-nav"><button type="button" class="cf-p" aria-label="${e(tt('accueil.photo_prec'))}"><span aria-hidden="true">←</span></button><span class="cf-k mono" aria-live="polite">1 / ${n}</span><button type="button" class="cf-n" aria-label="${e(tt('accueil.photo_suiv'))}"><span aria-hidden="true">→</span></button></div></div></section>`;
+</div></section>`;
 }
 
 function manifeste(d) {

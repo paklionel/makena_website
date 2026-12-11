@@ -60,13 +60,18 @@
  }
 
  /* « The vibe » : la bande défile seule (une photo toutes les 3,2 s, retour au début à la fin) ; pause au survol,
-    au toucher et au clavier, seulement à l'écran, jamais en mouvement réduit */
+    au toucher et au clavier, seulement à l'écran, jamais en mouvement réduit ; se fait glisser au doigt ou à la souris */
  const bande = d.querySelector('#gal .fs-strip');
  if (bande && !RM) {
   let vu = false, pause = 0;
   const arret = () => { pause = Date.now() + 6000; };
   ['pointerdown', 'wheel', 'touchstart', 'focusin'].forEach(t => bande.addEventListener(t, arret, { passive: true }));
   bande.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pause = Infinity; });
+  /* à la souris : la bande se fait glisser comme au doigt (l'aimantation reprend au relâcher) */
+  let gx = null, gl = 0;
+  bande.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; gx = e.clientX; gl = bande.scrollLeft; bande.classList.add('is-glisse'); e.preventDefault(); });
+  addEventListener('pointermove', e => { if (gx != null) bande.scrollLeft = gl - (e.clientX - gx); });
+  addEventListener('pointerup', () => { if (gx == null) return; gx = null; bande.classList.remove('is-glisse'); pause = Date.now() + 6000; });
   bande.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') pause = 0; });
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { vu = es[0].isIntersecting; }, { threshold: .4 }).observe(bande); else vu = true;
   setInterval(() => {

@@ -779,15 +779,10 @@ html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
 .ac .cf-c{position:relative;flex:none;width:var(--cw);aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--ink);scroll-snap-align:center;padding:0;cursor:pointer}
 .ac .cf-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .ac .cf-c::after{content:"";position:absolute;inset:0;background:var(--ink);opacity:var(--dim,0);transition:opacity .6s cubic-bezier(.22,1,.36,1);pointer-events:none}
-.ac .cf.on{height:calc(var(--cw) + 36px);display:flex;align-items:center;justify-content:center;perspective:1600px;overflow:hidden;touch-action:pan-y}
+.ac .cf.on{height:calc(var(--cw) + 36px);cursor:grab;display:flex;align-items:center;justify-content:center;perspective:1600px;overflow:hidden;touch-action:pan-y}
 .ac .cf.on .cf-st{position:relative;display:block;width:var(--cw);height:var(--cw);overflow:visible;padding:0;transform-style:preserve-3d}
 .ac .cf.on .cf-c{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .6s cubic-bezier(.22,1,.36,1)}
 .ac .cf.on .cf-c[aria-current=true]{cursor:default}
-.ac .cf-nav{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:12px}
-.ac .cf-nav button{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink);font-size:18px;transition:background .25s,color .25s}
-.ac .cf-nav button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
-.ac .cf-k{min-width:5ch;text-align:center;color:var(--mut)}
-@media (hover:hover) and (pointer:fine){.ac .cf-nav button:hover{background:var(--ink);color:var(--sand)}}
 @media(prefers-reduced-motion:reduce){.ac .cf.on .cf-c,.ac .cf-c::after{transition:none}}
 
 .ac .cf-c img[data-src]{opacity:0}

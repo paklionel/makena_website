@@ -222,29 +222,37 @@
    track('home_signup', s ? { s } : undefined); location.assign('/sign-up'); });
  }
 
- /* galerie 3D des événements passés : la photo active droite, les voisines inclinées en perspective */
+ /* galerie 3D des contenus passés : la photo active droite, les voisines inclinées en perspective ; pas de flèches */
  const cf = $('#ac-cf');
  if (cf) {
-  const cs = $$('.cf-c', cf), n = cs.length, k = $('#galerie .cf-k');
-  let a = 0, verrou = 0;
+  const cs = $$('.cf-c', cf), n = cs.length;
+  let a = 0, verrou = 0, pause = 0, vu = false, bouge = false;
   const placer = () => { const w = cs[0].offsetWidth || 300;
    cs.forEach((c, i) => { let r = i - a; if (r > n / 2) r -= n; if (r < -n / 2) r += n; const x = Math.abs(r), vis = x <= 2;
     c.style.transform = `translate(-50%,-50%) translateX(${(r * w * .6).toFixed(1)}px) translateZ(${-x * 240}px) rotateY(${-r * 12}deg) rotateZ(${r * 8}deg) scale(${Math.max(.4, 1 - x * .16)})`;
     c.style.opacity = vis ? 1 : 0; c.style.zIndex = 10 - x; c.style.setProperty('--dim', r ? .4 : 0); c.style.pointerEvents = vis ? '' : 'none';
-    c.setAttribute('aria-current', String(!r)); c.tabIndex = r ? -1 : 0; c.setAttribute('aria-hidden', String(!vis)); });
-   if (k) k.textContent = `${a + 1} / ${n}`; };
-  /* pendant qu'une photo se déplace, les clics sur les cartes attendent (pas d'à-coups) ; flèches et clavier passent toujours */
+    c.setAttribute('aria-current', String(!r)); c.tabIndex = r ? -1 : 0; c.setAttribute('aria-hidden', String(!vis)); }); };
+  /* pendant qu'une photo se déplace, les clics sur les cartes attendent (pas d'à-coups) ; clavier et glisser passent toujours */
   const aller = (i, force) => { const t = performance.now(); if (!force && t < verrou) return; verrou = t + (RM ? 0 : 450); a = ((i % n) + n) % n; placer(); };
+  const main = () => { if (pause !== Infinity) pause = Date.now() + 6000; };
   cf.classList.add('on'); placer(); addEventListener('resize', placer);
-  cs.forEach((c, i) => c.addEventListener('click', () => aller(i === a ? a + 1 : i)));
-  $('#galerie .cf-p').addEventListener('click', () => aller(a - 1, true));
-  $('#galerie .cf-n').addEventListener('click', () => aller(a + 1, true));
-  cf.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); aller(a + (e.key === 'ArrowRight' ? 1 : -1), true); } });
-  /* glisser au doigt : un geste horizontal franc change de photo, le défilement vertical reste au navigateur */
+  cs.forEach((c, i) => c.addEventListener('click', () => { if (bouge) return; main(); aller(i === a ? a + 1 : i); }));
+  cf.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); main(); aller(a + (e.key === 'ArrowRight' ? 1 : -1), true); } });
+  cf.addEventListener('focusin', main);
+  /* survol à la souris : la galerie attend (on regarde) ; elle repart en sortant */
+  cf.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pause = Infinity; });
+  cf.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') pause = Date.now() + 1500; });
+  /* glisser au doigt ou à la souris : un geste horizontal franc change de photo, le défilement vertical reste au navigateur */
   let x0 = null, y0 = 0;
-  cf.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
-  cf.addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) aller(a + (dx < 0 ? 1 : -1), true); });
-  cf.addEventListener('pointercancel', () => { x0 = null; });
+  cf.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; bouge = false; main(); });
+  cf.addEventListener('pointermove', e => { if (x0 != null && Math.abs(e.clientX - x0) > 10) bouge = true; });
+  addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; main(); if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) aller(a + (dx < 0 ? 1 : -1), true); setTimeout(() => { bouge = false; }, 0); });
+  cf.addEventListener('pointercancel', () => { x0 = null; bouge = false; });
+  /* défile seul toutes les 3,4 s : seulement à l'écran, onglet visible, jamais en mouvement réduit ; 6 s de répit après un geste */
+  if (!RM) {
+   if ('IntersectionObserver' in window) new IntersectionObserver(es => { vu = es[0].isIntersecting; }, { threshold: .4 }).observe(cf); else vu = true;
+   setInterval(() => { if (vu && !document.hidden && Date.now() >= pause && x0 == null) aller(a + 1, true); }, 3400);
+  }
  }
 
  /* puces du formulaire */
