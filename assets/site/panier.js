@@ -254,6 +254,9 @@ document.addEventListener('keydown', (e) => {
         var footer = document.getElementById('makena-cart-footer');
         if (!list) return;
         var cart = getCart();
+        var compte = document.getElementById('makena-cart-count');
+        var nombre = cart.reduce(function (n, i) { return n + (Number(i.quantity) || 0); }, 0);
+        if (compte) compte.textContent = nombre ? nombre + (nombre > 1 ? ' items' : ' item') : '';
 
         if (cart.length === 0) {
             list.innerHTML = '<p class="cart-panel__empty">Your cart is empty.<br>Tickets and group trips are on sale now.</p><a class="btn btn-primary cart-panel__checkout-btn" href="/#events">See events on sale</a>';
@@ -272,12 +275,13 @@ document.addEventListener('keydown', (e) => {
                     (item.detail ? '<span class="cart-item__detail">' + escapeHtml(item.detail) + '</span>' : '') +
                     '<span class="cart-item__price">' + fmt(t.price, t.currency) + ' each</span>' +
                 '</div>' +
+                '<button class="cart-item__remove" data-id="' + id + '" aria-label="Remove ' + escapeHtml(t.name) + '">×</button>' +
                 '<div class="cart-item__controls">' +
                     '<button class="cart-item__qty-btn" data-action="dec" data-id="' + id + '" aria-label="Decrease">−</button>' +
                     '<span class="cart-item__qty">' + item.quantity + '</span>' +
                     '<button class="cart-item__qty-btn" data-action="inc" data-id="' + id + '" aria-label="Increase">+</button>' +
-                    '<button class="cart-item__remove" data-id="' + id + '" aria-label="Remove">×</button>' +
                 '</div>' +
+                '<span class="cart-item__total">' + fmt(t.price * item.quantity, t.currency) + '</span>' +
             '</div>';
         }).join('');
 
@@ -363,12 +367,13 @@ document.addEventListener('keydown', (e) => {
         panel.className = 'cart-panel';
         panel.innerHTML =
             '<div class="cart-panel__header">' +
-                '<h2 class="cart-panel__title">Your Cart</h2>' +
+                '<h2 class="cart-panel__title">Your cart</h2>' +
+                '<span class="cart-panel__count" id="makena-cart-count"></span>' +
                 '<button class="cart-panel__close" id="makena-cart-close" aria-label="Close cart">×</button>' +
             '</div>' +
             '<div class="cart-panel__items" id="makena-cart-items"></div>' +
             '<div class="cart-panel__footer" id="makena-cart-footer" hidden>' +
-                '<div class="cart-panel__total-row" style="opacity:0.55;font-size:0.82rem"><span>Processing fee</span><span id="makena-cart-fee">—</span></div>' +
+                '<div class="cart-panel__total-row cart-panel__total-row--frais"><span>Processing fee</span><span id="makena-cart-fee">—</span></div>' +
                 '<div class="cart-panel__total-row"><span>Total</span><span id="makena-cart-total">$0.00</span></div>' +
                 '<div class="cart-panel__referral" id="makena-referral-section" hidden>' +
                     '<p class="cart-panel__referral-notice">Package passes are not eligible for price discounts. Enter a referral code to credit your ambassador.</p>' +

@@ -1,7 +1,7 @@
 // Modèle « festival » : une ville, une semaine d'événements (Portimão, D.C., Paris…).
 import { echappe as e, lienSur, imageSure, absolue, videoMuette } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
-import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS, prixBillet } from '../format.mjs';
+import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS, JOURS_LONG, prixBillet } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
 import { resoudre } from './repertoire.mjs';
 
@@ -148,12 +148,12 @@ function parJour(liste, annee) {
   const evs = [...liste].sort((a, b) => (a.date + (a.debut || '')).localeCompare(b.date + (b.debut || '')));
   const jours = [];
   for (const ev of evs) { if (!jours.length || jours.at(-1)[0] !== ev.date) jours.push([ev.date, []]); jours.at(-1)[1].push(ev); }
-  const seg = [`<button type="button" data-j="" aria-pressed="true" aria-label="${e(tt('festival.tous_jours'))}"><small>${th('festival.tous')}</small><b>${evs.length}</b></button>`];
+  const seg = [`<button type="button" data-j="" aria-pressed="true" aria-label="${e(tt('festival.tous_jours'))}"><b>${th('festival.tous')}</b></button>`];
   const grp = [];
   for (const [j, l] of jours) {
     const t = jour(j), n = l.length;
-    seg.push(`<button type="button" data-j="${e(j)}" aria-pressed="false" aria-label="${MOIS_LONG[t.m - 1]} ${t.j}"><small>${MOIS[t.m - 1]}</small><b>${t.j}</b></button>`);
-    grp.push(`<div class="fs-jour" data-j="${e(j)}"><h3><span>${JOURS[t.js]} · ${MOIS[t.m - 1]} ${t.j}</span><span>${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</span></h3>${l.map(carte).join('')}</div>`);
+    seg.push(`<button type="button" data-j="${e(j)}" aria-pressed="false" aria-label="${JOURS_LONG[t.js]}, ${MOIS_LONG[t.m - 1]} ${t.j}"><small>${JOURS[t.js]}</small><b>${t.j}</b></button>`);
+    grp.push(`<div class="fs-jour" data-j="${e(j)}"><h3><span class="fs-jd">${JOURS_LONG[t.js]}, ${MOIS_LONG[t.m - 1]} ${t.j}</span><i aria-hidden="true"></i><span class="fs-jn">${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</span></h3>${l.map(carte).join('')}</div>`);
   }
   return { n: evs.length, html: `<div class="fs-seg" role="group" aria-label="${e(tt('festival.filtre', { year: annee }))}" hidden><span class="fs-bb" aria-hidden="true"></span>${seg.join('')}</div>\n <div class="fs-vue">${grp.join('')}</div>` };
 }

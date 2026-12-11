@@ -50,7 +50,7 @@
 .vo .vo-av li::before{content:"✓";position:absolute;left:2px;color:var(--sun,#c93f0a)}
 .vo .vo-ch{display:flex;flex-direction:column;gap:6px;margin:0 0 6px;min-width:0;border:0;padding:0}
 .vo .vo-ch label,.vo .vo-ch legend{font-size:14px;font-weight:600}
-.vo .vo-ch input:not([type=radio]),.vo .vo-ch select{font:inherit;font-size:16px;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid rgba(0,0,0,.2);background:#fff;color:#1a1410;width:100%}
+.vo .vo-ch input:not([type=radio]),.vo .vo-ch select{font:inherit;font-size:16px;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--bord,rgba(0,0,0,.2));background:var(--champ,#fff);color:var(--ink,#1a1410);width:100%}
 .vo .vo-ch [aria-invalid=true]{border-color:#b42318;box-shadow:0 0 0 1px #b42318}
 .vo .vo-ch :focus-visible{outline:2px solid var(--org,#ff8a1f);outline-offset:2px}
 .vo .vo-err{min-height:20px;margin:0;font-size:14px;line-height:1.4;color:#b42318}

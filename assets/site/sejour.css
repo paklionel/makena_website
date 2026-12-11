@@ -46,13 +46,13 @@
 .sj-inv legend{padding:0 6px;font-weight:600;font-size:15px}
 .sj-dlg .vo-ch{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;min-width:0}
 .sj-dlg .vo-ch label{font-size:14px;font-weight:600}
-.sj-dlg .vo-ch input,.sj-dlg .vo-ch select{font:inherit;font-size:16px;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid rgba(0,0,0,.2);background:#fff;color:#1a1410;width:100%;box-sizing:border-box}
+.sj-dlg .vo-ch input,.sj-dlg .vo-ch select{font:inherit;font-size:16px;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--bord,rgba(0,0,0,.2));background:var(--champ,#fff);color:var(--ink,#1a1410);width:100%;box-sizing:border-box}
 .sj-dlg .vo-2{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 .sj-dlg .vo-err{min-height:20px;margin:6px 0 0;font-size:14px;line-height:1.4;color:#b42318}
 .sj-pay{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));border:0;padding:0;margin:16px 0 0}
 .sj-pay label{position:relative;cursor:pointer}
 .sj-pay input{position:absolute;opacity:0;width:1px;height:1px}
-.sj-pay span{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:#fff}
+.sj-pay span{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--champ,#fff)}
 .sj-pay strong{font-size:22px}
 .sj-pay small{font-size:13px;opacity:.75}
 .sj-pay input:checked+span{border:2px solid var(--org)}

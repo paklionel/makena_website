@@ -24,9 +24,9 @@
 .fo .fo-t{margin:8px 0 16px;font-size:16px;line-height:1.5}
 .fo .fo-tel{display:grid;grid-template-columns:auto 1fr;gap:8px}
 .fo .fo-tel #customCountryCode:not([hidden]){grid-column:1/-1;order:2}
-.fo .fo-tel select,.fo .fo-tel input{font:inherit;font-size:16px;min-height:48px;padding:10px 12px;border-radius:14px;border:1px solid rgba(0,0,0,.2);background:#fff;color:#1a1410;min-width:0}
+.fo .fo-tel select,.fo .fo-tel input{font:inherit;font-size:16px;min-height:48px;padding:10px 12px;border-radius:14px;border:1px solid var(--bord,rgba(0,0,0,.2));background:var(--champ,#fff);color:var(--ink,#1a1410);min-width:0}
 .fo .fo-tel [aria-invalid=true]{border-color:#b42318;box-shadow:0 0 0 1px #b42318}
-.fo .vo-ch textarea{font:inherit;font-size:16px;line-height:1.5;padding:10px 14px;border-radius:14px;border:1px solid rgba(0,0,0,.2);background:#fff;color:#1a1410;width:100%;resize:vertical;min-height:120px}
+.fo .vo-ch textarea{font:inherit;font-size:16px;line-height:1.5;padding:10px 14px;border-radius:14px;border:1px solid var(--bord,rgba(0,0,0,.2));background:var(--champ,#fff);color:var(--ink,#1a1410);width:100%;resize:vertical;min-height:120px}
 .fo .fo-aide{margin:0;font-size:14px;line-height:1.4;opacity:.75}
 .fo .fo-next{margin:28px 0 0;max-width:520px}
 .fo .fo-s{margin-top:44px}
