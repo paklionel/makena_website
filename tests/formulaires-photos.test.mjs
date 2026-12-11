@@ -13,7 +13,7 @@ test('schéma formulaire : liste de photos (image + description) modifiable dans
   assert.deepEqual(ph.champs.map(c => c.type), ['image', 'texte', 'video']);
 });
 
-for (const chemin of ['/ambassador', '/sign-up']) for (const w of [375, 1280]) for (const sombre of [false, true]) test(`${chemin} à ${w} px${sombre ? ' (sombre)' : ''} : mur de photos, avantages à icônes, sans débordement`, async () => {
+for (const chemin of ['/sign-up']) for (const w of [375, 1280]) for (const sombre of [false, true]) test(`${chemin} à ${w} px${sombre ? ' (sombre)' : ''} : mur de photos, avantages à icônes, sans débordement`, async () => {
   const ctx = await b.newContext({ viewport: { width: w, height: 900 }, colorScheme: sombre ? 'dark' : 'light' }); await horsLigne(ctx);
   const p = await ctx.newPage(); await p.goto(srv.url + chemin);
   await p.waitForFunction(() => [...document.querySelectorAll('.fo-mur img')].every(i => i.complete && i.naturalWidth > 0));
@@ -35,16 +35,7 @@ for (const chemin of ['/ambassador', '/sign-up']) for (const w of [375, 1280]) f
   await ctx.close();
 });
 
-test('/ambassador sur PC : les 3 étapes sur une seule ligne', async () => {
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); await horsLigne(ctx);
-  const p = await ctx.newPage(); await p.goto(srv.url + '/ambassador');
-  const tops = await p.$$eval('.fo-et > li', l => l.map(x => Math.round(x.getBoundingClientRect().top)));
-  assert.equal(tops.length, 3);
-  assert.equal(new Set(tops).size, 1, `hauts : ${tops}`);
-  await ctx.close();
-});
-
-for (const chemin of ['/ambassador', '/sign-up', '/contact']) test(`${chemin} : les photos bougent et changent toutes seules (plusieurs photos)`, async () => {
+for (const chemin of ['/sign-up', '/contact']) test(`${chemin} : les photos bougent et changent toutes seules (plusieurs photos)`, async () => {
   const ctx = await b.newContext({ viewport: { width: 375, height: 900 } }); await horsLigne(ctx);
   const p = await ctx.newPage(); await p.goto(srv.url + chemin);
   const vues = () => p.$$eval('.fo-ph', f => f.map(x => x.querySelector('img.is-on')?.getAttribute('src')));
@@ -60,7 +51,7 @@ for (const chemin of ['/ambassador', '/sign-up', '/contact']) test(`${chemin} : 
 
 test('mouvement réduit : photos fixes, aucune animation', async () => {
   const ctx = await b.newContext({ viewport: { width: 375, height: 900 }, reducedMotion: 'reduce' }); await horsLigne(ctx);
-  const p = await ctx.newPage(); await p.goto(srv.url + '/ambassador');
+  const p = await ctx.newPage(); await p.goto(srv.url + '/sign-up');
   const avant = await p.$$eval('.fo-ph img.is-on', l => l.map(i => i.getAttribute('src')));
   await p.waitForTimeout(5000);
   const apres = await p.$$eval('.fo-ph img.is-on', l => l.map(i => i.getAttribute('src')));
@@ -71,7 +62,7 @@ test('mouvement réduit : photos fixes, aucune animation', async () => {
 
 for (const [nom, o] of [['toucher', { hasTouch: true, viewport: { width: 375, height: 900 } }], ['souris, mouvement réduit', { viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }]]) test(`mur de photos : un clic ou un toucher montre la photo suivante (${nom})`, async () => {
   const ctx = await b.newContext(o); await horsLigne(ctx);
-  const p = await ctx.newPage(); await p.goto(srv.url + '/ambassador');
+  const p = await ctx.newPage(); await p.goto(srv.url + '/sign-up');
   const src = () => p.$eval('.fo-ph:nth-child(2) img.is-on', i => i.getAttribute('src'));
   const avant = await src();
   if (o.hasTouch) await p.tap('.fo-ph:nth-child(2)', { force: true }); else await p.click('.fo-ph:nth-child(2)');

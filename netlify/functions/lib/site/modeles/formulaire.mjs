@@ -47,6 +47,32 @@ const err = n => `<p class="vo-err" id="${n}-err" aria-live="polite"></p>`;
 const champ = (n, lib, type, o = '') => `<div class="vo-ch"><label for="${n}">${lib}</label><input id="${n}" name="${n}" type="${type}" ${o} aria-describedby="${n}-err">${err(n)}</div>`;
 const choix = (n, lib, opts) => `<div class="vo-ch"><label for="${n}">${lib}</label><select id="${n}" name="${n}" aria-describedby="${n}-err">${opts.map(([v, t]) => `<option value="${v}">${e(t)}</option>`).join('')}</select>${err(n)}</div>`;
 
+/* Candidature ambassadeur : un e-mail en cours d'écriture, les champs sont les blancs de la lettre. */
+const blanc = (n, nom, exemple, o = '') => `<input id="${n}" name="${n}" type="text" aria-label="${e(nom)}" placeholder="${e(exemple)}" aria-describedby="${n}-err" ${o}>`;
+function message(f) {
+  const blancs = {
+    first: blanc('firstName', tt('formulaires.prenom'), tt('formulaires.prenom'), 'autocomplete="given-name" required'),
+    last: blanc('lastName', tt('formulaires.nom'), tt('formulaires.nom'), 'autocomplete="family-name" required'),
+    city: blanc('city', tt('formulaires.ville'), tt('formulaires.ville'), 'autocomplete="address-level2" required'),
+    handle: blanc('instagram', tt('formulaires.instagram'), tt('formulaires.instagram_exemple'), 'autocapitalize="none" spellcheck="false" autocomplete="off"'),
+  };
+  let corps = e(tt('formulaires.ml_corps'));
+  for (const [k, champ] of Object.entries(blancs)) corps = corps.includes(`{${k}}`) ? corps.replace(`{${k}}`, champ) : `${corps} ${champ}`;
+  return `<div class="fo-ml">
+  <div class="fo-ml-h"><b>${th('formulaires.ml_nouveau')}</b><span aria-hidden="true"><i></i><i></i><i></i></span></div>
+  <div class="fo-ml-l"><span class="mk-mono">${th('formulaires.ml_a')}</span><span class="fo-ml-p"><i aria-hidden="true">M</i>${th('formulaires.ml_equipe')}</span></div>
+  <div class="fo-ml-l"><label class="mk-mono" for="email">${th('formulaires.ml_de')}</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required placeholder="${e(tt('commun.email_exemple'))}" aria-describedby="email-err"></div>
+  <div class="fo-ml-l"><span class="mk-mono">${th('formulaires.ml_objet')}</span><b>${th('formulaires.ml_sujet')}</b></div>
+  <div class="fo-ml-c"><p>${corps}</p>
+   <textarea id="why" name="why" rows="3" required aria-label="${e(tt('formulaires.pourquoi'))}" placeholder="${e(tt('formulaires.ml_mots'))}" aria-describedby="why-hint why-err"></textarea>
+   <p class="fo-aide" id="why-hint">${th('formulaires.pourquoi_aide')}</p>
+   <p class="fo-ml-ps"><label for="howHeard">${th('formulaires.ml_ps')}</label> <select id="howHeard" name="howHeard" aria-describedby="howHeard-err">${CONNU().map(([v, t]) => `<option value="${v}">${e(t)}</option>`).join('')}</select></p>
+   ${['firstName', 'lastName', 'city', 'instagram', 'email', 'why', 'howHeard'].map(err).join('')}
+  </div>
+  <div class="fo-ml-f"><span class="mk-mono">${th('formulaires.ml_delai')}</span><button class="mk-btn mk-btn--org vo-envoi" type="submit">${e(f.bouton)}</button></div>
+ </div>`;
+}
+
 /* Conversation (contact) : chaque question est une bulle du site, la réponse devient une bulle à droite qu'on peut retoucher. */
 const HAUT = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 const saisie = champ => `<div class="fo-cv-c">${champ}<button type="button" class="fo-cv-ok" aria-label="${e(tt('formulaires.cv_suivant'))}">${HAUT}</button></div>`;
@@ -56,11 +82,7 @@ const CHAMPS = {
   inscription: () => `<div class="vo-2">${champ('firstName', th('formulaires.prenom'), 'text', 'autocomplete="given-name" required')}${champ('lastName', th('formulaires.nom'), 'text', 'autocomplete="family-name" required')}</div>
   ${champ('email', th('formulaires.email'), 'email', 'autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required')}
   <div class="vo-ch"><label for="phone">${th('formulaires.telephone')}</label><div class="fo-tel"><select id="countryCode" name="countryCode" aria-label="${e(tt('formulaires.indicatif'))}">${INDICATIFS().map(([v, t]) => `<option value="${v}">${e(t)}</option>`).join('')}</select><input id="customCountryCode" name="customCountryCode" type="text" inputmode="tel" placeholder="+212" aria-label="${e(tt('formulaires.indicatif_saisie'))}" aria-describedby="customCountryCode-err" hidden><input id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" required aria-describedby="phone-err"></div>${err('customCountryCode')}${err('phone')}</div>`,
-  ambassadeur: () => `<div class="vo-2">${champ('firstName', th('formulaires.prenom'), 'text', 'autocomplete="given-name" required')}${champ('lastName', th('formulaires.nom'), 'text', 'autocomplete="family-name" required')}</div>
-  ${champ('email', th('formulaires.email'), 'email', 'autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required')}
-  <div class="vo-2">${champ('instagram', th('formulaires.instagram'), 'text', `autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="${e(tt('formulaires.instagram_exemple'))}"`)}${champ('city', th('formulaires.ville'), 'text', 'autocomplete="address-level2" required')}</div>
-  ${choix('howHeard', th('formulaires.connu'), CONNU())}
-  <div class="vo-ch"><label for="why">${th('formulaires.pourquoi')}</label><textarea id="why" name="why" rows="4" required aria-describedby="why-hint why-err"></textarea><p class="fo-aide" id="why-hint">${th('formulaires.pourquoi_aide')}</p>${err('why')}</div>`,
+  ambassadeur: f => message(f),
   contact: () => `<div class="fo-cv" data-conversation>
   <div class="fo-cv-bar" role="progressbar" aria-label="${e(tt('formulaires.cv_avance'))}" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i></i></div>
   ${etape('name', th('formulaires.cv_nom'), saisie(`<input id="name" name="name" type="text" autocomplete="name" maxlength="80" required enterkeyhint="next" placeholder="${e(tt('formulaires.nom_complet'))}" aria-describedby="name-err">`) + err('name'))}
@@ -79,6 +101,7 @@ const MUR_MAX = 12;
 function mur(d) {
   const ph = (d.photos || []).map(x => ({ src: imageSure(x.photo), alt: x.alt, video: x.video })).filter(x => x.src).slice(0, MUR_MAX);
   if (ph.length < 3) return '';
+  if (d.type === 'ambassadeur') return `<div class="fo-mur fo-mur--bande"><div class="fo-bande-p">${ph.map(x => `<figure>${videoMuette(x.video, x.src, x.alt, 'mk-vd is-on') || `<img src="${e(x.src)}" alt="${e(x.alt)}" width="300" height="375" decoding="async">`}</figure>`).join('')}</div></div>`;
   const cartes = [0, 1, 2].map(c => ph.filter((_, i) => i % 3 === c));
   return `<div class="fo-mur">${cartes.map((l, c) => `<figure class="fo-ph">${l.map((x, i) => (videoMuette(x.video, x.src, x.alt, i ? 'mk-vd' : 'mk-vd is-on') || `<img${i ? '' : ' class="is-on"'} src="${e(x.src)}" alt="${e(x.alt)}" width="640" height="320" decoding="async"${c || i ? ' loading="lazy"' : ''}>`)).join('')}</figure>`).join('')}</div>`;
 }
@@ -106,8 +129,8 @@ function formulaire(d) {
   return `<div class="vo-carte fo-carte" id="apply"><h2 data-brut class="fo-h2">${e(f.titre)}</h2>${f.texte ? `<p class="fo-t">${e(f.texte)}</p>` : ''}
  ${d.type === 'inscription' ? `<div class="fo-mc" aria-hidden="true"><span class="fo-mc-h"><span>${th('formulaires.carte_titre')}</span><span>Makena</span></span><span class="fo-mc-b"><b class="fo-mc-n is-vide" data-vide="${e(tt('formulaires.carte_nom'))}">${th('formulaires.carte_nom')}</b><small>${th('formulaires.carte_ligne')}</small></span></div>` : ''}
  <form data-formulaire="${e(d.type)}" data-s="${e(d.slug || d.type)}" novalidate>
-  ${CHAMPS[d.type]()}
-  <button class="mk-btn mk-btn--org vo-envoi" type="submit">${e(f.bouton)}</button>
+  ${CHAMPS[d.type](f)}
+  ${d.type === 'ambassadeur' ? '' : `<button class="mk-btn mk-btn--org vo-envoi" type="submit">${e(f.bouton)}</button>`}
   <p class="vo-err" data-formulaire-err aria-live="polite"></p>
   ${f.note ? `<p class="vo-note">${e(f.note)}</p>` : ''}
  </form>
@@ -118,7 +141,10 @@ function formulaire(d) {
 const niveaux = d => (d.niveaux.length ? `<section class="fo-s" id="tiers">${d.niveaux_titre ? `<h2 class="fs-h2 fs-rv">${e(d.niveaux_titre)}</h2>` : ''}${d.niveaux_texte ? `<p class="vo-intro">${e(d.niveaux_texte)}</p>` : ''}
  <ul class="fo-nv">${d.niveaux.map(n => `<li class="fo-n${n.vedette ? ' is-top' : ''}">${n.badge ? `<span class="mk-mono">${e(n.badge)}</span>` : ''}<b>${e(n.nom)}</b>${n.sous_titre ? `<span class="fo-st">${e(n.sous_titre)}</span>` : ''}<ul>${String(n.avantages).split('\n').map(x => x.trim()).filter(Boolean).map(x => `<li>${e(x)}</li>`).join('')}</ul></li>`).join('')}</ul></section>` : '');
 
-const etapes = d => (d.etapes.length ? `<section class="fo-s" id="how-it-works">${d.etapes_titre ? `<h2 class="fs-h2 fs-rv">${e(d.etapes_titre)}</h2>` : ''}<ol class="fo-et">${d.etapes.map((s, i) => `<li><span class="mk-mono">0${i + 1}</span><b>${e(s.titre)}</b><p>${e(s.texte)}</p></li>`).join('')}</ol></section>` : '');
+/* Étapes en chemin : cartes en quinconce reliées par un pointillé, une icône inclinée par étape. */
+const ic = t => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t}</svg>`;
+const ICONES = [ic('<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12h6M9 15.5h3"/>'), ic('<path d="M3.5 9V7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M10 9.5l4 5M14 9.5l-4 5"/>'), ic('<path d="M4 20h16M7 20v-6M12 20V9M17 20V4"/>')];
+const etapes = d => (d.etapes.length ? `<section class="fo-s" id="how-it-works">${d.etapes_titre ? `<h2 class="fs-h2 fs-rv">${e(d.etapes_titre)}</h2>` : ''}<ol class="fo-et fo-ch">${d.etapes.map((s, i) => `<li><span class="fo-ch-i">${ICONES[i % ICONES.length]}</span><div><b>${e(s.titre)}</b><p>${e(s.texte)}</p></div></li>`).join('')}</ol></section>` : '');
 
 const faq = d => (d.faq.length ? `<section class="fs-fq gd-s" id="faq"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${th('partage.reponses')}</h2>${discussion(d.faq, '', 'fs-rv')}</div></section>` : '');
 

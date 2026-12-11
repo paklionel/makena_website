@@ -80,7 +80,7 @@ export const GROUPES = [
   ] },
   { cle: 'formulaires', fr: 'Champs et messages des formulaires', en: 'Form fields and messages', champs: [
     ['carte_titre', 'Guest list'], ['carte_nom', 'Your name'], ['carte_ligne', 'Early access · First-buyer offers'], ['prenom', 'First name'], ['nom', 'Last name'], ['nom_option', 'Last name (optional)'], ['email', 'Email'], ['telephone', 'Phone'],
-    ['pays', 'Country'], ['choisir_pays', 'Select country'], ['indicatif', 'Country code'], ['indicatif_autre', 'Other'], ['indicatif_saisie', 'Your country code'], ['instagram', 'Instagram (optional)'],
+    ['pays', 'Country'], ['choisir_pays', 'Select country'], ['indicatif', 'Country code'], ['indicatif_autre', 'Other'], ['indicatif_saisie', 'Your country code'], ['instagram', 'Instagram/TikTok (optional)'],
     ['instagram_exemple', '@yourhandle'], ['ville', 'City'], ['connu', 'How did you hear about Makena? (optional)'], ['choisir', 'Select one'],
     ['connu_ami', 'A friend'], ['connu_venu', 'Attended a Makena event'], ['connu_flyer', 'Flyer / poster'], ['connu_autre', 'Other'],
     ['pourquoi', 'Why do you want to join?'], ['pourquoi_aide', 'Your community, how you’d share our events. 20 characters minimum.'],
@@ -92,6 +92,9 @@ export const GROUPES = [
     ['deja_inscrit', 'This email is already on the list. Use another email to sign up a friend.', 1],
     ['erreur_candidature', 'We could not send your application. Try again in a minute.', 1],
     ['erreur_reseau', 'We could not send this. Check your connection and try again.', 1],
+    ['ml_nouveau', 'New message'], ['ml_a', 'To'], ['ml_equipe', 'Makena crew'], ['ml_de', 'From'], ['ml_objet', 'Subject'], ['ml_sujet', 'Make me an ambassador'],
+    ['ml_corps', 'Hi Makena, I’m {first} {last} from {city}, and I’m {handle} on Instagram/TikTok. I’d be a great ambassador because'],
+    ['ml_mots', 'a few words…'], ['ml_ps', 'P.S. I heard about Makena from'], ['ml_delai', 'Reply in 2–3 business days'],
     ['cv_avance', 'Your progress'], ['cv_nom', 'Hi! What’s your name?'], ['cv_email', 'Nice to meet you{name}. Which email should we reply to?'],
     ['cv_sujet', 'What is it about?'], ['cv_message', 'Go ahead, we’re listening.'], ['cv_suivant', 'Next'], ['cv_modifier', 'Change this answer', 1],
     ['nom_complet', 'Your name'], ['sujet', 'Topic'], ['sujet_billets', 'Tickets'], ['sujet_voyages', 'Group trips'], ['sujet_remboursement', 'Refunds'],

@@ -9,7 +9,7 @@ export const VERSIONS = {
  "/assets/site/commande.css": "6d52723725",
  "/assets/site/commande.js": "1d883a7a0e",
  "/assets/site/evenement.css": "116c47899f",
- "/assets/site/formulaire.css": "85544331ea",
+ "/assets/site/formulaire.css": "e114b3045f",
  "/assets/site/formulaire.js": "d55a282530",
  "/assets/site/guide.css": "789a2be410",
  "/assets/site/page.css": "8bee652185",
