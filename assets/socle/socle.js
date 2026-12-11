@@ -156,3 +156,18 @@
   }
  }
 })();
+
+/* Thème : Auto (suit l'appareil), Light ou Dark ; le choix est gardé sous la même clé que theme-init.js. */
+(() => {
+ const h = document.documentElement, K = 'makena-theme';
+ let v = null; try { v = localStorage.getItem(K); } catch (err) { /* stockage refusé : on suit l'appareil */ }
+ const cur = v === 'dark' || v === 'light' ? v : 'auto';
+ document.querySelectorAll('.mk-theme input').forEach(i => {
+  i.checked = i.value === cur;
+  i.addEventListener('change', () => {
+   if (!i.checked) return;
+   try { if (i.value === 'auto') localStorage.removeItem(K); else localStorage.setItem(K, i.value); } catch (err) { /* le choix vaut pour cette page seulement */ }
+   if (i.value === 'auto') h.removeAttribute('data-theme'); else h.setAttribute('data-theme', i.value);
+  });
+ });
+})();

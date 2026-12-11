@@ -36,7 +36,8 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#F4EDE2">
+    <meta name="theme-color" content="#F4EDE2" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#14100E" media="(prefers-color-scheme: dark)">
 ${icones(imageSure(c.marque?.icone))}
     <title>${e(titre)}</title>
     <meta name="description" content="${e(desc)}">${robots}
