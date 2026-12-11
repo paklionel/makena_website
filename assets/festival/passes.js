@@ -140,6 +140,10 @@
     return mk().then(cart => cart.addPass ? cart.addPass(p) : false, () => false);
   }
 
+  /* encoches du talon : à la hauteur de la ligne pointillée, recalculées quand la carte change de taille */
+  const encoche = c => { const st = c.querySelector('.pk-stub'); if (st) c.style.setProperty('--cut', st.offsetTop + 'px'); };
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(l => l.forEach(x => encoche(x.target))) : null;
+  cartes.forEach(c => { encoche(c); if (ro) ro.observe(c); });
   cartes.forEach(c => {
     const ch = c.querySelector('.pk-ch'), add = c.querySelector('.pk-add');
     if (ch) ch.addEventListener('click', () => { if (sh) ouvrir(c); });

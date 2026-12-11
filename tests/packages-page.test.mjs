@@ -222,7 +222,7 @@ test('palette de carte réglable (admin) : VIP en or, cadre doré', async () => 
   assert.match(h, /class="pk-c pk-or"[^>]*data-pass="pt27_pass_all"/);
   const p = await page({ w: 1280, h: 900 });
   const r = await p.evaluate(() => { const c = document.querySelector('[data-pass="pt27_pass_all"]'), s = document.querySelector('[data-pass="pt27_pass_3"]');
-    return { or: getComputedStyle(c).boxShadow, std: getComputedStyle(s).boxShadow, fond: getComputedStyle(c).backgroundImage, tag: getComputedStyle(c.querySelector('.pk-tag')).backgroundImage }; });
+    return { or: getComputedStyle(c, '::before').boxShadow, std: getComputedStyle(s, '::before').boxShadow, fond: getComputedStyle(c, '::before').backgroundImage,tag: getComputedStyle(c.querySelector('.pk-tag')).backgroundImage }; });
   assert.notEqual(r.or, r.std, 'cadre différent');
   assert.match(r.fond, /gradient/, 'fond doré');
   assert.match(r.tag, /gradient/, 'étiquette dorée');

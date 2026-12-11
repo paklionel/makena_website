@@ -11,8 +11,8 @@ const couleurs = async (colorScheme) => {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, colorScheme, reducedMotion: 'reduce' }); await horsLigne(ctx);
   const p = await ctx.newPage(); await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
   const r = await p.evaluate(() => {
-    const cs = (s, k) => { const e = document.querySelector(s); return e ? getComputedStyle(e)[k] : ''; };
-    return { btn: cs('.pk-c:not(.pk-or) .mk-btn--org', 'backgroundColor'), tag: cs('.pk-top .pk-tag', 'backgroundColor'), top: cs('.pk-top', 'boxShadow') };
+    const cs = (s, k, ps) => { const e = document.querySelector(s); return e ? getComputedStyle(e, ps)[k] : ''; };
+    return { btn: cs('.pk-c:not(.pk-or) .mk-btn--org', 'backgroundColor'), tag: cs('.pk-top .pk-tag', 'backgroundColor'), top: cs('.pk-top', 'boxShadow', '::before') };
   });
   await ctx.close(); return r;
 };
