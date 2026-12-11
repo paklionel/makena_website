@@ -33,3 +33,6 @@
  .pg .pg-som{background:none;padding:0}
  .pg .pg-s{max-width:none}
 }
+/* Page introuvable : carte du prochain événement entre l'introduction et le bouton. */
+.pg .pg-ev{max-width:520px}
+.pg .pg-ev .fo-ev{margin-top:24px}

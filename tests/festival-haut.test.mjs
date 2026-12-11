@@ -80,18 +80,26 @@ test('titre : les réglages vides ou absents du titre ne cassent rien', async ()
   assert.equal(titreStyle({ titre: 'Makena returns to X', titre_petit: 'returns to', titre_couleur: 'makena, X' }), '<span class="fs-t-c">Makena</span> <span class="fs-t-p">returns to</span> <span class="fs-t-c">X</span>');
 });
 
-test('preuve sociale : grand chiffre, texte court, sans débordement', async () => {
+test('preuve sociale : chiffre agrandi passé au surligneur, phrase simple en deux tons', async () => {
   for (const w of [320, 375, 1280]) {
     const p = await page('/afronation', { w });
     const r = await p.$eval('#top .fs-fomo', el => {
-      const n = el.querySelector('b'), t = el.querySelector('.fs-fomo-t');
-      return { n: n.textContent, fs: parseFloat(getComputedStyle(n).fontSize), lignes: t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight), tfs: parseFloat(getComputedStyle(t).fontSize), ok: el.scrollWidth <= el.clientWidth + 1, texte: t.textContent };
+      const n = el.querySelector('b'), c = getComputedStyle(n), s = el.querySelector('.fs-fomo-s');
+      return { n: n.textContent, fs: parseFloat(c.fontSize), tfs: parseFloat(getComputedStyle(el).fontSize), fond: c.backgroundImage, bord: getComputedStyle(el).borderLeftWidth, h: el.getBoundingClientRect().height, ok: el.scrollWidth <= el.clientWidth + 1, texte: el.textContent.replace(/\s+/g, ' ').trim(), suite: s && s.textContent.trim(), deux: s && getComputedStyle(s).color !== getComputedStyle(el).color };
     });
-    assert.equal(r.n, '10K+'); assert.ok(r.fs >= 30, `chiffre ${r.fs}px`);
-    assert.ok(r.lignes <= 3.2, `${w} : ${r.lignes} lignes`); assert.ok(r.tfs >= 14); assert.ok(r.ok);
-    assert.match(r.texte, /last year/);
+    assert.equal(r.n, '10K+ people'); assert.ok(r.fs >= 24 && r.fs > r.tfs * 1.35, `chiffre ${r.fs}px pour un texte de ${r.tfs}px`);
+    assert.match(r.fond, /gradient/, 'surligneur derrière le chiffre');
+    assert.ok(r.tfs >= 15); assert.ok(r.ok); assert.ok(r.h <= 124, `${w} : ${r.h}px de haut`);
+    assert.equal(r.texte, '10K+ people partied with us last year. This year, be in the videos, not watching them.');
+    assert.equal(r.suite, 'This year, be in the videos, not watching them.'); assert.ok(r.deux, 'seconde phrase dans un autre ton');
   }
   assert.doesNotMatch(await rendu('/afro-plus-dc'), /class="fs-fomo"/);
+});
+
+test('preuve sociale : le surligneur glisse à l’arrivée, pas en mouvement réduit', async () => {
+  const anim = async o => (await page('/afronation', o)).$eval('#top .fs-fomo b', el => getComputedStyle(el).animationName);
+  assert.notEqual(await anim({}), 'none');
+  assert.equal(await anim({ reducedMotion: 'reduce' }), 'none');
 });
 
 test('compte à rebours : secondes qui défilent, chiffre animé, tient sur une ligne', async () => {
@@ -110,8 +118,8 @@ test('compte à rebours : secondes qui défilent, chiffre animé, tient sur une 
 });
 
 test('pas de grand vide entre les boutons du haut et le titre des pass', async () => {
-  for (const [w, max] of [[375, 60], [1280, 72]]) {
-    const p = await page('/afronation', { w });
+  for (const [w, max] of [[375, 52], [1280, 52]]) {
+    const p = await page('/afronation', { w, reducedMotion: 'reduce' }); /* sans animation : la mesure ne dépend pas d'une apparition en cours */
     const vide = await p.evaluate(() => document.querySelector('#passes h2').getBoundingClientRect().top - document.querySelector('#top .fs-bt').getBoundingClientRect().bottom);
     assert.ok(vide <= max && vide >= 24, `${w} : ${vide}px`);
   }
@@ -126,5 +134,35 @@ test('plus de surtitre « Makena presents » au-dessus du titre : destination, s
   }
   const p = await page();
   const vide = await p.evaluate(() => document.querySelector('#top h1').getBoundingClientRect().top - document.querySelector('#top .fs-ph').getBoundingClientRect().bottom);
-  assert.ok(vide <= 28 && vide >= 12, `vide de ${vide}px entre la photo et le titre`);
+  assert.ok(vide <= 14 && vide >= 8, `vide de ${vide}px entre la photo et le titre`);
+});
+
+test('haut de page resserré : photo → titre, titre → carte, carte → preuve sociale', async () => {
+  for (const w of [375, 1280]) {
+    const p = await page('/afronation', { w, reducedMotion: 'reduce' });
+    const g = await p.evaluate(() => {
+      const r = s => document.querySelector(s).getBoundingClientRect();
+      return { titre: r('#top h1').top - r('#top .fs-ph').bottom, carte: r('#top .fs-bp').top - r('#top h1').bottom, preuve: r('#top .fs-fomo').top - r('#top .fs-bp').bottom };
+    });
+    if (w === 375) assert.ok(g.titre >= 8 && g.titre <= 14, `photo → titre ${g.titre}`);
+    assert.ok(g.carte >= 6 && g.carte <= 10, `${w} titre → carte ${g.carte}`);
+    assert.ok(g.preuve >= 8 && g.preuve <= 12, `${w} carte → preuve ${g.preuve}`);
+    await p.context().close();
+  }
+});
+
+test('page introuvable : la carte du prochain événement avant le bouton de retour', async () => {
+  const html = await rendu('/cette-page-n-existe-pas');
+  assert.ok(html.indexOf('class="fo-ev"') > 0 && html.indexOf('class="fo-ev"') < html.indexOf('class="pg-bt"'), 'carte avant le bouton');
+  for (const w of [375, 1280]) for (const colorScheme of ['light', 'dark']) {
+    const p = await page('/cette-page-n-existe-pas', { w, colorScheme });
+    await p.waitForFunction(() => !document.querySelector('.fo-ev .fs-cd').hidden);
+    const r = await p.evaluate(() => { const c = document.querySelector('.fo-ev'), q = c.getBoundingClientRect(), bt = document.querySelector('.pg-bt').getBoundingClientRect();
+      return { fond: getComputedStyle(c).backgroundColor, nom: c.querySelector('.fo-ev-n').textContent, lien: c.querySelector('a.fo-ev-bt').getAttribute('href'), sec: !!c.querySelector('[data-u="s"]'), avant: q.bottom <= bt.top, w: q.width, page: document.documentElement.scrollWidth <= document.documentElement.clientWidth, h1: document.querySelector('h1').textContent }; });
+    assert.equal(r.fond, colorScheme === 'light' ? 'rgb(26, 20, 16)' : 'rgb(244, 237, 226)');
+    assert.equal(r.nom, 'Makena returns to Portimão'); assert.equal(r.lien, '/afronation'); assert.ok(r.sec && r.avant && r.page);
+    assert.ok(r.w <= 560, `carte large de ${r.w}px`);
+    assert.equal(r.h1, 'This page left the party.');
+    assert.deepEqual(p.errs, []);
+  }
 });

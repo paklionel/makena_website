@@ -101,7 +101,12 @@ const img = p => e(imageSure(p) || '/images/accueil/boat.webp');
 const href = l => e(lienSur(l) || '#');
 
 /* preuve sociale sous la date : un chiffre fort + une phrase, réglables dans l'admin ; rien si vide */
-const fomo = d => { const f = d.fomo || {}; return f.chiffre || f.texte ? `\n  <p class="fs-fomo">${f.chiffre ? `<b>${e(f.chiffre)}</b>` : ''}<span class="fs-fomo-t">${e(f.texte || '')}</span></p>` : ''; };
+/* Preuve sociale : le chiffre agrandi et surligné, la première phrase, puis la suite dans un ton plus doux. */
+const fomo = d => {
+  const f = d.fomo || {}; if (!f.chiffre && !f.texte) return '';
+  const t = String(f.texte || ''), i = t.search(/[.!?]\s/), [un, suite] = i < 0 ? [t, ''] : [t.slice(0, i + 1), t.slice(i + 2)];
+  return `\n  <p class="fs-fomo">${f.chiffre ? `<b>${e(f.chiffre)}</b> ` : ''}${e(un)}${suite ? ` <span class="fs-fomo-s">${e(suite)}</span>` : ''}</p>`;
+};
 
 /* Grand titre : les mots recopiés dans l'admin passent en petit ou en couleur ; le texte du titre ne change pas. */
 const mots = x => String(x || '').split(',').map(m => m.trim()).filter(Boolean);

@@ -123,7 +123,8 @@ const qualite = p => p.evaluate(() => {
   /* l'onglet choisi est lisible sur la bulle noire qui glisse derrière lui (élément frère) */
   const faibles = textes.filter(el => !el.closest('.fs-ph') && !el.closest('.fs-seg [aria-pressed="true"]') && ratio(el) < 4.5).map(el => (el.className || el.tagName) + ' ' + ratio(el).toFixed(2));
   const cibles = [...document.querySelectorAll('main a.mk-btn, main button, main summary, .fs-gd, .fs-nx, .mk-sb a')].filter(vis);
-  const bas = cibles.filter(el => el.getBoundingClientRect().height < 44).map(el => el.textContent.trim().slice(0, 20));
+  /* arrondi : une animation en cours donne 43,9995 px pour une cible de 44 px */
+  const bas = cibles.filter(el => Math.round(el.getBoundingClientRect().height * 10) / 10 < 44).map(el => el.textContent.trim().slice(0, 20));
   return { ov: document.documentElement.scrollWidth - document.documentElement.clientWidth, petits, faibles, bas };
 });
 

@@ -11,6 +11,12 @@ const TL = (cle, fr, en, o = {}) => ({ cle, type: 'texte_long', libelle: L(fr, e
 const LIEN = (cle, fr, en, o = {}) => ({ cle, type: 'lien', libelle: L(fr, en), ...o });
 const IMG = (cle, fr, en, o = {}) => ({ cle, type: 'image', libelle: L(fr, en), ...o });
 
+/** Champ « prochain événement » (aussi repris par les pages simples, dont la page introuvable). */
+export const CHAMP_CIBLE = { cle: 'cible', type: 'groupe', libelle: L('Prochain événement (compte à rebours)', 'Next event (countdown)'), champs: [
+    T('titre', 'Nom', 'Name', { max: 60 }), { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day') },
+    { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') }, T('lieu', 'Lieu', 'Place', { max: 60 }), TL('texte', 'Petite description', 'Short description', { max: 200 }),
+    IMG('photo', 'Photo', 'Photo'), T('photo_alt', 'Description de la photo', 'Photo description', { max: 140 }), LIEN('lien', 'Page', 'Page'), T('bouton', 'Bouton', 'Button', { max: 40 })] };
+
 export const schema = [
   { cle: 'type', type: 'choix', requis: true, valeurs: ['inscription', 'ambassadeur', 'contact'], libelle: L('Formulaire', 'Form'), aide: L('Inscription : liste d’invités. Ambassadeur : candidature. Contact : message envoyé à l’adresse réglée dans Réglages → E-mails (jamais affichée).', 'Sign-up: guest list. Ambassador: application. Contact: message sent to the address set in Settings → Emails (never shown).') },
   T('slug', 'Code statistiques', 'Analytics code', { max: 40 }),
@@ -28,10 +34,7 @@ export const schema = [
     TL('avantages', 'Avantages (un par ligne)', 'Perks (one per line)', { requis: true, max: 1200 }), { cle: 'vedette', type: 'booleen', libelle: L('Mis en avant', 'Highlighted') }] },
   T('etapes_titre', 'Titre des étapes', 'Steps title', { max: 80 }),
   { cle: 'etapes', type: 'liste', libelle: L('Étapes', 'Steps'), champs: [T('titre', 'Titre', 'Title', { requis: true, max: 40 }), TL('texte', 'Texte', 'Text', { requis: true, max: 400 })] },
-  { cle: 'cible', type: 'groupe', libelle: L('Prochain événement (compte à rebours)', 'Next event (countdown)'), champs: [
-    T('titre', 'Nom', 'Name', { max: 60 }), { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day') },
-    { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') }, T('lieu', 'Lieu', 'Place', { max: 60 }), TL('texte', 'Petite description', 'Short description', { max: 200 }),
-    IMG('photo', 'Photo', 'Photo'), T('photo_alt', 'Description de la photo', 'Photo description', { max: 140 }), LIEN('lien', 'Page', 'Page'), T('bouton', 'Bouton', 'Button', { max: 40 })] },
+  CHAMP_CIBLE,
   { cle: 'form', type: 'groupe', requis: true, libelle: L('Formulaire', 'Form'), champs: [
     T('titre', 'Titre', 'Title', { requis: true, max: 80 }), TL('texte', 'Texte', 'Text', { max: 300 }), T('bouton', 'Bouton', 'Button', { requis: true, max: 40 }),
     TL('note', 'Petite note', 'Small note', { max: 300 }), T('succes_titre', 'Titre après envoi', 'Title after sending', { requis: true, max: 80 }),
@@ -111,7 +114,7 @@ const PIN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke=
 const FLECHE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 /* Carte du prochain événement, en tête de page : photo, nom, dates, lieu, description, compte à rebours, bouton. */
-function cible(d) {
+export function cible(d) {
   const c = d.cible;
   if (!c || !c.debut || !c.titre) return '';
   const photo = imageSure(c.photo);

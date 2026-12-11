@@ -31,7 +31,7 @@ test('haut de page : surtitre, date et pastilles toujours sur une seule ligne', 
 
 test('après la date : preuve sociale (FOMO) réglable dans l’admin, absente si vide', async () => {
   const html = await rendu('/afronation');
-  assert.match(html, /<div class="fs-bp"[^>]*>[\s\S]*?<\/div>\s*<p class="fs-fomo"[^>]*>[\s\S]*?<b[^>]*>10K\+<\/b>/);
+  assert.match(html, /<div class="fs-bp"[^>]*>[\s\S]*?<\/div>\s*<p class="fs-fomo"[^>]*>[\s\S]*?<b[^>]*>10K\+ people<\/b>/);
   const { schema } = await import('../netlify/functions/lib/site/modeles/festival.mjs');
   const f = schema.find(c => c.cle === 'fomo');
   assert.ok(f && f.champs.some(c => c.cle === 'chiffre') && f.champs.some(c => c.cle === 'texte'));

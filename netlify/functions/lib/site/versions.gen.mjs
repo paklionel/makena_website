@@ -2,7 +2,7 @@
 export const VERSIONS = {
  "/assets/accueil/accueil.css": "5206eb3463",
  "/assets/accueil/accueil.js": "d705af7adb",
- "/assets/festival/festival.css": "23348594d7",
+ "/assets/festival/festival.css": "f0b4c41419",
  "/assets/festival/festival.js": "b35455fd7b",
  "/assets/festival/passes.js": "86a89fbf7d",
  "/assets/site/achat.css": "b0fd971525",
@@ -12,7 +12,7 @@ export const VERSIONS = {
  "/assets/site/formulaire.css": "e823f1cf28",
  "/assets/site/formulaire.js": "d55a282530",
  "/assets/site/guide.css": "789a2be410",
- "/assets/site/page.css": "8bee652185",
+ "/assets/site/page.css": "283ffe04cc",
  "/assets/site/paliers.js": "8a1df18789",
  "/assets/site/panier.js": "c559ed1857",
  "/assets/site/sejour.css": "2c1e445a26",

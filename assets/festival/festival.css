@@ -15,7 +15,7 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-chp{position:absolute;left:12px;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap}
 .fs-chip{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border-radius:99px;background:rgba(251,247,239,.94);font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--noir)}
 .fs-dt{width:8px;height:8px;border-radius:50%;background:var(--teal)}
-.fs-ht{margin-top:18px}
+.fs-ht{margin-top:12px}
 .fs-k{color:var(--fs-sun)}
 .fs-ht h1{margin-top:0;font:700 clamp(26px,3vw + 14px,48px)/1.1 var(--dsp);letter-spacing:-.04em}
 .fs-quand{margin-top:12px;font-size:17px;color:var(--mut)}.fs-quand b{color:var(--ink);font-weight:600}
@@ -282,7 +282,7 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 /* Haut de page : titre réglé dans l'admin, carte d'embarquement, preuve sociale, compte à rebours animé. */
 .fs-ht h1 .fs-t-p{font-size:.6em;font-weight:500;letter-spacing:-.01em;color:var(--mut)}
 .fs-ht h1 .fs-t-c{color:var(--c1s)}
-.fs-bp{position:relative;width:100%;margin-top:14px;padding:9px 14px 8px;border-radius:16px;background:#1A1410;color:#F4EDE2;--bp:#FF8A1F;--bp-l:rgba(244,237,226,.3);--bp-e:#1A1410}
+.fs-bp{position:relative;width:100%;margin-top:9px;padding:9px 14px 8px;border-radius:16px;background:#1A1410;color:#F4EDE2;--bp:#FF8A1F;--bp-l:rgba(244,237,226,.3);--bp-e:#1A1410}
 .fs-bp-v{display:flex;align-items:center;gap:10px}
 .fs-bp-d{display:grid;gap:4px;margin:0;white-space:nowrap}
 .fs-bp-d small{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.66}
@@ -300,9 +300,10 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-bp-a{flex:none;padding:3px 9px;border-radius:99px;background:var(--bp);color:var(--bp-e);font:700 12px/1.2 var(--mono);letter-spacing:.06em}
 html.mk[data-theme=dark] .fs-bp{background:#F4EDE2;color:#1A1410;--bp:#A83208;--bp-l:rgba(26,20,16,.3);--bp-e:#F4EDE2}
 @media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .fs-bp{background:#F4EDE2;color:#1A1410;--bp:#A83208;--bp-l:rgba(26,20,16,.3);--bp-e:#F4EDE2}}
-.fs-fomo{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;max-width:44ch;margin-top:16px;padding:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font-size:15px;line-height:1.35}
-.fs-fomo b{flex:none;font:700 clamp(34px,5vw + 16px,46px)/.95 var(--dsp);letter-spacing:-.05em;color:var(--c1s)}
-.fs-fomo .fs-fomo-t{flex:1 1 0;min-width:0;padding-left:12px;border-left:2px solid var(--c1);font-weight:500}
+.fs-fomo{display:block;max-width:46ch;margin-top:11px;padding:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font-size:17px;line-height:1.55}
+.fs-fomo b{padding:0 4px;margin:0 -1px;font:700 26px/1 var(--dsp);letter-spacing:-.03em;color:var(--ink);background:linear-gradient(transparent 56%,color-mix(in srgb,var(--c1) 46%,transparent) 56%) 0 0/100% 100% no-repeat;animation:fs-surl .7s cubic-bezier(.2,.8,.2,1) .35s both}
+@keyframes fs-surl{from{background-size:0 100%}}
+.fs-fomo-s{color:var(--mut)}
 .fs-cd{flex-wrap:wrap;row-gap:8px}
 .fs-u b.fs-tic{animation:fs-tic .34s cubic-bezier(.2,.8,.2,1)}
 @keyframes fs-tic{from{transform:translateY(-42%);opacity:0}}
