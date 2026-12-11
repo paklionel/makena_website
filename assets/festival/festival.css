@@ -342,3 +342,11 @@ html.mk[data-theme=dark] .fs-ico{--t:var(--teal)}html.mk[data-theme=dark] .fs-gi
 .fs-gi.fs-rv:nth-child(2){transition-delay:.07s}.fs-gi.fs-rv:nth-child(3){transition-delay:.14s}.fs-gi.fs-rv:nth-child(4){transition-delay:.21s}.fs-gi.fs-rv:nth-child(5){transition-delay:.28s}.fs-gi.fs-rv:nth-child(n+6){transition-delay:.35s}
 @media(hover:hover) and (pointer:fine){.fs-gi{transition:transform .25s ease-out,opacity .8s var(--e)}.fs-gi:hover{transform:translateY(-3px)}}
 @media(min-width:1100px){.fs-gi{flex:1 0 300px;padding:24px}.fs-gi h3{font-size:22px}}
+/* A6 : phases des pass de la même couleur que les releases de la page événement (sauf le pass doré) */
+.pk-c:not(.pk-or) .pk-ph li{background:var(--sand2);box-shadow:none}
+.pk-c:not(.pk-or) .pk-ph li.now{background:var(--org);color:#1a1410}
+.pk-c:not(.pk-or) .pk-ph li.now b,.pk-c:not(.pk-or) .pk-ph li.now *{color:#1a1410}
+html.mk[data-theme=dark] .pk-c:not(.pk-or) .pk-ph li.now{background:var(--teal)}
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .pk-c:not(.pk-or) .pk-ph li.now{background:var(--teal)}}
+/* release : ni contour ni halo sur les cases, pass doré compris */
+.pk-ph li,.pk-ph li.now,.pk-ph .pk-mtc{box-shadow:none;border:0}

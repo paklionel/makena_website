@@ -145,8 +145,8 @@ test('haut de page : carte « Next » compacte avec tuiles et secondes, titre r�
   }
 });
 
-test('carte Portimão : mise en avant (fond clair, halo orange, étiquette Next, flèche), centrée sur mobile', async () => {
-  for (const [w, h, centre] of [[320, 640, true], [390, 844, true], [1280, 800, false]]) {
+test('carte Portimão : mise en avant (fond clair, halo orange, étiquette Next, flèche), centrée sur toutes les largeurs', async () => {
+  for (const [w, h, centre] of [[320, 640, true], [390, 844, true], [1280, 800, true]]) {
     const p = await page({ viewport: { width: w, height: h }, hasTouch: w < 768 });
     await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
     const r = await p.evaluate(() => { const nx = document.querySelector('.hero .nx'), q = nx.getBoundingClientRect(), s = getComputedStyle(nx);

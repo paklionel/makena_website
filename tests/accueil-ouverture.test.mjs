@@ -19,6 +19,8 @@ for (const [w, h] of [[320, 640], [375, 812], [1280, 800]]) test(`${w} px : tuil
   assert.ok(r.lab >= 12, `étiquettes ≥ 12 px (${r.lab})`);
   assert.ok(r.dedans, 'tuiles dans la carte');
   assert.equal(r.ov, 0);
+  const cx = await p.evaluate(() => { const a = document.querySelector('.hero .nx').getBoundingClientRect(); return (a.left + a.right) / 2 - document.documentElement.clientWidth / 2; });
+  assert.ok(Math.abs(cx) <= 4, `carte centrée (écart ${cx}px)`);
   const s0 = await p.textContent('.hero .nx [data-u="s"]');
   await p.waitForFunction(s => document.querySelector('.hero .nx [data-u="s"]').textContent !== s, s0, { timeout: 2500 });
   assert.ok(await p.evaluate(() => !!document.querySelector('.hero .nx .cd .tic')), 'la tuile qui change bascule');

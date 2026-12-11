@@ -132,3 +132,12 @@ test('soirée complète : releases toutes épuisées, achat impossible', async (
   assert.equal(r.plus, true); assert.match(r.t, /Sold out/);
   await ctx.close();
 });
+
+for (const schema of ['light', 'dark']) test(`cases de release (${schema}) : ni contour ni halo`, async () => {
+  const { ctx, p } = await page(1280, DISPO, schema);
+  await p.locator('.ev-rl li.now').waitFor();
+  const r = await p.evaluate(() => [...document.querySelectorAll('.ev-rl li')].filter(e => e.offsetParent).map(e => { const s = getComputedStyle(e); return { sh: s.boxShadow, bw: s.borderTopWidth, ol: s.outlineStyle }; }));
+  assert.ok(r.length >= 3);
+  for (const c of r) { assert.equal(c.sh, 'none'); assert.equal(c.bw, '0px'); assert.equal(c.ol, 'none'); }
+  await ctx.close();
+});

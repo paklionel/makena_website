@@ -35,7 +35,7 @@ test('images : parenthèses refusées (pas d\'injection CSS dans url())', () => 
 
 test('accueil : titre animé, 6 villes, compte à rebours vers le prochain événement', async () => {
   const html = await accueil();
-  assert.match(html, /<h1 class="trl" aria-label="One life\. Good vibe\. Party hard\." data-lignes="3">/);
+  assert.match(html, /<h1 class="trl" aria-label="Golden hours\. White nights\. First class\." data-lignes="3">/);
   assert.equal(html.match(/class="rowb/g).length, 6);
   for (const id of ['berlin', 'portimao', 'paris', 'albania', 'london', 'dc']) assert.match(html, new RegExp(`id="ev-${id}"`));
   assert.match(html, /<b>Jul 29 – Aug 2<\/b>/);
@@ -62,7 +62,7 @@ test('accueil : contenu publié modifié dans l\'admin → page modifiée', asyn
   c.hero.lignes[0] = { debut: 'Big', accent: 'nights.' };
   c.evenements = c.evenements.slice(0, 2);
   const html = await accueil({ 'site:page:en:accueil': c });
-  assert.match(html, /aria-label="Big nights\. Good vibe\. Party hard\."/);
+  assert.match(html, /aria-label="Big nights\. White nights\. First class\."/);
   assert.equal(html.match(/class="rowb/g).length, 2);
 });
 

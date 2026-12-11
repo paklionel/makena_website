@@ -228,3 +228,33 @@ test('palette de carte réglable (admin) : VIP en or, cadre doré', async () => 
   assert.match(r.tag, /gradient/, 'étiquette dorée');
   assert.deepEqual(p.errs, []);
 });
+
+test('releases des pass : même couleur que sur la page événement (orange, teal en sombre), sauf le pass doré', async () => {
+  for (const scheme of ['light', 'dark']) {
+    const p = await page({ w: 1280, h: 900, colorScheme: scheme });
+    await p.locator('[data-pass="pt27_pass_3"] .pk-ph li.now').waitFor();
+    const r = await p.evaluate(() => {
+      const cs = getComputedStyle(document.documentElement), v = n => { const d = document.createElement('i'); d.style.color = cs.getPropertyValue(n); document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+      return { org: v('--org'), teal: v('--teal'), cartes: [...document.querySelectorAll('.pk-c')].map(c => ({ or: c.classList.contains('pk-or'), now: c.querySelector('.pk-ph li.now') && getComputedStyle(c.querySelector('.pk-ph li.now')).backgroundColor,
+        autres: [...c.querySelectorAll('.pk-ph li[data-t]:not(.now)')].filter(e => e.offsetParent).map(e => getComputedStyle(e).backgroundColor) })) };
+    });
+    const attendu = scheme === 'light' ? r.org : r.teal;
+    const normales = r.cartes.filter(c => !c.or && c.now);
+    assert.ok(normales.length >= 2);
+    for (const c of normales) assert.equal(c.now, attendu, `${scheme} : release en cours ${c.now}`);
+    for (const c of r.cartes.filter(c => !c.or)) assert.equal(new Set(c.autres).size <= 1, true, 'autres phases d’une même teinte');
+    assert.ok(new Set(r.cartes.filter(c => !c.or).flatMap(c => c.autres)).size <= 1, 'mêmes phases d’un pass à l’autre');
+    const or = r.cartes.find(c => c.or && c.now);
+    if (or) assert.notEqual(or.now, attendu, 'le pass doré garde son or');
+  }
+});
+
+test('cases de release des pass (y compris le doré) : ni contour ni halo, en clair et en sombre', async () => {
+  for (const scheme of ['light', 'dark']) {
+    const p = await page({ w: 1280, h: 900, colorScheme: scheme });
+    await p.locator('[data-pass="pt27_pass_3"] .pk-ph li.now').waitFor();
+    const r = await p.evaluate(() => [...document.querySelectorAll('.pk-ph li')].filter(e => e.offsetParent).map(e => { const s = getComputedStyle(e); return { t: e.textContent.trim().slice(0, 20), sh: s.boxShadow, bw: s.borderTopWidth }; }));
+    assert.ok(r.length >= 4);
+    for (const c of r) { assert.equal(c.sh, 'none', `${scheme} ${c.t}`); assert.equal(c.bw, '0px', `${scheme} ${c.t}`); }
+  }
+});

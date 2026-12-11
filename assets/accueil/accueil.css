@@ -975,3 +975,5 @@ html.mk[data-theme=dark] .ac .hero .nx .cd>span:last-child b{color:var(--teal)}
 @keyframes bt-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .ac .hero{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.ac .ln,.ac #hb,.ac .hero .bt,.ac .hero .nx{animation:none!important}.ac .ln{color:#fff;-webkit-text-stroke-color:transparent}.ac .ln i{color:var(--ac)}.ac .hero .nx .cd>span.tic b{animation:none}}
+/* A6 : carte du prochain événement centrée sur toutes les largeurs */
+.ac .hero .nx{align-self:center;justify-self:center;margin-inline:auto}
