@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { champTropLong } = require('./lib/champs');
+const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const Stripe = require('stripe');
 const { getSupabase } = require('./lib/supabase');
 const { fetchRates, sanitize: sanitizeCurrency, convertCents, processingFee } = require('./lib/currency');
@@ -18,6 +19,7 @@ const { TRIP_CONFIGS, chargerSejours, sejourTermine } = require('./lib/trips');
 
 exports.handler = async function (event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
+    if (tropDEnvois(event, 'sejour', 10)) return REPONSE_429;
     if (!process.env.STRIPE_SECRET_KEY) return json(500, { error: 'Stripe not configured.' });
     if (!process.env.STRIPE_PUBLISHABLE_KEY) return json(500, { error: 'Stripe publishable key not configured.' });
 

@@ -302,6 +302,13 @@ async function sendTicketsAutomatically(netlifyEvent, order, tickets) {
 /** Motif ilike qui n'accepte que le code exact (casse ignorée) : % et _ venus du client ne sont pas des jokers. */
 const motifExact = code => String(code).replace(/[\\%_]/g, c => '\\' + c);
 
+/** Un ambassadeur qui achète avec son propre code : pas de commission. */
+function propreAchat(ambassador, session) {
+    const m = v => String(v || '').trim().toLowerCase();
+    const acheteur = m(session.customer_details && session.customer_details.email);
+    return Boolean(acheteur) && acheteur === m(ambassador.email);
+}
+
 async function recordAmbassadorSale(stripe, session, storage) {
     const supabase = getSupabase();
     if (!supabase) return;
@@ -329,13 +336,13 @@ async function recordAmbassadorSale(stripe, session, storage) {
 
         const { data: ambassador, error: rechercheErreur } = await supabase
             .from('ambassador_applications')
-            .select('id')
+            .select('id, email')
             .eq('status', 'approved')
             .ilike('discount_code', motifExact(codeString))
             .maybeSingle();
         if (rechercheErreur) throw new Error('Unable to look up the ambassador for ' + session.id + ': ' + (rechercheErreur.message || rechercheErreur));
 
-        if (!ambassador) return;
+        if (!ambassador || propreAchat(ambassador, session)) return;
 
         const ticketsCount = (storage.tickets || []).length || 1;
         const amountPaid = session.amount_total || 0;
@@ -368,13 +375,13 @@ async function recordAmbassadorSale(stripe, session, storage) {
 
     const { data: ambassador, error: rechercheErreur } = await supabase
         .from('ambassador_applications')
-        .select('id')
+        .select('id, email')
         .eq('status', 'approved')
         .ilike('discount_code', motifExact(referralCode))
         .maybeSingle();
     if (rechercheErreur) throw new Error('Unable to look up the ambassador for ' + session.id + ': ' + (rechercheErreur.message || rechercheErreur));
 
-    if (!ambassador) return;
+    if (!ambassador || propreAchat(ambassador, session)) return;
 
     const ticketsCount = (storage.tickets || []).length || 1;
     const amountPaid = session.amount_total || 0;

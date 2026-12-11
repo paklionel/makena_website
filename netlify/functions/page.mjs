@@ -42,7 +42,7 @@ export function cacheCdn(contenu, maintenant = Date.now()) {
 }
 
 // Socle CSP des pages rendues (les en-têtes de _headers ne s'appliquent pas aux réponses de fonction).
-export const CSP_SOCLE = "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
+export const CSP_SOCLE = "script-src 'self' https://js.stripe.com https://plausible.io; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
 const enTetes = (tag, mode) => ({
   'content-type': 'text/html; charset=utf-8',
   'content-security-policy': CSP_SOCLE,

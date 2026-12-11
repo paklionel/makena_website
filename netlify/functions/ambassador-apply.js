@@ -1,5 +1,6 @@
 const { getSupabase } = require('./lib/supabase');
 const { champTropLong } = require('./lib/champs');
+const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const mails = require('./lib/emails-site');
 
 function json(statusCode, body) {
@@ -74,6 +75,7 @@ exports.handler = async function(event) {
     if (event.httpMethod !== 'POST') {
         return json(405, { error: 'Method not allowed' });
     }
+    if (tropDEnvois(event, 'ambassadeur', 5)) return REPONSE_429;
 
     const supabase = getSupabase();
     if (!supabase) {

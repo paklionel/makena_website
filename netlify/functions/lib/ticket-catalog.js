@@ -1077,7 +1077,8 @@ function isSiteTicketActive(ticketId) {
 }
 
 function getTicketDefinition(ticketId) {
-    return ticketCatalog[ticketId] || siteCatalog[ticketId] || null;
+    const a = (c, id) => (Object.hasOwn(c, id) ? c[id] : null);
+    return a(ticketCatalog, ticketId) || a(siteCatalog, ticketId) || null;
 }
 
 /* Pass 2027 : soirées tirées du catalogue (toutes les soirées pt27, sauf les pass eux-mêmes et le bateau pour les pass au choix). */
