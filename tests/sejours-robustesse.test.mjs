@@ -47,3 +47,24 @@ test('demande de solde : tout est déjà payé → 400', async () => {
   const r = await demander({ bookingRef: 'PC2026-AB' }, fausseBase({ trip_bookings: [{ ...RESA, balance_paid_total: 240000 }] }));
   assert.equal(r.statusCode, 400, r.body);
 });
+
+const reserver = (invites, b) => { env(); utiliserBase(b); return sansReglage(() => require('../netlify/functions/trip-booking-checkout.js').handler({ httpMethod: 'POST', headers: { host: 'makenaevents.com' }, body: JSON.stringify({ tripId: 'PC2026', roomType: 'single', guests: invites, currency: 'USD' }) })); };
+
+test('réservation : champ d’invité démesuré → 400, rien d’enregistré ni de paiement ouvert', async () => {
+  for (const [champ, n] of [['firstName', 101], ['lastName', 101], ['email', 255], ['phone', 41], ['country', 101]]) {
+    const b = fausseBase({ trip_bookings: [], trip_booking_guests: [] });
+    const r = await reserver([{ ...invite, [champ]: (champ === 'email' ? '@x.co' : '') + 'a'.repeat(n) }], b);
+    assert.equal(r.statusCode, 400, champ + ' ' + r.body);
+    assert.equal(b.tables.trip_bookings.length, 0); assert.equal(sessions.length, 0);
+  }
+});
+
+test('réservation : deux réservations au même instant ont des références différentes et non devinables', async () => {
+  const b = fausseBase({ trip_bookings: [], trip_booking_guests: [] });
+  const vrai = Date.now; Date.now = () => 1_800_000_000_000;
+  try { await reserver([invite], b); await reserver([invite], b); } finally { Date.now = vrai; }
+  const refs = b.tables.trip_bookings.map(x => x.booking_ref);
+  assert.equal(refs.length, 2);
+  assert.notEqual(refs[0], refs[1]);
+  for (const ref of refs) assert.match(ref, /^PC2026-[A-Z0-9]{8}$/);
+});

@@ -82,14 +82,15 @@ export async function afficherBillets(main, ctx) {
   let section2 = null, bouton = null, reprise = null;
   if (site) {
     let version = site.version;
-    const f = creerFormulaire(site.schema, restaurer || site.contenu, { surChangement });
+    let changements = 0; /* saisie faite pendant un envoi : gardée, reste « non enregistrée » */
+    const f = creerFormulaire(site.schema, restaurer || site.contenu, { surChangement: v => { if (v !== false) changements++; surChangement(v); } });
     reprise = restaurer ? null : reprises?.lire('billets');
     reprises?.suivre('billets', () => f.valeurs());
     if (restaurer) surChangement(true);
     bouton = el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-action': 'billets', texte: t('bi_enregistrer_tout'), onclick: async () => {
       if (!f.verifier()) { annoncer(t('err_champs'), { ton: 'erreur' }); return; }
       bouton.disabled = true;
-      try { await api('', { action: 'billets', contenu: f.valeurs(), version }); surChangement(false); reprises?.oublier('billets'); await rouvrir(); annoncer(t('bi_ok_site'), { ton: 'ok' }); } catch (e) { if (e.statut === 400 && e.corps?.erreurs) f.erreursServeur(e.corps.erreurs); signaler(e, () => rouvrir()); } finally { bouton.disabled = false; }
+      const n = changements; try { const res = await api('', { action: 'billets', contenu: f.valeurs(), version }); version = res.version; if (changements !== n) { annoncer(t('bi_ok_site'), { ton: 'ok' }); return; } surChangement(false); reprises?.oublier('billets'); await rouvrir(); annoncer(t('bi_ok_site'), { ton: 'ok' }); } catch (e) { if (e.statut === 400 && e.corps?.erreurs) f.erreursServeur(e.corps.erreurs); signaler(e, () => rouvrir()); } finally { bouton.disabled = false; }
     } });
     section2 = el('div', { id: 'sec-2' }, f.element);
   }

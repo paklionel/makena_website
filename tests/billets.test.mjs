@@ -235,3 +235,28 @@ test('écran Billets : refus du serveur (400) affiché tel quel, pas « erreur r
   await p.waitForFunction(() => /already sold/.test(document.querySelector('[data-palier="dc_welcome_party:tier_1"]').closest('table').parentElement.textContent));
   assert.deepEqual(p.errs, []);
 });
+
+test('Billets : saisie faite pendant l’enregistrement gardée et toujours « non enregistrée »', async () => {
+  let p;
+  p = await ouvrirAdmin(nav, srv, {
+    api: async q => { if (q.method() === 'POST') await p.fill('[data-chemin="billets[0].nom"]', 'Tapé pendant'); return null; },
+    routes: { '**/.netlify/functions/admin-ticket-config': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(CONFIG) }) },
+  });
+  await p.goto(srv.url + '/admin#/billets');
+  await p.waitForSelector('[data-liste-ajout="billets"]');
+  await p.click('[data-liste-ajout="billets"]');
+  await p.fill('[data-chemin="billets[0].id"]', 'site_dc_sunset_brunch');
+  await p.fill('[data-chemin="billets[0].nom"]', 'Sunset Brunch');
+  await p.fill('[data-chemin="billets[0].date"]', '2099-09-05');
+  await p.click('[data-liste-ajout="billets[0].paliers"]');
+  await p.fill('[data-chemin="billets[0].paliers[0].nom"]', 'Early bird');
+  await p.fill('[data-chemin="billets[0].paliers[0].prix"]', '25');
+  await p.click('[data-ad-action="billets"]');
+  await p.waitForFunction(() => /enregistr/i.test(document.querySelector('[data-ad-etat]').textContent));
+  assert.equal(await p.inputValue('[data-chemin="billets[0].nom"]'), 'Tapé pendant');
+  let vu = '';
+  p.once('dialog', d => { vu = d.message(); d.dismiss(); });
+  await p.evaluate(() => { location.hash = '#/'; });
+  await p.waitForTimeout(300);
+  assert.match(vu, /pas enregistr/);
+});

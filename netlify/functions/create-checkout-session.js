@@ -14,15 +14,7 @@ function json(statusCode, body) {
     };
 }
 
-function getBaseUrl(event) {
-    if (process.env.SITE_URL) {
-        return process.env.SITE_URL.replace(/\/$/, '');
-    }
-
-    const proto = event.headers['x-forwarded-proto'] || 'https';
-    const host = event.headers.host;
-    return host ? `${proto}://${host}` : '';
-}
+const { getBaseUrl } = require('./lib/url-site');
 
 /** Soirées choisies pour un pass « au choix » → métadonnées Stripe (500 caractères par valeur).
  *  Jamais coupé : une liste tronquée serait illisible et donnerait les billets de toutes les soirées. */
@@ -103,6 +95,18 @@ exports.handler = async function(event) {
 
     if (payload.items && Array.isArray(payload.items) && payload.items.length > 0) {
         // Cart checkout — multiple ticket types
+        // Un même billet réparti sur plusieurs lignes : les places restantes sont vérifiées sur le total.
+        const parBillet = new Map();
+        for (const item of payload.items) {
+            const qty = Number.parseInt(item && item.quantity, 10);
+            const id = item && item.ticketId;
+            if (Number.isInteger(qty) && qty > 0) parBillet.set(id, (parBillet.get(id) || 0) + qty);
+        }
+        for (const [id, total] of parBillet) {
+            if (total > 10) return json(400, { error: `Invalid quantity for ${id}.` });
+            const verif = await validateCheckoutItem(id, total);
+            if (verif.error) return json(409, { error: verif.error });
+        }
         const validated = [];
         for (const item of payload.items) {
             const qty = Number.parseInt(item.quantity, 10);
@@ -217,6 +221,7 @@ exports.handler = async function(event) {
         quantity: 1
     });
 
+    const expiration = (Math.floor(Date.now() / 1000) + 31 * 60) * 1000;
     try {
         const session = await stripe.checkout.sessions.create({
             mode: 'payment',
@@ -225,10 +230,12 @@ exports.handler = async function(event) {
             allow_promotion_codes: !hasPackage,
             billing_address_collection: 'auto',
             return_url: `${baseUrl}/checkout-success?session_id={CHECKOUT_SESSION_ID}`,
+            // Expire avec la réservation des places (31 min : Stripe exige au moins 30) : jamais de paiement après leur libération.
+            expires_at: Math.floor(expiration / 1000),
             metadata: sessionMetadata
         });
 
-        const reservationExpiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+        const reservationExpiresAt = new Date(expiration).toISOString();
         const reservationPayloads = validatedItems.map(({ ticketId, ticket, tier, quantity }) => ({
             stripe_session_id: session.id,
             ticket_id: ticketId,

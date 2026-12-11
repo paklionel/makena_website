@@ -1,0 +1,38 @@
+// Paiement : un même billet réparti sur plusieurs lignes du panier ne dépasse pas les places restantes,
+// et la session Stripe expire avec la réservation des places (plus de paiement après libération des places).
+import { test, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { fausseBase, utiliserBase, fauxModule } from './aide-fonctions.mjs';
+
+const sessions = [];
+fauxModule('stripe', function Stripe() { return { checkout: { sessions: { create: async s => { sessions.push(s); return { id: 'cs_' + sessions.length, client_secret: 'sec' }; } } } }; });
+const require = createRequire(import.meta.url);
+
+async function payer(items, vendus = 0) {
+  Object.assign(process.env, { STRIPE_SECRET_KEY: 'sk', STRIPE_PUBLISHABLE_KEY: 'pk', SUPABASE_URL: 'https://base.test', SUPABASE_SERVICE_ROLE_KEY: 'cle', SITE_URL: 'https://makenaevents.com' });
+  sessions.length = 0;
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-06-01T12:00:00Z') }); // avant les soirées : billets en vente
+  const base = fausseBase({ event_tickets: Array.from({ length: vendus }, () => ({ event_name: 'AfroPlusFest DC - 5-Event Pass', status: 'valid', ticket_tier_id: 'tier_1' })), event_ticket_reservations: [], ticket_config_overrides: [], app_settings: [] }); utiliserBase(base);
+  const vrai = globalThis.fetch; globalThis.fetch = async () => new Response('[]');
+  const err = console.error; console.error = () => {};
+  try { return { r: await require('../netlify/functions/create-checkout-session.js').handler({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ items }) }), base }; }
+  finally { globalThis.fetch = vrai; console.error = err; mock.timers.reset(); }
+}
+
+test('même billet sur deux lignes (3+3) quand il reste 5 places : refusé, aucune session ni réservation', async () => {
+  const l = { ticketId: 'dc_five_event_pass', quantity: 3 };
+  const { r, base } = await payer([l, l], 15);
+  assert.equal(r.statusCode, 409, r.body);
+  assert.equal(sessions.length, 0);
+  assert.equal(base.tables.event_ticket_reservations.length, 0);
+});
+
+test('session Stripe : expire avec la réservation des places', async () => {
+  const avant = Date.parse('2026-06-01T12:00:00Z');
+  const { r, base } = await payer([{ ticketId: 'dc_five_event_pass', quantity: 2 }]);
+  assert.equal(r.statusCode, 200, r.body);
+  const fin = sessions[0].expires_at * 1000;
+  assert.ok(fin - avant >= 30 * 60 * 1000 && fin - avant <= 32 * 60 * 1000, 'entre 30 et 32 minutes (minimum Stripe : 30)');
+  assert.equal(Date.parse(base.tables.event_ticket_reservations[0].expires_at), fin);
+});

@@ -972,7 +972,15 @@ function isPackageTicket(ticketId) {
     return Boolean(ticket && Array.isArray(ticket.includedEventIds) && ticket.includedEventIds.length > 0);
 }
 
+/** Pass « au choix » déclaré dans le catalogue : { nombre, soirees } ; sinon null.
+ *  Seul le catalogue peut autoriser un choix de soirées ou un groupe : le navigateur n'en décide jamais. */
+function choixDuPass(ticketId) {
+    const c = getTicketDefinition(ticketId)?.choix;
+    return c && Number.isInteger(c.nombre) && c.nombre > 0 && Array.isArray(c.soirees) && c.soirees.length ? c : null;
+}
+
 module.exports = {
+    choixDuPass,
     getTicketDefinition,
     getTicketDefinitionByName,
     getTicketTiers,

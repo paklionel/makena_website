@@ -1,4 +1,5 @@
 const { getSupabase } = require('./lib/supabase');
+const { champTropLong } = require('./lib/champs');
 const mails = require('./lib/emails-site');
 
 function json(statusCode, body) {
@@ -94,6 +95,9 @@ exports.handler = async function(event) {
     const why       = String(payload.why       || '').trim();
     const howHeard  = String(payload.howHeard  || '').trim();
 
+    const tropLong = champTropLong({ firstName, lastName, email, instagram, city, why, howHeard },
+        { firstName: 100, lastName: 100, email: 254, instagram: 100, city: 100, why: 5000, howHeard: 500 });
+    if (tropLong) return json(400, { error: `The ${tropLong} field is too long.` });
     if (!firstName)                     return json(400, { error: 'First name is required.' });
     if (!lastName)                      return json(400, { error: 'Last name is required.' });
     if (!email || !email.includes('@')) return json(400, { error: 'A valid email address is required.' });

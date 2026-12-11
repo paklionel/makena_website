@@ -18,15 +18,7 @@ function cleanCode(code) {
     return String(code || '').trim().toUpperCase();
 }
 
-function getBaseUrl(event) {
-    if (process.env.SITE_URL) {
-        return process.env.SITE_URL.replace(/\/$/, '');
-    }
-
-    const proto = event.headers['x-forwarded-proto'] || 'https';
-    const host = event.headers.host;
-    return host ? `${proto}://${host}` : '';
-}
+const { getBaseUrl } = require('./lib/url-site');
 
 function escapeHtml(value) {
     return String(value || '').replace(/[&<>"']/g, char => ({
@@ -229,7 +221,8 @@ exports.handler = async function(event) {
         return json(409, { error: 'Ticket is not valid.' });
     }
 
-    if (ticket.holder_email && ticket.holder_email.trim().toLowerCase() !== to.toLowerCase()) {
+    // Sans adresse d'acheteur connue, personne ne peut l'envoyer ici (sinon : envoi vers n'importe quelle adresse).
+    if (!ticket.holder_email || ticket.holder_email.trim().toLowerCase() !== to.toLowerCase()) {
         return json(403, { error: 'Tickets can only be sent to the purchaser email address.' });
     }
 
@@ -252,7 +245,7 @@ exports.handler = async function(event) {
         });
     } catch (error) {
         console.error('Resend email error:', error.responseData || error);
-        return json(500, { error: error.message || 'Unable to send ticket email.' });
+        return json(500, { error: 'Unable to send ticket email. Please try again later.' }); // détail du fournisseur : journal seulement
     }
 };
 

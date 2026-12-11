@@ -1,3 +1,5 @@
+const crypto = require('crypto');
+const { champTropLong } = require('./lib/champs');
 const Stripe = require('stripe');
 const { getSupabase } = require('./lib/supabase');
 const { fetchRates, sanitize: sanitizeCurrency, convertCents, processingFee } = require('./lib/currency');
@@ -10,12 +12,7 @@ function json(statusCode, body) {
     };
 }
 
-function getBaseUrl(event) {
-    if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, '');
-    const proto = event.headers['x-forwarded-proto'] || 'https';
-    const host = event.headers.host;
-    return host ? `${proto}://${host}` : '';
-}
+const { getBaseUrl } = require('./lib/url-site');
 
 const { TRIP_CONFIGS, chargerSejours } = require('./lib/trips');
 
@@ -77,6 +74,11 @@ async function handleBooking(event, supabase, payload) {
         if (!String(g.email || '').trim().includes('@')) return json(400, { error: `Guest ${i + 1}: valid email is required.` });
     }
 
+    for (const [i, g] of guests.entries()) {
+        const tropLong = champTropLong(g, { firstName: 100, lastName: 100, email: 254, phone: 40, country: 100 });
+        if (tropLong) return json(400, { error: `Guest ${i + 1}: the ${tropLong} field is too long.` });
+    }
+
     const primaryGuest = guests[0];
     if (!String(primaryGuest.phone || '').trim()) return json(400, { error: 'Primary guest phone is required.' });
     if (!String(primaryGuest.country || '').trim()) return json(400, { error: 'Primary guest country is required.' });
@@ -84,7 +86,9 @@ async function handleBooking(event, supabase, payload) {
     const depositAmountPerPerson = tripConfig.depositPerPerson;
     const depositTotal = depositAmountPerPerson * effectiveGuestCount;
 
-    const bookingRef = tripConfig.refPrefix + '-' + Date.now().toString(36).toUpperCase().slice(-6);
+    // Aléatoire (pas l'heure) : deux réservations simultanées n'ont jamais la même référence, et elle ne se devine pas.
+    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bookingRef = tripConfig.refPrefix + '-' + Array.from(crypto.randomBytes(8), o => ALPHABET[o % 32]).join('');
 
     const balanceTotal = roomConfig.pricePerPerson * effectiveGuestCount - depositTotal;
 

@@ -90,7 +90,7 @@ test('vente ambassadeur : écriture en échec → erreur journalisée (plus de p
   const session = { id: 'cs_amb', amount_total: 1000, created: 1700000000, metadata: { referral_code: 'kofi10' }, customer_details: { email: 'a@x.com' } };
   try {
     await assert.rejects(recordAmbassadorSale({}, session, { tickets: [{ event_name: 'X' }] }), /ambassador sale/i);
-    for (const code of ['', 'PROMO1']) {
+    for (const code of ['', 'kofi10']) {
       const s2 = { ...session, metadata: {}, total_details: { breakdown: { discounts: [{ amount: 200, discount: { promotion_code: { code: code || 'KOFI10' } } }] } } };
       await assert.rejects(recordAmbassadorSale({}, s2, { tickets: [] }), /ambassador sale/i);
     }

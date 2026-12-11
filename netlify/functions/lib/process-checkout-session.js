@@ -2,6 +2,7 @@ const { chargerBilletsSite } = require('./site-tickets'); // billets ajoutés da
 const { getSupabase } = require('./supabase');
 const { sendTicketEmail, sendBundleTicketEmail } = require('../send-ticket-email');
 const {
+    choixDuPass,
     getTicketDefinition,
     getTicketDefinitionByName,
     getTierDefinition,
@@ -94,10 +95,13 @@ async function saveTicketsToSupabase(session, lineItems) {
         const ticketId = metadata.ticket_id;
 
         // Group mode: N people all attend the same single event
+        // Ces métadonnées viennent du navigateur : honorées seulement pour un pass « au choix » du catalogue,
+        // pour une de ses soirées et dans sa limite (jamais plus de personnes ni d'autres soirées que payées).
+        const choix = ticketId ? choixDuPass(ticketId) : null;
         const groupModeKey = `group_mode_${ticketId}`;
-        if (ticketId && session.metadata && session.metadata[groupModeKey] === 'true') {
-            const groupEventId = session.metadata[`group_event_${ticketId}`];
-            const groupCount = parseInt(session.metadata[`group_count_${ticketId}`], 10) || 1;
+        const groupEventId = session.metadata && session.metadata[`group_event_${ticketId}`];
+        if (choix && session.metadata[groupModeKey] === 'true' && choix.soirees.includes(groupEventId)) {
+            const groupCount = Math.min(Math.max(parseInt(session.metadata[`group_count_${ticketId}`], 10) || 1, 1), choix.nombre * lineItem.quantity);
             const groupEventDef = groupEventId ? getTicketDefinition(groupEventId) : null;
             return Array.from({ length: groupCount }, () => ({
                 order_id: order.id,
@@ -119,9 +123,9 @@ async function saveTicketsToSupabase(session, lineItems) {
 
         // Solo mode: use the events the buyer actually selected in the picker
         const pkgEventsKey = `pkg_events_${String(ticketId).slice(0, 30)}`;
-        if (ticketId && session.metadata && session.metadata[pkgEventsKey]) {
+        if (choix && session.metadata[pkgEventsKey]) {
             try {
-                const selectedIds = JSON.parse(session.metadata[pkgEventsKey]);
+                const selectedIds = [...new Set(JSON.parse(session.metadata[pkgEventsKey]))].filter(id => choix.soirees.includes(id)).slice(0, choix.nombre);
                 if (Array.isArray(selectedIds) && selectedIds.length > 0) {
                     const selectedEventDefs = selectedIds
                         .map(id => ({ id, ...getTicketDefinition(id) }))
@@ -277,6 +281,9 @@ async function sendTicketsAutomatically(netlifyEvent, order, tickets) {
     return { sent: true };
 }
 
+/** Motif ilike qui n'accepte que le code exact (casse ignorée) : % et _ venus du client ne sont pas des jokers. */
+const motifExact = code => String(code).replace(/[\\%_]/g, c => '\\' + c);
+
 async function recordAmbassadorSale(stripe, session, storage) {
     const supabase = getSupabase();
     if (!supabase) return;
@@ -306,7 +313,7 @@ async function recordAmbassadorSale(stripe, session, storage) {
             .from('ambassador_applications')
             .select('id')
             .eq('status', 'approved')
-            .ilike('discount_code', codeString)
+            .ilike('discount_code', motifExact(codeString))
             .maybeSingle();
 
         if (!ambassador) return;
@@ -344,7 +351,7 @@ async function recordAmbassadorSale(stripe, session, storage) {
         .from('ambassador_applications')
         .select('id')
         .eq('status', 'approved')
-        .ilike('discount_code', referralCode)
+        .ilike('discount_code', motifExact(referralCode))
         .maybeSingle();
 
     if (!ambassador) return;
