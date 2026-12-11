@@ -24,6 +24,30 @@
   {
    "photo": "images/accueil/allacc.webp",
    "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/orange.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/roof.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/kamer.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/red.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/wet.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/night.webp",
+   "alt": "Photo from Fête de la Musique"
   }
  ],
  "niveaux": [],

@@ -18,7 +18,7 @@ export const schema = [
   TL('intro', 'Introduction', 'Intro', { max: 500 }),
   T('ancre', 'Bouton vers le formulaire', 'Button to the form', { max: 40 }),
   { cle: 'points', type: 'liste', libelle: L('Avantages', 'Perks'), champs: [T('texte', 'Avantage', 'Perk', { requis: true, max: 140 })] },
-  { cle: 'photos', type: 'liste', libelle: L('Photos pour se projeter (3 premières affichées)', 'Photos to picture yourself there (first 3 shown)'), aide: L('Reprenez des photos déjà chargées sur le site (soirées passées) : aucun poids en plus.', 'Reuse photos already on the site (past parties): no extra weight.'), champs: [
+  { cle: 'photos', type: 'liste', libelle: L('Photos qui défilent pour se projeter (3 minimum, 6 à 12 conseillées)', 'Rotating photos to picture yourself there (3 minimum, 6 to 12 advised)'), aide: L('Reprenez des photos déjà chargées sur le site (soirées passées) : aucun poids en plus.', 'Reuse photos already on the site (past parties): no extra weight.'), champs: [
     IMG('photo', 'Photo', 'Photo', { requis: true }), T('alt', 'Description de la photo', 'Photo description', { requis: true, max: 140 })] },
   T('niveaux_titre', 'Titre des niveaux', 'Tiers title', { max: 80 }),
   TL('niveaux_texte', 'Texte des niveaux', 'Tiers text', { max: 400 }),
@@ -64,11 +64,13 @@ const SUJETS = () => [['tickets', tt('formulaires.sujet_billets')], ['trips', tt
 
 const COCHE = '<svg class="fo-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".16"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-// Mur de 3 photos inclinées : des soirées passées déjà sur le site, pour que le visiteur s'y voie.
+// Mur de photos : trois cartes inclinées qui flottent ; chacune fait défiler à son tour ses photos (soirées passées déjà sur le site).
+const MUR_MAX = 12;
 function mur(d) {
-  const ph = (d.photos || []).map(x => ({ src: imageSure(x.photo), alt: x.alt })).filter(x => x.src).slice(0, 3);
+  const ph = (d.photos || []).map(x => ({ src: imageSure(x.photo), alt: x.alt })).filter(x => x.src).slice(0, MUR_MAX);
   if (ph.length < 3) return '';
-  return `<div class="fo-mur">${ph.map((x, i) => `<figure class="fo-ph"><img src="${e(x.src)}" alt="${e(x.alt)}" width="640" height="320" decoding="async"${i ? ' loading="lazy"' : ''}></figure>`).join('')}</div>`;
+  const cartes = [0, 1, 2].map(c => ph.filter((_, i) => i % 3 === c));
+  return `<div class="fo-mur">${cartes.map((l, c) => `<figure class="fo-ph">${l.map((x, i) => `<img${i ? '' : ' class="is-on"'} src="${e(x.src)}" alt="${e(x.alt)}" width="640" height="320" decoding="async"${c || i ? ' loading="lazy"' : ''}>`).join('')}</figure>`).join('')}</div>`;
 }
 
 function cible(d) {

@@ -99,3 +99,18 @@
   }
  });
 })();
+
+/* Mur de photos : chaque carte montre à son tour la photo suivante ; en pause hors écran, onglet caché ou mouvement réduit. */
+(() => {
+ const mur = document.querySelector('.fo-mur');
+ if (!mur || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+ const cartes = [...mur.querySelectorAll('.fo-ph')].filter(c => c.querySelectorAll('img').length > 1);
+ if (!cartes.length) return;
+ let visible = true, tour = 0;
+ if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(mur);
+ setInterval(() => {
+  if (!visible || document.hidden) return;
+  const c = cartes[tour++ % cartes.length], l = [...c.querySelectorAll('img')], i = l.findIndex(x => x.classList.contains('is-on'));
+  l[i].classList.remove('is-on'); l[(i + 1) % l.length].classList.add('is-on');
+ }, 2800);
+})();

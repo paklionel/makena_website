@@ -43,3 +43,28 @@ test('/ambassador sur PC : les 3 étapes sur une seule ligne', async () => {
   assert.equal(new Set(tops).size, 1, `hauts : ${tops}`);
   await ctx.close();
 });
+
+for (const chemin of ['/ambassador', '/sign-up', '/contact']) test(`${chemin} : les photos bougent et changent toutes seules (plusieurs photos)`, async () => {
+  const ctx = await b.newContext({ viewport: { width: 375, height: 900 } }); await horsLigne(ctx);
+  const p = await ctx.newPage(); await p.goto(srv.url + chemin);
+  const vues = () => p.$$eval('.fo-ph', f => f.map(x => x.querySelector('img.is-on')?.getAttribute('src')));
+  const avant = await vues();
+  const n = await p.$$eval('.fo-mur img', l => l.length);
+  assert.ok(n >= 6, `au moins 6 photos : ${n}`);
+  assert.equal(avant.filter(Boolean).length, 3, 'une photo visible par carte');
+  const flotte = await p.$eval('.fo-ph', f => getComputedStyle(f).animationName);
+  assert.notEqual(flotte, 'none', 'les cartes bougent');
+  await p.waitForFunction(a => [...document.querySelectorAll('.fo-ph')].some((f, i) => f.querySelector('img.is-on')?.getAttribute('src') !== a[i]), avant, { timeout: 8000 });
+  await ctx.close();
+});
+
+test('mouvement réduit : photos fixes, aucune animation', async () => {
+  const ctx = await b.newContext({ viewport: { width: 375, height: 900 }, reducedMotion: 'reduce' }); await horsLigne(ctx);
+  const p = await ctx.newPage(); await p.goto(srv.url + '/ambassador');
+  const avant = await p.$$eval('.fo-ph img.is-on', l => l.map(i => i.getAttribute('src')));
+  await p.waitForTimeout(5000);
+  const apres = await p.$$eval('.fo-ph img.is-on', l => l.map(i => i.getAttribute('src')));
+  assert.deepEqual(apres, avant);
+  assert.equal(await p.$eval('.fo-ph', f => getComputedStyle(f).animationName), 'none');
+  await ctx.close();
+});
