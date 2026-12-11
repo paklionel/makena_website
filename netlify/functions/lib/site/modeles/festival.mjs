@@ -1,6 +1,7 @@
 // Modèle « festival » : une ville, une semaine d'événements (Portimão, D.C., Paris…).
 import { echappe as e, lienSur, imageSure, absolue, videoMuette } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
+import { discussion } from './questions.mjs';
 import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS, JOURS_LONG, prixBillet, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
 import { resoudre } from './repertoire.mjs';
@@ -262,9 +263,9 @@ const infos = d => (d.infos.length ? section('fs-gk', 'know', th('festival.savoi
 
 function faq(d) {
   if (!d.faq.length) return '';
-  const qs = d.faq.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}${q.lien && q.lien.href ? ` <a href="${href(q.lien.href)}">${e(q.lien.texte)}</a>` : ''}</p></details>`).join('');
+  const qs = discussion(d.faq.map(q => ({ q: q.q, r: q.r, lien: q.lien && q.lien.href ? { href: href(q.lien.href), texte: q.lien.texte } : null })), '', 'fs-rv');
   const plus = d.faq_lien && d.faq_lien.href ? `<a class="mk-btn mk-btn--line fs-plus" href="${href(d.faq_lien.href)}">${e(d.faq_lien.texte)} →</a>` : '';
-  return section('fs-fq', 'faq', th('partage.reponses'), `<div class="fs-acc">${qs}</div>\n ${plus}`);
+  return section('fs-fq', 'faq', th('partage.reponses'), `${qs}\n ${plus}`);
 }
 
 const guides = d => (d.guides.length ? section('fs-gu', 'guides', th('festival.guides'),

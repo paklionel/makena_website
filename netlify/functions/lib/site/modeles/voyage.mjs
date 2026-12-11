@@ -2,6 +2,7 @@
 // La liste d'intérêt envoie à trip-interest exactement les mêmes champs que l'ancien formulaire (assets/site/voyage.js).
 import { echappe as e, lienSur, imageSure, videoMuette } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
+import { discussion } from './questions.mjs';
 import { periode, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
 import { faits } from './faits.mjs';
@@ -175,7 +176,7 @@ const IG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="
 const instagram = d => (!cache(d, 'instagram') && (d.instagram || []).some(p => lienSur(p.lien)) ? section('vo-ig', 'insta', th('voyage.instagram'),
   `<ul class="vo-igs">${d.instagram.filter(p => lienSur(p.lien)).map(p => `<li><a class="vo-igc" href="${href(p.lien)}" target="_blank" rel="noopener">${p.photo ? `<img src="${img(p.photo)}" alt="" width="320" height="400" loading="lazy" decoding="async">` : `<span class="vo-igph" aria-hidden="true">${IG}</span>`}<span class="vo-igt">${IG}<b>${e(p.titre)}</b><small>${th('voyage.voir_insta')}</small></span></a></li>`).join('')}</ul>`) : '');
 
-const faq = d => (!cache(d, 'faq') && (d.faq || []).length ? section('fs-fq', 'faq', th('partage.reponses'), `<div class="fs-acc">${d.faq.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div>`) : '');
+const faq = d => (!cache(d, 'faq') && (d.faq || []).length ? section('fs-fq', 'faq', th('partage.reponses'), discussion(d.faq, '', 'fs-rv')) : '');
 
 export function rendre(d, ctx) {
   const a = action(d), quand = periode(d.debut, d.fin);

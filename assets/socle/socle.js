@@ -212,3 +212,25 @@
  vs.forEach(v => io.observe(v));
  document.addEventListener('visibilitychange', () => vs.forEach(jouer));
 })();
+
+/* Bloc « Questions » : la liste repliable devient une discussion ; la liste des questions défile en hauteur,
+   une flèche animée invite à descendre tant qu'il en reste dessous. */
+(() => {
+ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const suivre = (nom, props) => { try { if (typeof window.plausible === 'function') window.plausible(nom, { props }); } catch (e) { /* la mesure ne casse jamais la page */ } };
+ document.querySelectorAll('[data-mk-chat]').forEach(c => {
+  const m = c.querySelector('.mk-chat-m'), l = c.querySelector('.mk-chat-l'), q = c.querySelector('.mk-chat-q'), dn = c.querySelector('.mk-chat-dn');
+  const QA = [...c.querySelectorAll('.mk-chat-qa details')].map(x => [x.querySelector('summary').textContent, x.querySelector('p').innerHTML]);
+  if (!QA.length || !m || !l || !q || !dn) return;
+  QA.forEach((x, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.textContent = x[0]; q.append(b); });
+  l.hidden = false; c.classList.add('on');
+  const fleche = () => { dn.hidden = q.scrollHeight - q.scrollTop - q.clientHeight < 8; };
+  q.addEventListener('scroll', fleche, { passive: true }); addEventListener('resize', fleche); addEventListener('load', fleche); fleche();
+  q.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; b.disabled = true; const x = QA[+b.dataset.i];
+   const u = document.createElement('div'); u.className = 'mk-bub u'; u.textContent = x[0]; m.append(u);
+   const t = document.createElement('div'); t.className = 'mk-bub b t'; t.innerHTML = '<i></i><i></i><i></i>'; m.append(t); m.scrollTop = m.scrollHeight;
+   /* la réponse vient du HTML déjà échappé par le serveur */
+   setTimeout(() => { t.className = 'mk-bub b'; t.innerHTML = x[1]; m.scrollTop = m.scrollHeight; }, RM ? 0 : 900);
+   suivre(c.closest('.ac') ? 'home_faq' : 'faq', { s: 'q' + (+b.dataset.i + 1) }); });
+ });
+})();

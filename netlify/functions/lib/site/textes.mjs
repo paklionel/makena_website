@@ -15,7 +15,7 @@ export const GROUPES = [
     ['panier', 'Cart', 1], ['panier_n', 'Cart, {n} tickets', 1], ['panier_titre', 'Your cart'], ['finaliser', 'Checkout'], ['theme', 'Theme'], ['theme_auto', 'Auto'], ['theme_clair', 'Light'], ['theme_sombre', 'Dark'],
   ] },
   { cle: 'partage', fr: 'Repris sur plusieurs pages', en: 'Used on several pages', champs: [
-    ['inscrire', 'Get notified'], ['reponses', 'Quick *answers.*'], ['prochain', 'Next: {title}'],
+    ['inscrire', 'Get notified'], ['reponses', 'Quick *answers.*'], ['discussion', 'Hey! What would you like to know?'], ['questions', 'Questions'], ['prochain', 'Next: {title}'],
     ['jours', 'days'], ['heures', 'hrs'], ['minutes', 'min'], ['type_jour', 'Day'], ['type_nuit', 'Night'], ['type_bateau', 'Boat'],
     ['tenue', 'Dress code'], ['par_personne', '/ person'], ['complet', 'Sold out', 1], ['en_vente', 'On sale'], ['reserver', 'Book now'],
   ] },

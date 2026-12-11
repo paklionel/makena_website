@@ -3,6 +3,7 @@ import { echappe as e, lienSur, imageSure, absolue, videoMuette } from '../echap
 import { tt, th } from '../textes.mjs';
 import { periode, periodeCourte, jour, MOIS_LONG, instant } from '../format.mjs';
 import { SEP_ACCUEIL as SEP, ICONES_AMBIANCE } from './deco.mjs';
+import { discussion } from './questions.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -191,13 +192,13 @@ function histoire(d, prochain) {
  ${h.texte ? `<p class="ab-s rv">${e(h.texte)}</p>` : ''}
  ${amb ? `<ul class="mood" id="mo">${amb}</ul>` : ''}
  <div class="ab-f rv"><b class="k20" id="k20" data-n="${e(c.nombre)}" data-s="${e(c.suffixe)}" aria-label="${e(c.nombre)}${e(c.suffixe)}">${e(c.nombre)}${e(c.suffixe)}</b><div class="afc"><span class="faces" aria-hidden="true">${h.visages.map(v => `<i ${bg(v.photo)}></i>`).join('')}</span><p>${c.fort ? `<strong>${e(c.fort)}</strong> ` : ''}${e(c.texte)}</p></div></div>
- <a class="btn w kick" href="${href(h.bouton.href)}"><span>${e(h.bouton.texte)}</span> <span aria-hidden="true">→</span><span class="bd pulse" aria-hidden="true"></span></a>
+ <a class="btn w kick" href="${href(h.bouton.href)}"><span>${e(h.bouton.texte)}</span> <span aria-hidden="true">→</span><span class="kf" aria-hidden="true"></span><span class="bd pulse" aria-hidden="true"></span></a>
  ${rebours}
 </div>${SEP.abx}</section>`;
 }
 
-const faq = d => `<section class="faq" id="faq"><div class="wrap"><h2 class="d h2 rv" style="margin:12px 0 26px">${e(d.faq.titre)}</h2>
- <div class="chat rv" id="ac-faq"><div class="cmsgs" id="ac-msgs" role="log" aria-live="polite">${d.faq.accueil ? `<div class="bub b">${e(d.faq.accueil)}</div>` : ''}</div><div class="qa">${d.faq.questions.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div><div class="qs" id="ac-qs" hidden></div></div></div>${SEP.faq}</section>`;
+const faq = d => `<section class="faq" id="faq"><div class="wrap"><h2 class="d h2 rv">${e(d.faq.titre)}</h2>
+ ${discussion(d.faq.questions, d.faq.accueil, 'rv')}</div>${SEP.faq}</section>`;
 
 const liste = d => { const l = d.liste; return `<section class="join" id="join"><div class="wrap"><div><h2 class="d h2">${e(l.titre)}</h2>${l.texte ? `<p class="t">${e(l.texte)}</p>` : ''}</div>
  <form class="wb" id="ac-jf" action="/sign-up" method="get" novalidate><div class="fm2"><fieldset><legend class="mono">${e(l.question)}</legend><div class="chips" id="ac-chips">${l.choix.map((c, i) => `<button type="button" aria-pressed="${i === 0}">${e(c.texte)}</button>`).join('')}</div></fieldset><label class="mono" for="ac-je">${th('formulaires.email')}</label><input id="ac-je" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" placeholder="${e(tt('commun.email_exemple'))}" aria-describedby="ac-jm"><button class="btn" type="submit">${e(l.bouton)}</button><p class="msg" id="ac-jm" aria-live="polite"></p></div><div class="bar" aria-hidden="true"></div></form></div></section>`; };

@@ -1,6 +1,7 @@
 // Modèle « guide » : une page de conseils pour le référencement (after parties, pool parties, FAQ…) qui pousse vers le festival.
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
+import { discussion } from './questions.mjs';
 import { periode, instant } from '../format.mjs';
 
 const L = (fr, en) => ({ fr, en });
@@ -49,7 +50,7 @@ const carte = k => {
 
 const sections = d => d.sections.map(s => `<section class="gd-s"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${e(s.titre)}</h2>${s.texte ? `<p class="vo-intro">${e(s.texte)}</p>` : ''}${s.cartes.length ? `<ul class="gd-cs">${s.cartes.map(carte).join('')}</ul>` : ''}</div></section>`).join('\n');
 
-const faq = d => (d.faq.length ? `<section class="fs-fq gd-s" id="faq"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${th('partage.reponses')}</h2><div class="fs-acc">${d.faq.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div></div></section>` : '');
+const faq = d => (d.faq.length ? `<section class="fs-fq gd-s" id="faq"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${th('partage.reponses')}</h2>${d.faq.length > 8 ? `<div class="fs-acc">${d.faq.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div>` : discussion(d.faq, '', 'fs-rv')}</div></section>` : '');
 
 const liens = d => (d.liens.length ? `<section class="fs-gu gd-s"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${th('pages.lire')}</h2><ul class="fs-gds">${d.liens.map(g => `<li><a class="fs-gd" href="${href(g.lien)}"><b>${e(g.titre)}</b><span>${e(g.texte)}</span></a></li>`).join('')}</ul></div></section>` : '');
 

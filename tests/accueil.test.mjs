@@ -53,7 +53,7 @@ test('accueil : sans JavaScript, tout le texte est visible', async () => {
   assert.equal(caches, 0);
   assert.ok(await p.isVisible('#events h2'));
   assert.ok(await p.isVisible('#ac-board .rowb'));
-  assert.ok(await p.isVisible('#ac-faq details summary'));
+  assert.ok(await p.isVisible('#faq .mk-chat-qa details summary'));
 });
 
 test('accueil : head conservé', async () => {
@@ -117,12 +117,12 @@ test('FAQ : une question affiche sa réponse', async () => {
   const p = await page();
   await ouvrir(p); await p.waitForTimeout(300);
   /* au centre de l'écran : hors de la zone où la barre du bas glisse */
-  await p.evaluate(() => document.querySelector('#ac-qs button').scrollIntoView({ block: 'center' }));
+  await p.evaluate(() => document.querySelector('#faq .mk-chat-q button').scrollIntoView({ block: 'center' }));
   /* la discussion glisse en apparaissant : cliquer seulement une fois l'animation finie, sinon le clic peut tomber à côté */
-  await p.waitForFunction(() => { const s = getComputedStyle(document.getElementById('ac-faq')); return s.opacity === '1' && s.transform === 'none'; });
-  await p.locator('#ac-qs button').first().click();
-  await p.waitForFunction(() => /A premier event company/.test(document.getElementById('ac-msgs').textContent), null, { timeout: 10000 });
-  assert.ok(!(await p.isVisible('#ac-faq .qa')), 'liste sans JS cachée');
+  await p.waitForFunction(() => { const s = getComputedStyle(document.querySelector('#faq .mk-chat')); return s.opacity === '1' && s.transform === 'none'; });
+  await p.locator('#faq .mk-chat-q button').first().click();
+  await p.waitForFunction(() => /A premier event company/.test(document.querySelector('#faq .mk-chat-m').textContent), null, { timeout: 10000 });
+  assert.ok(!(await p.isVisible('#faq .mk-chat-qa')), 'liste sans JS cachée');
   assert.deepEqual(p.errs, []);
 });
 

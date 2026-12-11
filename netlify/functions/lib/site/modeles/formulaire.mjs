@@ -2,6 +2,7 @@
 // Les champs et l'adresse d'envoi dépendent du type et restent ceux des anciennes pages ; tous les textes se changent dans l'admin.
 import { echappe as e, lienSur, imageSure, videoMuette } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
+import { discussion } from './questions.mjs';
 import { periode, instant } from '../format.mjs';
 
 const L = (fr, en) => ({ fr, en });
@@ -99,7 +100,7 @@ const niveaux = d => (d.niveaux.length ? `<section class="fo-s" id="tiers">${d.n
 
 const etapes = d => (d.etapes.length ? `<section class="fo-s" id="how-it-works">${d.etapes_titre ? `<h2 class="fs-h2 fs-rv">${e(d.etapes_titre)}</h2>` : ''}<ol class="fo-et">${d.etapes.map((s, i) => `<li><span class="mk-mono">0${i + 1}</span><b>${e(s.titre)}</b><p>${e(s.texte)}</p></li>`).join('')}</ol></section>` : '');
 
-const faq = d => (d.faq.length ? `<section class="fs-fq gd-s" id="faq"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${th('partage.reponses')}</h2><div class="fs-acc">${d.faq.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div></div></section>` : '');
+const faq = d => (d.faq.length ? `<section class="fs-fq gd-s" id="faq"><div class="mk-wrap"><h2 class="fs-h2 fs-rv">${th('partage.reponses')}</h2>${discussion(d.faq, '', 'fs-rv')}</div></section>` : '');
 
 export function rendre(d, ctx) {
   const haut = `${d.etiquette ? `<p class="mk-mono fs-k">${e(d.etiquette)}</p>` : ''}<h1 class="gd-h1 fo-h1">${e(d.titre)}</h1>${d.intro ? `<p class="vo-intro">${e(d.intro)}</p>` : ''}`

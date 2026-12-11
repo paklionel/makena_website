@@ -924,3 +924,13 @@ html.mk[data-theme=dark] .ac .cmg.dk .sep{--f:var(--suite,#14100E)!important}
 .ac .cf.on{height:calc(var(--cw)*4/3 + 36px)}
 .ac .cf.on .cf-st{height:calc(var(--cw)*4/3)}
 .ac .glr+.ab{padding-top:14px}
+
+/* « Get your spot » : étroit, centré, une couleur le remplit de gauche à droite (comme Checkout dans le menu) */
+.ac .abx .btn.kick{display:flex;width:fit-content;min-width:min(250px,100%);margin-inline:auto;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.ac .abx .kick .kf{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden}
+.ac .abx .kick .kf::before{content:"";position:absolute;inset:0;background:var(--org);transform:scaleX(0);transform-origin:left;animation:mk-remplir 2.8s var(--e) infinite}
+.ac .abx .ab-cd{text-align:center}
+@media(prefers-reduced-motion:reduce){.ac .abx .kick .kf::before{animation:none}}
+.ac .join{padding-top:10px}
+.ac .faq .mk-chat{margin-top:6px}
+@media(min-width:900px){.ac .faq .mk-chat{max-width:none;padding:22px}}

@@ -233,17 +233,13 @@
  };
  addEventListener('scroll', onS, { passive: true }); onS();
 
- /* FAQ : la liste devient une discussion */
- const faq = $('#ac-faq'), qs = $('#ac-qs'), msgs = $('#ac-msgs');
- if (faq && qs && msgs) {
-  const QA = $$('.qa details', faq).map(x => [x.querySelector('summary').textContent, x.querySelector('p').textContent]);
-  qs.innerHTML = ''; QA.forEach((q, i) => { const b = d.createElement('button'); b.type = 'button'; b.dataset.i = i; b.textContent = q[0]; qs.append(b); });
-  qs.hidden = false; root.classList.add('ac-chat');
-  qs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; b.disabled = true; const q = QA[+b.dataset.i];
-   const u = d.createElement('div'); u.className = 'bub u'; u.textContent = q[0]; msgs.append(u);
-   const t = d.createElement('div'); t.className = 'bub b t'; t.innerHTML = '<i></i><i></i><i></i>'; msgs.append(t);
-   setTimeout(() => { t.className = 'bub b'; t.textContent = q[1]; }, RM ? 0 : 900); track('home_faq', { s: 'q' + (+b.dataset.i + 1) }); });
- }
+ /* « Get your spot » : glisser le bouton ouvre la page, comme un clic */
+ const kick = $('.abx .kick');
+ if (kick) { let kx = null;
+  kick.addEventListener('pointerdown', e => { kx = e.clientX; });
+  addEventListener('pointerup', e => { if (kx != null && Math.abs(e.clientX - kx) > 40) location.href = kick.href; kx = null; });
+  addEventListener('pointercancel', () => { kx = null; });
+  kick.addEventListener('dragstart', e => e.preventDefault()); }
 
  /* « Get on the list » : contrôle à la sortie du champ et à l'envoi, effacé pendant la saisie, puis suite sur sign-up */
  const jf = $('#ac-jf'), je = $('#ac-je'), jm = $('#ac-jm');

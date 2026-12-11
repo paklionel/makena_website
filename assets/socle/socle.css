@@ -341,3 +341,35 @@ html.mk[data-theme=dark] footer.vy{--vy-sand2:#1D1815;--vy-paper:#2A221E;--vy-pi
 }
 /* sur un aplat de couleur (records de l'accueil), l'affiche prend la couleur du texte de la section */
 .ac .arc .mk-tt{--c1:var(--sand);--tt-st:color-mix(in srgb,var(--sand) 55%,var(--org));--tt-on:var(--tide)}
+
+/* Bloc « Questions » commun (discussion) : les questions défilent en hauteur, une flèche invite à descendre */
+.mk-chat{max-width:660px;padding:14px;border-radius:24px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);text-align:left}
+.mk-chat-m{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+.mk-chat-m::-webkit-scrollbar,.mk-chat-q::-webkit-scrollbar{display:none}
+.mk-bub{max-width:88%;padding:11px 15px;border-radius:18px;font-size:16px;line-height:1.4;animation:mk-bub .45s var(--e)}
+@keyframes mk-bub{from{opacity:0;transform:translateY(10px)}}
+.mk-bub.b{align-self:flex-start;background:var(--sand2);border-bottom-left-radius:6px}
+.mk-bub.u{align-self:flex-end;background:var(--c1);color:#1A1410;border-bottom-right-radius:6px;font-weight:700}
+.mk-bub a{color:inherit;font-weight:600;text-underline-offset:3px}
+.mk-bub.t{display:flex;gap:5px;padding:15px}
+.mk-bub.t i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.5;animation:mk-pts 1s infinite}
+.mk-bub.t i:nth-child(2){animation-delay:.15s}.mk-bub.t i:nth-child(3){animation-delay:.3s}
+@keyframes mk-pts{0%,60%,100%{transform:none;opacity:.35}30%{transform:translateY(-4px);opacity:1}}
+.mk-chat-qa{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.mk-chat-qa details{border-radius:18px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 30%,transparent)}
+.mk-chat-qa summary{display:flex;align-items:center;min-height:44px;padding:10px 16px;font-weight:500;cursor:pointer;list-style:none}
+.mk-chat-qa summary::-webkit-details-marker{display:none}
+.mk-chat-qa summary::after{content:"+";margin-left:auto;padding-left:12px;font-weight:700}
+.mk-chat-qa details[open] summary::after{content:"–"}
+.mk-chat-qa details p{padding:0 16px 14px;line-height:1.5}
+.mk-chat.on .mk-chat-qa,.mk-chat-l[hidden],.mk-chat-dn[hidden]{display:none}
+@media(min-width:900px){.mk-chat{max-width:none;padding:22px}}
+.mk-chat-l{position:relative;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.mk-chat-q{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-height:222px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;outline-offset:4px}
+.mk-chat-q button{flex:none;min-height:44px;max-width:100%;padding:8px 16px;border:0;border-radius:22px;background:none;color:inherit;font:500 16px/1.3 var(--body);text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 35%,transparent);transition:opacity .3s,background .3s;touch-action:manipulation}
+.mk-chat-q button:disabled{opacity:.3;cursor:default}
+@media(hover:hover) and (pointer:fine){.mk-chat-q button:not(:disabled):hover{background:var(--sand2)}}
+.mk-chat-dn{position:absolute;left:0;right:0;bottom:0;height:58px;display:grid;place-items:end center;padding-bottom:2px;pointer-events:none;color:var(--c1s);background:linear-gradient(transparent,var(--paper) 78%)}
+.mk-chat-dn svg{animation:mk-bas 1.4s ease-in-out infinite}
+@keyframes mk-bas{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.mk-bub,.mk-bub.t i{animation:none}}
