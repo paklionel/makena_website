@@ -1,7 +1,15 @@
 /* Liste d'intérêt d'un voyage : vérifie chaque champ quand on le quitte, envoie à trip-interest les mêmes champs que l'ancien formulaire. */
 (() => {
+ /* prix : sur téléphone, le carrousel s'ouvre centré sur la chambre mise en avant */
+ const g = document.querySelector('.vo-pxs'), top = g && g.querySelector('.is-top');
+ if (g && top && g.scrollWidth > g.clientWidth) g.scrollLeft = top.offsetLeft - (g.clientWidth - top.offsetWidth) / 2;
  const f = document.querySelector('[data-voyage-interet]');
  if (!f) return;
+ /* « Hold this room » : la chambre est cochée dans le formulaire, puis le lien descend jusqu'à lui */
+ document.querySelectorAll('.vo-garder[data-room]').forEach(a => a.addEventListener('click', () => {
+  const r = f.querySelector(`[name="roomPreference"][value="${CSS.escape(a.dataset.room)}"]`);
+  if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+ }));
  const TX = (() => { try { return JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { return {}; } })();
  const T = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
  const ok = document.querySelector('[data-voyage-ok]'), errG = f.querySelector('[data-voyage-err]'), btn = f.querySelector('button[type="submit"]');

@@ -42,7 +42,8 @@ export const schema = [
       T('billet_id', 'Billet en ligne (code Stripe)', 'Online ticket (Stripe code)', { max: 60, motif: '^[a-z0-9_]+$', aide: L('Rempli : bouton d’achat direct, prix et places restantes en direct.', 'Filled: direct buy button, live price and remaining spots.') }),
       T('bouton', 'Texte du bouton', 'Button text', { max: 40 }), LIEN('lien', 'Lien du bouton (sans billet en ligne)', 'Button link (no online ticket)'),
       T('mention', 'Petite mention sous le bouton', 'Small line under the button', { max: 120 })] },
-    TL('note', 'Note sous les prix', 'Note under the prices')] },
+    TL('note', 'Note sous les prix', 'Note under the prices'),
+    { cle: 'par_nuit', type: 'booleen', libelle: L('Afficher le prix par nuit (calculé avec la durée « … nights »)', 'Show the price per night (from the “… nights” length)') }] },
   { cle: 'programme', type: 'liste', libelle: L('Programme', 'Itinerary'), champs: [
     T('quand', 'Quand (Apr 21…)', 'When (Apr 21…)', { requis: true, max: 30 }), T('titre', 'Titre', 'Title', { requis: true, max: 80 }), TL('texte', 'Texte', 'Text', { requis: true })] },
   { cle: 'inclus', type: 'liste', libelle: L('Inclus', 'Included'), champs: [T('texte', 'Élément', 'Item', { requis: true, max: 80 })] },
@@ -50,6 +51,7 @@ export const schema = [
   { cle: 'interet', type: 'groupe', libelle: L('Liste d\'intérêt', 'Interest list'), champs: [
     T('trip', 'Code du voyage (enregistré avec chaque inscription)', 'Trip code (saved with each sign-up)', { requis: true, max: 60, motif: '^[a-z0-9-]+$' }),
     T('titre', 'Titre', 'Title', { requis: true, max: 60 }), TL('texte', 'Texte', 'Text'),
+    TL('avantages', 'Raisons de s’inscrire (une par ligne, 3 conseillées)', 'Reasons to sign up (one per line, 3 recommended)', { max: 300 }),
     T('bouton', 'Texte du bouton', 'Button text', { requis: true, max: 60 }), TL('note', 'Note sous le bouton', 'Note under the button'),
     T('succes_titre', 'Titre après envoi', 'Title after sending', { requis: true, max: 60 }), TL('succes_texte', 'Texte après envoi', 'Text after sending'),
     LIEN('whatsapp', 'Lien du groupe WhatsApp', 'WhatsApp group link')] },
@@ -102,11 +104,21 @@ function achat(d, c) {
   return btn + (c.mention ? `<p class="vo-men">${e(c.mention)}</p>` : '');
 }
 
+/* prix par nuit : « ~$850 » et « 7 days, 6 nights » → « ~$142 » ; rien si l'un des deux ne se lit pas */
+function parNuit(prix, duree) {
+  const n = /(\d+)\s*nights?/i.exec(duree || ''), m = /^([^\d]*)([\d,]+(?:\.\d+)?)/.exec(String(prix || '').trim());
+  if (!n || !m || !+n[1]) return '';
+  const v = Number(m[2].replace(/,/g, ''));
+  return Number.isFinite(v) && v > 0 ? m[1] + Math.round(v / +n[1]).toLocaleString('en-US') : '';
+}
+const garder = (d, c) => (d.statut === 'interet' && d.interet && d.interet.trip
+  ? `<a class="mk-btn ${c.vedette ? 'mk-btn--org' : 'mk-btn--line'} vo-garder" href="#interet" data-room="${e(c.valeur)}" data-mk-ev="trip_hold" data-s="${e(d.slug)}">${th('voyage.garder')}</a>` : '');
+
 function tarifs(d) {
   const t = d.tarifs || {};
   if (!t.liste || !t.liste.length) return '';
   const pts = c => String(c.points || '').split('\n').map(x => x.trim()).filter(Boolean);
-  const cartes = t.liste.map(c => `<li class="vo-px${c.vedette ? ' is-top' : ''}">${c.vedette ? `<span class="vo-top mk-mono">${th('voyage.populaire')}</span>` : ''}<h3>${e(c.nom)}</h3><p class="vo-prix"><b>${e(c.prix)}</b><small>${c.unite ? e(c.unite) : th('partage.par_personne')}</small></p>${c.details ? `<p>${e(c.details)}</p>` : ''}${pts(c).length ? `<ul class="vo-pts">${pts(c).map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${achat(d, c)}</li>`).join('');
+  const cartes = t.liste.map(c => `<li class="vo-px${c.vedette ? ' is-top' : ''}">${c.vedette ? `<span class="vo-top mk-mono">${th('voyage.populaire')}</span>` : ''}<h3>${e(c.nom)}</h3><p class="vo-prix"><b>${e(c.prix)}</b><small>${c.unite ? e(c.unite) : th('partage.par_personne')}</small>${t.par_nuit && parNuit(c.prix, d.duree) ? `<span class="vo-pn">${th('voyage.par_nuit', { price: parNuit(c.prix, d.duree) })}</span>` : ''}</p>${c.details ? `<p>${e(c.details)}</p>` : ''}${pts(c).length ? `<ul class="vo-pts">${pts(c).map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${achat(d, c)}${garder(d, c)}</li>`).join('');
   const panier = enLigne(d) ? `<ul class="nav-links vo-cart" aria-label="${e(tt('voyage.panier'))}"></ul>` : '';
   return section('vo-tf', 'prix', t.titre ? e(t.titre) : th('voyage.prix'), `${t.intro ? `<p class="vo-intro">${e(t.intro)}</p>` : ''}${panier}<ul class="vo-pxs${fini(d) ? ' is-fini' : ''}">${cartes}</ul>${t.note ? `<p class="vo-note">${e(t.note)}</p>` : ''}`);
 }
@@ -115,7 +127,9 @@ const programme = d => (d.programme.length ? section('vo-pg', 'programme', th('v
   `<ol class="vo-jours">${d.programme.map((j, i) => `<li><span class="vo-n mk-mono">${th('voyage.jour', { n: i + 1 })}</span><div><p class="mk-mono vo-q">${e(j.quand)}</p><h3>${e(j.titre)}</h3><p>${e(j.texte)}</p></div></li>`).join('')}</ol>`) : '');
 
 const inclus = d => (d.inclus.length ? section('vo-in', 'inclus', th('voyage.inclus'),
-  `<ul class="vo-ok">${d.inclus.map(i => `<li>${e(i.texte)}</li>`).join('')}</ul>${d.non_inclus.length ? `<p class="mk-mono vo-nk-t">${th('voyage.non_inclus')}</p><ul class="vo-nk">${d.non_inclus.map(i => `<li>${e(i.texte)}</li>`).join('')}</ul>` : ''}`) : '');
+  `<div class="vo-okc"><ul class="vo-ok">${d.inclus.map(i => `<li>${e(i.texte)}</li>`).join('')}</ul>${d.non_inclus.length ? `<p class="mk-mono vo-nk-t">${th('voyage.non_inclus')}</p><ul class="vo-nk">${d.non_inclus.map(i => `<li>${e(i.texte)}</li>`).join('')}</ul>` : ''}</div>`) : '');
+
+const avantages = f => { const l = String(f.avantages || '').split('\n').map(x => x.trim()).filter(Boolean); return l.length ? `<ul class="vo-av">${l.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''; };
 
 function interet(d) {
   const f = d.interet;
@@ -123,14 +137,14 @@ function interet(d) {
   const champ = (n, lib, type, o = '') => `<div class="vo-ch"><label for="vi-${n}">${lib}</label><input id="vi-${n}" name="${n}" type="${type}" ${o} aria-describedby="vi-${n}-err"><p class="vo-err" id="vi-${n}-err" aria-live="polite"></p></div>`;
   const chambres = d.tarifs && d.tarifs.liste.length ? `<fieldset class="vo-ch vo-rm"><legend>${th('voyage.chambre')}</legend>${d.tarifs.liste.map((c, i) => `<label><input type="radio" name="roomPreference" value="${e(c.valeur)}"${c.vedette || (!d.tarifs.liste.some(x => x.vedette) && i === 0) ? ' checked' : ''}><span><b>${e(c.nom)}</b><small>${e(c.prix)}</small></span></label>`).join('')}</fieldset>` : '';
   return `<section class="vo-it" id="interet"><div class="mk-wrap vo-it-g">
- <div><h2 class="fs-h2 fs-rv">${e(f.titre)}</h2>${f.texte ? `<p class="vo-intro">${e(f.texte)}</p>` : ''}</div>
+ <div><h2 class="fs-h2 fs-rv">${e(f.titre)}</h2>${f.texte ? `<p class="vo-intro">${e(f.texte)}</p>` : ''}${avantages(f)}</div>
  <div class="vo-carte">
  <form data-voyage-interet data-trip="${e(f.trip)}" novalidate>
   <div class="vo-2">${champ('firstName', th('formulaires.prenom'), 'text', 'autocomplete="given-name" required')}${champ('lastName', th('formulaires.nom_option'), 'text', 'autocomplete="family-name"')}</div>
   ${champ('email', th('formulaires.email'), 'email', 'autocomplete="email" inputmode="email" required')}
   ${champ('phone', th('formulaires.telephone'), 'tel', 'autocomplete="tel" inputmode="tel" required')}
   <div class="vo-2"><div class="vo-ch"><label for="vi-country">${th('formulaires.pays')}</label><select id="vi-country" name="country" required aria-describedby="vi-country-err"><option value="">${th('formulaires.choisir_pays')}</option>${PAYS.map(p => `<option>${e(p)}</option>`).join('')}</select><p class="vo-err" id="vi-country-err" aria-live="polite"></p></div>
-  <div class="vo-ch"><label for="vi-guests">${th('voyage.combien')}</label><select id="vi-guests" name="guests"><option value="1">${th('voyage.seul')}</option><option value="2">${th('voyage.deux')}</option><option value="3">${th('voyage.trois')}</option><option value="4">${th('voyage.quatre')}</option></select></div></div>
+  <div class="vo-ch"><label for="vi-guests">${th('voyage.combien')}</label><select id="vi-guests" name="guests"><option value="1">${th('voyage.seul')}</option><option value="2">${th('voyage.deux')}</option><option value="3">${th('voyage.trois')}</option><option value="4">${th('voyage.quatre')}</option></select><p class="vo-err" aria-hidden="true"></p></div></div>
   ${chambres}
   <button class="mk-btn mk-btn--org vo-envoi" type="submit">${e(f.bouton)}</button>
   <p class="vo-err" data-voyage-err aria-live="polite"></p>
