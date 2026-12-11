@@ -15,7 +15,8 @@ export function fauxModule(nom, exports) {
 
 /** Fausse base : `tables` = { nom: [lignes] }. Note chaque requête dans `journal` ; select/eq/not/like/order/limit/in/update/insert/upsert/delete.
  *  `erreurs` = { 'table:op': { message } } : cette opération échoue (comme une panne Supabase). */
-export function fausseBase(tables = {}, { erreurs = {} } = {}) {
+export function fausseBase(tables = {}, { erreurs = {}, reel = false } = {}) {
+  let suite = 0;
   const journal = [];
   const requete = nom => {
     const q = { table: nom, op: 'select', filtres: [], valeur: null };
@@ -26,11 +27,14 @@ export function fausseBase(tables = {}, { erreurs = {} } = {}) {
       if (q.op === 'select') return { data: lignes(), error: null, count: lignes().length };
       if (q.op === 'update') { const l = lignes(); l.forEach(x => Object.assign(x, q.valeur)); return { data: l, error: null }; }
       if (q.op === 'delete') { const l = lignes(); tables[nom] = (tables[nom] || []).filter(x => !l.includes(x)); return { data: l, error: null }; }
-      const n = [].concat(q.valeur); (tables[nom] = tables[nom] || []).push(...n); return { data: n, error: null };
+      const n = [].concat(q.valeur); tables[nom] = tables[nom] || [];
+      /* `reel` : comme la vraie base, un identifiant par ligne créée et un upsert qui met à jour la ligne en conflit */
+      if (reel) return { data: n.map(v => { const cles = q.conflit, deja = cles && tables[nom].find(l => cles.every(k => l[k] === v[k])); if (deja) return Object.assign(deja, v); const l = { id: nom + '-' + (++suite), ...v }; tables[nom].push(l); return l; }), error: null };
+      tables[nom].push(...n); return { data: n, error: null };
     };
     const c = {
       select() { return c; }, update(v) { q.op = 'update'; q.valeur = v; return c; }, insert(v) { q.op = 'insert'; q.valeur = v; return c; },
-      upsert(v) { q.op = 'upsert'; q.valeur = v; return c; }, delete() { q.op = 'delete'; return c; },
+      upsert(v, o) { q.op = 'upsert'; q.valeur = v; q.conflit = o && o.onConflict ? String(o.onConflict).split(',').map(x => x.trim()) : null; return c; }, delete() { q.op = 'delete'; return c; },
       eq(k, v) { q.filtres.push(l => l[k] === v); return c; }, neq(k, v) { q.filtres.push(l => l[k] !== v); return c; },
       in(k, v) { q.filtres.push(l => v.includes(l[k])); return c; },
       not(k, op, v) { q.filtres.push(l => !(op === 'like' && new RegExp('^' + v.replace(/%/g, '.*') + '$').test(l[k]))); return c; },

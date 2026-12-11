@@ -243,6 +243,8 @@ async function markOrderEmailStatus(orderId, values) {
     if (error) throw new Error('Unable to update the order email status: ' + (error.message || error));
 }
 
+const ENVOI_DEFINITIF = statut => statut >= 400 && statut < 500 && statut !== 408 && statut !== 409 && statut !== 429;
+
 /** Réserve l'envoi des billets d'une commande : une seule des requêtes simultanées (webhook, page de succès) l'obtient. */
 async function reserverEnvoi(orderId) {
     const supabase = getSupabase();
@@ -277,13 +279,15 @@ async function sendTicketsAutomatically(netlifyEvent, order, tickets) {
 
     try {
         if (isPackage) {
-            await sendBundleTicketEmail({ event: netlifyEvent, tickets, to: order.customer_email });
+            await sendBundleTicketEmail({ event: netlifyEvent, tickets, to: order.customer_email, cle: 'pass-' + order.id });
         } else {
             for (const ticket of tickets) {
-                await sendTicketEmail({ event: netlifyEvent, ticket, to: order.customer_email });
+                await sendTicketEmail({ event: netlifyEvent, ticket, to: order.customer_email, cle: 'billet-' + ticket.ticket_code });
             }
         }
     } catch (err) {
+        /* refus définitif du service d'envoi (adresse invalide…) : réessayer ne changera rien */
+        err.definitif = ENVOI_DEFINITIF(err.status);
         // Envoi raté : on libère la réservation pour qu'un nouvel essai (Stripe, page de succès) puisse renvoyer.
         try { await markOrderEmailStatus(order.id, { ticket_email_sent_at: null, ticket_email_error: err.message || 'Unable to send ticket email.' }); }
         catch (e) { console.error('ticket email: could not release the send reservation for order', order.id, e.message); }
@@ -323,12 +327,13 @@ async function recordAmbassadorSale(stripe, session, storage) {
         }
         if (!codeString) return;
 
-        const { data: ambassador } = await supabase
+        const { data: ambassador, error: rechercheErreur } = await supabase
             .from('ambassador_applications')
             .select('id')
             .eq('status', 'approved')
             .ilike('discount_code', motifExact(codeString))
             .maybeSingle();
+        if (rechercheErreur) throw new Error('Unable to look up the ambassador for ' + session.id + ': ' + (rechercheErreur.message || rechercheErreur));
 
         if (!ambassador) return;
 
@@ -361,12 +366,13 @@ async function recordAmbassadorSale(stripe, session, storage) {
     const referralCode = session.metadata && session.metadata.referral_code;
     if (!referralCode) return;
 
-    const { data: ambassador } = await supabase
+    const { data: ambassador, error: rechercheErreur } = await supabase
         .from('ambassador_applications')
         .select('id')
         .eq('status', 'approved')
         .ilike('discount_code', motifExact(referralCode))
         .maybeSingle();
+    if (rechercheErreur) throw new Error('Unable to look up the ambassador for ' + session.id + ': ' + (rechercheErreur.message || rechercheErreur));
 
     if (!ambassador) return;
 

@@ -185,10 +185,12 @@ exports.handler = async function(event) {
         return { statusCode: 500, body: 'Failed to save tickets' };
     }
 
-    // Record ambassador sale (fire and forget — don't block or retry on failure)
+    // Vente d'ambassadeur : un échec n'empêche pas l'envoi des billets, mais Stripe réessaiera (écriture sans doublon).
+    let venteRatee = false;
     try {
         await recordAmbassadorSale(stripe, session, storage);
     } catch (err) {
+        venteRatee = true;
         console.error('stripe-webhook: recordAmbassadorSale error:', err);
     }
 
@@ -211,10 +213,12 @@ exports.handler = async function(event) {
             try { await markOrderEmailStatus(order.id, { ticket_email_error: emailError.message || 'Unable to send ticket email.' }); }
             catch (err) { console.error('stripe-webhook: could not record the email error:', err.message); }
         }
-        // 500 : Stripe réessaie ; l'envoi est réservé de façon atomique, donc pas de doublon.
-        return { statusCode: 500, body: 'Ticket email failed' };
+        // Refus définitif (adresse invalide…) : réessayer pendant trois jours ne servirait à rien ; l'erreur est notée sur la commande.
+        // Sinon 500 : Stripe réessaie ; envoi réservé de façon atomique et clé anti-doublon par billet.
+        if (!emailError.definitif) return { statusCode: 500, body: 'Ticket email failed' };
     }
 
+    if (venteRatee) return { statusCode: 500, body: 'Ambassador sale not recorded' };
     return { statusCode: 200, body: JSON.stringify({ received: true }) };
 };
 
