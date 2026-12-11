@@ -33,6 +33,9 @@ export const schema = [
     T('id', 'Identifiant (lettres, tirets)', 'Id (letters, dashes)', { requis: true, max: 40 }), T('ville', 'Ville', 'City', { requis: true }), T('court', 'Nom court de la ville', 'Short city name'),
     DATE('debut', 'Premier jour', 'First day', { requis: true, aide: LIE }), DATE('fin', 'Dernier jour', 'Last day'), T('sous_titre', 'Sous-titre', 'Subtitle', { requis: true }),
     IMG('photo', 'Photo', 'Photo', { requis: true }), COULEUR, { cle: 'vedette', type: 'booleen', libelle: L('À la une', 'Featured') },
+    { cle: 'billets', type: 'choix', valeurs: ['auto', 'en_vente', 'programmee', 'non'], libelle: L('Billets', 'Tickets'),
+      aide: L('Auto : « en vente » si la page liée est en vente, ou dès la date d’ouverture. Les events en vente ou programmés passent en tête de « Coming up ».', 'Auto: “on sale” when the linked page is on sale, or from the opening date. Events on sale or scheduled come first in “Coming up”.') },
+    DATE('ouverture', 'Ouverture de la vente', 'Sale opens', { aide: L('Vide : pas de date annoncée.', 'Empty: no date announced.') }),
     T('etiquette', 'Étiquette (vide : automatique)', 'Tag (empty: automatic)'), BOUTON('bouton', 'Bouton', 'Button', { requis: true }), SEO_LIEU] },
   TITRE('voyages_titre', 'Titre : voyages', 'Title: trips'),
   { cle: 'voyages', type: 'liste', libelle: L('Voyages de groupe', 'Group trips'), champs: [
@@ -98,15 +101,32 @@ function hero(d, prochain) {
  <div class="bt"><a class="btn r" href="${href(h.bouton.href)}">${e(h.bouton.texte)}</a>${h.bouton2 && h.bouton2.href ? `<a class="btn o" href="${href(h.bouton2.href)}">${e(h.bouton2.texte)}</a>` : ''}</div></div>${SEP.hero}</div>`;
 }
 
+const jourCourt = iso => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+/** Vente des billets d'une ligne : 'ok' (en vente), 'prog' (vente programmée) ou null. */
+function vente(v, auj = new Date().toISOString().slice(0, 10)) {
+  const mode = v.billets || 'auto', date = /^\d{4}-\d{2}-\d{2}$/.test(v.ouverture || '') ? v.ouverture : '';
+  if (mode === 'non') return null;
+  if (mode === 'en_vente') return 'ok';
+  if (mode === 'programmee') return date && date <= auj ? 'ok' : 'prog';
+  if (v.statut_lie === 'en_vente') return 'ok';
+  return date ? (date <= auj ? 'ok' : 'prog') : null;
+}
+const etiquetteVente = (v, s) => (s === 'ok' ? tt('accueil.en_vente') : v.ouverture && /^\d{4}-\d{2}-\d{2}$/.test(v.ouverture) ? tt('accueil.vente_le', { date: jourCourt(v.ouverture) }) : tt('accueil.vente_bientot'));
+
 function ligne(v, i) {
+  const sv = vente(v);
   const mots = v.ville.toUpperCase().split(/\s+/).map(m => `<span class="wdg" aria-hidden="true">${[...m].map(c => `<span class="tl" data-c="${e(c)}">${e(c)}</span>`).join('')}</span>`).join('');
-  const et = v.etiquette || tt(v.vedette ? 'accueil.a_la_une' : 'partage.inscrire');
-  return `<div id="ev-${e(v.id)}" class="rowb${v.vedette ? ' ft" data-ft' : '"'} data-bgi="${urlBg(v.photo)}" style="--tc:${RGBA[v.couleur]}"><button type="button" class="bk2" aria-expanded="false" aria-controls="ac-dt${i}"><span class="tp"><b>${e(periodeCourte(v.debut, v.fin))}</b><span class="st2${v.vedette ? ' soon' : ''}">${e(et)}</span></span><span class="tiles" role="img" aria-label="${e(v.ville)}">${mots}</span><span class="ev2"><span>${e(v.sous_titre)}</span></span></button><div class="dtl" id="ac-dt${i}"><div><a class="btn r" href="${href(v.bouton.href)}">${e(v.bouton.texte)}</a></div></div>${v.vedette ? '<span class="bd pulse" aria-hidden="true"></span>' : ''}</div>`;
+  const et = v.etiquette || (sv ? etiquetteVente(v, sv) : tt(v.vedette ? 'accueil.a_la_une' : 'partage.inscrire'));
+  return `<div id="ev-${e(v.id)}" class="rowb${v.vedette ? ' ft" data-ft' : '"'}${sv ? ` data-vente="${sv}"` : ''} data-bgi="${urlBg(v.photo)}" style="--tc:${RGBA[v.couleur]}"><button type="button" class="bk2" aria-expanded="false" aria-controls="ac-dt${i}"><span class="tp"><b>${e(periodeCourte(v.debut, v.fin))}</b><span class="st2${v.vedette || sv ? ' soon' : ''}">${e(et)}</span></span><span class="tiles" role="img" aria-label="${e(v.ville)}">${mots}</span><span class="ev2"><span>${e(v.sous_titre)}</span></span></button><div class="dtl" id="ac-dt${i}"><div><a class="btn r" href="${href(v.bouton.href)}">${e(v.bouton.texte)}</a></div></div>${v.vedette ? '<span class="bd pulse" aria-hidden="true"></span>' : ''}</div>`;
 }
 
-const evenements = d => `<section class="cmg dk" id="events"><div class="wrap">
+function evenements(d) {
+  const tri = [...d.evenements.filter(v => vente(v)), ...d.evenements.filter(v => !vente(v))];
+  const filtre = tri.some(v => vente(v)) ? `<div class="cfl" id="ac-cfl" data-v="0" role="group" aria-label="${e(tt('accueil.afficher'))}"><i class="bb"></i><button type="button" aria-pressed="true" data-f="vente">${th('accueil.en_vente')}</button><button type="button" aria-pressed="false" data-f="all">${th('accueil.tous')}</button></div>` : '';
+  return `<section class="cmg dk" id="events"><div class="wrap">
  <h2 class="d h2 rv" style="margin:6px 0 14px">${titre2(d.evenements_titre)}</h2>
- <div class="cup rv" id="ac-cup"><div class="cfl" id="ac-cfl" data-v="0" role="group" aria-label="${e(tt('accueil.afficher'))}"><i class="bb"></i><button type="button" aria-pressed="true" data-f="all">${th('accueil.tous')}</button><button type="button" aria-pressed="false" data-f="feat">${th('accueil.a_la_une')}</button></div><div class="cscr" id="ac-cscr" tabindex="0" role="region" aria-label="${e(tt('accueil.a_venir'))}"><div id="ac-board">${d.evenements.map(ligne).join('')}</div></div></div></div>${SEP.events}</section>`;
+ <div class="cup rv" id="ac-cup">${filtre}<div class="cscr" id="ac-cscr" tabindex="0" role="region" aria-label="${e(tt('accueil.a_venir'))}"><div id="ac-board">${tri.map(ligne).join('')}</div></div></div></div>${SEP.events}</section>`;
+}
 
 function voyages(d) {
   if (!d.voyages.length) return '';

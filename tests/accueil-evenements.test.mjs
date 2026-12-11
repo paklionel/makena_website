@@ -24,8 +24,8 @@ test('événements : le tableau passe avant les voyages, Portimão dedans', asyn
     };
   });
   assert.match(r.evCls, /\bcmg\b/); assert.match(r.trCls, /\bcal\b/); assert.ok(r.avant, 'événements avant voyages');
-  assert.deepEqual(r.ids, ['ev-berlin', 'ev-portimao', 'ev-paris', 'ev-albania', 'ev-london', 'ev-dc']);
-  assert.deepEqual(r.villes, ['Berlin', 'Portimão', 'Paris', 'Albania', 'London', 'Washington D.C.']);
+  assert.deepEqual(r.ids, ['ev-portimao', 'ev-berlin', 'ev-paris', 'ev-albania', 'ev-london', 'ev-dc'], 'en vente en tête');
+  assert.deepEqual(r.villes, ['Portimão', 'Berlin', 'Paris', 'Albania', 'London', 'Washington D.C.']);
   assert.deepEqual(r.ft, ['ev-portimao', 'ev-paris', 'ev-dc']);
   assert.deepEqual(r.port, ['Jun 5–13', 'Afronation week', '/afronation', 'See the events →']);
   assert.equal(r.nbPort, 1, 'Portimão une seule fois');
@@ -104,6 +104,7 @@ test('barre du bas : « See events » par défaut, puis l\'événement ouvert', 
   await ouvrir(p); await p.waitForTimeout(300);
   const [t0, h0, b0] = await barre(p);
   assert.match(t0, /Upcoming events/); assert.equal(h0, '#events'); assert.equal(b0, 'See events');
+  await p.locator('#ac-cfl [data-f="all"]').scrollIntoViewIfNeeded(); await p.click('#ac-cfl [data-f="all"]');
   await p.locator('#ev-paris .bk2').scrollIntoViewIfNeeded(); await p.click('#ev-paris .bk2'); await p.waitForTimeout(600);
   const [t1, h1, b1] = await barre(p);
   assert.match(t1, /Jun 18–22/); assert.match(t1, /Paris · Fête de la Musique/); assert.equal(h1, '/fete-de-la-musique'); assert.equal(b1, 'See the week');
@@ -161,4 +162,18 @@ test('carte Portimão : mise en avant (fond clair, halo orange, étiquette Next,
     else assert.ok(r.g < r.d, `${w} : alignée à gauche sur ordinateur`);
     assert.equal(r.ov, 0);
   }
+});
+
+test('Coming up : vente programmée (date d’ouverture) comptée avec « On sale », étiquette datée ; sans vente, rien', async () => {
+  const { rendre } = await import('../netlify/functions/lib/site/modeles/accueil.mjs');
+  const { DEFAUTS } = await import('../netlify/functions/lib/site/defauts.gen.mjs');
+  const { completer } = await import('../netlify/functions/lib/site/champs.mjs');
+  const { MODELES } = await import('../netlify/functions/lib/site/modeles/index.mjs');
+  const d = completer(MODELES.accueil.schema, structuredClone(DEFAUTS.accueil));
+  const ev = d.evenements.find(v => v.id === 'berlin');
+  ev.billets = 'programmee'; ev.ouverture = '2099-03-01';
+  const h = rendre(d, { base: 'https://makenaevents.com', marque: { nom: 'Makena' } }).corps;
+  assert.match(h, /id="ev-berlin"[^>]*data-vente="prog"/);
+  assert.match(h, /id="ev-berlin"[\s\S]*?On sale Mar 1/);
+  assert.ok(!/id="ev-london"[^>]*data-vente/.test(h), 'London : pas de vente');
 });

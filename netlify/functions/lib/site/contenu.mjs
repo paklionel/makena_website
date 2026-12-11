@@ -58,7 +58,7 @@ async function datesLiees(contenu, index, lireReglage) {
   const dates = new Map((await Promise.all(liees.map(async p => {
     const r = await chargerPage({ id: p.id, lireReglage }).catch(() => null);
     const d = r?.contenu;
-    return d && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || '') ? [p.chemin, { debut: d.debut, fin: d.fin || null }] : null;
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || '') ? [p.chemin, { debut: d.debut, fin: d.fin || null, statut_lie: d.statut || '' }] : null;
   }))).filter(Boolean));
   if (!dates.size) return contenu;
   const relier = l => (Array.isArray(l) ? l.map(e => { const d = dates.get(normaliser(String(e?.bouton?.href || '').replace(SITE, '/'))); return d ? { ...e, ...d } : e; }) : l);

@@ -86,7 +86,7 @@ export const GROUPES = [
     ['erreur_nom_complet', 'Enter your name.', 1], ['erreur_message', 'Write at least 10 characters.', 1], ['erreur_message_envoi', 'We could not send your message. Try again in a minute.', 1],
   ] },
   { cle: 'accueil', fr: 'Page d’accueil', en: 'Home page', champs: [
-    ['a_la_une', 'Featured'], ['afficher', 'Show'], ['tous', 'All'], ['a_venir', 'Upcoming events, scroll'],
+    ['a_la_une', 'Featured'], ['afficher', 'Show'], ['tous', 'All'], ['en_vente', 'On sale'], ['vente_le', 'On sale {date}'], ['vente_bientot', 'On sale soon'], ['a_venir', 'Upcoming events, scroll'],
     ['par_jour', 'Events per day'], ['evenements', 'events'], ['prochain_aria', '{label}: {title} in {city}, {dates}'], ['passes', 'Past events, scroll'], ['galerie', 'Photos from past events, use the arrows'], ['photo_n', 'Photo {n} of {total}'], ['photo_prec', 'Previous photo'], ['photo_suiv', 'Next photo'], ['rejouer', '{label}, {value}. Tap to replay'],
     ['liste_vide', 'Enter your email to get on the list.', 1],
   ] },

@@ -84,16 +84,20 @@ test('compte à rebours : date passée → 0, jamais négatif', async () => {
   assert.ok(v.every(x => /^0+$/.test(x)), v.join(','));
 });
 
-test('Coming up : Featured ne garde que Portimão, Paris et D.C.', async () => {
+test('Coming up : « On sale » d’abord (choisi au chargement), puis « All » avec les events en vente en tête', async () => {
   const p = await page();
   await ouvrir(p); await p.waitForTimeout(300);
-  await p.locator('#ac-cfl [data-f="feat"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
-  await p.click('#ac-cfl [data-f="feat"]');
-  const villes = await p.$$eval('#ac-board .rowb', l => l.filter(e => e.offsetParent).map(e => e.querySelector('.tiles').getAttribute('aria-label')));
-  assert.deepEqual(villes, ['Portimão', 'Paris', 'Washington D.C.']);
-  assert.equal(await p.getAttribute('#ac-cfl [data-f="feat"]', 'aria-pressed'), 'true');
+  const ordre = await p.$$eval('#ac-cfl button', l => l.map(b => b.dataset.f));
+  assert.deepEqual(ordre, ['vente', 'all']);
+  assert.equal(await p.getAttribute('#ac-cfl [data-f="vente"]', 'aria-pressed'), 'true');
+  const villes = () => p.$$eval('#ac-board .rowb', l => l.filter(e => e.offsetParent).map(e => e.querySelector('.tiles').getAttribute('aria-label')));
+  assert.deepEqual(await villes(), ['Portimão']);
+  assert.match(await p.textContent('#ev-portimao .st2'), /On sale/);
+  await p.locator('#ac-cfl [data-f="all"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
   await p.click('#ac-cfl [data-f="all"]');
-  assert.equal(await p.$$eval('#ac-board .rowb', l => l.filter(e => e.offsetParent).length), 6);
+  const tous = await villes();
+  assert.equal(tous.length, 6);
+  assert.equal(tous[0], 'Portimão', 'en vente en tête');
   assert.deepEqual(p.errs, []);
 });
 
