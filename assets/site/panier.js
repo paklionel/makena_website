@@ -273,7 +273,7 @@ document.addEventListener('keydown', (e) => {
         summary.innerHTML = availability.tiers.map(function (tier) {
             var status = '';
             if (tier.soldOut) status = '<span class="ticket-tier-summary__status">Sold out</span>';
-            else if (tier.lowInventory && tier.remaining !== null) status = '<span class="ticket-tier-summary__status ticket-tier-summary__status--low">Almost sold out: ' + tier.remaining + ' left</span>';
+            else if (tier.lowInventory) status = '<span class="ticket-tier-summary__status ticket-tier-summary__status--low">Almost sold out</span>';
             else if (tier.active) status = '<span class="ticket-tier-summary__status ticket-tier-summary__status--active">Available now</span>';
 
             return '<div class="ticket-tier-summary__row' + (tier.soldOut ? ' is-sold-out' : '') + (tier.active ? ' is-active' : '') + '">' +

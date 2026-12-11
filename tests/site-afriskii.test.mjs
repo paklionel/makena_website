@@ -38,7 +38,8 @@ test('achat Afriskii : prix du palier en direct, vraie rareté, ouverture du pai
   await p.goto(srv.url + '/afriskii');
   const bouton = p.locator('[data-ticket-id="afriskii_all_access_pass"]');
   await p.waitForFunction(() => /285/.test(document.querySelector('[data-ticket-id="afriskii_all_access_pass"]').textContent));
-  assert.match(await p.textContent('.ticket-tier-summary'), /7 left/);
+  const resume = await p.textContent('.ticket-tier-summary');
+  assert.match(resume, /Almost sold out/); assert.doesNotMatch(resume, /\b7\b/, 'aucune quantité affichée');
   for (let i = 0; i < 6; i++) { await p.mouse.wheel(0, 500); await p.waitForTimeout(60); }
   await bouton.scrollIntoViewIfNeeded();
   await bouton.click();

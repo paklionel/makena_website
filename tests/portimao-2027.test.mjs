@@ -42,7 +42,7 @@ test('catalogue : 13 billets 2027 en euros, mêmes 6 releases (600 places)', () 
   assert.equal(RELEASES.reduce((s, r) => s + r[2], 0), 600);
 });
 
-test('pages des soirées 2027 : publiées, valides, à la bonne date, avec les releases', async () => {
+test('pages des soirées 2027 : en vente, valides, à la bonne date, sans releases ni quantités', async () => {
   for (const [s, nom, date, debut, fin, type] of PROGRAMME) {
     const id = 'portimao-2027-' + s;
     const ix = INDEX.find(p => p.id === id);
@@ -53,8 +53,10 @@ test('pages des soirées 2027 : publiées, valides, à la bonne date, avec les r
     assert.ok(r.ok, id + ' ' + JSON.stringify(r.erreurs));
     assert.deepEqual([d.nom, d.date, d.debut, d.fin, d.type, d.billet_id], [nom, date, debut, fin, type, billet(s)]);
     const html = await rendu('/events/' + id);
-    assert.match(html, /<section class="ev-rl" id="releases">/, id);
-    for (const [n, c, q] of RELEASES) assert.ok(html.includes(`<th scope="row">${n}</th><td>€${c / 100}</td><td>${q}</td>`), `${id} : ${n}`);
+    assert.equal(d.statut, 'en_vente', `${id} en vente`);
+    assert.match(html, new RegExp(`class="mk-btn mk-btn--org stripe-ticket-button"[^>]*data-ticket-id="${billet(s)}"`), `${id} : bouton d’achat`);
+    assert.doesNotMatch(html, /id="releases"|class="ev-rel"/, `${id} : pas de section releases`);
+    for (const [n] of RELEASES) assert.ok(!html.includes(`<th scope="row">${n}</th>`), `${id} : ${n} absent`);
   }
 });
 
@@ -68,4 +70,12 @@ test('page Portimão : programme 2027 complet, prix « dès 15 € », édition 
   assert.equal((pg.match(/From €15/g) || []).length, 13);
   assert.match(html, /href="#programme"/);
   assert.match(html, /class="mk-btn mk-btn--line fs-tout"/);
+});
+
+test('aucune quantité de billets affichée côté site (seulement dans l’admin)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  for (const f of ['assets/site/paliers.js', 'assets/site/panier.js']) {
+    const src = await readFile(new URL('../' + f, import.meta.url), 'utf8');
+    assert.doesNotMatch(src, /\.remaining\b/, f);
+  }
 });
