@@ -83,22 +83,6 @@
   };
   const fermer = () => { set(false); mb.focus({ preventScroll: true }); };
   if (mcart) mcart.querySelector('.mk-mcart-go').addEventListener('click', () => { track('menu_checkout'); set(false); chargerPanier().then(c => c.checkout()); });
-  /* Destinations et autres groupes : pliage animé de la hauteur (le <details> reste natif sans JS) */
-  menu.querySelectorAll('details.mk-menu-grp').forEach(g => {
-   const sm = g.querySelector('summary'), sub = g.querySelector('.mk-menu-sub'); let an = null;
-   sm.setAttribute('aria-expanded', g.open);
-   sm.addEventListener('click', e => {
-    e.preventDefault(); const ouvrir = !g.open || !!(an && an.ouvre === false);
-    sm.setAttribute('aria-expanded', ouvrir);
-    if (RM || !sub.animate) { g.open = ouvrir; return; }
-    const de = g.open ? sub.getBoundingClientRect().height : 0; if (an) an.cancel();
-    if (ouvrir) g.open = true;
-    const a = ouvrir ? sub.scrollHeight : 0;
-    an = sub.animate([{ height: de + 'px', opacity: ouvrir ? .2 : 1 }, { height: a + 'px', opacity: ouvrir ? 1 : 0 }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
-    an.ouvre = ouvrir;
-    an.onfinish = () => { if (!ouvrir) g.open = false; an = null; };
-   });
-  });
   mb.addEventListener('click', e => { e.preventDefault(); set(!menu.classList.contains('on')); });
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('on')) fermer(); });
   menu.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.classList.contains('mk-menu-x')) { e.preventDefault(); fermer(); return; }
@@ -113,6 +97,28 @@
    const f = [...(pg ? [] : [mb]), ...menu.querySelectorAll('a, summary, button')].filter(x => x.offsetParent !== null || x.tagName === 'SUMMARY'), i = f.indexOf(d.activeElement);
    if (i === -1 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); } });
  }
+ /* tous les <details> du site (menu, Quick answers, FAQ, programme passé…) : la hauteur du bloc s'anime à l'ouverture
+    comme à la fermeture ; natif sans JS, immédiat en mouvement réduit. aria-expanded suit l'état. */
+ const anims = new WeakMap();
+ d.querySelectorAll('details > summary').forEach(sm => sm.setAttribute('aria-expanded', sm.parentElement.open));
+ d.addEventListener('toggle', e => { const g = e.target; if (g.tagName === 'DETAILS' && !anims.has(g)) { const sm = g.querySelector(':scope > summary'); if (sm) sm.setAttribute('aria-expanded', g.open); } }, true);
+ d.addEventListener('click', e => {
+  const sm = e.target.closest('summary'), g = sm && sm.parentElement;
+  if (!g || g.tagName !== 'DETAILS' || g.querySelector(':scope > summary') !== sm || g.hasAttribute('data-mk-sec')) return;
+  const en = anims.get(g), ouvrir = en ? !en.ouvre : !g.open;
+  sm.setAttribute('aria-expanded', ouvrir);
+  if (RM || !g.animate) return; /* comportement natif */
+  e.preventDefault();
+  const de = g.getBoundingClientRect().height;
+  if (en) en.cancel();
+  g.open = false; const bas = g.getBoundingClientRect().height; g.open = true; const plein = g.getBoundingClientRect().height;
+  g.style.overflow = 'hidden';
+  const an = g.animate([{ height: de + 'px' }, { height: (ouvrir ? plein : bas) + 'px' }], { duration: Math.min(480, 220 + Math.abs(plein - bas) * .4), easing: 'cubic-bezier(.22,1,.36,1)' });
+  an.ouvre = ouvrir; anims.set(g, an);
+  const fin = () => { if (anims.get(g) !== an) return; anims.delete(g); g.style.overflow = ''; if (!ouvrir) g.open = false; };
+  an.onfinish = fin; an.oncancel = () => { if (anims.get(g) === an) { anims.delete(g); g.style.overflow = ''; } };
+ });
+
  /* barre collante : visible après 60 % d'écran, sauf si la page la pilote elle-même (data-mk-manual) */
  const sb = d.querySelector('.mk-sb');
  if (sb && !sb.hasAttribute('data-mk-manual')) { const show = () => { if (!root.classList.contains('mk-menu-fix')) sb.classList.toggle('on', scrollY > innerHeight * .6); }; addEventListener('scroll', show, { passive: true }); show(); }
