@@ -74,3 +74,15 @@ for (const chemin of ['/', '/afro-plus-dc', '/afriskii', '/trips', '/faq', '/amb
   });
   assert.deepEqual(mauvais, []);
 });
+
+for (const vw of [320, 375, 414]) test(`menu à ${vw} px : les trois choix de thème sur une seule ligne, sans débordement`, async () => {
+  const ctx = await b.newContext({ viewport: { width: vw, height: 800 } }); await horsLigne(ctx);
+  const p = await ctx.newPage(); await p.goto(srv.url + '/afro-plus-dc');
+  await p.click('#mk-mb'); await p.waitForTimeout(900);
+  const r = await p.evaluate(() => { const m = document.getElementById('mk-menu').getBoundingClientRect(); const l = [...document.querySelectorAll('#mk-menu .mk-theme label')].map(e => e.getBoundingClientRect());
+    return { tops: l.map(x => Math.round(x.top)), droite: Math.max(...l.map(x => x.right)), menu: m.right, h: Math.min(...l.map(x => x.height)) }; });
+  await ctx.close();
+  assert.equal(new Set(r.tops).size, 1, `lignes : ${r.tops}`);
+  assert.ok(r.droite <= r.menu, `déborde : ${r.droite} > ${r.menu}`);
+  assert.ok(r.h >= 44, `cible ${r.h}px`);
+});
