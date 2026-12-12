@@ -18,8 +18,10 @@ test('vitesse : polices servies par le site, aucune requête à Google Fonts', a
   await p.goto(srv.url + '/', { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
   assert.ok(!hotes.some(h => /fonts\.(googleapis|gstatic)/.test(h)));
-  const ok = await p.evaluate(() => Promise.all(['400 16px "Bricolage Grotesque"', '600 16px Unbounded', '400 16px "Instrument Sans"', '400 16px "DM Mono"'].map(f => document.fonts.load(f).then(l => l.length > 0))));
-  assert.deepEqual(ok, [true, true, true, true]);
+  const ok = await p.evaluate(() => Promise.all(['400 16px "Bricolage Grotesque"', '600 16px Unbounded', '400 16px "DM Sans"', '700 16px "DM Sans"', '400 16px "DM Mono"'].map(f => document.fonts.load(f).then(l => l.length > 0))));
+  assert.deepEqual(ok, [true, true, true, true, true]);
+  for (const f of ['assets/socle/socle.css', 'assets/accueil/accueil.css', 'assets/socle/polices.css', '404.html']) assert.ok(!/Instrument Sans/.test(lire(f)), f + ' : texte en DM Sans');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.body).fontFamily.split(',')[0].replace(/["']/g, '')), 'DM Sans');
   for (const m of lire('assets/socle/polices.css').matchAll(/url\((\/assets\/socle\/polices\/[^)]+)\)/g)) assert.ok(statSync(join(RACINE, m[1])).size > 0, m[1]);
   assert.match(lire('assets/socle/polices/LICENCE.txt'), /SIL Open Font License/);
 });

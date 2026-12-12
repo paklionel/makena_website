@@ -216,7 +216,7 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .pk-in .oui svg{stroke:var(--tide)}
 .pk-in .non{color:var(--mut);text-decoration:line-through}
 .pk-in .non svg{stroke:var(--mut)}
-.pk-li{margin:12px 0 0;padding-left:2px;list-style-position:inside;font-size:clamp(12px,3.4vw,14px);line-height:1.5}
+.pk-li{margin:12px 0 0;padding-left:2px;list-style-position:inside;font-size:clamp(12px,3.2vw,14px);line-height:1.5}
 .pk-li li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-li li+li{margin-top:2px}
 /* palettes de carte (admin : Packages → Palette) */

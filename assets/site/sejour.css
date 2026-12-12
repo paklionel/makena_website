@@ -36,6 +36,9 @@
 .sj .sj-st button:active{transform:scale(.94)}
 .sj .sj-st button:disabled{opacity:.35;cursor:not-allowed}
 .sj .sj-suite{margin:18px 0 0}
+.sj .sj-ici{margin:34px auto 0;max-width:520px}
+.sj .sj-ici>.sj-pa:first-of-type{margin-top:0}
+.sj .sj-ici .sj-go .mk-btn{width:100%}
 .sj .sj-suite[hidden]{display:none}
 .sj .sj-bill{margin:18px 0 0;padding:16px 18px 18px;border-radius:22px;background:var(--inv);color:var(--inv-t);border:1px solid var(--line)}
 .sj .sj-bill-t{margin:0 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--org)}

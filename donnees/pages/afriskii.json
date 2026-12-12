@@ -65,7 +65,13 @@
     "billet_id": "afriskii_ski_pass",
     "bouton": "Add the ski pass"
    }
-  ]
+  ],
+  "reservation": {
+   "sejour": "AS2027",
+   "page": "/afriskii-snow-escape",
+   "solde_avant": "Jan 1, 2027",
+   "mention": "21+ · Non-refundable deposit · Limited spots"
+  }
  },
  "programme": [],
  "inclus": [

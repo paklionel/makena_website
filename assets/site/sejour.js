@@ -80,7 +80,19 @@
   pas(crew, function () { return places; }, function (v) { var c = cfg.chambres[chambre]; places = Math.max(3, Math.min(c ? c.equipe : 3, v)); nombre = places; });
   pas(blocSki, function () { return forfaits; }, function (v) { forfaits = Math.max(0, Math.min(compte(), v)); });
 
-  var compte = function () { var c = cfg.chambres[chambre]; return c && c.fixe ? c.max : nombre; };
+  if (!dlg) {
+    /* page du séjour : pas de fenêtre ici, la page de réservation reprend les choix et ouvre la saisie des voyageurs */
+    bouton.addEventListener('click', function () {
+      if (bouton.disabled) return;
+      var m = montants();
+      location.href = cfg.vers + '?room=' + encodeURIComponent(chambre) + '&guests=' + m.n + '&ski=' + m.k + '&pay=' + (m.complet ? 'full' : 'deposit') + '&go=1';
+    });
+    var pre = $('input[name="sj-chambre"]:checked');
+    if (pre) choisirChambre(pre.value);
+    return;
+  }
+
+  function compte() { var c = cfg.chambres[chambre]; return c && c.fixe ? c.max : nombre; }
 
   function etape(n) {
     $$('[data-sj-etape]', dlg).forEach(function (s) { s.hidden = Number(s.getAttribute('data-sj-etape')) !== n; });
@@ -227,5 +239,6 @@
     var m0 = q.get('pay') === 'full' && $('input[name="sj-mode"][value="full"]'); if (m0) m0.checked = true;
     majBouton();
   }
+  if (q.get('go') === '1' && !bouton.disabled) bouton.click();
   if (q.get('booking') === 'success' && q.get('ref')) { $('[data-sj-ref]').textContent = q.get('ref'); etape(5); ouvrir(); }
 })();

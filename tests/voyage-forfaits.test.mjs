@@ -51,11 +51,11 @@ test('/afriskii : cartes en ligne horizontale sur téléphone (comme les pass), 
     const g = document.querySelector('#prix .vo-pxs'), c = [...g.children].map(x => x.getBoundingClientRect());
     return { defile: g.scrollWidth - g.clientWidth, ligne: c.every((x, i) => !i || (x.left >= c[i - 1].right && Math.abs(x.top - c[0].top) < 2)), pts: [...g.children].map(x => x.querySelectorAll('.vo-pts li').length),
       petits: [...document.querySelectorAll('#prix a, #prix button')].filter(x => x.offsetParent && x.getBoundingClientRect().height < 44).length,
-      h: document.getElementById('prix').getBoundingClientRect().height, ov: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      h: document.getElementById('prix').getBoundingClientRect().height - ((document.querySelector('#prix .sj-ici') || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect().height), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth };
   });
   assert.ok(r.defile > 20, 'les cartes défilent horizontalement'); assert.ok(r.ligne, 'cartes côte à côte');
   assert.deepEqual(r.pts, [0, 0, 0, 3], 'seule l’option garde sa liste');
-  assert.equal(r.petits, 0); assert.ok(r.h < 1300, `zone des prix ${r.h}px`); assert.equal(r.ov, 0);
+  assert.equal(r.petits, 0); assert.ok(r.h < 1300, `zone des prix (hors réservation) ${r.h}px`); assert.equal(r.ov, 0);
 });
 
 test('/afriskii sombre : tableau lisible, colonne vedette en cyan', async () => {

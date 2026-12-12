@@ -82,7 +82,7 @@ export const GROUPES = [
     ['chargement', 'Loading…', 1], ['erreur_serveur', 'Server error ({status}). Try again.', 1], ['erreur_connexion', 'Connection error. Try again.', 1],
     ['stripe_chargement', 'Loading payment form…', 1], ['stripe_erreur', 'The payment form did not load. Try again.', 1],
     ['stripe_reseau', 'The payment form did not load. Check your connection and try again.', 1],
-    ['qui', 'Who’s coming'], ['seul', 'Just me'], ['seul_sous', 'We match you'], ['deux', 'Me + 1'], ['deux_sous', 'Share a room'],
+    ['forfait', 'Your package'], ['qui', 'Who’s coming'], ['seul', 'Just me'], ['seul_sous', 'We match you'], ['deux', 'Me + 1'], ['deux_sous', 'Share a room'],
     ['equipe', 'My crew'], ['equipe_sous', '3 and more'], ['places', 'Seats'], ['places_sous', 'You included'],
     ['place_moins', 'Remove a seat'], ['place_plus', 'Add a seat'], ['ski', 'Add the ski day'], ['ski_sous', '{amount} per person, paid today'],
     ['ski_moins', 'Remove a ski pass'], ['ski_plus', 'Add a ski pass'], ['comment', 'How to pay'], ['mode_acompte', 'Deposit'],

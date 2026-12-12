@@ -9,7 +9,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file_
 SORTIE = os.path.join(RACINE, 'assets', 'socle', 'polices')
 CSS = os.path.join(RACINE, 'assets', 'socle', 'polices.css')
 URL = ('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700'
-       '&family=Unbounded:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap')
+       '&family=Unbounded:wght@600;700&family=DM+Sans:opsz,wght@9..40,400..700&family=DM+Mono:wght@400;500&display=swap')
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 GARDER = ('latin', 'latin-ext')
 

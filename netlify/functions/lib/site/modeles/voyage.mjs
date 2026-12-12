@@ -6,6 +6,7 @@ import { discussion } from './questions.mjs';
 import { periode, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
 import { embarquement } from './festival.mjs';
+import { blocSejour } from './reservation.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -44,6 +45,11 @@ export const schema = [
       T('bouton', 'Texte du bouton', 'Button text', { max: 40 }), LIEN('lien', 'Lien du bouton (sans billet en ligne)', 'Button link (no online ticket)'),
       T('mention', 'Petite mention sous le bouton', 'Small line under the button', { max: 120 })] },
     TL('note', 'Note sous les prix', 'Note under the prices'),
+    { cle: 'reservation', type: 'groupe', libelle: L('Réservation sous les forfaits', 'Booking under the packages'), champs: [
+      { cle: 'sejour', type: 'texte', max: 12, motif: '^[A-Z0-9]{2,12}$', libelle: L('Code du séjour vendu (écran Séjours)', 'Code of the trip sold (Trips setup screen)'),
+        aide: L('Rempli : « qui vient », forfait ski et façon de payer s’affichent sous les forfaits dont le code est une chambre du séjour.', 'Filled: who’s coming, ski pass and how to pay show under the packages whose code is a room of the trip.') },
+      LIEN('page', 'Page de réservation', 'Booking page'), T('solde_avant', 'Solde à payer avant le', 'Balance due by', { max: 40 }),
+      T('mention', 'Mention sous le bouton', 'Line under the button', { max: 120 })] },
     { cle: 'par_nuit', type: 'booleen', libelle: L('Afficher le prix par nuit (calculé avec la durée « … nights »)', 'Show the price per night (from the “… nights” length)') }] },
   { cle: 'programme', type: 'liste', libelle: L('Programme', 'Itinerary'), champs: [
     T('quand', 'Quand (Apr 21…)', 'When (Apr 21…)', { requis: true, max: 30 }), T('titre', 'Titre', 'Title', { requis: true, max: 80 }), TL('texte', 'Texte', 'Text', { requis: true })] },
@@ -148,12 +154,14 @@ function comparatif(liste) {
   return { cols, html: `<div class="vo-cmp-w fs-rv"><table class="vo-cmp"><caption class="mk-vh">${th('voyage.comparer')}</caption><thead><tr><td></td>${tete}</tr></thead><tbody>${corps}</tbody></table></div>` };
 }
 
+const resa = d => (d.statut === 'en_vente' && d.tarifs && d.tarifs.reservation ? blocSejour(d.tarifs.reservation, d.tarifs.liste) : '');
+
 function tarifs(d) {
   const t = d.tarifs || {};
   if (!avecPrix(d)) return '';
   const cmp = comparatif(t.liste);
   const cartes = t.liste.map(c => { const pts = cmp.cols.includes(c) ? [] : points(c); return `<li class="vo-px${c.vedette ? ' is-top' : ''}">${c.vedette ? `<span class="vo-top mk-mono">${th('voyage.populaire')}</span>` : ''}<h3>${e(c.nom)}</h3><p class="vo-prix"><b>${e(c.prix)}</b><small>${c.unite ? e(c.unite) : th('partage.par_personne')}</small>${t.par_nuit && parNuit(c.prix, d.duree) ? `<span class="vo-pn">${th('voyage.par_nuit', { price: parNuit(c.prix, d.duree) })}</span>` : ''}</p>${c.details ? `<p>${e(c.details)}</p>` : ''}${pts.length ? `<ul class="vo-pts">${pts.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${achat(d, c)}${garder(d, c)}</li>`; }).join('');
-  return section('vo-tf', 'prix', t.titre ? e(t.titre) : th('voyage.prix'), `${t.intro ? `<p class="vo-intro">${e(t.intro)}</p>` : ''}${cmp.html}<ul class="vo-pxs${fini(d) ? ' is-fini' : ''}">${cartes}</ul>${t.note ? `<p class="vo-note">${e(t.note)}</p>` : ''}`);
+  return section('vo-tf', 'prix', t.titre ? e(t.titre) : th('voyage.prix'), `${t.intro ? `<p class="vo-intro">${e(t.intro)}</p>` : ''}${cmp.html}<ul class="vo-pxs${fini(d) ? ' is-fini' : ''}">${cartes}</ul>${resa(d)}${t.note ? `<p class="vo-note">${e(t.note)}</p>` : ''}`);
 }
 
 const programme = d => (!cache(d, 'programme') && (d.programme || []).length ? section('vo-pg', 'programme', th('voyage.semaine'),
@@ -210,8 +218,8 @@ export function rendre(d, ctx) {
       location: { '@type': 'Place', name: `${d.lieu}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.lieu, addressCountry: d.code_pays || '' } },
       organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
     },
-    tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/voyage.js" defer></script>${enLigne(d) ? '\n<link rel="stylesheet" href="/assets/site/achat.css">\n<script src="/assets/site/panier.js" defer></script>' : ''}`,
-    classe: 'fs ev vo',
+    tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/voyage.js" defer></script>${resa(d) ? '\n<link rel="stylesheet" href="/assets/site/sejour.css">\n<script src="/assets/site/sejour.js" defer></script>' : ''}${enLigne(d) ? '\n<link rel="stylesheet" href="/assets/site/achat.css">\n<script src="/assets/site/panier.js" defer></script>' : ''}`,
+    classe: resa(d) ? 'fs ev vo sj' : 'fs ev vo',
     corps: [haut, tarifs, programme, inclus, galerie, instagram, interet, faq].map(f => f(d)).filter(Boolean).join('\n'),
     barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a></div>`,
   };
