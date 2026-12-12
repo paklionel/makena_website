@@ -107,7 +107,7 @@ function haut(d) {
   <h1>${e(d.nom)}</h1>
   ${faits([['date', dateLongue(d.date)], ['duree', horaire(d)], ['lieu', d.lieu ? lieu : [tt('evenement.lieu_annonce'), d.ville].filter(Boolean).join(' · ')]])}
   <p class="fs-accroche">${e(d.accroche)}</p>
-  ${avenir ? `<div class="fs-cd" data-cible="${e(instant(d.date, d.debut, d.ville, d.lieu))}" aria-hidden="true" hidden>${compte('evenement.avant')}</div>` : ''}
+  ${avenir ? `<div class="fs-cd" data-cible="${e(instant(d.date, d.debut, d.ville, d.lieu))}" aria-hidden="true" hidden>${compte('evenement.avant', true)}</div>` : ''}
   ${d.statut === 'en_vente' && d.billet_id && !enLigne(d) ? `<p class="ev-pal" data-ticket-id="${e(d.billet_id)}" aria-live="polite" hidden></p>` : ''}
   ${aSuite(d) ? `<p class="ev-fini"><b>${th('evenement.fini')}</b> ${e(d.suite.titre)}: <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}
   <div class="fs-bt">${enLigne(d) ? lienBillets(d) : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}${d.festival && d.festival.lien ? `<a class="mk-btn mk-btn--line" href="${href(d.festival.lien)}">${th('evenement.toutes', { festival: d.festival.nom })}</a>` : ''}</div>

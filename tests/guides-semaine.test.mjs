@@ -49,12 +49,12 @@ test('bateau : aucune croisière au programme 2027, la page montre la semaine en
   await ctx.close();
 });
 
-test('Get tickets d\'un guide ajoute la soirée au panier', async () => {
+test('Get tickets d\'un guide ouvre la page de la soirée', async () => {
   const { p, ctx } = await ouvrir('/pool-parties-portimao', 1280);
   const bt = p.locator('#a-venir .fs-cmd').first();
-  const id = await bt.getAttribute('data-ticket-id');
-  await bt.click();
-  await p.waitForFunction(i => JSON.parse(localStorage.getItem('makena_cart') || '[]').some(l => l.ticketId === i), id);
+  const cible = await bt.getAttribute('href');
+  assert.match(cible, /^\/events\//);
+  await Promise.all([p.waitForURL(u => new URL(u).pathname === cible), bt.click()]);
   assert.deepEqual(p.errs, []);
   await ctx.close();
 });

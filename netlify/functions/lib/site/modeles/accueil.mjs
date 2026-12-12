@@ -187,7 +187,7 @@ function manifeste(d) {
 function histoire(d, prochain) {
   const h = d.histoire, c = h.compteur;
   const amb = h.ambiances.map(a => `<li style="--c:${HEX[a.couleur]}"><span class="mp" ${bg(a.photo)}><i>${ICONES_AMBIANCE[a.icone]}</i></span><span class="ml">${e(a.texte)}${a.accent ? ` <em>${e(a.accent)}</em>` : ''}</span></li>`).join('');
-  const rebours = prochain ? `<p class="ab-cd" id="ac-cd2" aria-live="off"><span class="mono">${e(periodeCourte(prochain.debut, prochain.fin))}${h.rebours ? ' · ' + e(h.rebours) : ''}</span> <b data-u="d">00</b>d <b data-u="h">00</b>h <b data-u="m">00</b>m</p>` : '';
+  const rebours = prochain ? `<p class="ab-cd" id="ac-cd2" aria-live="off"><span class="mono">${e(periodeCourte(prochain.debut, prochain.fin))}${h.rebours ? ' · ' + e(h.rebours) : ''}</span> <b data-u="d">00</b>d <b data-u="h">00</b>h <b data-u="m">00</b>m <b data-u="s">00</b>s</p>` : '';
   return `<section class="abx" id="abx"><div class="wrap">
  <h2 data-brut class="ab-h rv">${e(h.titre)}${h.accent ? `<br><span>${e(h.accent)}</span>` : ''}</h2>
  ${h.texte ? `<p class="ab-s rv">${e(h.texte)}</p>` : ''}

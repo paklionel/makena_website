@@ -175,13 +175,15 @@ function carte(ev) {
     + `<p class="fs-ds">${e(ev.description)}</p>${achat(ev)}</div></article>`;
 }
 
-/** Bas de carte : « On sale … » avant l'ouverture ; sinon le prix et, au programme, le bouton qui ajoute la soirée au panier. */
+/** Bas de carte : « On sale … » avant l'ouverture ; sinon le prix et, au programme, le bouton vers la page de la soirée (au panier si elle n'a pas de page). */
 function achat(ev) {
   if (bientot(ev._ouv)) return `<p class="fs-px fs-bientot">${th('festival.bientot', { date: jourMois(ev._ouv) })}</p>`;
   const px = prixDes(ev);
   if (!px) return '';
   const b = ev._prog && catalogue.getTicketDefinition(ev.billet_id);
   if (!b) return `<p class="fs-px">${e(px)}</p>`;
+  /* la soirée a sa page : le bouton l'ouvre (on choisit ses billets là-bas), rien ne part au panier */
+  if (ev.page) return `<div class="fs-ac"><p class="fs-px">${e(px)}</p><a class="mk-btn mk-btn--org fs-cmd" href="${href(ev.page)}" data-mk-ev="fest_event_open" aria-label="${e(tt('festival.commander_n', { name: ev.nom }))}">${th('festival.commander')}</a></div>`;
   return `<div class="fs-ac"><p class="fs-px">${e(px)}</p><button type="button" class="mk-btn mk-btn--org fs-cmd" data-ticket-id="${e(ev.billet_id)}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(b.currency || 'eur')}" data-mk-ev="fest_event_cart" aria-label="${e(tt('festival.commander_n', { name: ev.nom }))}">${th('festival.commander')}</button></div>`;
 }
 
