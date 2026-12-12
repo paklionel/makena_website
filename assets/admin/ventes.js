@@ -16,7 +16,8 @@ etendre({
   ve_aucune: ['Aucune commande payée pour cette soirée.', 'No paid order for this event.'],
   ve_rembourser: ['Rembourser', 'Refund'], ve_montant: ['Montant à rembourser ($)', 'Amount to refund ($)'],
   ve_confirmer_remb: ['Rembourser {m} à {n} ? L’argent repart tout de suite sur sa carte. Impossible d’annuler.', 'Refund {m} to {n}? The money goes back to their card right away. This cannot be undone.'],
-  ve_rembourse_tout: ['Remboursé', 'Refunded'], ve_sans_paiement: ['Pas de paiement Stripe', 'No Stripe payment'],
+  ve_rembourse_tout: ['Remboursé', 'Refunded'],
+  ve_inconnu: ['Stripe n’a pas répondu : rechargez avant de rembourser.', 'Stripe did not answer: reload before refunding.'], ve_inconnu_court: ['?', '?'], ve_sans_paiement: ['Pas de paiement Stripe', 'No Stripe payment'],
   ve_err_montant: ['Montant refusé : entre 0,01 et {m}.', 'Amount refused: between 0.01 and {m}.'],
   ve_confirmer_billets: [' Ses billets pour cette soirée ne seront plus valables.', ' Their tickets for this event will no longer be valid.'],
   ve_ok_remb: ['{m} remboursés à {n}.', '{m} refunded to {n}.'],
@@ -66,7 +67,7 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
     majResume();
     const csv = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('ve_csv'), onclick: () => telechargerCsv(`ventes-${id}.csv`, [
       ['order', 'name', 'email', 'tickets', 'quantity', 'paid', 'refunded', 'purchased_at', 'type'],
-      ...toutes.map(o => [o.id, o.customer_name, o.customer_email, o.ticket_tier_summary || o.packageName || '', o.quantity, (o.amount_total || 0) / 100, (o.amountRefunded || 0) / 100, o.purchased_at, o.refundType]),
+      ...toutes.map(o => [o.id, o.customer_name, o.customer_email, o.ticket_tier_summary || o.packageName || '', o.quantity, (o.amount_total || 0) / 100, o.refundStatusUnknown ? '?' : (o.amountRefunded || 0) / 100, o.purchased_at, o.refundType]),
     ]) });
     remplir(zone, 
       el('div', { class: 'ad-entete-section' }, resume, csv),
@@ -89,8 +90,9 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
     const action = el('td', {});
     const err = el('p', { class: 'ad-err', id: id + '-err', role: 'alert' });
     function dessiner() {
-      rembourse.textContent = o.amountRefunded ? dollars(o.amountRefunded) : '—';
+      rembourse.textContent = o.refundStatusUnknown ? t('ve_inconnu_court') : o.amountRefunded ? dollars(o.amountRefunded) : '—';
       if (!o.stripe_payment_intent_id) return remplir(action, el('span', { class: 'ad-meta', texte: t('ve_sans_paiement') }));
+      if (o.refundStatusUnknown) return remplir(action, el('span', { class: 'ad-meta', texte: t('ve_inconnu') }));
       if (!remboursable(o)) return remplir(action, el('span', { class: 'ad-statut ad-statut--publie', texte: t('ve_rembourse_tout') }));
       const montant = el('input', { id: id + '-m', type: 'number', min: 0.01, step: '0.01', inputmode: 'decimal', max: (remboursable(o) / 100).toFixed(2), value: (prevu(o) / 100).toFixed(2), 'aria-describedby': id + '-err' });
       montant.addEventListener('input', () => { err.textContent = ''; });

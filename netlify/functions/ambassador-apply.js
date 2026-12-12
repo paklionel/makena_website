@@ -12,11 +12,7 @@ function json(statusCode, body) {
     };
 }
 
-function escapeHtml(value) {
-    return String(value || '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-}
+const { echapper: escapeHtml } = require('./lib/html');
 
 function generateReferralCode(firstName, lastName) {
     const clean = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4).padEnd(4, 'X');

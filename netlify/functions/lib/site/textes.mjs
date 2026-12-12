@@ -185,9 +185,22 @@ export function th(chemin, v) {
   return remplacer(echappe(s).replace(/\*([^*]+)\*/g, '<em>$1</em>'), v, echappe);
 }
 
-/** Textes utilisés par les scripts de la page, en JSON sûr dans un <script type="application/json">. */
-export function textesClient() {
-  const o = Object.fromEntries(CLIENT.map(([g, k]) => [`${g}.${k}`, actuels[g][k]]));
+/** Groupes de textes lus par chaque script du site. commun (socle) et panier (chargé à la demande partout) vont sur toutes les pages. */
+const GROUPES_SCRIPTS = {
+  '/assets/festival/passes.js': ['passes'], '/assets/accueil/accueil.js': ['accueil'], '/assets/site/paliers.js': ['evenement', 'partage'],
+  '/assets/site/voyage.js': ['voyage', 'formulaires'], '/assets/site/commande.js': ['commande'], '/assets/site/sejour.js': ['reservation'],
+  '/assets/site/billets-soiree.js': ['evenement'], '/assets/site/formulaire.js': ['formulaires'],
+};
+/** Groupes de textes utiles à une page, d'après les scripts qu'elle cite. */
+export function groupesDeLaPage(html) {
+  const g = new Set(['commun', 'panier']);
+  for (const [src, gs] of Object.entries(GROUPES_SCRIPTS)) if (html.includes(`src="${src}`)) gs.forEach(x => g.add(x));
+  return g;
+}
+
+/** Textes utilisés par les scripts de la page, en JSON sûr dans un <script type="application/json"> ; sans `groupes` : tous. */
+export function textesClient(groupes = null) {
+  const o = Object.fromEntries(CLIENT.filter(([g]) => !groupes || groupes.has(g)).map(([g, k]) => [`${g}.${k}`, actuels[g][k]]));
   return `<script type="application/json" id="mk-textes">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 }
 

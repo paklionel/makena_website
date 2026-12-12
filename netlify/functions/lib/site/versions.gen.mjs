@@ -1,18 +1,18 @@
 // Fichier généré par outils/site/genere.mjs : relancer l'outil après toute modification de assets/{socle,accueil,festival,site}.
 export const VERSIONS = {
- "/assets/accueil/accueil.css": "5d37d77bd2",
- "/assets/accueil/accueil.js": "2214a414d3",
- "/assets/festival/festival.css": "85a828e734",
+ "/assets/accueil/accueil.css": "0c2e13079e",
+ "/assets/accueil/accueil.js": "907675d66c",
+ "/assets/festival/festival.css": "f58c3b0bab",
  "/assets/festival/festival.js": "e69ac06986",
  "/assets/festival/passes.js": "f93215e9f5",
  "/assets/site/achat.css": "2a53326369",
  "/assets/site/billets-soiree.js": "dbac971c35",
  "/assets/site/commande.css": "ad1baf9693",
  "/assets/site/commande.js": "1d883a7a0e",
- "/assets/site/evenement.css": "e277e7c2d4",
+ "/assets/site/evenement.css": "d6f7387139",
  "/assets/site/formulaire.css": "19f7af33e3",
  "/assets/site/formulaire.js": "d55a282530",
- "/assets/site/guide.css": "421f1b6de3",
+ "/assets/site/guide.css": "23fb4b2ff2",
  "/assets/site/page.css": "3d3fbb8821",
  "/assets/site/paliers.js": "8a1df18789",
  "/assets/site/panier.js": "5837d2604d",
@@ -27,11 +27,13 @@ export const VERSIONS = {
  "/assets/socle/polices/dm-mono-400-latin.woff2": "e1896b13b2",
  "/assets/socle/polices/dm-mono-500-latin-ext.woff2": "8711f938c3",
  "/assets/socle/polices/dm-mono-500-latin.woff2": "9964608a84",
- "/assets/socle/polices/dm-sans-400-700-latin-ext.woff2": "5d18d31d23",
- "/assets/socle/polices/dm-sans-400-700-latin.woff2": "ca72d2bcea",
- "/assets/socle/polices/unbounded-500-700-latin-ext.woff2": "845e1c9fe2",
- "/assets/socle/polices/unbounded-500-700-latin.woff2": "22f9b928aa",
+ "/assets/socle/polices/dm-sans-400-700-latin-ext.woff2": "683687d5d6",
+ "/assets/socle/polices/dm-sans-400-700-latin.woff2": "25e93d710b",
+ "/assets/socle/polices/unbounded-500-700-latin-ext.woff2": "ce0c64e241",
+ "/assets/socle/polices/unbounded-500-700-latin.woff2": "923b2633a1",
  "/assets/socle/socle.css": "26051ff749",
- "/assets/socle/socle.js": "30985e9ff3"
+ "/assets/socle/socle.js": "3f92e3f3e3",
+ "/assets/socle/theme-init.js": "71a52dc8e7"
 };
 export const POLICES = "@font-face{font-family:'DM Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/assets/socle/polices/dm-mono-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}@font-face{font-family:'DM Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/assets/socle/polices/dm-mono-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}@font-face{font-family:'DM Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/assets/socle/polices/dm-mono-500-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}@font-face{font-family:'DM Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/assets/socle/polices/dm-mono-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/socle/polices/dm-sans-400-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/socle/polices/dm-sans-400-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}@font-face{font-family:'Unbounded';font-style:normal;font-weight:500 700;font-display:swap;src:url(/assets/socle/polices/unbounded-500-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}@font-face{font-family:'Unbounded Titres';size-adjust:68%;font-style:normal;font-weight:500 700;font-display:swap;src:url(/assets/socle/polices/unbounded-500-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}@font-face{font-family:'Unbounded';font-style:normal;font-weight:500 700;font-display:swap;src:url(/assets/socle/polices/unbounded-500-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}@font-face{font-family:'Unbounded Titres';size-adjust:68%;font-style:normal;font-weight:500 700;font-display:swap;src:url(/assets/socle/polices/unbounded-500-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}";
+export const REDUITES = ["/images/accueil/hero.webp","/images/accueil/ski.webp","/images/voyages/afriskii.webp"];

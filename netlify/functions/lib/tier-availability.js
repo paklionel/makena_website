@@ -1,3 +1,4 @@
+const { toutesLignes } = require('./lignes');
 const { getTicketDefinition, getTicketTiers, listTicketDefinitions, isSiteTicketActive, memeSoiree } = require('./ticket-catalog');
 
 const ACTIVE_TICKET_IDS = new Set([
@@ -240,18 +241,6 @@ function buildAvailability(ticketId, ticket, soldTickets = [], reservations = []
         activeTier: tierAvailability.find(tier => tier.id === activeTierId) || null,
         soldOut: !activeTierId
     };
-}
-
-/** Lit toutes les lignes d'une requête, par pages de 1000 (plafond de la base) : aucun compte tronqué. */
-const PAGE = 1000;
-async function toutesLignes(fabrique) {
-    const lignes = [];
-    for (let debut = 0; ; debut += PAGE) {
-        const { data, error } = await fabrique().range(debut, debut + PAGE - 1);
-        if (error) throw error;
-        lignes.push(...(data || []));
-        if (!data || data.length < PAGE) return lignes;
-    }
 }
 
 async function getSoldOutDelayHours(supabase) {

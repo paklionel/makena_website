@@ -2,7 +2,7 @@
 
 Site d'événements et de voyages Makena : soirées, festivals, voyages de groupe, billets QR.
 
-**Stack** : pages HTML statiques + `styles.css` / `script.js`, Netlify Functions (`netlify/functions`), Stripe, Supabase, `qrcode`. Pas de framework.
+**Stack** : pages rendues par la fonction `page.mjs` (modèles dans `netlify/functions/lib/site/modeles`) + fichiers `assets/`, Netlify Functions (`netlify/functions`), Stripe, Supabase, `qrcode`. Pas de framework.
 
 ## Garde-fous
 

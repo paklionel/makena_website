@@ -89,3 +89,18 @@ test('lisibilité : grands mots en couleur ≥ 3:1 sur leur fond', async () => {
     assert.deepEqual(r.filter(([, c]) => c < 3), [], 'à ' + width + ' px');
   }
 });
+
+test('polices variables limitées aux graisses utilisées (400 à 700) : fichiers latins légers', async () => {
+  const { statSync } = await import('node:fs');
+  const taille = f => statSync(new URL('../assets/socle/polices/' + f, import.meta.url)).size;
+  assert.ok(taille('dm-sans-400-700-latin.woff2') < 40000, 'DM Sans ' + taille('dm-sans-400-700-latin.woff2'));
+  assert.ok(taille('unbounded-500-700-latin.woff2') < 40000, 'Unbounded ' + taille('unbounded-500-700-latin.woff2'));
+});
+
+test('thème : le petit script du <head> a une empreinte (cache d’un an), plus de /theme-init.js revalidé à chaque page', async () => {
+  for (const html of [await rendu('/'), readFileSync(join(RACINE, '404.html'), 'utf8')]) {
+    assert.match(html, /<script src="\/assets\/socle\/theme-init\.js\?v=[0-9a-f]{10}"><\/script>/);
+    assert.doesNotMatch(html, /src="\/theme-init\.js"/);
+  }
+  assert.match(readFileSync(join(RACINE, '_redirects'), 'utf8'), /^\/theme-init\.js\s+\/assets\/socle\/theme-init\.js\s+301/m, 'anciennes pages en cache : redirection');
+});

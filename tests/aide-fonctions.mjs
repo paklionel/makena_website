@@ -15,13 +15,14 @@ export function fauxModule(nom, exports) {
 
 /** Fausse base : `tables` = { nom: [lignes] }. Note chaque requête dans `journal` ; select/eq/not/like/order/limit/in/update/insert/upsert/delete.
  *  `erreurs` = { 'table:op': { message } } : cette opération échoue (comme une panne Supabase). */
-export function fausseBase(tables = {}, { erreurs = {}, reel = false } = {}) {
+export function fausseBase(tables = {}, { erreurs = {}, reel = false, plafond = Infinity } = {}) {
   let suite = 0;
   const journal = [];
   const requete = nom => {
     const q = { table: nom, op: 'select', filtres: [], valeur: null };
     journal.push(q);
-    const lignes = () => { const t = (tables[nom] || []).filter(l => q.filtres.every(f => f(l))); return q.plage ? t.slice(q.plage[0], q.plage[1] + 1) : t; };
+    /* plafond : comme PostgREST, une lecture rend au plus `plafond` lignes (1000 sur Supabase), même avec range */
+    const lignes = () => { const t = (tables[nom] || []).filter(l => q.filtres.every(f => f(l))); const p = q.plage ? t.slice(q.plage[0], q.plage[1] + 1) : t; return q.op === 'select' ? p.slice(0, plafond) : p; };
     const fin = () => {
       if (erreurs[`${nom}:${q.op}`]) return { data: null, error: erreurs[`${nom}:${q.op}`] };
       if (q.op === 'select') return { data: lignes(), error: null, count: lignes().length };

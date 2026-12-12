@@ -13,11 +13,7 @@ function json(statusCode, body) {
     };
 }
 
-function escapeHtml(value) {
-    return String(value || '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[char]));
-}
+const { echapper: escapeHtml } = require('./lib/html');
 
 function buildBlastEmailHtml({ name, subject, body }) {
     const lines = body.split('\n').map(line => line.trim() === '' ? '<br>' : `<p style="margin:0 0 12px">${escapeHtml(line)}</p>`).join('');

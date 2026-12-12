@@ -21,7 +21,8 @@
    /* tuile qui bascule quand sa valeur change (haut de page) */
    const tu = b.closest('#ac-cd > span'); if (tu && !RM) { tu.classList.remove('tic'); void tu.offsetWidth; tu.classList.add('tic'); } });
  };
- tick(); if (!RM) setInterval(tick, 1000);
+ tick(); if (!RM) setInterval(() => { if (!d.hidden) tick(); }, 1000); /* onglet caché : rien à réécrire */
+ d.addEventListener('visibilitychange', () => { if (!d.hidden) tick(); });
 
  /* photos de fond posées en approchant de l'écran (data-bg → background-image, data-bgi → --bgi) */
  const poser = el => { if (el.dataset.bg) el.style.backgroundImage = el.dataset.bg; if (el.dataset.bgi) el.style.setProperty('--bgi', el.dataset.bgi); if (el.dataset.src) el.src = el.dataset.src; delete el.dataset.bg; delete el.dataset.bgi; delete el.dataset.src; };
@@ -234,7 +235,8 @@
    sb.classList.toggle('on', scrollY > hero.offsetHeight * .7 && !jn && !pw && !(pr && pr.top < innerHeight * .7 && pr.bottom > innerHeight * .2)); }
   wr(); specs();
  };
- addEventListener('scroll', onS, { passive: true }); onS();
+ /* une mesure par image au plus, quel que soit le nombre d'événements scroll */
+ let tkS = 0; addEventListener('scroll', () => { if (!tkS) tkS = requestAnimationFrame(() => { tkS = 0; onS(); }); }, { passive: true }); onS();
 
  /* « Get your spot » : glisser le bouton ouvre la page, comme un clic */
  const kick = $('.abx .kick');

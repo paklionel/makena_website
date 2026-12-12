@@ -1,5 +1,6 @@
 // Modèle « accueil » : la page d'accueil, chaque texte, image, date, ville et chiffre venant du contenu.
 import { echappe as e, lienSur, imageSure, absolue, videoMuette } from '../echappe.mjs';
+import { reduite } from '../reduite.mjs';
 import { tt, th } from '../textes.mjs';
 import { periode, periodeCourte, jour, MOIS_LONG, instant } from '../format.mjs';
 import { SEP_ACCUEIL as SEP, ICONES_AMBIANCE } from './deco.mjs';
@@ -81,7 +82,7 @@ const img = p => imageSure(p) || '/images/accueil/hero.webp';
 /* la photo du haut passe par sa variable : version légère sur mobile, une seule image chargée */
 let photoHaut = '';
 /* Photo de fond : celle du haut tout de suite ; les autres en data-bg, posées par le script quand elles approchent de l'écran. */
-const urlBg = p => `url(${e(img(p))})`;
+const urlBg = p => `url(${e(reduite(img(p)))})`;
 const bg = p => img(p) === photoHaut ? 'style="background-image:var(--p-hero)"' : `data-bg="${urlBg(p)}"`;
 const href = l => e(lienSur(l) || '#');
 const titre2 = (t, cls = 'gt it', style = '') => `${e(t.debut)}${t.accent ? ` <span class="${cls}"${style}>${e(t.accent)}</span>` : ''}`;
@@ -170,7 +171,7 @@ function passes(d) {
 function galerie(d) {
   if (!d.galerie.length) return '';
   const n = d.galerie.length;
-  const cartes = d.galerie.map((g, i) => `<button type="button" class="cf-c" data-i="${i}" aria-current="${i === 0}" aria-label="${e(tt('accueil.photo_n', { n: i + 1, total: n }))}"><img data-src="${e(img(g.photo))}" alt="${e(g.alt)}" decoding="async" draggable="false">${videoMuette(g.video, img(g.photo), g.alt)}<noscript><img src="${e(img(g.photo))}" alt="" loading="lazy"></noscript></button>`).join('');
+  const cartes = d.galerie.map((g, i) => `<button type="button" class="cf-c" data-i="${i}" aria-current="${i === 0}" aria-label="${e(tt('accueil.photo_n', { n: i + 1, total: n }))}"><img data-src="${e(reduite(img(g.photo)))}" alt="${e(g.alt)}" decoding="async" draggable="false">${videoMuette(g.video, reduite(img(g.photo)), g.alt)}<noscript><img src="${e(reduite(img(g.photo)))}" alt="" loading="lazy"></noscript></button>`).join('');
   return `<section class="glr" id="galerie"><div class="wrap"><h2 class="d h2 rv">${titre2(d.galerie_titre, 'it', ' style="color:#C93F0A"')}</h2>
  <div class="cf" id="ac-cf" tabindex="0" role="group" aria-roledescription="carousel" aria-label="${e(tt('accueil.galerie'))}"><div class="cf-st">${cartes}</div></div>
 </div></section>`;

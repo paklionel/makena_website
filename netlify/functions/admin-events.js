@@ -1,4 +1,5 @@
 const { getSupabase } = require('./lib/supabase');
+const { toutesLignes } = require('./lib/lignes');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { requireRole } = require('./lib/admin-auth');
 const { listTicketDefinitions } = require('./lib/ticket-catalog');
@@ -33,21 +34,25 @@ exports.handler = async function(event) {
         return json(500, { error: 'Supabase is not configured.' });
     }
 
-    const { data: tickets, error } = await supabase
-        .from('event_tickets')
-        .select('ticket_code, event_name, holder_name, holder_email, ticket_tier_name, ticket_tier_amount, status, checked_in, checked_in_at, created_at')
-        .order('created_at', { ascending: false });
-
-    const { data: recentScans, error: recentError } = await supabase
-        .from('event_tickets')
-        .select('ticket_code, event_name, holder_name, holder_email, checked_in_at, checked_in_by')
-        .eq('checked_in', true)
-        .order('checked_in_at', { ascending: false })
-        .limit(25);
-
-    const { data: ebImports } = await supabase
-        .from('eventbrite_imports')
-        .select('holder_name, holder_email, event_name, event_id, quantity, order_date');
+    // Trois lectures en parallèle ; les billets lus par pages (plus de 1000 billets comptés).
+    const [lus, { data: recentScans, error: recentError }, { data: ebImports, error: ebError }] = await Promise.all([
+        toutesLignes(() => supabase
+            .from('event_tickets')
+            .select('ticket_code, event_name, holder_name, holder_email, ticket_tier_name, ticket_tier_amount, status, checked_in, checked_in_at, created_at')
+            .order('created_at', { ascending: false })
+            .order('ticket_code', { ascending: true }))
+            .then(data => ({ data, error: null }), error => ({ data: null, error })),
+        supabase
+            .from('event_tickets')
+            .select('ticket_code, event_name, holder_name, holder_email, checked_in_at, checked_in_by')
+            .eq('checked_in', true)
+            .order('checked_in_at', { ascending: false })
+            .limit(25),
+        supabase
+            .from('eventbrite_imports')
+            .select('holder_name, holder_email, event_name, event_id, quantity, order_date')
+    ]);
+    const { data: tickets, error } = lus;
 
     if (error) {
         console.error('Admin event summary error:', error);
@@ -58,6 +63,9 @@ exports.handler = async function(event) {
         console.error('Admin recent scans error:', recentError);
         return json(500, { error: 'Unable to load recent scans.' });
     }
+
+    // Imports Eventbrite illisibles : tableau servi sans eux, la panne est journalisée.
+    if (ebError) console.error('Admin eventbrite imports error:', ebError);
 
     const counts = new Map();
     (tickets || []).forEach(ticket => {

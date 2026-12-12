@@ -21,15 +21,7 @@ function cleanCode(code) {
 
 const { getBaseUrl } = require('./lib/url-site');
 
-function escapeHtml(value) {
-    return String(value || '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    }[char]));
-}
+const { echapper: escapeHtml } = require('./lib/html');
 
 function buildEmailHtml({ ticket, ticketPageUrl, qrImageUrl }) {
     const details = [

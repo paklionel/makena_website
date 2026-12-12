@@ -214,7 +214,7 @@
  }
 })();
 
-/* Thème : Auto (suit l'appareil), Light ou Dark ; le choix est gardé sous la même clé que theme-init.js. */
+/* Thème : Auto (suit l'appareil), Light ou Dark ; le choix est gardé sous la même clé que assets/socle/theme-init.js. */
 (() => {
  const h = document.documentElement, K = 'makena-theme';
  let v = null; try { v = localStorage.getItem(K); } catch (err) { /* stockage refusé : on suit l'appareil */ }
