@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const { champTropLong } = require('./lib/champs');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
-const Stripe = require('stripe');
+const { creerStripe } = require('./lib/stripe');
 const { getSupabase } = require('./lib/supabase');
 const { fetchRates, sanitize: sanitizeCurrency, convertCents, processingFee } = require('./lib/currency');
 
@@ -157,7 +157,7 @@ async function handleBooking(event, supabase, payload) {
         return json(500, { error: 'Unable to create booking. Please try again.' });
     }
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const stripe = creerStripe();
     const baseUrl = getBaseUrl(event);
 
     try {

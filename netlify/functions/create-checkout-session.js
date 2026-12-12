@@ -1,5 +1,5 @@
 const { chargerBilletsSite } = require('./lib/site-tickets'); // billets ajoutés dans l'admin du site
-const Stripe = require('stripe');
+const { creerStripe } = require('./lib/stripe');
 const { getTicketDefinition, isPackageTicket } = require('./lib/ticket-catalog');
 const { getSupabase } = require('./lib/supabase');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
@@ -53,7 +53,7 @@ exports.handler = async function(event) {
         return json(400, { error: 'Invalid request body.' });
     }
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const stripe = creerStripe();
     const baseUrl = getBaseUrl(event);
     const supabase = getSupabase();
 

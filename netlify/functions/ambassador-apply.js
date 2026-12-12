@@ -1,3 +1,4 @@
+const { delai } = require('./lib/delais');
 const { getSupabase } = require('./lib/supabase');
 const { champTropLong } = require('./lib/champs');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
@@ -56,6 +57,7 @@ async function sendAdminNotification({ firstName, lastName, email, instagram, ci
     `;
 
     const res = await fetch('https://api.resend.com/emails', {
+        signal: delai(),
         method: 'POST',
         headers: {
             Authorization: `Bearer ${process.env.RESEND_API_KEY}`,

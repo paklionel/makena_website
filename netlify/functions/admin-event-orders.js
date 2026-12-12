@@ -1,4 +1,4 @@
-const Stripe = require('stripe');
+const { creerStripe } = require('./lib/stripe');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
@@ -54,7 +54,7 @@ exports.handler = async function(event) {
     const ticketDef = listTicketDefinitions().find(t => t.id === ticketId);
     if (!ticketDef) return json(400, { error: 'Unknown event.' });
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const stripe = creerStripe();
 
     // Full refund orders — bought the cancelled event directly
     const { data: directOrders, error: directError } = await supabase

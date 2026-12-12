@@ -158,7 +158,7 @@ export function rendre(d0, ctx) {
     image: imageSure(d.photo),
     image_alt: d.photo_alt,
     ld,
-    tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<script src="/assets/festival/festival.js" defer></script>${enLigne(d) ? '\n<link rel="stylesheet" href="/assets/site/achat.css">\n<script src="/assets/site/panier.js" defer></script>' : ''}`,
+    tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<script src="/assets/festival/festival.js" defer></script>`, /* panier.js et achat.css : chargés au premier clic (MK.chargerPanier dans billets-soiree.js) */
     classe: 'fs ev',
     corps: [haut, billets, texte, infos, regles].map(f => f(d)).filter(Boolean).join('\n') + (enLigne(d) ? SCRIPT_BILLETS : d.statut === 'en_vente' && d.billet_id ? SCRIPT_PALIERS : ''),
     barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.nom)}</b></span>${enLigne(d) ? lienBillets(d, ' ev-sbb') : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}</div>`,

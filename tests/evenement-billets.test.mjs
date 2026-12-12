@@ -102,6 +102,7 @@ test('choisir 3 billets : total, puis Checkout ouvre le paiement avec la quantit
   assert.equal(await p.$eval('#tickets output', x => x.textContent), '3');
   assert.match(await p.$eval('#tickets .ev-tot', x => x.textContent), /€75/);
   await p.click('#tickets .ev-ajout');
+  await p.waitForFunction(() => (localStorage.getItem('makena_cart') || '[]') !== '[]'); // le panier se charge à la demande
   const panier = await p.evaluate(() => JSON.parse(localStorage.getItem('makena_cart') || '[]'));
   assert.deepEqual(panier.map(l => [l.ticketId, l.quantity]), [['pt27_all_white_night', 3]]);
   await p.evaluate(() => localStorage.removeItem('makena_cart'));
@@ -111,6 +112,18 @@ test('choisir 3 billets : total, puis Checkout ouvre le paiement avec la quantit
   for (let i = 0; i < 40 && !corps; i++) await p.waitForTimeout(100);
   assert.ok(corps, 'session de paiement demandée');
   assert.equal(corps.ticketId, 'pt27_all_white_night'); assert.equal(corps.quantity, 3);
+  await ctx.close();
+});
+
+test('page soirée : panier chargé seulement au besoin, disponibilité demandée une seule fois', async () => {
+  const ctx = await b.newContext({ viewport: { width: 375, height: 900 } }); await horsLigne(ctx);
+  let appels = 0;
+  await ctx.route('**/.netlify/functions/ticket-availability', r => { appels++; r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(DISPO) }); });
+  const p = await ctx.newPage(); await p.goto(srv.url + PAGE);
+  await p.waitForSelector('#tickets .ev-rl li.now'); await p.waitForTimeout(400);
+  assert.equal(await p.locator('script[src*="/assets/site/panier.js"]').count(), 0, 'panier.js absent au chargement');
+  assert.equal(await p.locator('link[href*="/assets/site/achat.css"]').count(), 0, 'achat.css absent au chargement');
+  assert.equal(appels, 1);
   await ctx.close();
 });
 

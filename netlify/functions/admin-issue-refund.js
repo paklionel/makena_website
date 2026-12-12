@@ -1,4 +1,4 @@
-const Stripe = require('stripe');
+const { creerStripe } = require('./lib/stripe');
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const { getTicketDefinition } = require('./lib/ticket-catalog');
@@ -29,7 +29,7 @@ exports.handler = async function(event) {
     if (!paymentIntentId) return json(400, { error: 'paymentIntentId is required.' });
     if (!Number.isInteger(amount) || amount <= 0) return json(400, { error: 'amount must be a positive integer (cents).' });
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const stripe = creerStripe();
 
     try {
         const refund = await stripe.refunds.create({

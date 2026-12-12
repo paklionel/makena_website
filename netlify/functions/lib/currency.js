@@ -1,3 +1,4 @@
+const { delai, DELAI_TAUX_MS } = require('./delais');
 // Supported currencies (add more here when ready)
 const SUPPORTED = ['USD', 'EUR', 'GBP', 'CAD', 'CHF'];
 
@@ -22,7 +23,7 @@ function tauxSurs(rates) {
 async function fetchRates() {
     if (_cache.rates && Date.now() - _cache.ts < 3_600_000) return _cache.rates;
     try {
-        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        const res = await fetch('https://open.er-api.com/v6/latest/USD', { signal: delai(DELAI_TAUX_MS) });
         const data = await res.json();
         if (data?.result === 'success' && data.rates) {
             const rates = tauxSurs(data.rates);

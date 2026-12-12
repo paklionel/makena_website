@@ -35,14 +35,15 @@
     if (!bulle) { bulle = document.createElement('p'); bulle.className = 'ev-msg'; bulle.setAttribute('role', 'status'); c.appendChild(bulle); }
     bulle.textContent = m;
   }
+  const panier = () => (window.MK && window.MK.chargerPanier ? window.MK.chargerPanier() : Promise.resolve(window.MakenaCart));
   pl.addEventListener('click', () => {
     if (complet) return;
+    panier().catch(() => {}); /* premier choix : le panier se charge pendant que la personne choisit, l'ajout sera immédiat */
     if (q >= MAX) { dire(T('max', '{max} max per order', { max: MAX })); return; }
     q++; maj();
   });
   mi.addEventListener('click', () => { if (q) { q--; maj(); } });
 
-  const panier = () => (window.MK && window.MK.chargerPanier ? window.MK.chargerPanier() : Promise.resolve(window.MakenaCart));
   aj.addEventListener('click', () => {
     if (!q) return;
     panier().then(cart => { cart.add({ id, name: c.dataset.nom, price: prix, currency: cur, quantity: q }); q = 0; maj(); }).catch(() => {});

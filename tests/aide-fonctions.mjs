@@ -21,7 +21,7 @@ export function fausseBase(tables = {}, { erreurs = {}, reel = false } = {}) {
   const requete = nom => {
     const q = { table: nom, op: 'select', filtres: [], valeur: null };
     journal.push(q);
-    const lignes = () => (tables[nom] || []).filter(l => q.filtres.every(f => f(l)));
+    const lignes = () => { const t = (tables[nom] || []).filter(l => q.filtres.every(f => f(l))); return q.plage ? t.slice(q.plage[0], q.plage[1] + 1) : t; };
     const fin = () => {
       if (erreurs[`${nom}:${q.op}`]) return { data: null, error: erreurs[`${nom}:${q.op}`] };
       if (q.op === 'select') return { data: lignes(), error: null, count: lignes().length };
@@ -39,7 +39,7 @@ export function fausseBase(tables = {}, { erreurs = {}, reel = false } = {}) {
       in(k, v) { q.filtres.push(l => v.includes(l[k])); return c; },
       not(k, op, v) { q.filtres.push(l => !(op === 'like' && new RegExp('^' + v.replace(/%/g, '.*') + '$').test(l[k]))); return c; },
       ilike(k, v) { const re = new RegExp('^' + String(v).replace(/\\([%_\\])|([%_])|([.*+?^${}()|[\]\\])/g, (m, e, j, x) => e ? '\\' + e : j ? (j === '%' ? '.*' : '.') : '\\' + x) + '$', 'i'); q.filtres.push(l => re.test(String(l[k] ?? ''))); return c; }, like() { return c; }, gte() { return c; }, lte() { return c; }, lt(k, v) { q.filtres.push(l => l[k] < v); return c; }, gt(k, v) { q.filtres.push(l => l[k] > v); return c; }, or() { return c; }, is(k, v) { q.filtres.push(l => (l[k] ?? null) === v); return c; },
-      order() { return c; }, limit() { return c; }, range() { return c; },
+      order() { return c; }, limit() { return c; }, range(a, b) { q.plage = [a, b]; return c; },
       single() { const r = fin(); if (r.error) return Promise.resolve(r); return Promise.resolve({ data: r.data[0] || null, error: r.data[0] ? null : { message: 'none' } }); },
       maybeSingle() { const r = fin(); if (r.error) return Promise.resolve(r); return Promise.resolve({ data: r.data[0] || null, error: null }); },
       then(ok, ko) { return Promise.resolve(fin()).then(ok, ko); },

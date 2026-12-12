@@ -1,4 +1,4 @@
-const Stripe = require('stripe');
+const { creerStripe } = require('./lib/stripe');
 const {
     saveTicketsToSupabase,
     markOrderEmailStatus,
@@ -22,7 +22,7 @@ exports.handler = async function(event) {
         return { statusCode: 400, body: 'Missing stripe-signature header' };
     }
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const stripe = creerStripe();
 
     let stripeEvent;
     try {

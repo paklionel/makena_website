@@ -1,7 +1,7 @@
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 
-const Stripe = require('stripe');
+const { creerStripe } = require('./lib/stripe');
 const amb = require('./lib/ambassadeurs-site');
 // Commissions (Scout, Elite rétroactif) et remise des codes promo : Réglages › Ambassadeurs de l'admin.
 
@@ -116,7 +116,7 @@ exports.handler = async function(event) {
             if (!deja) {
                 if (!process.env.STRIPE_SECRET_KEY) return json(500, { error: 'Stripe is not configured.' });
                 try {
-                    await amb.codePromoStripe(new Stripe(process.env.STRIPE_SECRET_KEY), code, id);
+                    await amb.codePromoStripe(creerStripe(), code, id);
                 } catch (err) {
                     console.error('ambassador promo code error:', err.message);
                     if (err.code === 'code_pris') return json(409, { error: err.message });
@@ -142,7 +142,7 @@ exports.handler = async function(event) {
             // Code changé pour un ambassadeur déjà approuvé : l'ancien code Stripe ne doit plus servir.
             let oldCodeDisabled;
             if (ancien) {
-                try { oldCodeDisabled = (await amb.desactiverCode(new Stripe(process.env.STRIPE_SECRET_KEY), ancien, id)) > 0; }
+                try { oldCodeDisabled = (await amb.desactiverCode(creerStripe(), ancien, id)) > 0; }
                 catch (err) { oldCodeDisabled = false; console.error('ambassador old code disable error:', err.message); }
             }
 
@@ -160,7 +160,7 @@ exports.handler = async function(event) {
             // Ambassadeur approuvé puis rejeté : son code promo ne doit plus donner de remise.
             let codeDisabled;
             if (avant?.status === 'approved' && avant.discount_code && process.env.STRIPE_SECRET_KEY) {
-                try { codeDisabled = (await amb.desactiverCode(new Stripe(process.env.STRIPE_SECRET_KEY), avant.discount_code, id)) > 0; }
+                try { codeDisabled = (await amb.desactiverCode(creerStripe(), avant.discount_code, id)) > 0; }
                 catch (err) { codeDisabled = false; console.error('ambassador code disable error:', err.message); }
             }
             const { error } = await supabase

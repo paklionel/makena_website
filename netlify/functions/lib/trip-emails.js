@@ -1,3 +1,4 @@
+const { delai } = require('./delais');
 // Textes et chiffres des séjours : lib/trips.js (valeurs du code + écran « Séjours » de l'admin).
 const { configEmail, chargerSejours } = require('./trips');
 const mails = require('./emails-site');
@@ -27,6 +28,7 @@ function exigerEnvoi() {
 
 async function envoyerUn(to, subject, html) {
     const res = await fetch('https://api.resend.com/emails', {
+        signal: delai(),
         method: 'POST',
         headers: { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ from: process.env.TICKET_FROM_EMAIL, to, subject, html })
