@@ -175,9 +175,10 @@
   an.onfinish = fin; an.oncancel = () => { if (anims.get(g) === an) { anims.delete(g); g.style.overflow = ''; } };
  });
 
- /* barre collante : visible après 60 % d'écran, sauf si la page la pilote elle-même (data-mk-manual) */
- const sb = d.querySelector('.mk-sb');
- if (sb && !sb.hasAttribute('data-mk-manual')) { const show = () => { if (!root.classList.contains('mk-menu-fix')) sb.classList.toggle('on', scrollY > innerHeight * .6); }; addEventListener('scroll', show, { passive: true }); show(); }
+ /* barre collante : visible une fois la zone des prix sortie de l'écran (trip, destination, événement),
+    sinon après 60 % d'écran ; jamais si la page la pilote elle-même (data-mk-manual) */
+ const sb = d.querySelector('.mk-sb'), zp = d.querySelector('#prix, #passes, #tickets');
+ if (sb && !sb.hasAttribute('data-mk-manual')) { const show = () => { if (!root.classList.contains('mk-menu-fix')) sb.classList.toggle('on', zp ? zp.getBoundingClientRect().bottom < 0 : scrollY > innerHeight * .6); }; addEventListener('scroll', show, { passive: true }); show(); }
 
  /* pied de page « le vinyle » */
  const ft = d.getElementById('vyrc');
