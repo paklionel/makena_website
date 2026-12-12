@@ -24,7 +24,7 @@ export const GROUPES = [
     ['billets', 'Get tickets'], ['billets_des', 'Get tickets · from {price}'], ['suite', 'See the next edition'], ['fini', 'This party is over.'],
     ['toutes', 'All {festival} parties'], ['avant', 'until the doors open'],
     ['date', 'Date'], ['heure', 'Time'], ['lieu', 'Venue'], ['adresse', 'Address'], ['age', 'Age'], ['age_texte', '{age}+ with photo ID'],
-    ['programme', 'Line-up'], ['attendre', 'What to expect.'],
+    ['programme', 'Line-up'], ['attendre', 'What to expect.'], ['admettre', 'Admit one'],
     ['palier_bas', ' · almost gone at this price', 1], ['lieu_annonce', 'Venue to be announced'], ['artiste', 'Artist'], ['palier_puis', ' · then {price}', 1],
     ['choisir', 'Pick your *tickets.*'], ['entree', 'General admission'], ['releases', 'Ticket releases'],
     ['r_fini', 'Sold out', 1], ['r_vente', 'On sale', 1], ['r_suite', 'Next', 1], ['r_der', 'Last', 1],

@@ -114,17 +114,33 @@ function haut(d) {
  </div></div></section>`;
 }
 
-function infos(d) {
-  const ligne = (k, v, uneLigne) => (v ? `<li><span class="mk-mono">${k}</span><b${uneLigne ? ' data-1l' : ''}>${v}</b></li>` : '');
-  const adr = d.adresse ? `<a href="${e(carte(d.adresse))}" rel="noopener" target="_blank">${e(d.adresse)} ↗</a>` : '';
-  return `<section class="ev-inf" id="details"><div class="mk-wrap"><ul class="ev-grille">${ligne(th('evenement.adresse'), adr)}${ligne(th('partage.tenue'), e(d.tenue || ''))}${ligne(th('evenement.age'), th('evenement.age_texte', { age: d.age_min }))}</ul></div></section>`;
-}
+/* icônes du billet (grille 24, trait 1,8) */
+const ICI = {
+  ok: '<path d="M5 12.5l4.2 4.2L19 7"/>',
+  age: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/>',
+  tenue: '<path d="M8 3l-5 3 2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/>',
+  adresse: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  haut: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+};
+const ico = k => `<svg class="ev-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICI[k]}</svg>`;
+/* un point qui redit le haut de page (horaire, tenue) n'est pas répété dans le billet */
+const repete = p => /\b\d{1,2}(:\d{2})?\s?(AM|PM)\b/i.test(p) || /^\s*dress code\b/i.test(p);
 
+/* titre du billet : dernier mot en lettres évidées (hors du style « affiche » des autres titres) */
+const titreBillet = t => { const i = t.trimEnd().lastIndexOf(' '); return `<h2 data-brut>${i > 0 ? `${t.slice(0, i)} <em>${t.slice(i + 1)}</em>` : t}</h2>`; };
+/** Billet de concert vertical : en-tête de couleur, texte et points, puis bande détachable (âge, tenue, adresse, retour aux billets). Même gabarit pour toutes les soirées ; ni date, ni horaire, ni lieu, ni prix (déjà en haut). */
 function texte(d) {
-  if (!d.texte && !d.points.length && !d.affiche.length) return '';
-  const pts = d.points.length ? `<ul class="ev-pts">${d.points.map(p => `<li>${e(p.texte)}</li>`).join('')}</ul>` : '';
+  const pts = d.points.map(p => p.texte).filter(p => p && !repete(p));
+  const liste = pts.length ? `<ul class="ev-cks">${pts.map(p => `<li class="ev-ck">${ico('ok')}<span>${e(p)}</span></li>`).join('')}</ul>` : '';
   const lu = d.affiche.length ? `<div class="ev-lu"><h3 class="mk-mono">${th('evenement.programme')}</h3><ul>${d.affiche.map(a => `<li><small>${e(a.role)}</small><b>${e(a.nom)}</b></li>`).join('')}</ul></div>` : '';
-  return `<section class="ev-tx" id="about"><div class="mk-wrap ev-cols"><div><h2 class="fs-h2 fs-rv">${d.titre_section ? e(d.titre_section) : th('evenement.attendre')}</h2>${d.texte ? `<p class="ev-p">${e(d.texte)}</p>` : ''}</div><div>${pts}${lu}</div></div></section>`;
+  const regle = (k, l, v) => `<div class="ev-rgi">${ico(k)}<span><em class="mk-mono">${l}</em><b>${v}</b></span></div>`;
+  const adr = d.adresse ? `<a href="${e(carte(d.adresse))}" rel="noopener" target="_blank">${e(d.adresse)} ↗</a>` : '';
+  const cta = enLigne(d) ? `<a class="mk-btn mk-btn--org ev-bil-cta" href="#tickets">${ico('haut')}${th('evenement.billets')}</a>` : '';
+  return `<section class="ev-tx" id="about"><div class="mk-wrap"><article class="ev-bil">
+ <div class="ev-bil-top"><span class="mk-mono">Makena · ${th('evenement.admettre')}</span>${titreBillet(d.titre_section ? e(d.titre_section) : th('evenement.attendre'))}</div>
+ ${d.texte || liste || lu ? `<div class="ev-bil-body">${d.texte ? `<p class="ev-p">${e(d.texte)}</p>` : ''}${liste}${lu}</div>` : ''}
+ <div class="ev-bil-tear">${regle('age', th('evenement.age'), th('evenement.age_texte', { age: d.age_min }))}${d.tenue ? regle('tenue', th('partage.tenue'), e(d.tenue)) : ''}${adr ? regle('adresse', th('evenement.adresse'), adr) : ''}${cta}</div>
+</article></div></section>`;
 }
 
 const regles = d => (d.regles ? `<p class="mk-wrap ev-rg">${e(d.regles)}</p>` : '');
@@ -160,7 +176,7 @@ export function rendre(d0, ctx) {
     ld,
     tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<script src="/assets/festival/festival.js" defer></script>`, /* panier.js et achat.css : chargés au premier clic (MK.chargerPanier dans billets-soiree.js) */
     classe: 'fs ev',
-    corps: [haut, billets, texte, infos, regles].map(f => f(d)).filter(Boolean).join('\n') + (enLigne(d) ? SCRIPT_BILLETS : d.statut === 'en_vente' && d.billet_id ? SCRIPT_PALIERS : ''),
+    corps: [haut, billets, texte, regles].map(f => f(d)).filter(Boolean).join('\n') + (enLigne(d) ? SCRIPT_BILLETS : d.statut === 'en_vente' && d.billet_id ? SCRIPT_PALIERS : ''),
     barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.nom)}</b></span>${enLigne(d) ? lienBillets(d, ' ev-sbb') : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}</div>`,
   };
 }
