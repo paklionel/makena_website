@@ -139,36 +139,52 @@ exports.handler = async function(event) {
             .maybeSingle();
         if (lectureResa) { console.error('stripe-webhook: trip booking read error:', lectureResa); return { statusCode: 500, body: 'Failed to read booking' }; }
         if (!resa) { nonRapproche('trip'); return { statusCode: 200, body: JSON.stringify({ received: true }) }; }
-        // Événement renvoyé par Stripe : paiement déjà enregistré, ni réécriture ni second e-mail.
-        if (resa.payment_status === 'paid' && piId && resa.stripe_payment_intent_id === piId) return { statusCode: 200, body: JSON.stringify({ received: true, duplicate: true }) };
-        const updatePayload = {
-            payment_status: 'paid',
-            stripe_payment_intent_id: piId,
-            paid_at: new Date().toISOString(),
-            updated_at: new Date().toISOString()
-        };
-        if (isFullPayment) {
-            // Mark balance as paid too — no separate balance collection needed
-            updatePayload.balance_payment_status = 'paid';
-            // En cents de dollar du séjour (prix moins acompte) : le montant Stripe peut être en autre devise, frais compris.
-            updatePayload.balance_paid_total = Math.max(0, (resa.price_per_person || 0) * (resa.guest_count || 0) - (resa.deposit_total || 0));
-            updatePayload.balance_paid_at = new Date().toISOString();
+        // Événement renvoyé par Stripe : paiement déjà enregistré, ni réécriture ni second e-mail (les billets en option sont revérifiés).
+        const dejaPaye = resa.payment_status === 'paid' && piId && resa.stripe_payment_intent_id === piId;
+        if (!dejaPaye) {
+            const updatePayload = {
+                payment_status: 'paid',
+                stripe_payment_intent_id: piId,
+                paid_at: new Date().toISOString(),
+                updated_at: new Date().toISOString()
+            };
+            if (isFullPayment) {
+                // Mark balance as paid too — no separate balance collection needed
+                updatePayload.balance_payment_status = 'paid';
+                // En cents de dollar du séjour (prix moins acompte) : le montant Stripe peut être en autre devise, frais compris.
+                updatePayload.balance_paid_total = Math.max(0, (resa.price_per_person || 0) * (resa.guest_count || 0) - (resa.deposit_total || 0));
+                updatePayload.balance_paid_at = new Date().toISOString();
+            }
+            const { data: lignes, error: tripUpdateError } = await supabase
+                .from('trip_bookings')
+                .update(updatePayload)
+                .eq('id', session.metadata.booking_id)
+                .select('id');
+            if (tripUpdateError) {
+                console.error('stripe-webhook: trip booking update error:', tripUpdateError);
+                return { statusCode: 500, body: 'Failed to record trip payment' };
+            }
+            // Réservation supprimée pendant le paiement : l'argent est pris, il faut le voir dans les journaux.
+            if (!lignes || !lignes.length) { nonRapproche('trip'); return { statusCode: 200, body: JSON.stringify({ received: true }) }; }
+            console.log('stripe-webhook: trip booking confirmed:', session.metadata.booking_ref);
+            try { await sendTripConfirmationEmail(supabase, session.metadata.booking_id, { amount_total: session.amount_total, currency: session.currency }); }
+            catch (err) { console.error('stripe-webhook: trip confirmation email error:', err); }
         }
-        const { data: lignes, error: tripUpdateError } = await supabase
-            .from('trip_bookings')
-            .update(updatePayload)
-            .eq('id', session.metadata.booking_id)
-            .select('id');
-        if (tripUpdateError) {
-            console.error('stripe-webhook: trip booking update error:', tripUpdateError);
-            return { statusCode: 500, body: 'Failed to record trip payment' };
+        // Billets payés avec le séjour (forfait ski) : émis comme une commande de billets, écritures sans doublon.
+        const options = lineItems.filter(li => li.price && li.price.product && typeof li.price.product === 'object' && li.price.product.metadata && li.price.product.metadata.ticket_id);
+        if (options.length) {
+            const commande = { ...session, amount_total: options.reduce((t, li) => t + (li.amount_total || 0), 0) };
+            let billets;
+            try { billets = await saveTicketsToSupabase(commande, options); }
+            catch (err) { console.error('stripe-webhook: trip add-on tickets error:', err); return { statusCode: 500, body: 'Failed to save tickets' }; }
+            if (!billets || !billets.stored) { console.error('stripe-webhook: trip add-on tickets not stored —', billets && billets.reason, '— session', session.id); return { statusCode: 500, body: 'Failed to save tickets' }; }
+            try { await sendTicketsAutomatically({ headers: {} }, billets.order, billets.tickets); }
+            catch (emailError) {
+                console.error('stripe-webhook: trip add-on ticket email error:', emailError);
+                if (!emailError.definitif) return { statusCode: 500, body: 'Ticket email failed' };
+            }
         }
-        // Réservation supprimée pendant le paiement : l'argent est pris, il faut le voir dans les journaux.
-        if (!lignes || !lignes.length) { nonRapproche('trip'); return { statusCode: 200, body: JSON.stringify({ received: true }) }; }
-        console.log('stripe-webhook: trip booking confirmed:', session.metadata.booking_ref);
-        try { await sendTripConfirmationEmail(supabase, session.metadata.booking_id, { amount_total: session.amount_total, currency: session.currency }); }
-        catch (err) { console.error('stripe-webhook: trip confirmation email error:', err); }
-        return { statusCode: 200, body: JSON.stringify({ received: true }) };
+        return { statusCode: 200, body: JSON.stringify({ received: true, ...(dejaPaye ? { duplicate: true } : {}) }) };
     }
 
     // Save order + tickets to Supabase

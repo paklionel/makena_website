@@ -50,6 +50,9 @@ const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 const page = v => { const p = txt(v, 120).replace(/^\/+/, ''); return PAGE.test(p) ? p : ''; };
 
 /** Séjour au format de l'admin → { config, email }, ou null s'il est invalide. */
+/** Billet du catalogue vendu en option avec un séjour, dans le même paiement (jamais lu dans le navigateur). */
+const OPTIONS_BILLET = { AS2027: 'afriskii_ski_pass' };
+
 function convertir(s) {
     if (!s || typeof s !== 'object' || !CODE.test(s.code) || !txt(s.nom) || !Array.isArray(s.chambres) || !s.chambres.length) return null;
     const acompte = cents(s.acompte);
@@ -71,7 +74,8 @@ function convertir(s) {
             refPrefix: s.code, depositPerPerson: acompte, returnPage: retour, productName: txt(s.produit) || txt(s.nom),
             balanceProductName: txt(s.solde_produit) || `${txt(s.produit) || txt(s.nom)} — {room} (Balance)`, balancePage: page(s.solde_page) || retour,
             endsOn: typeof s.fin === 'string' && JOUR.test(s.fin) ? s.fin : null,
-            roommate: s.colocation === true, guestChoice: s.nombre_choisi === true, maxGuests: max, rooms
+            roommate: s.colocation === true, guestChoice: s.nombre_choisi === true, maxGuests: max, rooms,
+            addOnTicket: OPTIONS_BILLET[s.code] || null
         },
         email: {
             tripName: txt(s.nom), destination: txt(s.destination), resort: txt(s.hebergement), dates: txt(s.dates),

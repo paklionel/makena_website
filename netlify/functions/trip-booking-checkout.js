@@ -16,6 +16,7 @@ function json(statusCode, body) {
 const { getBaseUrl } = require('./lib/url-site');
 
 const { TRIP_CONFIGS, chargerSejours, sejourTermine } = require('./lib/trips');
+const { getTicketDefinition } = require('./lib/ticket-catalog');
 
 exports.handler = async function (event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
@@ -43,7 +44,7 @@ exports.handler = async function (event) {
 
 async function handleBooking(event, supabase, payload) {
 
-    const { tripId, roomType, guestCount: explicitGuestCount, guests, needsRoommate, paymentType, currency: rawCurrency } = payload;
+    const { tripId, roomType, guestCount: explicitGuestCount, guests, needsRoommate, paymentType, currency: rawCurrency, skiPasses: rawAddOn } = payload;
     const isFullPayment = paymentType === 'full';
     const currency = sanitizeCurrency(rawCurrency);
     const fxRates = await fetchRates();
@@ -85,6 +86,17 @@ async function handleBooking(event, supabase, payload) {
     const primaryGuest = guests[0];
     if (!String(primaryGuest.phone || '').trim()) return json(400, { error: 'Primary guest phone is required.' });
     if (!String(primaryGuest.country || '').trim()) return json(400, { error: 'Primary guest country is required.' });
+
+    // Option (forfait ski) : un entier de 0 au nombre de voyageurs, et seulement pour un séjour qui la propose.
+    const addOnCount = rawAddOn == null || rawAddOn === '' ? 0 : Number(rawAddOn);
+    if (!Number.isInteger(addOnCount) || addOnCount < 0 || addOnCount > effectiveGuestCount) {
+        return json(400, { error: 'Ski passes: choose a number between 0 and the number of guests.' });
+    }
+    const addOn = addOnCount > 0 && tripConfig.addOnTicket ? getTicketDefinition(tripConfig.addOnTicket) : null;
+    const addOnTier = addOn && Array.isArray(addOn.tiers) && addOn.tiers[0] ? addOn.tiers[0] : null;
+    if (addOnCount > 0 && !(addOn && Number.isInteger(addOn.amount) && addOn.amount > 0)) {
+        return json(400, { error: 'Ski passes are not available with this trip.' });
+    }
 
     const depositAmountPerPerson = tripConfig.depositPerPerson;
     const depositTotal = depositAmountPerPerson * effectiveGuestCount;
@@ -206,6 +218,35 @@ async function handleBooking(event, supabase, payload) {
                 }
             ];
 
+        if (addOn) {
+            // Prix du catalogue, payé en entier ; les métadonnées du produit servent au webhook pour émettre les billets.
+            const addOnCents = convertCents(addOn.amount, currency, fxRates);
+            lineItems.push({
+                price_data: {
+                    currency: currencyLower,
+                    product_data: {
+                        name: addOn.name,
+                        description: 'Paid in full with your booking.',
+                        metadata: {
+                            ticket_id: tripConfig.addOnTicket,
+                            tier_id: addOnTier ? addOnTier.id : '',
+                            tier_name: addOnTier ? addOnTier.name : '',
+                            tier_amount: String(addOn.amount)
+                        }
+                    },
+                    unit_amount: addOnCents
+                },
+                quantity: addOnCount
+            }, {
+                price_data: {
+                    currency: currencyLower,
+                    product_data: { name: 'Processing fee', description: `Card processing fee (2.9% + flat fee)` },
+                    unit_amount: processingFee(addOnCents, currency)
+                },
+                quantity: addOnCount
+            });
+        }
+
         const session = await stripe.checkout.sessions.create({
             mode: 'payment',
             ui_mode: 'embedded',
@@ -219,7 +260,8 @@ async function handleBooking(event, supabase, payload) {
                 guest_count: String(effectiveGuestCount),
                 needs_roommate: wantsRoommate ? 'true' : 'false',
                 payment_type: isFullPayment ? 'full' : 'deposit',
-                currency
+                currency,
+                ...(addOn ? { ski_passes: String(addOnCount) } : {})
             }
         });
 
