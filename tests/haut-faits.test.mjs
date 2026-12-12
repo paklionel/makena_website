@@ -1,4 +1,4 @@
-// Pages trip et event : date, durée (ou horaire) et lieu en pastilles distinctes ; la description est mise en avant à part.
+// Page event : date, horaire et lieu en pastilles distinctes ; la description est mise en avant à part.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, serveur, horsLigne } from './aide.mjs';
@@ -6,7 +6,8 @@ let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
-const CAS = [['/jamaica', /Jamaica|Negril|Montego/i, /night|day/i], ['/events/portimao-2027-welcome-party', /Portimão/, /10 PM|22:00/]];
+// Le trip a désormais une carte d'embarquement (tests/voyage-forfaits.test.mjs) ; les pastilles restent sur la page event.
+const CAS = [['/events/portimao-2027-welcome-party', /Portimão/, /10 PM|22:00/]];
 for (const [chemin, lieu, duree] of CAS) for (const w of [375, 1280]) test(`${chemin} à ${w} px : faits en pastilles, description mise en avant`, async () => {
   const ctx = await b.newContext({ viewport: { width: w, height: 900 } }); await horsLigne(ctx);
   const p = await ctx.newPage(); await p.goto(srv.url + chemin);

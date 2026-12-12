@@ -5,7 +5,7 @@ import { tt, th, compte } from '../textes.mjs';
 import { discussion } from './questions.mjs';
 import { periode, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
-import { faits } from './faits.mjs';
+import { embarquement } from './festival.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -88,13 +88,16 @@ function action(d) {
   return { texte: tt('partage.inscrire'), lien: '/sign-up', ev: 'trip_notify' };
 }
 
+/* « North coast, Jamaica » contient déjà le pays : on ne le répète pas. */
+const lieuComplet = d => (d.lieu && d.pays && !String(d.lieu).toLowerCase().includes(String(d.pays).toLowerCase()) ? `${d.lieu}, ${d.pays}` : d.lieu || d.pays || '');
+
 function haut(d) {
-  const a = action(d), quand = periode(d.debut, d.fin);
+  const a = action(d);
   return `<section class="fs-hero vo-hero" id="top"><div class="fs-hg">
  <div class="fs-ph" style="background-image:url(${img(d.photo)})" role="img" aria-label="${e(d.photo_alt)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${th(STATUT[d.statut] || STATUT.interet)}</span></div></div>
  <div class="fs-ht mk-wrap">
   <h1>${e(d.titre)}</h1>
-  ${faits([['date', quand], ['duree', d.duree], ['lieu', d.pays]])}
+  ${embarquement(d, { debut: 'voyage.arrivee', fin: 'voyage.depart', lieu: lieuComplet(d) })}
   <p class="fs-accroche">${e(d.accroche)}</p>
   ${fini(d) ? '' : `<div class="fs-cd" data-cible="${e(instant(d.debut, null, d.lieu, d.pays))}" aria-hidden="true" hidden>${compte('voyage.avant', true)}</div>`}
   ${avecSuite(d) ? `<p class="ev-fini"><b>${th(d.statut === 'passe' ? 'voyage.fini' : 'voyage.complet')}</b> ${th('voyage.prochain', { title: d.suite.titre })} <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}
@@ -127,12 +130,30 @@ function parNuit(prix, duree) {
 const garder = (d, c) => (d.statut === 'interet' && avecInteret(d)
   ? `<a class="mk-btn ${c.vedette ? 'mk-btn--org' : 'mk-btn--line'} vo-garder" href="#interet" data-room="${e(c.valeur)}" data-mk-ev="trip_hold" data-s="${e(d.slug)}">${th('voyage.garder')}</a>` : '');
 
+const COCHE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const points = c => String(c.points || '').split('\n').map(x => x.trim()).filter(Boolean);
+
+/* Tableau « ce qui est compris » : une colonne par formule qui partage au moins un élément avec une autre ; les lignes les plus communes d'abord. */
+function comparatif(liste) {
+  const cle = x => x.toLowerCase(), compte = new Map();
+  liste.forEach(c => new Set(points(c).map(cle)).forEach(k => compte.set(k, (compte.get(k) || 0) + 1)));
+  const cols = liste.filter(c => points(c).some(x => compte.get(cle(x)) > 1));
+  if (cols.length < 2) return { cols: [], html: '' };
+  const lignes = [];
+  cols.forEach(c => points(c).forEach(x => { if (!lignes.some(l => cle(l) === cle(x))) lignes.push(x); }));
+  lignes.sort((a, b) => compte.get(cle(b)) - compte.get(cle(a)));
+  const a = c => points(c).some(x => true) && new Set(points(c).map(cle));
+  const tete = cols.map(c => `<th scope="col"${c.vedette ? ' class="is-top"' : ''}>${e(c.nom)}</th>`).join('');
+  const corps = lignes.map(l => `<tr><th scope="row">${e(l)}</th>${cols.map(c => `<td${c.vedette ? ' class="is-top"' : ''}>${a(c).has(cle(l)) ? `${COCHE}<span class="mk-vh">${th('voyage.compris')}</span>` : `<span aria-hidden="true">–</span><span class="mk-vh">${th('voyage.pas_compris')}</span>`}</td>`).join('')}</tr>`).join('');
+  return { cols, html: `<div class="vo-cmp-w fs-rv"><table class="vo-cmp"><caption class="mk-vh">${th('voyage.comparer')}</caption><thead><tr><td></td>${tete}</tr></thead><tbody>${corps}</tbody></table></div>` };
+}
+
 function tarifs(d) {
   const t = d.tarifs || {};
   if (!avecPrix(d)) return '';
-  const pts = c => String(c.points || '').split('\n').map(x => x.trim()).filter(Boolean);
-  const cartes = t.liste.map(c => `<li class="vo-px${c.vedette ? ' is-top' : ''}">${c.vedette ? `<span class="vo-top mk-mono">${th('voyage.populaire')}</span>` : ''}<h3>${e(c.nom)}</h3><p class="vo-prix"><b>${e(c.prix)}</b><small>${c.unite ? e(c.unite) : th('partage.par_personne')}</small>${t.par_nuit && parNuit(c.prix, d.duree) ? `<span class="vo-pn">${th('voyage.par_nuit', { price: parNuit(c.prix, d.duree) })}</span>` : ''}</p>${c.details ? `<p>${e(c.details)}</p>` : ''}${pts(c).length ? `<ul class="vo-pts">${pts(c).map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${achat(d, c)}${garder(d, c)}</li>`).join('');
-  return section('vo-tf', 'prix', t.titre ? e(t.titre) : th('voyage.prix'), `${t.intro ? `<p class="vo-intro">${e(t.intro)}</p>` : ''}<ul class="vo-pxs${fini(d) ? ' is-fini' : ''}">${cartes}</ul>${t.note ? `<p class="vo-note">${e(t.note)}</p>` : ''}`);
+  const cmp = comparatif(t.liste);
+  const cartes = t.liste.map(c => { const pts = cmp.cols.includes(c) ? [] : points(c); return `<li class="vo-px${c.vedette ? ' is-top' : ''}">${c.vedette ? `<span class="vo-top mk-mono">${th('voyage.populaire')}</span>` : ''}<h3>${e(c.nom)}</h3><p class="vo-prix"><b>${e(c.prix)}</b><small>${c.unite ? e(c.unite) : th('partage.par_personne')}</small>${t.par_nuit && parNuit(c.prix, d.duree) ? `<span class="vo-pn">${th('voyage.par_nuit', { price: parNuit(c.prix, d.duree) })}</span>` : ''}</p>${c.details ? `<p>${e(c.details)}</p>` : ''}${pts.length ? `<ul class="vo-pts">${pts.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${achat(d, c)}${garder(d, c)}</li>`; }).join('');
+  return section('vo-tf', 'prix', t.titre ? e(t.titre) : th('voyage.prix'), `${t.intro ? `<p class="vo-intro">${e(t.intro)}</p>` : ''}${cmp.html}<ul class="vo-pxs${fini(d) ? ' is-fini' : ''}">${cartes}</ul>${t.note ? `<p class="vo-note">${e(t.note)}</p>` : ''}`);
 }
 
 const programme = d => (!cache(d, 'programme') && (d.programme || []).length ? section('vo-pg', 'programme', th('voyage.semaine'),

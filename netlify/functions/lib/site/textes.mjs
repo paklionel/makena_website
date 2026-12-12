@@ -58,7 +58,7 @@ export const GROUPES = [
     ['semaine', 'How the *week looks.*'], ['jour', 'Day {n}'], ['inclus', 'Everything’s *covered.*'], ['non_inclus', 'Not included'],
     ['chambre', 'Room preference'], ['combien', 'How many people, you included?'], ['seul', 'Just me'], ['deux', '2 people'], ['trois', '3 people'],
     ['quatre', '4+ people'], ['whatsapp', 'Join the WhatsApp group'], ['suffixe', 'Makena Group Trips'],
-    ['liste', 'Group Trips'], ['arrivee', 'Check-in'], ['depart', 'Check-out'], ['duree', '{d} days · {n} nights'], ['par_nuit', '{price} a night'], ['garder', 'Hold this room'], ['galerie', 'Moments from the *trip.*'], ['instagram', 'On *Instagram.*'], ['voir_insta', 'Watch on Instagram'], ['rejoindre', 'Join the list'], ['voir', 'See the trip'], ['recap', 'See the recap'], ['des', 'From'], ['passes', 'Past *trips.*'],
+    ['liste', 'Group Trips'], ['arrivee', 'Check-in'], ['depart', 'Check-out'], ['duree', '{d} days · {n} nights'], ['par_nuit', '{price} a night'], ['garder', 'Hold this room'], ['comparer', 'What each package includes'], ['compris', 'Included'], ['pas_compris', 'Not included'], ['galerie', 'Moments from the *trip.*'], ['instagram', 'On *Instagram.*'], ['voir_insta', 'Watch on Instagram'], ['rejoindre', 'Join the list'], ['voir', 'See the trip'], ['recap', 'See the recap'], ['des', 'From'], ['passes', 'Past *trips.*'],
     ['erreur_tel', 'Enter a phone number we can reach you on.', 1], ['erreur_pays', 'Choose your country.', 1],
     ['erreur_envoi', 'We could not save your details. Check your connection and try again.', 1],
   ] },
