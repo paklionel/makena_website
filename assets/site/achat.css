@@ -1,7 +1,5 @@
 /* Achat en ligne sur les pages du nouveau gabarit : panier, paiement Stripe intégré et paliers de prix,
    produits par script.js (logique inchangée) et habillés ici aux couleurs du site. */
-.vo-cart{list-style:none;margin:16px 0 0;padding:0;display:flex;justify-content:flex-end}
-.vo-cart .theme-toggle-item,.vo-cart .currency-selector-item{display:none}
 .cart-nav-btn{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--bord,rgba(0,0,0,.2));background:var(--paper,#fff);color:var(--ink,#1a1410);font:600 15px/1 var(--txt,inherit);cursor:pointer}
 .cart-nav-btn::after{content:"Cart"}
 .cart-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--c1,#ff8a1f);color:#1a1410;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}

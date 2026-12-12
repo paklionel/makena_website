@@ -17,7 +17,7 @@ test('/afriskii : page voyage en vente, vrais billets Stripe, réservation des c
   assert.match(h, /Feb 4–8, 2027/);
   assert.match(h, /<script src="\/assets\/site\/panier\.js\?v=\w+" defer><\/script>/);
   assert.doesNotMatch(h, /src="\/script\.js"/, 'plus l’ancien script de 68 Ko');
-  assert.match(h, /<ul class="nav-links vo-cart"/);
+  assert.doesNotMatch(h, /vo-cart/, 'plus de panier au-dessus des formules : celui de l’en-tête suffit');
 });
 
 test('un voyage sans billet en ligne ne charge pas le panier', async () => {
@@ -51,14 +51,13 @@ test('achat Afriskii : prix du palier en direct, vraie rareté, ouverture du pai
   await ctx.close();
 });
 
-test('panier Afriskii : seul le bouton du panier apparaît (pas de sélecteur de devise ni de thème)', async () => {
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); await horsLigne(ctx);
-  const p = await ctx.newPage();
-  await p.goto(srv.url + '/afriskii');
-  await p.waitForSelector('.vo-cart .cart-nav-btn');
-  const visibles = await p.$$eval('.vo-cart > li', l => l.filter(x => x.offsetParent !== null).map(x => x.className || x.querySelector('button')?.id));
-  assert.deepEqual(visibles, ['makena-cart-nav-btn']);
-  assert.equal(await p.locator('.vo-cart > li').count(), 1, 'ni devise ni thème injectés');
+test('panier Afriskii : aucun bouton panier au-dessus des formules, celui de l’en-tête reste', async () => {
+  const ctx = await b.newContext({ viewport: { width: 375, height: 800 } }); await horsLigne(ctx);
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto(srv.url + '/afriskii', { waitUntil: 'load' }); await p.waitForTimeout(500);
+  assert.equal(await p.locator('#prix .cart-nav-btn, #prix .vo-cart').count(), 0);
+  assert.ok(await p.locator('header [data-mk-cart], header .mk-cart, header a[href*="cart"], header button[aria-label*="art"]').count() >= 1, 'panier dans l’en-tête');
+  assert.deepEqual(errs, []);
   await ctx.close();
 });
 
