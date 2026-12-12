@@ -137,3 +137,9 @@ test('panier au clavier : le focus entre dans le panneau, la page derrière est 
   assert.equal(await p.evaluate(() => document.getElementById('mk-page').inert), false);
   await ctx.close();
 });
+
+test('Afriskii : plus de note « 21+ / refunds » sous les formules (le 21+ reste en haut de page)', async () => {
+  const h = await (await fetch(srv.url + '/afriskii')).text();
+  assert.doesNotMatch(h, /class="vo-note"/);
+  assert.match(h, /21\+/);
+});
