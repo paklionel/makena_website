@@ -86,11 +86,12 @@ test('contrôleur DJ : deux plateaux, table de mixage au centre, pads de couleur
     const r = await p.evaluate(() => {
       const c = s => document.querySelector(s).getBoundingClientRect(), deck = c('.vy-platine'), j = [...document.querySelectorAll('.vy-platine .vy-disc')].map(x => x.getBoundingClientRect()), k = c('#vyarm');
       const pads = [...document.querySelectorAll('.vy-platine .vy-pad')];
-      return { ratio: deck.width / deck.height, jogs: j.length, rond: j.every(x => Math.abs(x.width - x.height) < 1), dans: j.every(x => x.left >= deck.left && x.right <= deck.right && x.top >= deck.top && x.bottom <= deck.bottom),
+      return { large: deck.width, ratio: deck.width / deck.height, jogs: j.length, rond: j.every(x => Math.abs(x.width - x.height) < 1), dans: j.every(x => x.left >= deck.left && x.right <= deck.right && x.top >= deck.top && x.bottom <= deck.bottom),
         centre: j.length === 2 && k.left > j[0].right && k.right < j[1].left, pads: pads.length, couleurs: new Set(pads.map(x => getComputedStyle(x).fill)).size,
         sousJog: j.length === 2 && pads.every(x => x.getBoundingClientRect().top >= j[0].bottom - 1), ov: document.documentElement.scrollWidth - innerWidth,
         titre: (() => { const b = document.querySelector('#vynpt'); return b.scrollWidth <= b.clientWidth + 1; })() };
     });
+    assert.ok(r.large <= (w < 900 ? 132 : 176), `contrôleur discret (${r.large}px)`);
     assert.ok(r.ratio > 1.6, `contrôleur plus large que haut (${r.ratio})`);
     assert.equal(r.jogs, 2); assert.ok(r.rond && r.dans, 'plateaux ronds, dans le contrôleur');
     assert.ok(r.centre, 'le bouton central est entre les deux plateaux');
