@@ -1,6 +1,6 @@
 // Modèle « commun » : ce qui est partagé par toutes les pages (marque, en-tête, menu, pied de page, réseaux).
 import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
-import { PIED_DISQUE, PIED_BRAS, ICONES_RESEAUX } from './deco.mjs';
+import { PIED_BRAS, PIED_SOCLE, PIED_JOG, ICONES_RESEAUX } from './deco.mjs';
 import { tt, th } from '../textes.mjs';
 /* Logo par défaut : 120 px suffit à l'écran (58 px affichés), 240 px pour les écrans très denses. */
 const LOGO = '<img src="/assets/socle/logo-120.webp" srcset="/assets/socle/logo-120.webp 120w, /assets/socle/logo.webp 240w" sizes="58px"';
@@ -18,6 +18,7 @@ export const schema = [
     { cle: 'icone', type: 'image', libelle: L('Icône d’onglet (facultatif)', 'Tab icon (optional)'), aide: L('Image carrée (PNG 180 × 180 px conseillé). Vide : l’icône actuelle.', 'Square image (PNG 180 × 180 px recommended). Empty: the current icon.') }] },
   { cle: 'reseaux', type: 'groupe', requis: true, libelle: L('Réseaux', 'Social'), champs: [
     LIEN('instagram', 'Instagram', 'Instagram'), T('instagram_nom', 'Nom Instagram', 'Instagram handle'),
+    LIEN('tiktok', 'TikTok', 'TikTok', { defaut: 'https://tiktok.com/@makena_entertainment' }),
     LIEN('whatsapp', 'Communauté WhatsApp', 'WhatsApp community'), LIEN('eventbrite', 'Eventbrite', 'Eventbrite')] },
   { cle: 'entete_bouton', type: 'groupe', requis: true, libelle: L('Bouton de l\'en-tête', 'Header button'), champs: BOUTON },
   { cle: 'menu', type: 'liste', requis: true, libelle: L('Menu', 'Menu'), aide: L('Un élément avec des sous-liens devient un groupe dépliable. Cochez « Ajouter les destinations publiées » : chaque page destination y apparaît toute seule, avec ses dates.', 'An item with sub-links becomes a collapsible group. Tick “Add published destinations”: every destination page shows up there by itself, with its dates.'), champs: [...BOUTON,
@@ -73,26 +74,37 @@ export const entete = c => `<header class="mk-top" id="mk-top">
  </div>
 </header>`;
 
-const tete = (m, i) => `<span class="mk-menu-n" aria-hidden="true">${num(i)}</span><span class="mk-menu-l">${e(m.texte)}</span>`;
+/* icône de chaque titre du menu, choisie d'après le lien (repli : étincelle) */
+const ICONES = {
+  dest: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  trip: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M8 7v13M16 7v13"/>',
+  billet: '<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z" transform="translate(0 2)"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+  etoile: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  faq: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',
+  autre: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+};
+const icone = m => { const h = String(m.href || '').toLowerCase(), t = String(m.texte || '').toLowerCase();
+  const k = m.voyages_auto || /trip|voyage/.test(h + t) ? 'trip' : /ticket|billet/.test(h + t) ? 'billet' : /ambassad/.test(h + t) ? 'etoile' : /faq|question/.test(h + t) ? 'faq' : /event|destination|ville|cit/.test(h + t) ? 'dest' : 'autre';
+  return `<svg class="mk-menu-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k]}</svg>`; };
+const tete = m => `${icone(m)}<span class="mk-menu-l">${e(m.texte)}</span>`;
 const sousLien = s => { const im = imageSure(s.image); return `<a href="${href(s.href)}"><span class="mk-menu-c">${e(s.texte)}</span>${s.info ? `<span class="mk-menu-i">${e(s.info)}</span>` : ''}${im ? `<img class="mk-menu-ph" src="${e(im)}" alt="" loading="lazy" decoding="async">` : ''}</a>`; };
 /* élément simple → lien ; élément avec sous-liens → groupe dépliable (fonctionne sans JS) */
 const lienMenu = (m, i) => Array.isArray(m.sous) && m.sous.length
   ? `  <details class="mk-menu-grp"${m.voyages_auto ? "" : " open"}><summary>${tete(m, i)}</summary><div class="mk-menu-sub">${m.sous.map(sousLien).join('')}</div></details>`
   : `  <a href="${href(m.href)}">${tete(m, i)}</a>`;
 
-export const menu = c => `<div class="mk-menu" id="mk-menu">
+export const menu = c => `<div class="mk-menu" id="mk-menu" tabindex="-1">
  <div class="mk-menu-hd"><span class="mk-menu-t">${th('commun.menu')}</span><a class="mk-menu-x" href="#main" role="button"><span class="mk-vh">${th('commun.fermer')}</span><span aria-hidden="true">×</span></a></div>
- <section class="mk-mcart" id="mk-mcart" aria-labelledby="mk-mcart-t" hidden><p class="mk-mcart-t" id="mk-mcart-t">${th('commun.panier_titre')}</p><ul class="mk-mcart-l"></ul><p class="mk-mcart-tot"><span>Total</span><b></b></p><button type="button" class="mk-mcart-go"><span class="mk-mcart-gt">${th('commun.finaliser')}</span><span aria-hidden="true">→</span></button></section>
+ <section class="mk-mcart" id="mk-mcart" aria-labelledby="mk-mcart-t" hidden><p class="mk-mcart-t"><span id="mk-mcart-t">${th('commun.panier_titre')}</span><span class="mk-mcart-nb"></span></p><ul class="mk-mcart-l"></ul><p class="mk-mcart-tot"><span>Total</span><b></b></p><button type="button" class="mk-mcart-go"><span class="mk-mcart-gt">${th('commun.finaliser')}</span><span aria-hidden="true">→</span></button></section>
  <nav aria-label="${e(tt('commun.nav_principale'))}">
 ${c.menu.map((m, i) => lienMenu(m, i)).join('\n')}
  </nav>
  <a class="mk-menu-cta" href="${href(c.entete_bouton.href)}" data-mk-ev="menu_tickets">${e(c.entete_bouton.texte)}<span aria-hidden="true">→</span></a>
  <fieldset class="mk-theme"><legend class="mk-menu-t">${e(tt('commun.theme'))}</legend>${[['auto', 'theme_auto'], ['light', 'theme_clair'], ['dark', 'theme_sombre']].map(([v, k]) => `<label><input type="radio" name="mk-theme" value="${v}"${v === 'auto' ? ' checked' : ''}><span>${e(tt('commun.' + k))}</span></label>`).join('')}</fieldset>
- <div class="mk-menu-ft"><a href="/contact">${th('commun.ecrire')}</a>${c.reseaux.instagram ? `<a href="${href(c.reseaux.instagram)}" target="_blank" rel="noopener">${e(c.reseaux.instagram_nom || 'Instagram')}</a>` : ''}</div>
  <span class="mk-menu-disc" aria-hidden="true"></span>
 </div>`;
 
-const RESEAUX = [['instagram', () => 'Instagram'], ['whatsapp', () => tt('commun.whatsapp')], ['eventbrite', () => 'Eventbrite']];
+const RESEAUX = [['instagram', () => 'Instagram'], ['tiktok', () => 'TikTok'], ['whatsapp', () => tt('commun.whatsapp')], ['eventbrite', () => 'Eventbrite']];
 
 export function pied(c, sansListe = false) {
   sansListe = sansListe || (c.liste && c.liste.actif === false);
@@ -104,7 +116,7 @@ export function pied(c, sansListe = false) {
   const l = c.liste;
   return `<footer class="vy${sansListe ? ' vy-nogl' : ''}" id="vyrc"><div class="mk-wrap vy-rcw">
  <div class="vy-np" aria-live="off"><p class="vy-k">${th('commun.en_lecture')}</p><b id="vynpt">${e(a[0]?.titre || '')}</b><small id="vynps">${a[0] ? e(sub(0, a[0])) : ''}</small></div>
- <div class="vy-deck" aria-hidden="true"><div class="vy-disc">${PIED_DISQUE}</div><div class="vy-arm" id="vyarm">${PIED_BRAS}</div></div>
+ <div class="vy-deck vy-platine" aria-hidden="true">${PIED_SOCLE}<div class="vy-disc">${PIED_JOG}</div><div class="vy-disc vy-disc2">${PIED_JOG}</div><div class="vy-arm" id="vyarm">${PIED_BRAS}</div></div>
  <nav class="vy-sa" aria-label="${e(tt('commun.nav_pied'))}"><p class="vy-sh"><span>${th('commun.face_a')}</span><span>${e(c.marque.nom.split(' ')[0])}</span></p><ol class="vy-tkr" id="vytrk">${pistes}</ol></nav>
  <nav class="vy-sb2" aria-label="${e(tt('commun.nav_aide'))}"><span>${th('commun.face_b')}</span>${b}</nav>
 ${sansListe ? '' : ` <section class="vy-gl3 vy-cp" aria-labelledby="vyglt"><h2 id="vyglt">${e(l.titre)}${l.accent ? ` <em>${e(l.accent)}</em>` : ''}${l.fin ? ' ' + e(l.fin) : ''}</h2>
@@ -121,7 +133,7 @@ ${sansListe ? '' : ` <section class="vy-gl3 vy-cp" aria-labelledby="vyglt"><h2 i
 export const organisation = (c, base) => ({
   '@context': 'https://schema.org', '@type': 'Organization', name: c.marque.nom, alternateName: c.marque.nom_long,
   url: base + '/', logo: absolue(base, imageSure(c.marque.logo) || ''), contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: base + '/contact' },
-  sameAs: [c.reseaux.instagram, c.reseaux.eventbrite].filter(x => lienSur(x)),
+  sameAs: [c.reseaux.instagram, c.reseaux.tiktok, c.reseaux.eventbrite].filter(x => lienSur(x)),
 });
 
 export const rendre = () => { throw new Error('commun ne se rend pas seul'); };
@@ -133,7 +145,7 @@ export const sortie = c => {
   const sugg = ((x.suggestions || []).length ? x.suggestions : (c.menu || []).flatMap(m => m.sous || [])).filter(s => s && s.href && s.texte).slice(0, 3);
   const ligne = s => { const im = imageSure(s.image); return `<li><a class="mk-exit-s" href="${href(s.href)}" data-mk-ev="exit_suggestion">${im ? `<img src="${e(im)}" alt="" width="56" height="56" loading="lazy" decoding="async">` : ''}<span><b>${e(s.texte)}</b>${s.info ? `<small>${e(s.info)}</small>` : ''}</span><i aria-hidden="true">→</i></a></li>`; };
   const texteP = e(x.texte_panier || '').replace('{n}', '<b class="mk-exit-n">0</b>');
-  return `<dialog class="mk-exit" aria-labelledby="mk-exit-tv">
+  return `<dialog class="mk-exit mk-glisse" aria-labelledby="mk-exit-tv">
  <button type="button" class="mk-exit-x"><span class="mk-vh">${th('commun.fermer')}</span><span aria-hidden="true">×</span></button>
  <div class="mk-exit-panier" hidden><h2 id="mk-exit-tp">${e(x.titre_panier || '')}</h2><p>${texteP}</p><button type="button" class="mk-btn mk-btn--org mk-exit-go">${e(x.bouton_panier || '')}<span aria-hidden="true"> →</span></button></div>
  <div class="mk-exit-vide" hidden><h2 id="mk-exit-tv">${e(x.titre_vide || '')}</h2>${x.texte_vide ? `<p>${e(x.texte_vide)}</p>` : ''}${sugg.length ? `<ul>${sugg.map(ligne).join('')}</ul>` : ''}</div>

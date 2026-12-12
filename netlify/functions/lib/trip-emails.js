@@ -1,6 +1,7 @@
 // Textes et chiffres des séjours : lib/trips.js (valeurs du code + écran « Séjours » de l'admin).
 const { configEmail, chargerSejours } = require('./trips');
 const mails = require('./emails-site');
+const { processingFee: fraisCarte } = require('./currency');
 
 const echapper = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -45,7 +46,15 @@ async function envoyerATous(destinataires, subject, html) {
     if (echecs.length) throw new Error(`${echecs.length}/${destinataires.length} email(s) not sent: ${echecs.join(' | ')}`);
 }
 
-async function sendTripConfirmationEmail(supabase, bookingId) {
+/** Montant tel que payé : « €1,137.23 », « $206.28 ». Devise inconnue → dollars. */
+function montant(cents, devise) {
+    const d = String(devise || 'usd').toUpperCase();
+    try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: d, currencyDisplay: 'narrowSymbol' }).format((cents || 0) / 100); }
+    catch { return '$' + ((cents || 0) / 100).toFixed(2); }
+}
+
+/** `paiement` = { amount_total, currency } de la session Stripe (webhook) : montant réellement payé, dans sa devise. */
+async function sendTripConfirmationEmail(supabase, bookingId, paiement = null) {
     await Promise.all([chargerSejours(), mails.chargerEmails()]);
     exigerEnvoi();
 
@@ -70,6 +79,12 @@ async function sendTripConfirmationEmail(supabase, bookingId) {
     const depositPerPerson = (booking.deposit_per_person || config.depositPerPerson * 100) / 100;
     const chargedPerPerson = depositPerPerson + config.depositFee;
     const chargedTotal = (chargedPerPerson * booking.guest_count).toFixed(2);
+    const totalite = booking.payment_type === 'full';
+    // Montant affiché : celui de Stripe s'il est connu (devise réelle) ; sinon le calcul en dollars.
+    const prixCents = Math.round(booking.price_per_person || 0);
+    const payeTexte = paiement && Number.isFinite(paiement.amount_total)
+        ? montant(paiement.amount_total, paiement.currency)
+        : (totalite ? montant((prixCents + fraisCarte(prixCents, 'USD')) * booking.guest_count, 'usd') : '$' + chargedTotal);
     const roomLabel = getRoomLabel(config, booking.room_type, isRoommate);
 
     const guestRows = (guests || []).map((g, i) =>
@@ -88,15 +103,17 @@ async function sendTripConfirmationEmail(supabase, bookingId) {
         : '';
 
     const heroEmoji   = isRoommate ? '🤝' : '🎉';
-    const modele      = mails.emails()[isRoommate ? 'colocation' : 'acompte'];
+    const modele      = mails.emails()[totalite ? 'solde' : (isRoommate ? 'colocation' : 'acompte')];
     const valeurs     = { trip: config.brut.tripName, ref: booking.booking_ref, name: booking.primary_first_name || 'there' };
     const heroTitle   = mails.html(modele.titre, valeurs);
     const heroSubtext = mails.html(modele.intro, valeurs);
 
     const whatsappSubtext = isRoommate ? config.whatsappRoommateText : config.whatsappConfirmText;
 
-    const legalText = isRoommate
-        ? `<strong style="color:rgba(251,191,36,0.9)">Reminder:</strong> Your $${chargedTotal} deposit is <strong>non-refundable and non-transferable</strong>. Makena will match you with compatible roommate(s) — if no match is possible we will contact you directly. The remaining balance will be communicated closer to the travel date. Flights not included. Keep your reference <strong style="color:#fff">${bookingRef}</strong> for your records.`
+    const legalText = totalite
+        ? `<strong style="color:rgba(251,191,36,0.9)">Reminder:</strong> Your ${payeTexte} payment is <strong>non-refundable and non-transferable</strong>. Your trip is paid in full: no balance is due. Flights are not included. Keep your booking reference <strong style="color:#fff">${bookingRef}</strong> for your records.`
+        : isRoommate
+        ? `<strong style="color:rgba(251,191,36,0.9)">Reminder:</strong> Your ${payeTexte} deposit is <strong>non-refundable and non-transferable</strong>. Makena will match you with compatible roommate(s) — if no match is possible we will contact you directly. The remaining balance will be communicated closer to the travel date. Flights not included. Keep your reference <strong style="color:#fff">${bookingRef}</strong> for your records.`
         : `<strong style="color:rgba(251,191,36,0.9)">Reminder:</strong> Your $${(depositPerPerson * booking.guest_count).toFixed(0)} deposit is <strong>non-refundable and non-transferable</strong>. The remaining balance will be communicated by Makena Entertainment closer to the travel date. Flights are not included. Keep your booking reference <strong style="color:#fff">${bookingRef}</strong> for your records.`;
 
     const whatsappBlock = config.whatsappLink
@@ -175,8 +192,8 @@ async function sendTripConfirmationEmail(supabase, bookingId) {
         <td style="padding:10px 0;color:#fff;font-size:13px;text-align:right;font-weight:600">${config.dates}</td>
       </tr>
       <tr style="border-bottom:1px solid #222">
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Deposit paid</td>
-        <td style="padding:10px 0;color:#86EFA9;font-size:13px;text-align:right;font-weight:800">$${chargedTotal}</td>
+        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">${totalite ? 'Paid in full' : 'Deposit paid'}</td>
+        <td style="padding:10px 0;color:#86EFA9;font-size:13px;text-align:right;font-weight:800">${payeTexte}</td>
       </tr>
       <tr>
         <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Trip price / person</td>

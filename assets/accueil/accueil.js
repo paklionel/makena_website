@@ -16,7 +16,10 @@
  const tick = () => {
   let q = Math.max(0, Math.floor((T - now()) / 1000));
   const v = { d: Math.floor(q / 86400) }; q -= v.d * 86400; v.h = Math.floor(q / 3600); q -= v.h * 3600; v.m = Math.floor(q / 60); v.s = q - v.m * 60;
-  $$('#ac-cd [data-u], #ac-cd2 [data-u]').forEach(b => { const u = b.dataset.u; b.textContent = u === 'd' ? v.d : p2(v[u]); });
+  $$('#ac-cd [data-u], #ac-cd2 [data-u]').forEach(b => { const u = b.dataset.u, t = String(u === 'd' ? v.d : p2(v[u]));
+   if (b.textContent === t) return; b.textContent = t;
+   /* tuile qui bascule quand sa valeur change (haut de page) */
+   const tu = b.closest('#ac-cd > span'); if (tu && !RM) { tu.classList.remove('tic'); void tu.offsetWidth; tu.classList.add('tic'); } });
  };
  tick(); if (!RM) setInterval(tick, 1000);
 
@@ -39,8 +42,13 @@
  const tks = $('#ac-tks');
  if (tks) {
   tks.addEventListener('scroll', () => { const w = tks.firstElementChild.offsetWidth + 14, i = clamp(Math.round(tks.scrollLeft / w), 0, tks.children.length - 1); $$('.dts i', main).forEach((x, k) => x.classList.toggle('on', k === i)); }, { passive: true });
+  /* le nom d'un voyage tient sur sa ligne à côté de la date : il rétrécit s'il est trop long */
+  const noms = () => $$('.pm h3', tks).forEach(h => { h.style.fontSize = ''; let f = parseFloat(getComputedStyle(h).fontSize); while (h.scrollWidth > h.clientWidth + 1 && f > 14) h.style.fontSize = --f + 'px'; });
+  noms(); addEventListener('resize', noms); if (d.fonts) d.fonts.ready.then(noms);
   $$('.pass', tks).forEach(pass => {
    const ps = $('.ps', pass); if (!ps) return;
+   /* retour sur la page (cache du navigateur) : le talon arraché reprend sa place */
+   addEventListener('pageshow', () => { if (!pass.classList.contains('torn')) return; pass.classList.remove('torn'); ps.classList.remove('gone'); ps.style.transition = RM ? 'none' : 'transform .6s var(--e),opacity .4s'; ps.style.transform = ''; ps.style.opacity = ''; });
    let g = null, glisse = false;
    const go = () => { if (ps.hasAttribute('data-ac-reserve')) track('home_reserve', { s: 'tear' }); location.assign(ps.getAttribute('href')); };
    const tear = () => { ps.classList.add('gone'); pass.classList.add('torn'); ps.style.transition = 'transform .9s cubic-bezier(.5,0,.9,.4),opacity .9s'; ps.style.transform = 'translate(60vw,160px) rotate(40deg)'; ps.style.opacity = '0'; setTimeout(go, RM ? 0 : 500); };
@@ -54,33 +62,39 @@
  }
 
  /* barre du bas : reprend l'événement ouvert dans « Coming up » */
- const barre = row => { const sb = d.querySelector('.mk-sb[data-mk-manual]'), a = row && $('.dtl a', row); if (!sb || !a) return;
+ const barre = row => { const sb = d.querySelector('.mk-sb[data-mk-manual]'), a = row && $('a.bk2', row); if (!sb || !a) return;
   const m = $('.mk-mono', sb), t = $('b', sb), k = $('a', sb), ville = $('.tiles', row).getAttribute('aria-label').replace('Washington D.C.', 'D.C.');
-  if (m) m.textContent = $('.tp b', row).textContent; if (t) t.textContent = ville + ' · ' + $('.ev2', row).textContent.trim();
-  if (k) { k.setAttribute('href', a.getAttribute('href')); k.textContent = a.textContent.replace('→', '').trim(); } };
+  if (m) m.textContent = $('.tp b', row).textContent; if (t) t.textContent = ville + ' · ' + $('.ev2 span', row).textContent.trim();
+  if (k) { k.setAttribute('href', a.getAttribute('href')); k.textContent = $('.go', a).textContent.replace('→', '').trim(); } };
 
  /* Coming up : filtre, hauteur de la liste, lettres qui défilent, détails */
  const board = $('#ac-board'), cscr = $('#ac-cscr'), cfl = $('#ac-cfl');
  if (board && cscr) {
   const rows = $$('.rowb', board), ALPH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const visibles = () => rows.filter(r => !r.hidden);
-  const size = () => { const rs = visibles(); if (!rs.length) return; let h = 14; rs.slice(0, 3).forEach(r => h += r.offsetHeight + 10); if (rs.length > 3) h += 26; cscr.style.setProperty('--ch', h + 'px'); };
+  /* fondu : aussi grand que ce qui reste à faire défiler de chaque côté (0 quand tout est visible) */
+  const fondu = () => { const reste = cscr.scrollHeight - cscr.clientHeight - cscr.scrollTop; cscr.style.setProperty('--ft', Math.max(0, Math.min(34, cscr.scrollTop)) + 'px'); cscr.style.setProperty('--fb', Math.max(0, Math.min(34, reste)) + 'px'); };
+  const size = () => { const rs = visibles(); if (!rs.length) return; const cs = getComputedStyle(cscr); let h = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom); rs.slice(0, 3).forEach((r, i) => h += r.offsetHeight + (i ? 10 : 0)); if (rs.length > 3) h += 36; cscr.style.setProperty('--ch', Math.ceil(h) + 'px'); fondu(); };
   const flip = row => $$('.tl', row).forEach((t, i) => { const f = t.dataset.c; let n = 0; const steps = 5 + (i % 4);
    const step = () => { t.classList.remove('fl'); void t.offsetWidth; t.classList.add('fl'); if (n++ < steps) { t.textContent = ALPH[Math.random() * 26 | 0]; setTimeout(step, 60); } else t.textContent = f; };
    setTimeout(step, i * 45); });
   if (!RM) { const fo = new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); flip(e.target); } }), { threshold: .5 }); rows.forEach(r => fo.observe(r)); }
-  $$('.dtl', board).forEach(x => { x.inert = !x.classList.contains('open'); }); /* lien « Get notified » hors du parcours clavier tant que la ligne est fermée */
-  board.addEventListener('click', e => { const b = e.target.closest('.bk2'); if (!b) return; const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o); b.nextElementSibling.inert = !o; if (o) barre(b.closest('.rowb')); });
+  /* un clic ouvre la page : la carte se presse un court instant, puis on part (sans attente si mouvements réduits) */
+  board.addEventListener('click', e => { const a = e.target.closest('a.bk2'); if (!a || RM || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+   e.preventDefault(); a.closest('.rowb').classList.add('part'); setTimeout(() => { location.href = a.href; }, 190); });
+  addEventListener('pageshow', () => rows.forEach(r => r.classList.remove('part')));
   /* « On sale » (en vente ou programmé) d'abord, choisi au chargement sur mobile (sur PC, « All » : les cartes tiennent côte à côte, ventes en tête) ; « All » montre tout, en vente en tête */
   const filtrer = b => { const v = b.dataset.f === 'vente', l = $$('button', cfl);
    l.forEach(x => x.setAttribute('aria-pressed', x === b)); cfl.dataset.v = l.indexOf(b); rows.forEach(r => { r.hidden = v && !r.hasAttribute('data-vente'); }); cscr.scrollTop = 0; size(); };
   if (cfl) { cfl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) filtrer(b); }); const parDefaut = matchMedia('(min-width:1100px)').matches ? $('[data-f="all"]', cfl) : $('[aria-pressed="true"]', cfl); if (parDefaut) filtrer(parDefaut); }
-  cscr.addEventListener('scroll', () => cscr.classList.toggle('end', cscr.scrollTop + cscr.clientHeight >= cscr.scrollHeight - 4), { passive: true });
+  cscr.addEventListener('scroll', fondu, { passive: true });
   size(); addEventListener('resize', size); if (d.fonts) d.fonts.ready.then(size);
+  /* la liste change de hauteur (filtre, polices) : le fondu se recale tout seul */
+  if (window.ResizeObserver) { const ro = new ResizeObserver(fondu); ro.observe(cscr); const bd0 = $('#ac-board'); if (bd0) ro.observe(bd0); }
   /* adresse /#ev-ville : remet « All » si besoin, ouvre la ligne (sans la refermer), y amène la vue et le focus */
   const openRow = (id, now) => { const row = id && d.getElementById(id); if (!row || !board.contains(row)) return false;
    if (row.hidden && cfl) { const all = $('[data-f="all"]', cfl); if (all) all.click(); }
-   const b = $('.bk2', row); if (b.getAttribute('aria-expanded') !== 'true') b.click();
+   const b = $('.bk2', row); barre(row);
    row.scrollIntoView({ behavior: RM || now ? 'auto' : 'smooth', block: 'nearest' }); b.focus({ preventScroll: true }); return true; };
   if (/^#ev-[a-z]+$/.test(location.hash)) { const id = location.hash.slice(1); openRow(id, true); /* les hauteurs bougent au chargement des polices : on recale */ (d.fonts ? d.fonts.ready : Promise.resolve()).then(() => openRow(id, true)); }
  }
@@ -94,16 +108,36 @@
    bands.forEach(b => { const s = +b.dataset.s; b.x -= s * .7 + sv * .5 * s; const w = b.scrollWidth / 4; if (b.x < -w) b.x += w; if (b.x > 0) b.x -= w; b.style.transform = `translate3d(${b.x}px,0,0)`; });
    rq = requestAnimationFrame(f); };
   new IntersectionObserver(es => { vu = es.some(e => e.isIntersecting); lastY = scrollY; if (vu && !rq) rq = requestAnimationFrame(f); }).observe(bands[0].closest('.bandw') || bands[0]); /* pause hors de l'écran */
+  /* pendant le défilement : au hasard, un genre devient une ville (puis revient), un point devient une icône (puis revient). Les quatre tours changent ensemble : la boucle reste sans saut. */
+  const bd = $('#band'), piste = bands[0], villes = bd && (bd.dataset.villes || '').split('|').filter(Boolean);
+  if (bd && villes.length) {
+   const ICO = ['<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+    '<path d="M3 9V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a3 3 0 0 0 0 6v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a3 3 0 0 0 0-6z"/><path d="M14 6v2M14 11v2M14 16v2"/>',
+    '<path d="M12 2v3"/><circle cx="12" cy="13" r="8"/><path d="M4 13h16M12 5c-3 2.5-3 13.5 0 16M12 5c3 2.5 3 13.5 0 16M5.5 9h13M5.5 17h13"/>',
+    '<rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M12 6h.01M12 14h.01"/>',
+    '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M6 12a6 6 0 0 1 6-6"/>',
+    '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+    '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/>',
+    '<path d="M8 22h8M12 11v11M5 3h14l-7 8z"/><path d="M7.5 6h9"/>',
+    '<path d="M13 8c0-2.8-2.2-5-5-5C6.7 3 5.5 3.5 4.6 4.300M15.4 10.900c2-2 2-5.2 0-7.1-.6-.6-1.3-1-2.1-1.300M13 8c1.3-1.3 3.3-1.3 4.6 0 .9.9 1.3 2 1.3 3.200M13 8c-1.8-1.8-4.8-1.8-6.6 0-.6.6-1 1.3-1.2 2M13 8c-1 4.7-2 9.3-2 14h3c0-4.7-.3-9.3-1-14z"/>'];
+   const n = piste.children.length / 4, tour = (k, sel) => [0, 1, 2, 3].map(t => $(sel, piste.children[t * n + k])), genre = [...Array(n)].map((_, k) => $('.bw', piste.children[k]).textContent);
+   const etatMot = Array(n).fill(''), etatIco = Array(n).fill(-1), hasard = m => Math.floor(Math.random() * m);
+   const mot = k => { const va = !etatMot[k], libres = villes.filter(v => !etatMot.includes(v)), txt = va ? libres[hasard(libres.length)] : genre[k]; if (!txt) return; etatMot[k] = va ? txt : '';
+    tour(k, '.bw').forEach(el => { const w0 = el.offsetWidth; el.style.width = w0 + 'px'; el.classList.remove('entre'); el.classList.add('sort');
+     setTimeout(() => { el.textContent = txt; el.classList.toggle('v', va); el.style.width = 'auto'; const w = el.offsetWidth; el.style.width = w0 + 'px'; void el.offsetWidth; el.style.width = w + 'px'; el.classList.remove('sort'); el.classList.add('entre'); }, 220); }); };
+   const ico = k => { const va = etatIco[k] < 0 || Math.random() < .6; etatIco[k] = va ? hasard(ICO.length) : -1; tour(k, '.bi').forEach(el => { el.innerHTML = va ? `<svg viewBox="0 0 24 24">${ICO[etatIco[k]]}</svg>` : ''; }); };
+   let tic = 0; setInterval(() => { if (!vu || d.hidden) return; tic++; if (tic % 2) { /* au plus la moitié des mots en ville à la fois */ const k = hasard(n); if (etatMot[k] || etatMot.filter(Boolean).length < Math.ceil(n / 2)) mot(k); else mot(etatMot.findIndex(Boolean)); } else ico(hasard(n)); }, 900);
+  }
  }
 
  /* chiffres : compteurs et petites visualisations, rejouables au toucher */
  const VZ = {
   c1: k => { $('.viz', k).innerHTML = Array.from({ length: 13 }, (_, i) => `<i style="--i:${i}"></i>`).join(''); },
   c2: k => { $('.eq', k).innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="--h:${8 + Math.round(Math.random() * 24)}px;--d:${(i * .07).toFixed(2)}s"></i>`).join(''); },
-  c3: k => { $('.viz', k).innerHTML = [8, 28, 47, 68, 89].map((x, i) => `<span class="pin" style="left:${x}%;--i:${i};--c:${['#FF2E93', '#FF8A1F', '#10B5B0', '#07788A', '#1A1410'][i]};bottom:${i % 2 ? 9 : 1}px"><u></u><s></s></span>`).join(''); },
+  c3: k => { $('.viz', k).innerHTML = [8, 28, 47, 68, 89].map((x, i) => `<span class="pin" style="left:${x}%;--i:${i};--c:${['#FF2E93', '#FF8A1F', '#10B5B0', '#07788A', 'currentColor'][i]};bottom:${i % 2 ? 9 : 1}px"><u></u><s></s></span>`).join(''); },
   c4: k => { const P = 'M11 0 L3 -1.8 L-1.5 -9 L-4.5 -9 L-2.5 -1.6 L-8 -1.6 L-9.5 -4.4 L-12 -4.4 L-10.5 0 L-12 4.4 L-9.5 4.4 L-8 1.6 L-2.5 1.6 L-4.5 9 L-1.5 9 L3 1.8Z';
    const pl = RM ? `<path transform="translate(75 9)" d="${P}" fill="#FF8A1F"/>` : `<path d="${P}" fill="#FF8A1F"><animateMotion begin="indefinite" dur="3.8s" repeatCount="indefinite" rotate="auto"><mpath href="#ac-fp"/></animateMotion></path>`;
-   $('.viz', k).innerHTML = `<svg viewBox="0 0 150 40" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path id="ac-fp" d="M8 34 Q75 -16 142 34" fill="none" stroke="#1A1410" stroke-opacity=".55" stroke-width="1.8" stroke-dasharray="3 5"/>${pl}</svg>`; }
+   $('.viz', k).innerHTML = `<svg viewBox="0 0 150 40" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path id="ac-fp" d="M8 34 Q75 -16 142 34" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.8" stroke-dasharray="3 5"/>${pl}</svg>`; }
  };
  const kid = k => [...k.classList].find(c => /^c\d$/.test(c));
  /* l'avion part avec les compteurs : lancé ici, pas par l'horloge SVG (Safari démarre tard une animation insérée) */
@@ -122,9 +156,14 @@
  const pb = $('#pb'), ps2 = $('#ps2');
  if (pb && ps2) {
   const secs = $$('.pg2', ps2), rf = $('#rlf'), cab = $('#cab'), nds = $$('#rail .nd'), cols = secs.map(s => getComputedStyle(s).getPropertyValue('--ac').trim());
+  const scene = $('.pbs', pb), HAUT = parseFloat(getComputedStyle(scene).top) || 0;
   let tk = 0, vu0 = 0;
   const size = () => { const bh = ps2.clientHeight; pb.style.setProperty('--bh', bh + 'px'); const gh = bh * 1.9, mx = Math.max(1, secs.length * gh - bh); nds.forEach((n, i) => { n.style.top = (i * gh / mx * 100) + '%'; }); };
-  const upd = () => { tk = 0; if (RM) return; const s = ps2.scrollTop, bh = ps2.clientHeight, gh = bh * 1.9, mx = Math.max(1, ps2.scrollHeight - bh), p = clamp(s / mx, 0, 1);
+  const upd = () => { tk = 0; if (RM) return;
+   /* la page fait avancer les éditions : la scène colle à l'écran, sa position dans le bloc donne l'avancement */
+   const cadre = pb.getBoundingClientRect(), course = cadre.height - scene.offsetHeight;
+   if (course > 1) ps2.scrollTop = clamp((HAUT - cadre.top) / course, 0, 1) * (ps2.scrollHeight - ps2.clientHeight);
+   const s = ps2.scrollTop, bh = ps2.clientHeight, gh = bh * 1.9, mx = Math.max(1, ps2.scrollHeight - bh), p = clamp(s / mx, 0, 1);
    /* première édition : se dévoile pendant que la frise entre à l'écran (puis reste pleine) */
    const r = pb.getBoundingClientRect(), entree = clamp((innerHeight * .92 - r.top) / (innerHeight * .55), 0, 1); vu0 = Math.max(vu0, entree);
    secs.forEach((sc, g) => { const t = g ? clamp((s - g * gh) / (gh - bh), 0, 1) : vu0, dd = ez(clamp((t - .05) / (g ? .3 : .95), 0, 1)), dys = $$('.dy', sc), n = dys.length;
@@ -135,7 +174,7 @@
    if (cab) { cab.style.top = (p * 100) + '%'; cab.style.background = cols[clamp(Math.floor((s + bh * .5) / gh), 0, secs.length - 1)] || ''; }
    nds.forEach((n, i) => n.classList.toggle('on', s >= i * gh - 4)); };
   ps2.addEventListener('scroll', () => { if (!tk) tk = requestAnimationFrame(upd); }, { passive: true });
-  addEventListener('scroll', () => { if (vu0 < 1 && !tk) tk = requestAnimationFrame(upd); }, { passive: true });
+  addEventListener('scroll', () => { if (!tk) tk = requestAnimationFrame(upd); }, { passive: true });
   addEventListener('resize', () => { size(); upd(); }); size(); upd();
  }
 
@@ -197,17 +236,13 @@
  };
  addEventListener('scroll', onS, { passive: true }); onS();
 
- /* FAQ : la liste devient une discussion */
- const faq = $('#ac-faq'), qs = $('#ac-qs'), msgs = $('#ac-msgs');
- if (faq && qs && msgs) {
-  const QA = $$('.qa details', faq).map(x => [x.querySelector('summary').textContent, x.querySelector('p').textContent]);
-  qs.innerHTML = ''; QA.forEach((q, i) => { const b = d.createElement('button'); b.type = 'button'; b.dataset.i = i; b.textContent = q[0]; qs.append(b); });
-  qs.hidden = false; root.classList.add('ac-chat');
-  qs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; b.disabled = true; const q = QA[+b.dataset.i];
-   const u = d.createElement('div'); u.className = 'bub u'; u.textContent = q[0]; msgs.append(u);
-   const t = d.createElement('div'); t.className = 'bub b t'; t.innerHTML = '<i></i><i></i><i></i>'; msgs.append(t);
-   setTimeout(() => { t.className = 'bub b'; t.textContent = q[1]; }, RM ? 0 : 900); track('home_faq', { s: 'q' + (+b.dataset.i + 1) }); });
- }
+ /* « Get your spot » : glisser le bouton ouvre la page, comme un clic */
+ const kick = $('.abx .kick');
+ if (kick) { let kx = null;
+  kick.addEventListener('pointerdown', e => { kx = e.clientX; });
+  addEventListener('pointerup', e => { if (kx != null && Math.abs(e.clientX - kx) > 40) location.href = kick.href; kx = null; });
+  addEventListener('pointercancel', () => { kx = null; });
+  kick.addEventListener('dragstart', e => e.preventDefault()); }
 
  /* « Get on the list » : contrôle à la sortie du champ et à l'envoi, effacé pendant la saisie, puis suite sur sign-up */
  const jf = $('#ac-jf'), je = $('#ac-je'), jm = $('#ac-jm');
@@ -248,10 +283,18 @@
   cf.addEventListener('pointermove', e => { if (x0 != null && Math.abs(e.clientX - x0) > 10) bouge = true; });
   addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; main(); if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) aller(a + (dx < 0 ? 1 : -1), true); setTimeout(() => { bouge = false; }, 0); });
   cf.addEventListener('pointercancel', () => { x0 = null; bouge = false; });
-  /* défile seul toutes les 3,4 s : seulement à l'écran, onglet visible, jamais en mouvement réduit ; 6 s de répit après un geste */
+  /* défile seul : seulement à l'écran, onglet visible, jamais en mouvement réduit ; 6 s de répit après un geste */
   if (!RM) {
    if ('IntersectionObserver' in window) new IntersectionObserver(es => { vu = es[0].isIntersecting; }, { threshold: .4 }).observe(cf); else vu = true;
-   setInterval(() => { if (vu && !document.hidden && Date.now() >= pause && x0 == null) aller(a + 1, true); }, 3400);
+   /* une photo reste 2 s ; une vidéo est lue jusqu'au bout (retour au début ou fin), 30 s au plus */
+   let vue = -1, debut = 0, avant = 0;
+   setInterval(() => { if (!vu || document.hidden || x0 != null) { debut = Date.now(); return; }
+    const v = $('video', cs[a]), t = Date.now();
+    if (vue !== a) { vue = a; debut = t; avant = 0; if (v && !v.hidden) { try { v.currentTime = 0; } catch (e) {} } return; }
+    if (t < pause) { debut = t; return; }
+    if (v && !v.hidden && !v.error && !v.paused && t - debut < 30000) { const c = v.currentTime, fini = v.ended || c < avant - .05; avant = c; if (!fini) return; }
+    else if (t - debut < 2000) return;
+    aller(a + 1, true); }, 100);
   }
  }
 

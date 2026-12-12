@@ -2,6 +2,7 @@
 // « Répondre » dans la boîte de réception écrit directement au visiteur.
 const { champTropLong } = require('./lib/champs');
 const mails = require('./lib/emails-site');
+const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 
 const SUJETS = { tickets: 'Tickets', trips: 'Group trips', refunds: 'Refunds', partnership: 'Partnership / press', other: 'Other' };
 const MAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/;
@@ -11,8 +12,12 @@ function json(statusCode, body) {
     return { statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
 }
 
+/** Une seule ligne : retours à la ligne et caractères de contrôle remplacés par une espace (le nom va dans l'objet de l'e-mail). */
+const sansControle = v => String(v || '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').replace(/ {2,}/g, ' ').trim();
+
 exports.handler = async function (event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
+    if (tropDEnvois(event, 'contact', 5)) return REPONSE_429;
     let p;
     try { p = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Invalid request body.' }); }
     if (!p || typeof p !== 'object') return json(400, { error: 'Invalid request body.' });
@@ -21,7 +26,7 @@ exports.handler = async function (event) {
     if (String(p.website || '').trim()) return json(200, { ok: true });
 
     const v = {
-        name: String(p.name || '').trim(),
+        name: sansControle(p.name),
         email: String(p.email || '').trim().toLowerCase(),
         topic: String(p.topic || 'other'),
         message: String(p.message || '').trim(),

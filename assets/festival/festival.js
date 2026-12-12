@@ -8,16 +8,19 @@
  const cd = d.querySelector('.fs-cd');
  if (cd) {
   const cible = new Date(cd.dataset.cible).getTime(), u = k => cd.querySelector('[data-u="' + k + '"]');
+  /* le chiffre qui change tombe en place (rien en mouvement réduit) */
+  const poser = (el, v) => { if (el.textContent === v) return; el.textContent = v; if (RM) return; el.classList.remove('fs-tic'); void el.offsetWidth; el.classList.add('fs-tic'); };
   const tic = () => {
    const reste = cible - maintenant();
    if (!(reste > 0)) { cd.hidden = true; return false; }
    const min = Math.floor(reste / 60000);
-   u('d').textContent = Math.floor(min / 1440);
-   u('h').textContent = String(Math.floor(min / 60) % 24).padStart(2, '0');
-   u('m').textContent = String(min % 60).padStart(2, '0');
+   poser(u('d'), String(Math.floor(min / 1440)));
+   poser(u('h'), String(Math.floor(min / 60) % 24).padStart(2, '0'));
+   poser(u('m'), String(min % 60).padStart(2, '0'));
+   if (u('s')) poser(u('s'), String(Math.floor(reste / 1000) % 60).padStart(2, '0'));
    cd.hidden = false; return true;
   };
-  if (tic()) setInterval(tic, 30000);
+  if (tic()) setInterval(tic, u('s') ? 1000 : 30000);
  }
 
  /* onglets par jour (un jeu par section) : la bulle glisse sous le bouton choisi, les autres jours se masquent */
@@ -83,6 +86,17 @@
   }, 3200);
  }
 
+ /* « Good to know » : bande de cartes à glisser à la souris (le doigt et le clavier défilent nativement) et barre de progression */
+ const gl = d.querySelector('#know .fs-gl'), gb = d.querySelector('#know .fs-gb i');
+ if (gl) {
+  const barre = () => { if (gb) gb.style.width = Math.min(100, (gl.scrollLeft + gl.clientWidth) / gl.scrollWidth * 100) + '%'; };
+  gl.addEventListener('scroll', barre, { passive: true }); addEventListener('resize', barre); barre();
+  let gx = null, g0 = 0;
+  gl.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; gx = e.clientX; g0 = gl.scrollLeft; gl.classList.add('is-glisse'); e.preventDefault(); });
+  addEventListener('pointermove', e => { if (gx != null) gl.scrollLeft = g0 - (e.clientX - gx); });
+  addEventListener('pointerup', () => { if (gx == null) return; gx = null; gl.classList.remove('is-glisse'); barre(); });
+ }
+
  /* apparitions au défilement (aucune avec reduced-motion) */
  const blocs = [...d.querySelectorAll('.fs-rv')];
  if (RM || !('IntersectionObserver' in window)) blocs.forEach(b => b.classList.add('in'));
@@ -90,4 +104,13 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
   blocs.forEach(b => io.observe(b));
  }
+
+ /* « Get tickets » d'une soirée du programme : la soirée va au panier (script du panier chargé au besoin), qui s'ouvre */
+ d.querySelectorAll('.fs-cmd').forEach(bt => bt.addEventListener('click', () => {
+  const mk = window.MK && window.MK.chargerPanier;
+  if (!mk) return;
+  bt.disabled = true;
+  mk().then(c => { if (c.add) c.add({ id: bt.dataset.ticketId, name: bt.dataset.nom, price: +bt.dataset.prix, currency: bt.dataset.devise }); })
+   .catch(() => {}).finally(() => { bt.disabled = false; });
+ }));
 })();

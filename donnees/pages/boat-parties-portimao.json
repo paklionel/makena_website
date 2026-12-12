@@ -2,35 +2,39 @@
  "slug": "guide-boat",
  "etiquette": "Portimão guide",
  "titre": "Boat parties in Portimão",
- "intro": "The Makena Boat Party: DJs, the Portimão coastline and one of the strongest day experiences of Afronation week.",
+ "intro": "The Makena Boat Party took four hours on the water off Portimão during Afronation week 2026. It is not on the 2027 programme yet, so here is what is already on sale for June 5 to 13, 2027, and what the boat looked like last year.",
  "sections": [
   {
-   "titre": "The 2026 boat party",
-   "texte": "Limited by the size of the boat: it is the event with the fewest places.",
-   "cartes": [
-    {
-     "nom": "Makena Boat Party",
-     "quand": "Jul 2, 2026 · 12 PM – 4 PM",
-     "type": "bateau",
-     "texte": "Set sail with DJs and the crowd for four hours on the water.",
-     "photo": "images/festival/portimao/makena-boat-party.webp",
-     "lien": "/events/portimao-makena-boat-party"
-    }
-   ]
+   "titre": "The boat party in 2026",
+   "texte": "On July 2, 2026, the boat left with DJs and the crowd from noon to 4 PM, about four hours along the Portimão coastline. The size of the boat sets the number of places, which made it the event with the fewest tickets of the week.\n\nIf a boat party is added for 2027, it will show up on this page and on the Afronation page. Sign up to hear first.",
+   "cartes": []
+  },
+  {
+   "titre": "Good to know",
+   "texte": "Like every Makena party, the boat was 18+, with a photo ID checked. Faro Airport is the closest airport to Portimão.",
+   "cartes": []
   }
  ],
  "faq": [
   {
    "q": "When is Afronation week 2027?",
-   "r": "Makena's Afronation week runs June 5–13, 2027 in Portimão. Tap Get notified to hear first when tickets open."
+   "r": "Makena's Afronation week runs June 5 to 13, 2027, in Portimão on the Algarve coast. Tickets are on sale now, party by party or as a pass."
   },
   {
    "q": "How old do I need to be?",
-   "r": "18 or older, with a photo ID checked at the door."
+   "r": "18 or older. Bring a photo ID: it is checked at the door of every party."
   },
   {
    "q": "How long is the boat party?",
-   "r": "About four hours, from noon to 4 PM in 2026."
+   "r": "About four hours: from noon to 4 PM in 2026."
+  },
+  {
+   "q": "Is there a boat party in 2027?",
+   "r": "Not on the programme yet. Sign up to hear first if one is added."
+  },
+  {
+   "q": "Which airport is closest to Portimão?",
+   "r": "Faro Airport is the closest airport to Portimão."
   }
  ],
  "liens": [
@@ -51,7 +55,7 @@
   }
  ],
  "seo_titre": "Boat Parties in Portimão 2027 | Makena",
- "seo_description": "The Makena Boat Party in Portimão during Afronation week. 2027 dates: June 5–13. Get notified when tickets open.",
+ "seo_description": "The Makena Boat Party in Portimão during Afronation week: four hours on the water in 2026. See what is on sale for June 5 to 13, 2027.",
  "cible": {
   "titre": "Afronation week 2027",
   "debut": "2027-06-05",
@@ -59,5 +63,7 @@
   "lien": "/afronation",
   "bouton": "See the week",
   "inscription": "/sign-up"
- }
+ },
+ "filtre": "bateau",
+ "passees": 4
 }

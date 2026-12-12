@@ -23,6 +23,7 @@ const SCHEMA_SEJOURS = [{
     T('destination', 'Destination', 'Destination', { max: 120 }),
     T('hebergement', 'Hébergement', 'Accommodation', { max: 120 }),
     T('dates', 'Dates affichées', 'Dates shown', { max: 80 }),
+    T('fin', 'Dernier jour du séjour (AAAA-MM-JJ)', 'Last day of the trip (YYYY-MM-DD)', { max: 10, motif: '^\\d{4}-\\d{2}-\\d{2}$', aide: L('Après ce jour, le séjour n’est plus réservable en ligne. Vide : toujours réservable.', 'After this day the trip can no longer be booked online. Empty: always bookable.') }),
     N('acompte', 'Acompte par personne ($)', 'Deposit per person ($)', { requis: true, aide: L('Non remboursable. Les frais de carte s’ajoutent au paiement.', 'Non-refundable. Card fees are added at checkout.') }),
     T('page_retour', 'Page de réservation (adresse sans le domaine)', 'Booking page (address without the domain)', { max: 120, motif: PAGE, aide: L('Ex. afriskii-snow-escape. Le client y revient après le paiement.', 'E.g. afriskii-snow-escape. The customer comes back here after paying.') }),
     B('colocation', 'Colocation proposée (une personne seule dans une chambre partagée)', 'Roommate matching offered (one person in a shared room)'),

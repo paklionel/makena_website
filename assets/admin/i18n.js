@@ -56,7 +56,7 @@ const T = {
     jour: ['Jour', 'Day'], nuit: ['Nuit', 'Night'], bateau: ['Bateau', 'Boat'],
     rose: ['Rose', 'Pink'], orange: ['Orange', 'Orange'], turquoise: ['Turquoise', 'Teal'],
     standard: ['Standard (crème)', 'Standard (cream)'], or: ['Or', 'Gold'],
-    soleil: ['Soleil', 'Sun'], etoiles: ['Étoiles', 'Stars'], flocon: ['Flocon', 'Snowflake'], avion: ['Avion', 'Plane'], carte: ['Carte', 'Map'], tshirt: ['T-shirt', 'T-shirt'], lune: ['Lune', 'Moon'],
+    soleil: ['Soleil', 'Sun'], etoiles: ['Étoiles', 'Stars'], flocon: ['Flocon', 'Snowflake'], avion: ['Avion', 'Plane'], carte: ['Carte', 'Map'], tshirt: ['T-shirt', 'T-shirt'], lune: ['Lune', 'Moon'], calendrier: ['Calendrier', 'Calendar'], horloge: ['Horloge', 'Clock'], billet: ['Billet', 'Ticket'],
     merci: ['Merci (après le paiement)', 'Thank you (after payment)'], billet: ['Billet (QR code)', 'Ticket (QR code)'],
     inscription: ['Inscription', 'Sign-up'], ambassadeur: ['Ambassadeur', 'Ambassador'],
   },

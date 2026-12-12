@@ -11,6 +11,7 @@ function json(statusCode, body) {
 }
 
 const mails = require('./lib/emails-site');
+const { TRIP_CONFIGS, chargerSejours, sejourTermine } = require('./lib/trips');
 
 /** Lien de l'annonce : adresse du site (/page) complétée, ou lien https tel quel. */
 function lienAnnonce(lien, siteUrl) {
@@ -131,7 +132,10 @@ exports.handler = async function (event) {
             }
             if (typeof body.test === 'string') essai = body.test.trim();
             envoi = idEnvoi(body.envoi);
-        } catch (_) {}
+        } catch (_) {
+            /* requête illisible : jamais d'envoi à toute la liste par défaut */
+            return json(400, { error: 'Invalid request body.' });
+        }
         if (essai !== null && !adresseValide(essai)) return json(400, { error: 'Invalid test email address.' });
 
         const { data: allContacts, error } = await supabase
@@ -158,6 +162,11 @@ exports.handler = async function (event) {
         }
 
         await mails.chargerEmails();
+        /* Annonce jamais réécrite depuis Punta Cana 2026, séjour fini : on n'annonce pas à toute la liste un séjour terminé. */
+        await chargerSejours();
+        if (essai === null && mails.emails().annonce.sujet === mails.DEFAUTS_EMAILS.annonce.sujet && sejourTermine(TRIP_CONFIGS.PC2026)) {
+            return json(409, { error: 'The announcement still describes Punta Cana 2026, which has ended. Update it in Settings › Emails › Announcement before sending.' });
+        }
         const results = await envoyerParLots(contacts.map(contact => {
             const firstName = contact.first_name || 'Hey';
             return {

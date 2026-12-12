@@ -18,6 +18,7 @@ etendre({
   ve_confirmer_remb: ['Rembourser {m} à {n} ? L’argent repart tout de suite sur sa carte. Impossible d’annuler.', 'Refund {m} to {n}? The money goes back to their card right away. This cannot be undone.'],
   ve_rembourse_tout: ['Remboursé', 'Refunded'], ve_sans_paiement: ['Pas de paiement Stripe', 'No Stripe payment'],
   ve_err_montant: ['Montant refusé : entre 0,01 et {m}.', 'Amount refused: between 0.01 and {m}.'],
+  ve_confirmer_billets: [' Ses billets pour cette soirée ne seront plus valables.', ' Their tickets for this event will no longer be valid.'],
   ve_ok_remb: ['{m} remboursés à {n}.', '{m} refunded to {n}.'],
   ve_resume: ['Commandes : {n} · encaissé : {p} · remboursé : {r}', 'Orders: {n} · collected: {p} · refunded: {r}'],
   ve_csv: ['Exporter en CSV', 'Export CSV'],
@@ -97,10 +98,11 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
         const c = Math.round(Number(montant.value) * 100);
         if (!Number.isInteger(c) || c < 1 || c > remboursable(o)) { err.textContent = t('ve_err_montant', { m: dollars(remboursable(o)) }); montant.focus(); return; }
         const nom = o.customer_name || o.customer_email || t('ve_col_acheteur');
-        if (!window.confirm(t('ve_confirmer_remb', { m: dollars(c), n: nom }))) return;
+        const annule = c >= prevu(o); // montant prévu rendu en entier : les billets de la soirée sont annulés
+        if (!window.confirm(t('ve_confirmer_remb', { m: dollars(c), n: nom }) + (annule ? t('ve_confirmer_billets') : ''))) return;
         bt.disabled = true;
         try {
-          const r = await fonction('admin-issue-refund', { methode: 'POST', corps: { paymentIntentId: o.stripe_payment_intent_id, amount: c } });
+          const r = await fonction('admin-issue-refund', { methode: 'POST', corps: { paymentIntentId: o.stripe_payment_intent_id, amount: c, ...(annule ? { ticketId: choix.value } : {}) } });
           o.amountRefunded = (o.amountRefunded || 0) + (r.amount || c);
           annoncer(t('ve_ok_remb', { m: dollars(r.amount || c), n: nom }), { ton: 'ok' });
           dessiner(); majResume();

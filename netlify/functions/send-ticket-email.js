@@ -80,7 +80,7 @@ function buildBundleEmailHtml({ tickets, ticketData, holderName }) {
     `;
 }
 
-async function sendTicketEmail({ event, ticket, to }) {
+async function sendTicketEmail({ event, ticket, to, cle = null }) {
     await mails.chargerEmails();
     const baseUrl = getBaseUrl(event);
     const checkInUrl = `${baseUrl}/admin?ticket=${encodeURIComponent(ticket.ticket_code)}`;
@@ -95,7 +95,9 @@ async function sendTicketEmail({ event, ticket, to }) {
         method: 'POST',
         headers: {
             Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            /* même billet renvoyé (nouvel essai de Stripe) : le service d'envoi ne l'expédie pas deux fois */
+            ...(cle ? { 'Idempotency-Key': cle } : {})
         },
         body: JSON.stringify({
             from: process.env.TICKET_FROM_EMAIL,
@@ -115,6 +117,7 @@ async function sendTicketEmail({ event, ticket, to }) {
     if (!response.ok) {
         const message = data && data.message ? data.message : 'Unable to send ticket email.';
         const error = new Error(message);
+        error.status = response.status;
         error.responseData = data;
         throw error;
     }
@@ -122,7 +125,7 @@ async function sendTicketEmail({ event, ticket, to }) {
     return data;
 }
 
-async function sendBundleTicketEmail({ event, tickets, to }) {
+async function sendBundleTicketEmail({ event, tickets, to, cle = null }) {
     await mails.chargerEmails();
     const baseUrl = getBaseUrl(event);
 
@@ -144,7 +147,8 @@ async function sendBundleTicketEmail({ event, tickets, to }) {
         method: 'POST',
         headers: {
             Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            ...(cle ? { 'Idempotency-Key': cle } : {})
         },
         body: JSON.stringify({
             from: process.env.TICKET_FROM_EMAIL,
@@ -159,6 +163,7 @@ async function sendBundleTicketEmail({ event, tickets, to }) {
     if (!response.ok) {
         const message = data && data.message ? data.message : 'Unable to send bundle ticket email.';
         const error = new Error(message);
+        error.status = response.status;
         error.responseData = data;
         throw error;
     }

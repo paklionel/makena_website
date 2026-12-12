@@ -18,8 +18,14 @@ test('vitesse : polices servies par le site, aucune requête à Google Fonts', a
   await p.goto(srv.url + '/', { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
   assert.ok(!hotes.some(h => /fonts\.(googleapis|gstatic)/.test(h)));
-  const ok = await p.evaluate(() => Promise.all(['400 16px "Bricolage Grotesque"', '600 16px Unbounded', '400 16px "Instrument Sans"', '400 16px "DM Mono"'].map(f => document.fonts.load(f).then(l => l.length > 0))));
-  assert.deepEqual(ok, [true, true, true, true]);
+  const ok = await p.evaluate(() => Promise.all(['700 16px "Unbounded Titres"', '500 16px "Unbounded Titres"', '600 16px Unbounded', '400 16px "DM Sans"', '700 16px "DM Sans"', '400 16px "DM Mono"'].map(f => document.fonts.load(f).then(l => l.length > 0))));
+  assert.deepEqual(ok, [true, true, true, true, true, true]);
+  for (const f of ['assets/socle/socle.css', 'assets/accueil/accueil.css', 'assets/socle/polices.css', '404.html', 'netlify/functions/lib/site/rendu.mjs', 'netlify/functions/lib/site/modeles/deco.mjs']) assert.ok(!/Bricolage/i.test(lire(f)), f + ' : titres en Unbounded');
+  assert.match(lire('assets/socle/polices.css'), /font-family: 'Unbounded Titres';[^}]*size-adjust: 68%/, 'titres réduits pour garder la largeur des anciens');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('h3')).fontFamily.split(',')[0].replace(/["']/g, '')), 'Unbounded Titres');
+  assert.match(await rendu('/'), /rel="preload" as="font"[^>]*unbounded-[^"]*latin\.woff2/);
+  for (const f of ['assets/socle/socle.css', 'assets/accueil/accueil.css', 'assets/socle/polices.css', '404.html']) assert.ok(!/Instrument Sans/.test(lire(f)), f + ' : texte en DM Sans');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.body).fontFamily.split(',')[0].replace(/["']/g, '')), 'DM Sans');
   for (const m of lire('assets/socle/polices.css').matchAll(/url\((\/assets\/socle\/polices\/[^)]+)\)/g)) assert.ok(statSync(join(RACINE, m[1])).size > 0, m[1]);
   assert.match(lire('assets/socle/polices/LICENCE.txt'), /SIL Open Font License/);
 });
@@ -63,7 +69,7 @@ test('lisibilité : « Past events » lisible sans JavaScript', async () => {
 test('vitesse : le rail des éditions passées se remplit par transform, sans changer sa hauteur', async () => {
   const p = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   await p.goto(srv.url + '/', { waitUntil: 'load' });
-  await p.evaluate(() => { const s = document.getElementById('ps2'); s.scrollTop = s.scrollHeight / 2; });
+  await p.evaluate(() => { const r = document.getElementById('pb').getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) / 2, behavior: 'instant' }); });
   await p.waitForTimeout(300);
   const r = await p.evaluate(() => { const u = document.getElementById('rlf'); return { h: u.style.height, t: getComputedStyle(u).transform }; });
   assert.equal(r.h, '');
@@ -77,7 +83,7 @@ test('lisibilité : grands mots en couleur ≥ 3:1 sur leur fond', async () => {
     const r = await p.evaluate(() => {
       const lum = c => { let m = c.match(/[\d.]+/g).map(Number); if (c.startsWith('color(srgb')) m = m.map(v => v * 255); const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]); };
       const fond = e => { while (e) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)/.test(c)) return c; e = e.parentElement; } };
-      return [...document.querySelectorAll('.ac .gt, .ac h2 .it, .ac .stm .it')].map(e => { const a = lum(getComputedStyle(e).color), b = lum(fond(e)); return [e.textContent.trim(), +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2)]; });
+      return [...document.querySelectorAll('.ac .gt, .ac h2 em, .ac .stm .it')].map(e => { const a = lum(getComputedStyle(e).color), b = lum(fond(e)); return [e.textContent.trim(), +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2)]; });
     });
     assert.ok(r.length >= 5, 'mots trouvés');
     assert.deepEqual(r.filter(([, c]) => c < 3), [], 'à ' + width + ' px');

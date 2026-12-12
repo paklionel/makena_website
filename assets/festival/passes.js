@@ -7,6 +7,8 @@
   const fmt = (a, c) => new Intl.NumberFormat('en-US', { style: 'currency', currency: (c || 'eur').toUpperCase(), maximumFractionDigits: 0 }).format(a / 100);
   const cartes = [...sec.querySelectorAll('.pk-c')];
   const sh = d.getElementById('pk-sheet');
+  const fermer = () => (window.MK && window.MK.fermer ? window.MK.fermer(sh) : sh.close());
+  const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const g = sec.querySelector('.pk-g'), top = sec.querySelector('.pk-top');
   if (g && top && g.scrollWidth > g.clientWidth) g.scrollLeft = top.offsetLeft - (g.clientWidth - top.offsetWidth) / 2;
   const SEL = {}; /* soirées choisies par pass (identifiants, répétés pour plusieurs billets) */
@@ -18,7 +20,7 @@
   const nomDe = id => { const o = sh && sh.querySelector(`.pk-o[data-e="${id}"]`); return o ? o.dataset.nom : id; };
   const resume = s => { const n = {}; s.forEach(id => { n[id] = (n[id] || 0) + 1; }); return Object.keys(n).map(id => nomDe(id) + (n[id] > 1 ? ' ×' + n[id] : '')).join(' · '); };
 
-  /* prix : release en cours, suivante, économie face aux billets seuls, prix par soirée */
+  /* prix : release en cours, échelle des releases, urgence, comparaison aux billets seuls */
   function prix(c) {
     const id = c.dataset.pass, v = dispo[id], cur = c.dataset.devise, n = +c.dataset.nombre;
     const ids = c.dataset.soirees.split(' ').filter(Boolean);
@@ -27,25 +29,30 @@
     const a = v && v.activeTier ? v.activeTier : null;
     const p = a ? a.amount : +c.dataset.prix;
     PRIX[id] = p;
-    rel.textContent = a && a.lowInventory ? T('bas', 'almost gone at this price') : ''; /* le nom de la release est dans l'échelle */
+    /* urgence sous les releases : « a few left » ou part restante arrondie (≤ 80 %), jamais de quantités */
+    const part = a && a.capacity > 0 && a.remaining != null ? a.remaining / a.capacity * 100 : 100;
+    rel.textContent = a && a.lowInventory ? T('peu', 'A few tickets left at this price') : part <= 80 ? T('pct', '{pct}% left at this price', { pct: Math.max(5, Math.round(part / 5) * 5) }) : '';
     c.querySelector('.pk-px b').textContent = fmt(p, cur);
-    const parts = n || ids.length;
-    c.querySelector('.pk-pp').textContent = T('par', '{price} a party', { price: fmt(Math.round(p / parts / 100) * 100, cur) });
-    /* échelle des releases : passées barrées, en cours en avant, suivantes avec leur prix (jamais de quantités) */
+    /* échelle : toutes les releases passées, l'en-cours, les deux suivantes, puis « More to come » s'il en reste plus */
     const t = v && v.tiers ? v.tiers : [], i = t.findIndex(x => x.active);
-    /* une seule ligne : la release passée juste avant, l'en-cours et les deux suivantes (les extrêmes sont masqués) */
-    const lis = [...c.querySelectorAll('.pk-ph li')], ph = c.querySelector('.pk-ph');
-    const nb = ph && ph.clientWidth < 380 ? 3 : 4; /* carte étroite : 3 phases, pour que chaque nom tienne en entier */
-    const j = Math.max(0, lis.findIndex(li => t[i] && li.dataset.t === t[i].id)), d0 = Math.max(0, Math.min(j - 1, lis.length - nb));
-    lis.forEach((li, m) => { li.hidden = m < d0 || m > d0 + nb - 1; });
-    lis.forEach(li => {
+    const lis = [...c.querySelectorAll('.pk-ph li[data-t]')], ph = c.querySelector('.pk-ph'), mtc = c.querySelector('.pk-mtc');
+    const j = Math.max(0, lis.findIndex(li => t[i] && li.dataset.t === t[i].id));
+    lis.forEach((li, m) => {
+      li.hidden = m > j + 2;
       const k = t.findIndex(x => x.id === li.dataset.t), x = t[k];
-      li.className = !x || i < 0 ? '' : k === i ? 'now' : (k < i || x.soldOut) ? 'done' : '';
+      /* sans release active connue, on garde le marquage du serveur (la première release, celle du prix affiché) */
+      if (i >= 0) li.className = m === j ? 'now' : (m < j || (x && x.soldOut)) ? 'done' : '';
       if (x) li.querySelector('b').textContent = fmt(x.amount, x.currency || cur);
     });
+    if (mtc) mtc.hidden = lis.length - 1 - j <= 2;
+    /* la release en cours visible, la précédente juste avant elle */
+    const now = lis[j];
+    if (ph && now && j > 0) ph.scrollLeft = Math.max(0, lis[j - 1].offsetLeft - ph.offsetLeft);
+    /* comparaison aux mêmes soirées en billets seuls, sur la ligne du prix */
     const seuls = ids.map(prixSeul).filter(x => x > 0);
     const valeur = n ? Math.round(seuls.reduce((s, x) => s + x, 0) / Math.max(seuls.length, 1)) * n : seuls.reduce((s, x) => s + x, 0);
-    c.querySelector('.pk-sv').textContent = valeur - p >= 100 ? T('epargne', 'Save {price} vs single tickets', { price: fmt(valeur - p, cur) }) : '';
+    const cmp = c.querySelector('.pk-cmp');
+    if (cmp) { cmp.hidden = valeur - p < 100; cmp.querySelector('s').textContent = fmt(valeur, cur); }
   }
 
   function carteChoix(c) {
@@ -65,6 +72,7 @@
       if (o.hidden) return;
       const k = s.filter(x => x === o.dataset.e).length;
       o.classList.toggle('on', k > 0);
+      if (k) o.dataset.q = Math.min(k, 4); else delete o.dataset.q;
       o.querySelector('output').textContent = k;
       o.querySelector('.pk-mi').disabled = !k;
       o.querySelector('.pk-pl').setAttribute('aria-disabled', String(plein));
@@ -76,6 +84,24 @@
     st.textContent = msg || (s.length < n ? T('reste', '{n} left to place', { n: n - s.length }) : sv >= 100 ? T('epargne', 'Save {price} vs single tickets', { price: fmt(sv, C.dataset.devise) }) : T('pret', 'All set'));
     const ok = sh.querySelector('.pk-ok'); ok.disabled = !plein;
     ok.textContent = T('valider', 'Add to cart') + ' · ' + fmt(PRIX[id] || +C.dataset.prix, C.dataset.devise);
+  }
+  /* « + » : autant de billets que de places pour cette soirée volent du bouton jusqu'au nom, qui rebondit à l'arrivée */
+  function voler(b, o, k) {
+    if (RM() || !b.animate) return;
+    const nom = o.querySelector('.pk-ot b'), a = b.getBoundingClientRect(), z = nom.getBoundingClientRect();
+    const dx = z.left + 12 - (a.left + a.width / 2), dy = z.top + z.height / 2 - (a.top + a.height / 2), nb = Math.min(k, 4);
+    for (let i = 0; i < nb; i++) {
+      const v = d.createElement('i'); v.className = 'pk-vol'; v.setAttribute('aria-hidden', 'true');
+      v.style.left = (a.left + a.width / 2) + 'px'; v.style.top = (a.top + a.height / 2) + 'px';
+      sh.append(v);
+      const an = v.animate([
+        { transform: 'translate(-50%,-50%) rotate(0) scale(1)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx * 0.5}px),calc(-50% + ${dy * 0.5 - 36 - i * 6}px)) rotate(-14deg) scale(1.15)`, opacity: 1, offset: 0.5 },
+        { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) rotate(-24deg) scale(.5)`, opacity: 0 },
+      ], { duration: 560, delay: i * 80, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'both' });
+      an.onfinish = () => v.remove(); an.oncancel = () => v.remove();
+    }
+    nom.animate([{ transform: 'none' }, { transform: 'scale(1.07)' }, { transform: 'none' }], { duration: 300, delay: 480 + (nb - 1) * 80, easing: 'ease-out' });
   }
   function ouvrir(c) {
     C = c; const id = c.dataset.pass, n = +c.dataset.nombre, ok = new Set(c.dataset.soirees.split(' '));
@@ -90,20 +116,20 @@
   }
   if (sh) {
     sh.addEventListener('click', ev => {
-      if (ev.target === sh) { sh.close(); return; } /* toucher le voile ferme */
-      if (ev.target.closest('.pk-x')) { sh.close(); return; }
+      if (ev.target === sh) { fermer(); return; } /* toucher le voile ferme */
+      if (ev.target.closest('.pk-x')) { fermer(); return; }
       const b = ev.target.closest('.pk-mi, .pk-pl'); if (!b || !C) return;
       const id = b.closest('.pk-o').dataset.e, s = SEL[C.dataset.pass], n = +C.dataset.nombre;
       if (b.classList.contains('pk-mi')) { const k = s.lastIndexOf(id); if (k >= 0) s.splice(k, 1); }
       else if (s.length >= n) { sync(T('plein', 'All {n} placed. Remove one to swap it.', { n })); return; }
-      else s.push(id);
+      else { s.push(id); voler(b, b.closest('.pk-o'), s.filter(x => x === id).length); }
       const ordre = opts().map(o => o.dataset.e); s.sort((x, y) => ordre.indexOf(x) - ordre.indexOf(y));
       sync(); carteChoix(C);
     });
     sh.addEventListener('close', () => { if (C) { carteChoix(C); const b = C.querySelector('.pk-ch'); if (b) b.focus(); } });
     sh.querySelector('.pk-ok').addEventListener('click', () => {
       const c = C, s = SEL[c.dataset.pass].slice();
-      ajouter(c, s).then(fait => { if (fait) sh.close(); });
+      ajouter(c, s).then(fait => { if (fait) fermer(); });
     });
   }
 
@@ -115,6 +141,10 @@
     return mk().then(cart => cart.addPass ? cart.addPass(p) : false, () => false);
   }
 
+  /* encoches du talon : à la hauteur de la ligne pointillée, recalculées quand la carte change de taille */
+  const encoche = c => { const st = c.querySelector('.pk-stub'); if (st) c.style.setProperty('--cut', st.offsetTop + 'px'); };
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(l => l.forEach(x => encoche(x.target))) : null;
+  cartes.forEach(c => { encoche(c); if (ro) ro.observe(c); });
   cartes.forEach(c => {
     const ch = c.querySelector('.pk-ch'), add = c.querySelector('.pk-add');
     if (ch) ch.addEventListener('click', () => { if (sh) ouvrir(c); });

@@ -5,20 +5,22 @@
  "code_pays": "PT",
  "region": "Faro",
  "titre": "Makena returns to Portimão",
+ "titre_petit": "returns to",
+ "titre_couleur": "Portimão",
  "accroche": "The most iconic parties of Afronation week: 13 day and night parties in Portimão, Algarve.",
  "debut": "2027-06-05",
  "fin": "2027-06-13",
  "statut": "en_vente",
  "fomo": {
-  "chiffre": "10K+",
-  "texte": "people partied with us last year. Don’t watch this one on stories."
+  "chiffre": "10K+ people",
+  "texte": "partied with us last year. This year, be in the videos, not watching them."
  },
  "age_min": 18,
  "photo_haut": "images/accueil/boat.webp",
  "image_partage": "images/partage-portimao.jpg",
  "inscription": "/sign-up",
  "packages": {
-  "accroche": "Passes go on sale before single tickets and cost less per party. Each release is limited, and the next one always costs more.",
+  "accroche": "13 parties, one summer. Every release is limited, and the next one always costs more.",
   "liste": [
    {
     "billet_id": "pt27_pass_3",
@@ -500,24 +502,34 @@
  ],
  "infos": [
   {
-   "icone": "avion",
-   "titre": "Fly into Faro",
-   "texte": "Faro Airport is the closest airport to Portimão."
+   "icone": "calendrier",
+   "titre": "June 5–13, 2027",
+   "texte": "Thirteen Makena parties in Portimão during Afronation week: nine night parties and four day parties."
   },
   {
-   "icone": "carte",
-   "titre": "18+ with photo ID",
-   "texte": "Checked at the door of every event."
+   "icone": "avion",
+   "titre": "Fly into Faro",
+   "texte": "Faro Airport is the closest airport to Portimão, on the Algarve coast."
+  },
+  {
+   "icone": "horloge",
+   "titre": "Day and night",
+   "texte": "Day parties run from 12 PM to 8 PM. Night parties start at 10 PM and go till 4 AM."
   },
   {
    "icone": "tshirt",
    "titre": "Dress codes",
-   "texte": "Some parties have a theme: All White, All Orange, Red Flag."
+   "texte": "Two dates have a theme: All White on June 8, day and night, and the Red Flag Party on June 11."
   },
   {
-   "icone": "lune",
-   "titre": "Day and night",
-   "texte": "Day parties run in the afternoon. Night parties start at 10 PM."
+   "icone": "carte",
+   "titre": "18+ with photo ID",
+   "texte": "Every party is 18+. Your photo ID is checked at the door, so keep it on you."
+  },
+  {
+   "icone": "billet",
+   "titre": "One night or a pass",
+   "texte": "Buy single parties from the programme, or group several nights with 3X Access, Elite or VIP Infinite."
   }
  ],
  "faq": [

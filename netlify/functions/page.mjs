@@ -32,7 +32,9 @@ const CDN = {
  *  à la prochaine, pour qu'une vente s'ouvre à sa date sans nouvelle publication. */
 export function cacheCdn(contenu, maintenant = Date.now()) {
   const dates = [];
-  const voir = x => { if (Array.isArray(x)) x.forEach(voir); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (k === 'ouverture' && /^\d{4}-\d{2}-\d{2}$/.test(v || '')) dates.push(Date.parse(v + 'T00:00:00Z')); else voir(v); } };
+  /* « ouverture » : la vente s'ouvre ce jour-là ; « debut », « fin », « date » : la page change le lendemain (passé, terminé) */
+  const JOUR = 86400000, SEUIL = { ouverture: 0, debut: JOUR, fin: JOUR, date: JOUR };
+  const voir = x => { if (Array.isArray(x)) x.forEach(voir); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (Object.hasOwn(SEUIL, k) && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) dates.push(Date.parse(v + 'T00:00:00Z') + SEUIL[k]); else voir(v); } };
   voir(contenu);
   const prochaine = Math.min(...dates.filter(t => t > maintenant));
   if (!Number.isFinite(prochaine)) return CDN.durable;
@@ -40,7 +42,7 @@ export function cacheCdn(contenu, maintenant = Date.now()) {
 }
 
 // Socle CSP des pages rendues (les en-têtes de _headers ne s'appliquent pas aux réponses de fonction).
-export const CSP_SOCLE = "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
+export const CSP_SOCLE = "script-src 'self' https://js.stripe.com https://plausible.io; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
 const enTetes = (tag, mode) => ({
   'content-type': 'text/html; charset=utf-8',
   'content-security-policy': CSP_SOCLE,
@@ -54,7 +56,10 @@ const enTetes = (tag, mode) => ({
 /** Enveloppe le lecteur pour savoir si la base a échoué pendant la requête. */
 export function surveiller(lireReglage) {
   const etat = { echec: false };
-  etat.lire = async k => { try { return await lireReglage(k); } catch (e) { etat.echec = true; throw e; } };
+  /* une lecture par clé et par requête : la page, le menu et le pied relisent souvent le même réglage */
+  const deja = new Map();
+  const lireUneFois = async k => { try { return await lireReglage(k); } catch (e) { etat.echec = true; throw e; } };
+  etat.lire = k => { if (!deja.has(k)) deja.set(k, lireUneFois(k)); return deja.get(k); };
   return etat;
 }
 
@@ -77,7 +82,7 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
       // Prix et chambres du séjour : écran « Séjours » de l'admin (la même source que le paiement).
       try { trips.appliquerSejours(JSON.parse((await base.lire(trips.CLE)) || 'null')); } catch { /* base en panne : derniers séjours connus */ }
     }
-    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun, textes }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true) === 'durable' ? cacheCdn(trouve.contenu) : mode(true)) });
+    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun, textes }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true) === 'durable' ? cacheCdn([trouve.contenu, commun]) : mode(true)) });
   }
   const nouvelle = await ancienneAdresse(u.pathname, base.lire);
   if (nouvelle) return new Response(null, { status: 301, headers: { location: nouvelle, 'cache-control': 'public, max-age=3600', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN[base.echec ? 'court' : 'durable'], 'netlify-cache-tag': 'site' } });

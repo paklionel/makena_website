@@ -35,11 +35,11 @@ test('images : parenthèses refusées (pas d\'injection CSS dans url())', () => 
 
 test('accueil : titre animé, 6 villes, compte à rebours vers le prochain événement', async () => {
   const html = await accueil();
-  assert.match(html, /<h1 class="trl" aria-label="One life\. Good vibe\. Party hard\." data-lignes="3">/);
+  assert.match(html, /<h1 class="trl" aria-label="Golden hours\. White nights\. First class\." data-lignes="3">/);
   assert.equal(html.match(/class="rowb/g).length, 6);
   for (const id of ['berlin', 'portimao', 'paris', 'albania', 'london', 'dc']) assert.match(html, new RegExp(`id="ev-${id}"`));
   assert.match(html, /<b>Jul 29 – Aug 2<\/b>/);
-  assert.match(html, /data-cible="2027-06-05T00:00:00"/);
+  assert.match(html, /data-cible="2027-06-05T00:00:00\+01:00"/);
   assert.doesNotMatch(html, /data-city=/);
 });
 
@@ -48,7 +48,7 @@ test('accueil : JSON-LD Organization et 3 événements (voyages puis festival av
   const org = t.find(x => x['@type'] === 'Organization');
   assert.equal(org.email, undefined, 'aucune adresse publiée');
   assert.match(org.contactPoint.url, /\/contact$/);
-  assert.deepEqual(org.sameAs, ['https://www.instagram.com/makena_entertainment', 'https://www.eventbrite.com/o/makena-entertainment-110594774951']);
+  assert.deepEqual(org.sameAs, ['https://www.instagram.com/makena_entertainment', 'https://tiktok.com/@makena_entertainment', 'https://www.eventbrite.com/o/makena-entertainment-110594774951']);
   const ev = t.filter(x => x['@type'] === 'Event');
   assert.deepEqual(ev.map(e => [e.name, e.startDate, e.endDate, e.url]), [
     ['Afriskii Ski Trip', '2027-02-04', '2027-02-08', 'https://makenaevents.com/afriskii'],
@@ -62,7 +62,7 @@ test('accueil : contenu publié modifié dans l\'admin → page modifiée', asyn
   c.hero.lignes[0] = { debut: 'Big', accent: 'nights.' };
   c.evenements = c.evenements.slice(0, 2);
   const html = await accueil({ 'site:page:en:accueil': c });
-  assert.match(html, /aria-label="Big nights\. Good vibe\. Party hard\."/);
+  assert.match(html, /aria-label="Big nights\. White nights\. First class\."/);
   assert.equal(html.match(/class="rowb/g).length, 2);
 });
 
@@ -80,12 +80,12 @@ test('commun : menu, lien « écrire un message » et réseaux viennent du conte
   const c = structuredClone(DEFAUTS.commun);
   c.menu = [{ texte: 'Parties', href: '/#events' }];
   const html = await accueil({ 'site:page:en:commun': c });
-  assert.match(html, /<nav aria-label="Main">\s*<a href="\/#events"><span class="mk-menu-n" aria-hidden="true">01<\/span><span class="mk-menu-l">Parties<\/span><\/a>\s*<\/nav>/);
+  assert.match(html, /<nav aria-label="Main">\s*<a href="\/#events"><svg class="mk-menu-ic"[^>]*>.*?<\/svg><span class="mk-menu-l">Parties<\/span><\/a>\s*<\/nav>/);
   c.menu = [{ texte: 'Cities', href: '/#events', sous: [{ texte: 'Lagos', info: 'Dec 20–23', href: '/lagos', image: 'images/accueil/boat.webp' }] }];
   const h2 = await accueil({ 'site:page:en:commun': c });
-  assert.match(h2, /<details class="mk-menu-grp" open><summary><span class="mk-menu-n" aria-hidden="true">01<\/span><span class="mk-menu-l">Cities<\/span>/);
+  assert.match(h2, /<details class="mk-menu-grp" open><summary><svg class="mk-menu-ic"[^>]*>.*?<\/svg><span class="mk-menu-l">Cities<\/span>/);
   assert.match(h2, /<a href="\/lagos"><span class="mk-menu-c">Lagos<\/span><span class="mk-menu-i">Dec 20–23<\/span><img class="mk-menu-ph" src="\/images\/accueil\/boat\.webp"/);
-  assert.match(html, /class="mk-menu-ft"><a href="\/contact">Write us a message<\/a>/);
+  assert.ok(!/mk-menu-ft/.test(html), 'plus de pied de menu (message, Instagram)');
   assert.ok(!/mailto:/.test(html), 'aucun mailto');
   assert.ok(!/admin@makenaevents\.com/.test(html.split('<main')[0].split('</head>')[1] || ''));
 });
@@ -122,7 +122,7 @@ test('marque : logo d’en-tête et icône d’onglet modifiables ; vides, les f
   assert.match(html, /<link rel="icon"[^>]*href="\/images\/accueil\/boat\.webp"/);
   assert.match(html, /<link rel="apple-touch-icon"[^>]*href="\/images\/accueil\/boat\.webp"/);
   const defaut = rendrePage(page, contenu, { commun: await chargerCommun(sans) });
-  assert.match(defaut, /<img src="\/assets\/socle\/logo-120\.webp" srcset="\/assets\/socle\/logo-120\.webp 120w, \/assets\/socle\/logo\.webp 240w" sizes="58px"/, 'logo par défaut : version 120 px pour l’écran');
+  assert.match(defaut, /<img src="\/assets\/socle\/logo-120\.webp\?v=\w+" srcset="\/assets\/socle\/logo-120\.webp\?v=\w+ 120w, \/assets\/socle\/logo\.webp\?v=\w+ 240w" sizes="58px"/, 'logo par défaut : version 120 px pour l’écran');
   assert.doesNotMatch(html, /srcset/, 'logo choisi dans l’admin : pas de variante supposée');
   assert.match(defaut, /<link rel="icon" type="image\/png" sizes="32x32" href="\/favicon\.png">/);
 });

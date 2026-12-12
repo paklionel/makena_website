@@ -1,6 +1,8 @@
 // Assemble le document complet : <head> SEO, socle (en-tête, menu, pied), contenu rendu par le modèle.
+import { affiche } from './titres.mjs';
 import { echappe as e, absolue, imageSure } from './echappe.mjs';
 import { DEFAUTS } from './defauts.gen.mjs';
+import { VERSIONS, POLICES } from './versions.gen.mjs';
 import { completer } from './champs.mjs';
 import { entete, menu, pied, organisation, sortie } from './modeles/commun.mjs';
 import { MODELES } from './modeles/index.mjs';
@@ -8,10 +10,16 @@ import { etendreGaleries } from './mediatheque.mjs';
 import { BASE } from './contenu.mjs';
 import { definirTextes, tt, textesClient } from './textes.mjs';
 
-const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/assets/socle/polices/bricolage-grotesque-400-700-latin.woff2" crossorigin>
-<link rel="stylesheet" href="/assets/socle/polices.css">
+const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/assets/socle/polices/unbounded-500-700-latin.woff2" crossorigin>
 <link rel="stylesheet" href="/assets/socle/socle.css">
-<script src="/assets/socle/socle.js" defer></script>`;
+<script src="/assets/socle/socle.js" defer data-achat="/assets/site/achat.css" data-panier="/assets/site/panier.js"></script>`;
+
+/* Empreintes des fichiers du site et polices : celles du dépôt, remplaçables par l'outil qui les calcule. */
+let versions = VERSIONS, polices = POLICES;
+export const definirFichiers = (v, p) => { versions = v; polices = p; };
+const FICHIER = /\/assets\/(?:socle|accueil|festival|site)\/[\w./-]+\.[a-z0-9]+(?![\w.?-])/g;
+/** Ajoute ?v=empreinte à chaque fichier du site cité dans la page : son adresse change quand il change (cache d'un an). */
+export const versionner = html => html.replace(FICHIER, f => (Object.hasOwn(versions, f) ? `${f}?v=${versions[f]}` : f));
 
 const ld = o => JSON.stringify(o, null, 1).replace(/</g, '\\u003c');
 
@@ -32,7 +40,7 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
   const image = imagePartage ? absolue(BASE, imagePartage) : r.image ? absolue(BASE, r.image) : BASE + '/images/partage-accueil.jpg';
   const grande = Boolean(imagePartage || !r.image || r.image_partage);
   const robots = r.noindex || apercu ? '\n    <meta name="robots" content="noindex">' : '';
-  return `<!DOCTYPE html>
+  return versionner(`<!DOCTYPE html>
 <html lang="en" class="mk">
 <head>
     <meta charset="UTF-8">
@@ -55,6 +63,7 @@ ${grande ? '    <meta property="og:image:width" content="1200">\n    <meta prope
 ${[...(r.organisation ? [organisation(c, BASE)] : []), ...[].concat(r.ld || [])].map(o => `<script type="application/ld+json">${ld(o)}</script>`).join('\n')}
     <script src="/theme-init.js"></script>
     <script defer data-domain="makenaevents.com" src="https://plausible.io/js/script.js"></script>
+<style id="mk-polices">${polices}</style>
 ${SOCLE_HEAD}
 ${r.tete || ''}
 ${textesClient()}
@@ -65,7 +74,7 @@ ${menu(c)}
 <div class="mk-page" id="mk-page">
 ${entete(c)}
 <main id="main" class="${e(r.classe || '')}">
-${r.corps}
+${affiche(r.corps)}
 </main>
 ${r.barre ? `<aside class="mk-sb-z" aria-label="${e(tt('commun.barre'))}">
 ${r.barre}
@@ -75,5 +84,5 @@ ${pied(c, r.sans_liste)}
 ${r.sans_sortie || apercu ? '' : sortie(c)}
 </body>
 </html>
-`;
+`);
 }

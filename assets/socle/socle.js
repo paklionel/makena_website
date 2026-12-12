@@ -1,6 +1,7 @@
 /* MAKENA socle — en-tête, menu, pied de page, barre collante, toast. Autonome : ne dépend pas de script.js. */
 (() => {
  const d = document, root = d.documentElement; root.classList.add('mk-js');
+ const MOI = (d.currentScript && d.currentScript.dataset) || {}, ACHAT = MOI.achat || '/assets/site/achat.css', PANIER = MOI.panier || '/assets/site/panier.js';
  const TX = (() => { try { return JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { return {}; } })();
  const T = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,9 +47,9 @@
   dernierNb = n; };
  let chargement = null;
  const chargerPanier = () => window.MakenaCart ? Promise.resolve(window.MakenaCart) : (chargement = chargement || new Promise((ok, ko) => {
-  if (!d.querySelector('link[href="/assets/site/achat.css"]')) { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/site/achat.css'; d.head.appendChild(l); }
-  let sc = d.querySelector('script[src="/assets/site/panier.js"]');
-  if (!sc) { sc = d.createElement('script'); sc.src = '/assets/site/panier.js'; sc.async = true; d.head.appendChild(sc); }
+  if (!d.querySelector('link[href^="/assets/site/achat.css"]')) { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = ACHAT; d.head.appendChild(l); }
+  let sc = d.querySelector('script[src^="/assets/site/panier.js"]');
+  if (!sc) { sc = d.createElement('script'); sc.src = PANIER; sc.async = true; d.head.appendChild(sc); }
   sc.addEventListener('load', () => window.MakenaCart ? ok(window.MakenaCart) : ko(new Error('panier indisponible')));
   sc.addEventListener('error', () => { chargement = null; ko(new Error('panier indisponible')); });
  }));
@@ -58,7 +59,18 @@
   d.addEventListener('makena:cart', majPastille);
   cartBtn.addEventListener('click', () => { track('header_cart', { n: String(nbBillets()) }); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
  }
- window.MK = Object.assign(window.MK || {}, { chargerPanier, nbBillets });
+ /* fenêtres qui glissent (mk-glisse) : elles redescendent avant de se fermer, Échap compris ; sans glissement en mouvement réduit */
+ const fermer = dlg => {
+  if (!dlg || !dlg.open || dlg.classList.contains('mk-sort')) return;
+  if (!dlg.classList.contains('mk-glisse') || matchMedia('(prefers-reduced-motion: reduce)').matches) { dlg.close(); return; }
+  dlg.classList.add('mk-sort');
+  let fini = false;
+  const fin = () => { if (fini) return; fini = true; dlg.classList.remove('mk-sort'); dlg.close(); };
+  dlg.addEventListener('animationend', ev => { if (ev.target === dlg) fin(); });
+  setTimeout(fin, 500);
+ };
+ d.addEventListener('cancel', ev => { const t = ev.target; if (t.classList && t.classList.contains('mk-glisse')) { ev.preventDefault(); fermer(t); } }, true);
+ window.MK = Object.assign(window.MK || {}, { chargerPanier, nbBillets, fermer });
  /* fenêtre de sortie : une fois par visite, après quelques secondes ; souris vers le haut (PC) ou remontée rapide (mobile).
     Panier rempli : rappel du panier ; panier vide : suggestions (rien à proposer : rien ne s'ouvre). */
  const ex = d.querySelector('.mk-exit');
@@ -66,7 +78,7 @@
   const t0 = Date.now(), DELAI = 6000;
   let fait = false; try { fait = sessionStorage.getItem('mk_exit') === '1'; } catch (e) { /* stockage interdit */ }
   const montrer = source => {
-   if (fait || Date.now() - t0 < DELAI || root.classList.contains('mk-menu-on') || d.querySelector('dialog[open]')) return;
+   if (fait || Date.now() - t0 < DELAI || root.classList.contains('mk-menu-on') || d.querySelector('dialog[open], .cart-panel--open, .checkout-modal--open')) return;
    const n = nbBillets(), pn = ex.querySelector('.mk-exit-panier'), vd = ex.querySelector('.mk-exit-vide');
    if (!n && !vd.querySelector('.mk-exit-s')) return;
    fait = true; try { sessionStorage.setItem('mk_exit', '1'); } catch (e) { /* stockage interdit */ }
@@ -81,9 +93,9 @@
   addEventListener('scroll', () => { const y = scrollY, t = Date.now(); my = Math.max(my, y);
    vu.push([t, y]); while (vu.length && t - vu[0][0] > 500) vu.shift();
    if (mobile.matches && my > innerHeight * 1.5 && Math.max(...vu.map(v => v[1])) - y > innerHeight * 0.6) montrer('remontee'); }, { passive: true });
-  ex.querySelector('.mk-exit-x').addEventListener('click', () => ex.close());
-  ex.addEventListener('click', ev => { if (ev.target === ex) ex.close(); });
-  ex.querySelector('.mk-exit-go').addEventListener('click', () => { ex.close(); track('exit_checkout'); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
+  ex.querySelector('.mk-exit-x').addEventListener('click', () => fermer(ex));
+  ex.addEventListener('click', ev => { if (ev.target === ex) fermer(ex); });
+  ex.querySelector('.mk-exit-go').addEventListener('click', () => { fermer(ex); track('exit_checkout'); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
  }
  /* menu : la page (#mk-page) devient une carte qui glisse à gauche, le panneau du menu apparaît à droite.
     La page est figée à sa position de lecture (position fixe + scrollTop), rendue inerte, puis restituée à la fermeture. */
@@ -93,7 +105,9 @@
   menu.querySelectorAll('nav a').forEach(a => { const u = new URL(a.href, location.href); if (u.origin === location.origin && !u.hash && u.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '')) a.setAttribute('aria-current', 'page'); });
   if (!pg) menu.classList.add('mk-menu--seul'); /* page sans enveloppe : le panneau passe au-dessus */
   let cible = null; /* ancre de la même page choisie dans le menu : on y va une fois la page restituée */
-  const liberer = () => { root.classList.remove('mk-menu-fix'); pg.scrollTop = 0; scrollTo({ top: y, behavior: 'instant' }); if (cible) { cible.scrollIntoView({ behavior: 'instant' }); cible = null; } };
+  /* page restituée sans transition : une transformation encore en cours ferait de la page le repère de l'en-tête fixe (saut de l'en-tête) */
+  const liberer = () => { if (root.classList.contains('mk-cart-on')) return; /* le panier a pris la suite : la page reste figée */
+   pg.style.transition = 'none'; root.classList.remove('mk-menu-fix'); pg.scrollTop = 0; scrollTo({ top: y, behavior: 'instant' }); void pg.offsetWidth; pg.style.transition = ''; if (cible) { cible.scrollIntoView({ behavior: 'instant' }); cible = null; } };
   const set = open => {
    if (open === menu.classList.contains('on')) return;
    menu.classList.toggle('on', open); mb.setAttribute('aria-expanded', open); mb.textContent = open ? T('commun.fermer', 'Close') : T('commun.menu', 'Menu');
@@ -105,11 +119,13 @@
    }
    root.classList.toggle('mk-menu-on', open);
    if (open && mcart) { mcart.hidden = !nbBillets(); if (!mcart.hidden) chargerPanier().then(c => c.sync(), () => { mcart.hidden = true; }); }
-   if (open) menu.querySelector('nav a, nav summary').focus({ preventScroll: true });
+   /* focus sur le premier lien seulement au clavier : au toucher, Safari y dessinerait un contour */
+   if (open) (clavier ? menu.querySelector('nav a, nav summary') : menu).focus({ preventScroll: true });
   };
   const fermer = () => { set(false); mb.focus({ preventScroll: true }); };
   if (mcart) mcart.querySelector('.mk-mcart-go').addEventListener('click', () => { track('menu_checkout'); set(false); chargerPanier().then(c => c.checkout()); });
-  mb.addEventListener('click', e => { e.preventDefault(); set(!menu.classList.contains('on')); });
+  let clavier = false;
+  mb.addEventListener('click', e => { e.preventDefault(); clavier = e.detail === 0; set(!menu.classList.contains('on')); });
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('on')) fermer(); });
   menu.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.classList.contains('mk-menu-x')) { e.preventDefault(); fermer(); return; }
    const u = new URL(a.href, location.href), el = u.hash && u.origin === location.origin && u.pathname === location.pathname && d.getElementById(decodeURIComponent(u.hash.slice(1)));
@@ -123,6 +139,20 @@
    const f = [...(pg ? [] : [mb]), ...menu.querySelectorAll('a, summary, button')].filter(x => x.offsetParent !== null || x.tagName === 'SUMMARY'), i = f.indexOf(d.activeElement);
    if (i === -1 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); } });
  }
+ /* panier : même geste que le menu (la page figée devient une carte qui recule à gauche), le panneau du panier
+    garde ses couleurs. Sans enveloppe de page ou en mouvement réduit : simple classe, le panneau glisse seul. */
+ const pgc = d.getElementById('mk-page');
+ let cy = 0, ct = 0;
+ window.MK.pousser = open => {
+  clearTimeout(ct);
+  if (pgc && !RM) {
+   if (open && !root.classList.contains('mk-menu-fix')) { cy = scrollY; root.style.setProperty('--mk-y', cy + 'px'); root.classList.add('mk-menu-fix'); pgc.scrollTop = cy; void pgc.offsetWidth; }
+   else if (open) cy = parseFloat(root.style.getPropertyValue('--mk-y')) || 0;
+   if (!open) ct = setTimeout(() => { if (root.classList.contains('mk-menu-on') || root.classList.contains('mk-cart-on')) return;
+    pgc.style.transition = 'none'; root.classList.remove('mk-menu-fix'); pgc.scrollTop = 0; scrollTo({ top: cy, behavior: 'instant' }); void pgc.offsetWidth; pgc.style.transition = ''; }, 600);
+  }
+  root.classList.toggle('mk-cart-on', open);
+ };
  /* tous les <details> du site (menu, Quick answers, FAQ, programme passé…) : la hauteur du bloc s'anime à l'ouverture
     comme à la fermeture ; natif sans JS, immédiat en mouvement réduit. aria-expanded suit l'état. */
  const anims = new WeakMap();
@@ -145,9 +175,10 @@
   an.onfinish = fin; an.oncancel = () => { if (anims.get(g) === an) { anims.delete(g); g.style.overflow = ''; } };
  });
 
- /* barre collante : visible après 60 % d'écran, sauf si la page la pilote elle-même (data-mk-manual) */
- const sb = d.querySelector('.mk-sb');
- if (sb && !sb.hasAttribute('data-mk-manual')) { const show = () => { if (!root.classList.contains('mk-menu-fix')) sb.classList.toggle('on', scrollY > innerHeight * .6); }; addEventListener('scroll', show, { passive: true }); show(); }
+ /* barre collante : visible une fois la zone des prix sortie de l'écran (trip, destination, événement),
+    sinon après 60 % d'écran ; jamais si la page la pilote elle-même (data-mk-manual) */
+ const sb = d.querySelector('.mk-sb'), zp = d.querySelector('#prix, #passes, #tickets');
+ if (sb && !sb.hasAttribute('data-mk-manual')) { const show = () => { if (!root.classList.contains('mk-menu-fix')) sb.classList.toggle('on', zp ? zp.getBoundingClientRect().bottom < 0 : scrollY > innerHeight * .6); }; addEventListener('scroll', show, { passive: true }); show(); }
 
  /* pied de page « le vinyle » */
  const ft = d.getElementById('vyrc');
@@ -210,4 +241,26 @@
  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) vues.add(e.target); else vues.delete(e.target); jouer(e.target); }), { threshold: .25 });
  vs.forEach(v => io.observe(v));
  document.addEventListener('visibilitychange', () => vs.forEach(jouer));
+})();
+
+/* Bloc « Questions » : la liste repliable devient une discussion ; la liste des questions défile en hauteur,
+   une flèche animée invite à descendre tant qu'il en reste dessous. */
+(() => {
+ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const suivre = (nom, props) => { try { if (typeof window.plausible === 'function') window.plausible(nom, { props }); } catch (e) { /* la mesure ne casse jamais la page */ } };
+ document.querySelectorAll('[data-mk-chat]').forEach(c => {
+  const m = c.querySelector('.mk-chat-m'), l = c.querySelector('.mk-chat-l'), q = c.querySelector('.mk-chat-q'), dn = c.querySelector('.mk-chat-dn');
+  const QA = [...c.querySelectorAll('.mk-chat-qa details')].map(x => [x.querySelector('summary').textContent, x.querySelector('p').innerHTML]);
+  if (!QA.length || !m || !l || !q || !dn) return;
+  QA.forEach((x, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.textContent = x[0]; q.append(b); });
+  l.hidden = false; c.classList.add('on');
+  const fleche = () => { dn.hidden = q.scrollHeight - q.scrollTop - q.clientHeight < 8; };
+  q.addEventListener('scroll', fleche, { passive: true }); addEventListener('resize', fleche); addEventListener('load', fleche); fleche();
+  q.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; b.disabled = true; const x = QA[+b.dataset.i];
+   const u = document.createElement('div'); u.className = 'mk-bub u'; u.textContent = x[0]; m.append(u);
+   const t = document.createElement('div'); t.className = 'mk-bub b t'; t.innerHTML = '<i></i><i></i><i></i>'; m.append(t); m.scrollTop = m.scrollHeight;
+   /* la réponse vient du HTML déjà échappé par le serveur */
+   setTimeout(() => { t.className = 'mk-bub b'; t.innerHTML = x[1]; m.scrollTop = m.scrollHeight; }, RM ? 0 : 900);
+   suivre(c.closest('.ac') ? 'home_faq' : 'faq', { s: 'q' + (+b.dataset.i + 1) }); });
+ });
 })();

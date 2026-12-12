@@ -6,16 +6,16 @@
  "hero": {
   "lignes": [
    {
-    "debut": "One",
-    "accent": "life."
+    "debut": "Golden",
+    "accent": "hours."
    },
    {
-    "debut": "Good",
-    "accent": "vibe."
+    "debut": "White",
+    "accent": "nights."
    },
    {
-    "debut": "Party",
-    "accent": "hard."
+    "debut": "First",
+    "accent": "class."
    }
   ],
   "photo": "images/accueil/hero.webp",

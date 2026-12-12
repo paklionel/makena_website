@@ -108,7 +108,7 @@ test('contenu : chemin inconnu ou page archivée → null', async () => {
 test('rendu : Portimão par défaut — titre, 13 soirées 2027 + 14 de 2026, socle posé, textes échappés', async () => {
   const { page: p, contenu } = await chargerPage({ chemin: '/afronation', lireReglage: sans });
   const html = rendrePage(p, contenu);
-  assert.match(html, /<h1>Makena returns to Portimão<\/h1>/);
+  assert.match(html, /<h1>Makena <span class="fs-t-p">returns to<\/span> <span class="fs-t-c">Portimão<\/span><\/h1>/);
   assert.equal(html.match(/<article class="fs-ev"/g).length, 27);
   assert.match(html, /<header class="mk-top"/);
   assert.match(html, /<link rel="canonical" href="https:\/\/makenaevents\.com\/afronation">/);

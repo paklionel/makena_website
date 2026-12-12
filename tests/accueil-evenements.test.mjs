@@ -18,7 +18,7 @@ test('événements : le tableau passe avant les voyages, Portimão dedans', asyn
       evCls: ev.className, trCls: tr.className, avant: !!(ev.compareDocumentPosition(tr) & Node.DOCUMENT_POSITION_FOLLOWING),
       ids: rows.map(r => r.id), villes: rows.map(r => r.querySelector('.tiles').getAttribute('aria-label')),
       ft: rows.filter(r => r.hasAttribute('data-ft')).map(r => r.id),
-      port: (() => { const r = document.getElementById('ev-portimao'); const a = r.querySelector('.dtl a'); return [r.querySelector('.tp b').textContent, r.querySelector('.ev2').textContent.trim(), a.getAttribute('href'), a.textContent.trim()]; })(),
+      port: (() => { const r = document.getElementById('ev-portimao'); const a = r.querySelector('a.bk2'); return [r.querySelector('.tp b').textContent, r.querySelector('.ev2 span').textContent.trim(), a.getAttribute('href'), a.querySelector('.go').textContent.trim()]; })(),
       nbPort: (ev.textContent + tr.textContent).split('Portimão').length - 1 + (ev.textContent + tr.textContent).split('PORTIMÃO').length - 1,
       cartes: [...tr.querySelectorAll('.pass h3')].map(h => h.textContent), titre: tr.querySelector('h2').textContent, points: tr.querySelectorAll('.dts i').length,
     };
@@ -36,7 +36,7 @@ test('événements : le tableau passe avant les voyages, Portimão dedans', asyn
 
 test('haut de page : événements d\'abord, voyages en second, rien vers Afriskii', async () => {
   const p = await page();
-  await p.addInitScript(() => { window.__acNow = new Date('2026-12-10T00:00:00').getTime(); });
+  await p.addInitScript(() => { window.__acNow = new Date('2026-12-09T23:00:00Z').getTime(); });
   await ouvrir(p); await p.waitForTimeout(300);
   const r = await p.evaluate(() => {
     const h = document.querySelector('.hero'), bt = [...h.querySelectorAll('.bt a')].map(a => [a.className, a.getAttribute('href'), a.textContent.trim()]);
@@ -53,14 +53,14 @@ test('haut de page : événements d\'abord, voyages en second, rien vers Afriski
 });
 
 const ouvert = (p, id) => p.evaluate(id => { const r = document.getElementById(id), b = r.querySelector('.bk2'), q = r.getBoundingClientRect();
-  return { vue: q.top < innerHeight && q.bottom > 0, exp: b.getAttribute('aria-expanded'), inert: r.querySelector('.dtl').inert, focus: document.activeElement === b, cache: r.hidden }; }, id);
+  return { vue: q.top < innerHeight && q.bottom > 0, focus: document.activeElement === b, cache: r.hidden }; }, id);
 
-test('villes : l\'adresse /#ev-paris ouvre Paris ; sans JavaScript elle y mène', async () => {
+test('villes : l\'adresse /#ev-paris amène à la carte de Paris et y pose le focus ; sans JavaScript elle y mène', async () => {
   const p = await page();
   await ouvrir(p, '/#ev-paris');
   const dansVue = () => { const q = document.getElementById('ev-paris').getBoundingClientRect(); return q.top < innerHeight && q.bottom > 0; };
   assert.ok(await p.waitForFunction(dansVue, null, { timeout: 3000 }).then(() => true, () => false), 'Paris dans la vue');
-  assert.equal((await ouvert(p, 'ev-paris')).exp, 'true');
+  assert.deepEqual(await ouvert(p, 'ev-paris'), { vue: true, focus: true, cache: false });
   const q = await page({ javaScriptEnabled: false });
   await q.goto(srv.url + '/#ev-paris', { waitUntil: 'load' }); /* sans JS, le navigateur saute à l'ancre une fois la page chargée */
   let vu = false; /* waitForFunction ne tourne pas sans JS : on interroge à intervalles */
@@ -99,18 +99,16 @@ test('fondu : immobile avec reduced-motion et hors de l\'écran', async () => {
 
 const barre = p => p.evaluate(() => { const s = document.querySelector('.mk-sb'), a = s.querySelector('a'); return [s.querySelector('.mk-sb-l').textContent.replace(/\s+/g, ' ').trim(), a.getAttribute('href'), a.textContent.trim()]; });
 
-test('barre du bas : « See events » par défaut, puis l\'événement ouvert', async () => {
+test('barre du bas : « See events » par défaut ; l\'événement visé par l\'adresse sinon', async () => {
   const p = await page();
   await ouvrir(p); await p.waitForTimeout(300);
   const [t0, h0, b0] = await barre(p);
   assert.match(t0, /Upcoming events/); assert.equal(h0, '#events'); assert.equal(b0, 'See events');
-  await p.locator('#ac-cfl [data-f="all"]').scrollIntoViewIfNeeded(); await p.$eval('#ac-cfl [data-f="all"]', b => b.click()); /* le filtre, pas le pointeur : l'en-tête fixe qui glisse pourrait capter un clic à la souris */
-  await p.locator('#ev-paris .bk2').scrollIntoViewIfNeeded(); await p.click('#ev-paris .bk2'); await p.waitForTimeout(600);
-  const [t1, h1, b1] = await barre(p);
+  /* un clic sur une carte ouvre désormais sa page : la barre reprend l'événement quand on arrive par son adresse /#ev-ville */
+  const q = await page();
+  await ouvrir(q, '/#ev-paris'); await q.waitForTimeout(600);
+  const [t1, h1, b1] = await barre(q);
   assert.match(t1, /Jun 18–22/); assert.match(t1, /Paris · Fête de la Musique/); assert.equal(h1, '/fete-de-la-musique'); assert.equal(b1, 'See the week');
-  await p.locator('#ev-portimao .bk2').scrollIntoViewIfNeeded(); await p.click('#ev-portimao .bk2'); await p.waitForTimeout(600);
-  const [t2, h2, b2] = await barre(p);
-  assert.match(t2, /Portimão · Afronation week/); assert.equal(h2, '/afronation'); assert.equal(b2, 'See the events');
   assert.equal(await p.locator('.mk-sb [data-ac-reserve]').count(), 0);
 });
 
@@ -131,14 +129,14 @@ const mesures = p => p.evaluate(() => { const nx = document.querySelector('.hero
     point: getComputedStyle(nx.querySelector('.nth'), '::after').content, ln: Math.max(...[...document.querySelectorAll('.hero .ln')].map(l => parseFloat(getComputedStyle(l).fontSize))),
     bt: [...document.querySelectorAll('.hero .bt a')].map(a => { const q = a.getBoundingClientRect(); return [Math.round(q.top), Math.round(q.height)]; }), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
 
-test('haut de page sobre : carte « Next » discrète, titre réduit, boutons sur une ligne en mobile', async () => {
+test('haut de page : carte « Next » compacte avec tuiles et secondes, titre réduit, boutons sur une ligne en mobile', async () => {
   for (const [w, h, lnMax, lnMin] of [[320, 640, 34, 26], [390, 844, 34, 28], [1280, 800, 54, 40], [1440, 900, 54, 40]]) {
     const p = await page({ viewport: { width: w, height: h }, hasTouch: w < 768 });
     await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
     const m = await mesures(p);
-    assert.ok(m.nxH <= 48, `${w} : carte Next ${m.nxH} px de haut`);
-    assert.ok(m.cdFs <= 13, `${w} : chiffres ${m.cdFs} px`);
-    assert.equal(m.sec, 0, 'pas de secondes qui défilent');
+    assert.ok(m.nxH <= 96, `${w} : carte Next ${m.nxH} px de haut`);
+    assert.ok(m.cdFs >= 16 && m.cdFs <= 22, `${w} : chiffres ${m.cdFs} px`);
+    assert.equal(m.sec, 1, 'les secondes défilent (demande du propriétaire)');
     assert.ok(m.point === 'none' || m.point === 'normal', 'pas de point rose clignotant');
     assert.ok(m.ln <= lnMax && m.ln >= lnMin, `${w} : titre ${m.ln} px`);
     assert.equal(m.bt[0][0], m.bt[1][0], `${w} : boutons sur la même ligne`);
@@ -147,8 +145,8 @@ test('haut de page sobre : carte « Next » discrète, titre réduit, boutons su
   }
 });
 
-test('carte Portimão : mise en avant (fond clair, halo orange, étiquette Next, flèche), centrée sur mobile', async () => {
-  for (const [w, h, centre] of [[320, 640, true], [390, 844, true], [1280, 800, false]]) {
+test('carte Portimão : mise en avant (fond clair, halo orange, étiquette Next, flèche), centrée sur toutes les largeurs', async () => {
+  for (const [w, h, centre] of [[320, 640, true], [390, 844, true], [1280, 800, true]]) {
     const p = await page({ viewport: { width: w, height: h }, hasTouch: w < 768 });
     await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
     const r = await p.evaluate(() => { const nx = document.querySelector('.hero .nx'), q = nx.getBoundingClientRect(), s = getComputedStyle(nx);
@@ -157,7 +155,7 @@ test('carte Portimão : mise en avant (fond clair, halo orange, étiquette Next,
     assert.ok(R > 200 && G > 200 && B > 190, `${w} : fond clair (${r.bg})`);
     assert.match(r.sh, /rgba\(255, 138, 31/, `${w} : halo orange`);
     assert.equal(r.tag, 'Next'); assert.ok(r.fl, 'flèche');
-    assert.ok(r.h >= 44 && r.h <= 52, `${w} : hauteur ${r.h}`);
+    assert.ok(r.h >= 44 && r.h <= 96, `${w} : hauteur ${r.h}`);
     if (centre) assert.ok(Math.abs(r.g - r.d) <= 2, `${w} : centrée (${r.g} / ${r.d})`);
     else assert.ok(r.g < r.d, `${w} : alignée à gauche sur ordinateur`);
     assert.equal(r.ov, 0);

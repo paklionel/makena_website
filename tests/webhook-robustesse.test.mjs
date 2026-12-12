@@ -107,3 +107,55 @@ test('billets : places réservées non passées à « payé » → 500 (Stripe r
     assert.ok(notes.some(n => /saveTicketsToSupabase/.test(n)), notes.join('\n'));
   } finally { nettoyer(); }
 });
+
+// ── Séjours : rejouage du webhook, paiement en totalité, devise ──
+const SEJOUR = () => ({ id: 'b9', booking_ref: 'AS2027-ZZ', trip_id: 'AS2027', room_type: 'private', price_per_person: 120000, guest_count: 1, deposit_per_person: 20000, deposit_total: 20000, payment_type: 'deposit', payment_status: 'pending', primary_first_name: 'Ada', primary_email: 'ada@example.com' });
+async function avecEmails(f) {
+  env({ RESEND_API_KEY: 're', TICKET_FROM_EMAIL: 'trips@makenaevents.com' });
+  const vrai = globalThis.fetch; const envois = [];
+  globalThis.fetch = async (u, o) => { if (String(u).includes('resend')) { envois.push(JSON.parse(o.body)); return new Response('{"id":"e"}', { status: 200 }); } return new Response('[]', { status: 200 }); };
+  try { return await f(envois); } finally { globalThis.fetch = vrai; nettoyer(); }
+}
+
+test('solde de séjour : deux paiements puis renvoi du premier → chacun compté une seule fois', async () => {
+  env(); const base = fausseBase({ trip_bookings: [{ ...RESA(), price_per_person: 100000 }] }); utiliserBase(base);
+  try {
+    const a = { ...SOLDE, id: 'cs_a', amount_total: 10000, payment_intent: 'pi_a' }, b = { ...SOLDE, id: 'cs_b', amount_total: 5000, payment_intent: 'pi_b' };
+    for (const s of [a, b, a]) { const [r] = await muet(() => webhook(evenement(s))); assert.equal(r.statusCode, 200); }
+    assert.equal(base.tables.trip_bookings[0].balance_paid_total, 25000);
+  } finally { nettoyer(); }
+});
+
+test('acompte de séjour : renvoi du webhook → un seul e-mail, date de paiement inchangée', async () => {
+  await avecEmails(async envois => {
+    const base = fausseBase({ trip_bookings: [SEJOUR()], trip_booking_guests: [{ booking_id: 'b9', guest_number: 1, first_name: 'Ada', email: 'ada@example.com' }] }); utiliserBase(base);
+    const s = { id: 'cs_dep', amount_total: 20628, currency: 'usd', payment_intent: 'pi_dep', metadata: { booking_type: 'trip', booking_id: 'b9', booking_ref: 'AS2027-ZZ', payment_type: 'deposit' } };
+    const [r1] = await muet(() => webhook(evenement(s)));
+    const payeLe = base.tables.trip_bookings[0].paid_at;
+    base.tables.trip_bookings[0].paid_at = '2026-01-01T00:00:00.000Z';
+    const [r2] = await muet(() => webhook(evenement(s)));
+    assert.equal(r1.statusCode, 200); assert.equal(r2.statusCode, 200);
+    assert.ok(payeLe);
+    assert.equal(base.tables.trip_bookings[0].paid_at, '2026-01-01T00:00:00.000Z', 'le renvoi ne réécrit rien');
+    assert.equal(envois.length, 1);
+    assert.match(envois[0].subject, /Deposit Confirmed/);
+  });
+});
+
+test('séjour payé en totalité en euros : e-mail « Fully Paid » avec le montant en euros, solde compté en dollars du séjour', async () => {
+  await avecEmails(async envois => {
+    const base = fausseBase({ trip_bookings: [{ ...SEJOUR(), payment_type: 'full' }], trip_booking_guests: [{ booking_id: 'b9', guest_number: 1, first_name: 'Ada', email: 'ada@example.com' }] }); utiliserBase(base);
+    const s = { id: 'cs_full', amount_total: 113723, currency: 'eur', payment_intent: 'pi_full', metadata: { booking_type: 'trip', booking_id: 'b9', booking_ref: 'AS2027-ZZ', payment_type: 'full', currency: 'EUR' } };
+    const [r] = await muet(() => webhook(evenement(s)));
+    assert.equal(r.statusCode, 200);
+    const resa = base.tables.trip_bookings[0];
+    assert.equal(resa.balance_payment_status, 'paid');
+    assert.equal(resa.balance_paid_total, 100000, 'prix du séjour moins l’acompte, en cents de dollar (pas le montant en euros avec frais)');
+    assert.equal(envois.length, 1);
+    assert.match(envois[0].subject, /Fully Paid/);
+    assert.doesNotMatch(envois[0].subject + envois[0].html, /Deposit Confirmed|Deposit paid/);
+    assert.match(envois[0].html, /Paid in full/);
+    assert.match(envois[0].html, /€1,137\.23/);
+    assert.doesNotMatch(envois[0].html, /remaining balance will be communicated/i);
+  });
+});

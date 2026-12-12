@@ -1,6 +1,6 @@
 // Séjours modifiables dans l'admin (app_settings « site:sejours ») : prix, chambres, acompte, noms Stripe, textes des e-mails.
 // Les valeurs du code restent la base : base en panne ou réglage absent → rien ne change.
-import { test } from 'node:test';
+import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { fausseBase, utiliserBase, fauxModule } from './aide-fonctions.mjs';
@@ -11,8 +11,9 @@ const { createAdminToken } = require('../netlify/functions/lib/admin-auth.js');
 const trips = require('../netlify/functions/lib/trips.js');
 
 const sessions = [];
+let stripeEnPanne = false;
 fauxModule('stripe', function Stripe() {
-  return { checkout: { sessions: { create: async s => { sessions.push(s); return { id: 'cs_1', client_secret: 'sec', url: 'https://pay.test/cs_1' }; } } } };
+  return { checkout: { sessions: { create: async s => { if (stripeEnPanne) throw new Error('stripe down'); sessions.push(s); return { id: 'cs_1', client_secret: 'sec', url: 'https://pay.test/cs_1' }; } } } };
 });
 
 const avecDefauts = modif => trips.DEFAUTS_SEJOURS.map(s => (s.code === modif.code ? { ...s, ...modif } : s));
@@ -50,14 +51,17 @@ test('réglage appliqué : prix modifié, séjour ajouté, entrée invalide igno
   assert.equal(trips.TRIP_CONFIGS.LA2027, undefined);
 });
 
-async function reserver(corps, valeur) {
+let derniereBase;
+async function reserver(corps, valeur, le = '2026-09-01T12:00:00Z') {
   env(); sessions.length = 0;
-  utiliserBase(fausseBase({ trip_bookings: [], trip_booking_guests: [] }));
+  derniereBase = fausseBase({ trip_bookings: [], trip_booking_guests: [] }); utiliserBase(derniereBase);
   const remettre = reglage(valeur);
+  mock.timers.enable({ apis: ['Date'], now: Date.parse(le) });
+  const err = console.error; console.error = () => {};
   try {
     const { handler } = require('../netlify/functions/trip-booking-checkout.js');
     return await handler({ httpMethod: 'POST', headers: { host: 'makenaevents.com' }, body: JSON.stringify(corps) });
-  } finally { remettre(); nettoyer(); }
+  } finally { console.error = err; mock.timers.reset(); remettre(); nettoyer(); }
 }
 const invite = { firstName: 'Ada', email: 'ada@example.com', phone: '123456', country: 'US' };
 
@@ -120,4 +124,34 @@ test('paiement : séjours illisibles au démarrage → 503 (jamais un prix diff�
   } finally { globalThis.fetch = vrai; nettoyer(); }
   const r2 = await reserver({ tripId: 'PC2026', roomType: 'constructor', guests: [invite] });
   assert.equal(r2.statusCode, 400, r2.body);
+});
+
+test('séjour terminé : plus réservable (Punta Cana 2026 après le 15 novembre), aucune réservation ni session créée', async () => {
+  const r = await reserver({ tripId: 'PC2026', roomType: 'single', guests: [invite], currency: 'USD' }, null, '2026-12-11T12:00:00Z');
+  assert.equal(r.statusCode, 410, r.body);
+  assert.match(JSON.parse(r.body).error, /ended|over/i);
+  assert.equal(sessions.length, 0);
+  assert.equal(derniereBase.tables.trip_bookings.length, 0);
+  const sansCode = await reserver({ roomType: 'single', guests: [invite], currency: 'USD' }, null, '2026-12-11T12:00:00Z');
+  assert.equal(sansCode.statusCode, 410, 'ancienne page sans code de séjour : même refus');
+  const dernierJour = await reserver({ tripId: 'PC2026', roomType: 'single', guests: [invite], currency: 'USD' }, null, '2026-11-15T12:00:00Z');
+  assert.equal(dernierJour.statusCode, 200, dernierJour.body);
+});
+
+test('séjour ajouté dans l’admin avec une date de fin : refusé après, accepté avant ; sans date : toujours réservable', async () => {
+  const corps = { tripId: 'LA2027', roomType: 'villa', guests: [invite, { firstName: 'Bo', email: 'bo@example.com' }], currency: 'USD' };
+  const avec = { sejours: [{ ...NOUVEAU, fin: '2027-05-05' }] };
+  assert.equal((await reserver(corps, avec, '2027-05-01T12:00:00Z')).statusCode, 200);
+  assert.equal((await reserver(corps, avec, '2027-05-07T12:00:00Z')).statusCode, 410);
+  assert.equal((await reserver(corps, { sejours: [NOUVEAU] }, '2030-01-01T12:00:00Z')).statusCode, 200);
+});
+
+test('Stripe en panne au moment de payer : la réservation en attente et ses invités sont retirés (pas de réservation orpheline)', async () => {
+  stripeEnPanne = true;
+  try {
+    const r = await reserver({ tripId: 'LA2027', roomType: 'villa', guests: [invite, { firstName: 'Bo', email: 'bo@example.com' }], currency: 'USD' }, { sejours: [NOUVEAU] });
+    assert.equal(r.statusCode, 500, r.body);
+    assert.equal(derniereBase.tables.trip_bookings.length, 0);
+    assert.equal(derniereBase.tables.trip_booking_guests.length, 0);
+  } finally { stripeEnPanne = false; }
 });

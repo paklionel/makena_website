@@ -2,9 +2,11 @@
 // La liste d'intérêt envoie à trip-interest exactement les mêmes champs que l'ancien formulaire (assets/site/voyage.js).
 import { echappe as e, lienSur, imageSure, videoMuette } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
-import { periode } from '../format.mjs';
+import { discussion } from './questions.mjs';
+import { periode, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
-import { faits } from './faits.mjs';
+import { embarquement } from './festival.mjs';
+import { blocSejour } from './reservation.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -43,6 +45,11 @@ export const schema = [
       T('bouton', 'Texte du bouton', 'Button text', { max: 40 }), LIEN('lien', 'Lien du bouton (sans billet en ligne)', 'Button link (no online ticket)'),
       T('mention', 'Petite mention sous le bouton', 'Small line under the button', { max: 120 })] },
     TL('note', 'Note sous les prix', 'Note under the prices'),
+    { cle: 'reservation', type: 'groupe', libelle: L('Réservation sous les forfaits', 'Booking under the packages'), champs: [
+      { cle: 'sejour', type: 'texte', max: 12, motif: '^[A-Z0-9]{2,12}$', libelle: L('Code du séjour vendu (écran Séjours)', 'Code of the trip sold (Trips setup screen)'),
+        aide: L('Rempli : « qui vient », forfait ski et façon de payer s’affichent sous les forfaits dont le code est une chambre du séjour.', 'Filled: who’s coming, ski pass and how to pay show under the packages whose code is a room of the trip.') },
+      LIEN('page', 'Page de réservation', 'Booking page'), T('solde_avant', 'Solde à payer avant le', 'Balance due by', { max: 40 }),
+      T('mention', 'Mention sous le bouton', 'Line under the button', { max: 120 })] },
     { cle: 'par_nuit', type: 'booleen', libelle: L('Afficher le prix par nuit (calculé avec la durée « … nights »)', 'Show the price per night (from the “… nights” length)') }] },
   { cle: 'programme', type: 'liste', libelle: L('Programme', 'Itinerary'), champs: [
     T('quand', 'Quand (Apr 21…)', 'When (Apr 21…)', { requis: true, max: 30 }), T('titre', 'Titre', 'Title', { requis: true, max: 80 }), TL('texte', 'Texte', 'Text', { requis: true })] },
@@ -87,16 +94,18 @@ function action(d) {
   return { texte: tt('partage.inscrire'), lien: '/sign-up', ev: 'trip_notify' };
 }
 
+/* « North coast, Jamaica » contient déjà le pays : on ne le répète pas. */
+const lieuComplet = d => (d.lieu && d.pays && !String(d.lieu).toLowerCase().includes(String(d.pays).toLowerCase()) ? `${d.lieu}, ${d.pays}` : d.lieu || d.pays || '');
+
 function haut(d) {
-  const a = action(d), quand = periode(d.debut, d.fin);
+  const a = action(d);
   return `<section class="fs-hero vo-hero" id="top"><div class="fs-hg">
  <div class="fs-ph" style="background-image:url(${img(d.photo)})" role="img" aria-label="${e(d.photo_alt)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${th(STATUT[d.statut] || STATUT.interet)}</span></div></div>
  <div class="fs-ht mk-wrap">
-  <p class="mk-mono fs-k">${d.etiquette ? e(d.etiquette) : th('voyage.etiquette')} · ${e(d.lieu)}</p>
   <h1>${e(d.titre)}</h1>
-  ${faits([['date', quand], ['duree', d.duree], ['lieu', d.pays]])}
+  ${embarquement(d, { debut: 'voyage.arrivee', fin: 'voyage.depart', lieu: lieuComplet(d) })}
   <p class="fs-accroche">${e(d.accroche)}</p>
-  ${fini(d) ? '' : `<div class="fs-cd" data-cible="${e(d.debut)}T00:00:00" aria-hidden="true" hidden>${compte('voyage.avant')}</div>`}
+  ${fini(d) ? '' : `<div class="fs-cd" data-cible="${e(instant(d.debut, null, d.lieu, d.pays))}" aria-hidden="true" hidden>${compte('voyage.avant', true)}</div>`}
   ${avecSuite(d) ? `<p class="ev-fini"><b>${th(d.statut === 'passe' ? 'voyage.fini' : 'voyage.complet')}</b> ${th('voyage.prochain', { title: d.suite.titre })} <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}
   <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>${avecPrix(d) ? `<a class="mk-btn mk-btn--line" href="#prix">${th('voyage.voir_prix')}</a>` : ''}</div>
  </div></div></section>`;
@@ -127,13 +136,32 @@ function parNuit(prix, duree) {
 const garder = (d, c) => (d.statut === 'interet' && avecInteret(d)
   ? `<a class="mk-btn ${c.vedette ? 'mk-btn--org' : 'mk-btn--line'} vo-garder" href="#interet" data-room="${e(c.valeur)}" data-mk-ev="trip_hold" data-s="${e(d.slug)}">${th('voyage.garder')}</a>` : '');
 
+const COCHE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const points = c => String(c.points || '').split('\n').map(x => x.trim()).filter(Boolean);
+
+/* Tableau « ce qui est compris » : une colonne par formule qui partage au moins un élément avec une autre ; les lignes les plus communes d'abord. */
+function comparatif(liste) {
+  const cle = x => x.toLowerCase(), compte = new Map();
+  liste.forEach(c => new Set(points(c).map(cle)).forEach(k => compte.set(k, (compte.get(k) || 0) + 1)));
+  const cols = liste.filter(c => points(c).some(x => compte.get(cle(x)) > 1));
+  if (cols.length < 2) return { cols: [], html: '' };
+  const lignes = [];
+  cols.forEach(c => points(c).forEach(x => { if (!lignes.some(l => cle(l) === cle(x))) lignes.push(x); }));
+  lignes.sort((a, b) => compte.get(cle(b)) - compte.get(cle(a)));
+  const a = c => points(c).some(x => true) && new Set(points(c).map(cle));
+  const tete = cols.map(c => `<th scope="col"${c.vedette ? ' class="is-top"' : ''}>${e(c.nom)}</th>`).join('');
+  const corps = lignes.map(l => `<tr><th scope="row">${e(l)}</th>${cols.map(c => `<td${c.vedette ? ' class="is-top"' : ''}>${a(c).has(cle(l)) ? `${COCHE}<span class="mk-vh">${th('voyage.compris')}</span>` : `<span aria-hidden="true">–</span><span class="mk-vh">${th('voyage.pas_compris')}</span>`}</td>`).join('')}</tr>`).join('');
+  return { cols, html: `<div class="vo-cmp-w fs-rv"><table class="vo-cmp"><caption class="mk-vh">${th('voyage.comparer')}</caption><thead><tr><td></td>${tete}</tr></thead><tbody>${corps}</tbody></table></div>` };
+}
+
+const resa = d => (d.statut === 'en_vente' && d.tarifs && d.tarifs.reservation ? blocSejour(d.tarifs.reservation, d.tarifs.liste) : '');
+
 function tarifs(d) {
   const t = d.tarifs || {};
   if (!avecPrix(d)) return '';
-  const pts = c => String(c.points || '').split('\n').map(x => x.trim()).filter(Boolean);
-  const cartes = t.liste.map(c => `<li class="vo-px${c.vedette ? ' is-top' : ''}">${c.vedette ? `<span class="vo-top mk-mono">${th('voyage.populaire')}</span>` : ''}<h3>${e(c.nom)}</h3><p class="vo-prix"><b>${e(c.prix)}</b><small>${c.unite ? e(c.unite) : th('partage.par_personne')}</small>${t.par_nuit && parNuit(c.prix, d.duree) ? `<span class="vo-pn">${th('voyage.par_nuit', { price: parNuit(c.prix, d.duree) })}</span>` : ''}</p>${c.details ? `<p>${e(c.details)}</p>` : ''}${pts(c).length ? `<ul class="vo-pts">${pts(c).map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${achat(d, c)}${garder(d, c)}</li>`).join('');
-  const panier = enLigne(d) ? `<ul class="nav-links vo-cart" aria-label="${e(tt('voyage.panier'))}"></ul>` : '';
-  return section('vo-tf', 'prix', t.titre ? e(t.titre) : th('voyage.prix'), `${t.intro ? `<p class="vo-intro">${e(t.intro)}</p>` : ''}${panier}<ul class="vo-pxs${fini(d) ? ' is-fini' : ''}">${cartes}</ul>${t.note ? `<p class="vo-note">${e(t.note)}</p>` : ''}`);
+  const cmp = comparatif(t.liste);
+  const cartes = t.liste.map(c => { const pts = cmp.cols.includes(c) ? [] : points(c); return `<li class="vo-px${c.vedette ? ' is-top' : ''}">${c.vedette ? `<span class="vo-top mk-mono">${th('voyage.populaire')}</span>` : ''}<h3>${e(c.nom)}</h3><p class="vo-prix"><b>${e(c.prix)}</b><small>${c.unite ? e(c.unite) : th('partage.par_personne')}</small>${t.par_nuit && parNuit(c.prix, d.duree) ? `<span class="vo-pn">${th('voyage.par_nuit', { price: parNuit(c.prix, d.duree) })}</span>` : ''}</p>${c.details ? `<p>${e(c.details)}</p>` : ''}${pts.length ? `<ul class="vo-pts">${pts.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${achat(d, c)}${garder(d, c)}</li>`; }).join('');
+  return section('vo-tf', 'prix', t.titre ? e(t.titre) : th('voyage.prix'), `${t.intro ? `<p class="vo-intro">${e(t.intro)}</p>` : ''}${cmp.html}<ul class="vo-pxs${fini(d) ? ' is-fini' : ''}">${cartes}</ul>${resa(d)}${t.note ? `<p class="vo-note">${e(t.note)}</p>` : ''}`);
 }
 
 const programme = d => (!cache(d, 'programme') && (d.programme || []).length ? section('vo-pg', 'programme', th('voyage.semaine'),
@@ -148,7 +176,7 @@ function interet(d) {
   const f = d.interet;
   if (!avecInteret(d)) return '';
   const champ = (n, lib, type, o = '') => `<div class="vo-ch"><label for="vi-${n}">${lib}</label><input id="vi-${n}" name="${n}" type="${type}" ${o} aria-describedby="vi-${n}-err"><p class="vo-err" id="vi-${n}-err" aria-live="polite"></p></div>`;
-  const chambres = d.tarifs && d.tarifs.liste.length ? `<fieldset class="vo-ch vo-rm"><legend>${th('voyage.chambre')}</legend>${d.tarifs.liste.map((c, i) => `<label><input type="radio" name="roomPreference" value="${e(c.valeur)}"${c.vedette || (!d.tarifs.liste.some(x => x.vedette) && i === 0) ? ' checked' : ''}><span><b>${e(c.nom)}</b><small>${e(c.prix)}</small></span></label>`).join('')}</fieldset>` : '';
+  const chambres = d.tarifs && d.tarifs.liste.length ? `<fieldset class="vo-ch vo-rm"><legend>${th('voyage.chambre')}</legend>${d.tarifs.liste.map((c, i) => `<label><input type="radio" name="roomPreference" value="${e(c.valeur)}"${c.vedette || (!d.tarifs.liste.some(x => x.vedette) && i === 0) ? ' checked' : ''}><span><b>${e(c.nom)}</b>${cache(d, 'prix') ? '' : `<small>${e(c.prix)}</small>`}</span></label>`).join('')}</fieldset>` : '';
   return `<section class="vo-it" id="interet"><div class="mk-wrap vo-it-g">
  <div><h2 class="fs-h2 fs-rv">${e(f.titre)}</h2>${f.texte ? `<p class="vo-intro">${e(f.texte)}</p>` : ''}${avantages(f)}</div>
  <div class="vo-carte">
@@ -175,7 +203,7 @@ const IG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="
 const instagram = d => (!cache(d, 'instagram') && (d.instagram || []).some(p => lienSur(p.lien)) ? section('vo-ig', 'insta', th('voyage.instagram'),
   `<ul class="vo-igs">${d.instagram.filter(p => lienSur(p.lien)).map(p => `<li><a class="vo-igc" href="${href(p.lien)}" target="_blank" rel="noopener">${p.photo ? `<img src="${img(p.photo)}" alt="" width="320" height="400" loading="lazy" decoding="async">` : `<span class="vo-igph" aria-hidden="true">${IG}</span>`}<span class="vo-igt">${IG}<b>${e(p.titre)}</b><small>${th('voyage.voir_insta')}</small></span></a></li>`).join('')}</ul>`) : '');
 
-const faq = d => (!cache(d, 'faq') && (d.faq || []).length ? section('fs-fq', 'faq', th('partage.reponses'), `<div class="fs-acc">${d.faq.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div>`) : '');
+const faq = d => (!cache(d, 'faq') && (d.faq || []).length ? section('fs-fq', 'faq', th('partage.reponses'), discussion(d.faq, '', 'fs-rv')) : '');
 
 export function rendre(d, ctx) {
   const a = action(d), quand = periode(d.debut, d.fin);
@@ -190,8 +218,8 @@ export function rendre(d, ctx) {
       location: { '@type': 'Place', name: `${d.lieu}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.lieu, addressCountry: d.code_pays || '' } },
       organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
     },
-    tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/voyage.js" defer></script>${enLigne(d) ? '\n<link rel="stylesheet" href="/assets/site/achat.css">\n<script src="/assets/site/panier.js" defer></script>' : ''}`,
-    classe: 'fs ev vo',
+    tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/voyage.js" defer></script>${resa(d) ? '\n<link rel="stylesheet" href="/assets/site/sejour.css">\n<script src="/assets/site/sejour.js" defer></script>' : ''}${enLigne(d) ? '\n<link rel="stylesheet" href="/assets/site/achat.css">\n<script src="/assets/site/panier.js" defer></script>' : ''}`,
+    classe: resa(d) ? 'fs ev vo sj' : 'fs ev vo',
     corps: [haut, tarifs, programme, inclus, galerie, instagram, interet, faq].map(f => f(d)).filter(Boolean).join('\n'),
     barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a></div>`,
   };

@@ -197,17 +197,29 @@ async function saveTicketsToSupabase(session, lineItems) {
         }));
     })());
 
-    const { error: ticketsError } = await supabase
+    /* Un billet remboursé ou annulé ne redevient jamais valable (Stripe renvoie le webhook, la page de succès repasse ici). */
+    const { data: existants, error: existantsErreur } = await supabase
         .from('event_tickets')
-        .upsert(ticketPayloads, { onConflict: 'ticket_code' });
+        .select('ticket_code, status')
+        .in('ticket_code', ticketPayloads.map(t => t.ticket_code));
+    if (existantsErreur) throw existantsErreur;
+    const figes = new Set((existants || []).filter(t => t.status && t.status !== 'valid').map(t => t.ticket_code));
+    const aEcrire = ticketPayloads.filter(t => !figes.has(t.ticket_code));
 
-    if (ticketsError) throw ticketsError;
+    if (aEcrire.length) {
+        const { error: ticketsError } = await supabase
+            .from('event_tickets')
+            .upsert(aEcrire, { onConflict: 'ticket_code' });
+
+        if (ticketsError) throw ticketsError;
+    }
 
     // Places réservées non passées à « payé » : elles expireraient et seraient revendues → erreur (Stripe réessaie, écritures idempotentes).
     const { error: placesErreur } = await supabase
         .from('event_ticket_reservations')
         .update({ status: 'paid', updated_at: new Date().toISOString() })
-        .eq('stripe_session_id', session.id);
+        .eq('stripe_session_id', session.id)
+        .neq('status', 'refunded');
     if (placesErreur) throw placesErreur;
 
     const { data: tickets, error: readError } = await supabase
@@ -230,6 +242,8 @@ async function markOrderEmailStatus(orderId, values) {
         .eq('id', orderId);
     if (error) throw new Error('Unable to update the order email status: ' + (error.message || error));
 }
+
+const ENVOI_DEFINITIF = statut => statut >= 400 && statut < 500 && statut !== 408 && statut !== 409 && statut !== 429;
 
 /** Réserve l'envoi des billets d'une commande : une seule des requêtes simultanées (webhook, page de succès) l'obtient. */
 async function reserverEnvoi(orderId) {
@@ -265,13 +279,15 @@ async function sendTicketsAutomatically(netlifyEvent, order, tickets) {
 
     try {
         if (isPackage) {
-            await sendBundleTicketEmail({ event: netlifyEvent, tickets, to: order.customer_email });
+            await sendBundleTicketEmail({ event: netlifyEvent, tickets, to: order.customer_email, cle: 'pass-' + order.id });
         } else {
             for (const ticket of tickets) {
-                await sendTicketEmail({ event: netlifyEvent, ticket, to: order.customer_email });
+                await sendTicketEmail({ event: netlifyEvent, ticket, to: order.customer_email, cle: 'billet-' + ticket.ticket_code });
             }
         }
     } catch (err) {
+        /* refus définitif du service d'envoi (adresse invalide…) : réessayer ne changera rien */
+        err.definitif = ENVOI_DEFINITIF(err.status);
         // Envoi raté : on libère la réservation pour qu'un nouvel essai (Stripe, page de succès) puisse renvoyer.
         try { await markOrderEmailStatus(order.id, { ticket_email_sent_at: null, ticket_email_error: err.message || 'Unable to send ticket email.' }); }
         catch (e) { console.error('ticket email: could not release the send reservation for order', order.id, e.message); }
@@ -285,6 +301,13 @@ async function sendTicketsAutomatically(netlifyEvent, order, tickets) {
 
 /** Motif ilike qui n'accepte que le code exact (casse ignorée) : % et _ venus du client ne sont pas des jokers. */
 const motifExact = code => String(code).replace(/[\\%_]/g, c => '\\' + c);
+
+/** Un ambassadeur qui achète avec son propre code : pas de commission. */
+function propreAchat(ambassador, session) {
+    const m = v => String(v || '').trim().toLowerCase();
+    const acheteur = m(session.customer_details && session.customer_details.email);
+    return Boolean(acheteur) && acheteur === m(ambassador.email);
+}
 
 async function recordAmbassadorSale(stripe, session, storage) {
     const supabase = getSupabase();
@@ -311,14 +334,15 @@ async function recordAmbassadorSale(stripe, session, storage) {
         }
         if (!codeString) return;
 
-        const { data: ambassador } = await supabase
+        const { data: ambassador, error: rechercheErreur } = await supabase
             .from('ambassador_applications')
-            .select('id')
+            .select('id, email')
             .eq('status', 'approved')
             .ilike('discount_code', motifExact(codeString))
             .maybeSingle();
+        if (rechercheErreur) throw new Error('Unable to look up the ambassador for ' + session.id + ': ' + (rechercheErreur.message || rechercheErreur));
 
-        if (!ambassador) return;
+        if (!ambassador || propreAchat(ambassador, session)) return;
 
         const ticketsCount = (storage.tickets || []).length || 1;
         const amountPaid = session.amount_total || 0;
@@ -349,14 +373,15 @@ async function recordAmbassadorSale(stripe, session, storage) {
     const referralCode = session.metadata && session.metadata.referral_code;
     if (!referralCode) return;
 
-    const { data: ambassador } = await supabase
+    const { data: ambassador, error: rechercheErreur } = await supabase
         .from('ambassador_applications')
-        .select('id')
+        .select('id, email')
         .eq('status', 'approved')
         .ilike('discount_code', motifExact(referralCode))
         .maybeSingle();
+    if (rechercheErreur) throw new Error('Unable to look up the ambassador for ' + session.id + ': ' + (rechercheErreur.message || rechercheErreur));
 
-    if (!ambassador) return;
+    if (!ambassador || propreAchat(ambassador, session)) return;
 
     const ticketsCount = (storage.tickets || []).length || 1;
     const amountPaid = session.amount_total || 0;

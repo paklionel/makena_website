@@ -1,4 +1,4 @@
-const { getTicketDefinition, getTicketTiers, listTicketDefinitions, isSiteTicketActive } = require('./ticket-catalog');
+const { getTicketDefinition, getTicketTiers, listTicketDefinitions, isSiteTicketActive, memeSoiree } = require('./ticket-catalog');
 
 const ACTIVE_TICKET_IDS = new Set([
     'dc_trio_pass',
@@ -39,7 +39,11 @@ function getTicketDateKey(dateText) {
         return null;
     }
 
-    const match = String(dateText).trim().match(/^([A-Za-z]+)\s+(\d{1,2}),\s+(\d{4})$/);
+    /* une période (« June 5 - June 13, 2027 », « June 5–13, 2027 ») compte par son dernier jour */
+    const periode = String(dateText).trim().match(/^([A-Za-z]+)\s+\d{1,2}\s*[-–—]\s*(?:([A-Za-z]+)\s+)?(\d{1,2}),\s+(\d{4})$/);
+    const match = periode
+        ? [periode[0], periode[2] || periode[1], periode[3], periode[4]]
+        : String(dateText).trim().match(/^([A-Za-z]+)\s+(\d{1,2}),\s+(\d{4})$/);
     if (!match) {
         return null;
     }
@@ -79,10 +83,17 @@ function parseTimeToMinutes(timeStr) {
     return hours * 60 + minutes;
 }
 
-// Returns UTC offset in minutes for America/New_York at the given date
-function getEasternOffsetMinutes(date) {
+/** Fuseau du lieu de la soirée : Portugal, France, sinon côte Est des États-Unis. */
+function fuseauDuLieu(lieu) {
+    if (/portug|portim|algarve|lisbo|carvoeiro/i.test(lieu || '')) return 'Europe/Lisbon';
+    if (/paris|france/i.test(lieu || '')) return 'Europe/Paris';
+    return 'America/New_York';
+}
+
+// Returns UTC offset in minutes for the given time zone at the given date
+function getEasternOffsetMinutes(date, fuseau = 'America/New_York') {
     const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/New_York',
+        timeZone: fuseau,
         timeZoneName: 'shortOffset'
     }).formatToParts(date);
     const tzPart = parts.find(p => p.type === 'timeZoneName');
@@ -97,7 +108,7 @@ function getEasternOffsetMinutes(date) {
 
 // Returns a UTC Date representing when the event ends, parsed from the ticket's date and time fields.
 // Handles overnight events (e.g. "11 PM - 3:30 AM") by adding a day when end < start.
-function getEventEndDatetime(dateText, timeText) {
+function getEventEndDatetime(dateText, timeText, lieu) {
     const dateKey = getTicketDateKey(dateText);
     if (!dateKey) return null;
 
@@ -120,7 +131,7 @@ function getEventEndDatetime(dateText, timeText) {
 
     // Compute UTC offset for America/New_York on the event date
     const approxDate = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
-    const offsetMinutes = getEasternOffsetMinutes(approxDate);
+    const offsetMinutes = getEasternOffsetMinutes(approxDate, fuseauDuLieu(lieu));
 
     // UTC = local_time - offset
     let utcMs = Date.UTC(year, month - 1, day, 0, 0, 0)
@@ -140,7 +151,7 @@ function buildAvailability(ticketId, ticket, soldTickets = [], reservations = []
     const isWhitelistedEvent = ACTIVE_TICKET_IDS.has(ticketId) || /^pt27_/.test(ticketId) || isSiteTicketActive(ticketId);
 
     const now = new Date();
-    const eventEnd = getEventEndDatetime(ticket.date, ticket.time);
+    const eventEnd = getEventEndDatetime(ticket.date, ticket.time, ticket.location);
     const isPastEvent = eventEnd
         ? now > new Date(eventEnd.getTime() + soldOutDelayHours * 60 * 60 * 1000)
         : (getTicketDateKey(ticket.date) ? getTicketDateKey(ticket.date) < getLisbonDateKey() : false);
@@ -232,16 +243,14 @@ function buildAvailability(ticketId, ticket, soldTickets = [], reservations = []
 }
 
 async function getSoldOutDelayHours(supabase) {
-    try {
-        const { data } = await supabase
-            .from('app_settings')
-            .select('value')
-            .eq('key', 'sold_out_delay_hours')
-            .limit(1);
-        return (data && data.length > 0) ? (parseFloat(data[0].value) || 24) : 24;
-    } catch {
-        return 24;
-    }
+    const { data, error } = await supabase
+        .from('app_settings')
+        .select('value')
+        .eq('key', 'sold_out_delay_hours')
+        .limit(1);
+    /* réglage illisible : on ne devine pas, l'appelant répond par une erreur */
+    if (error) throw error;
+    return (data && data.length > 0) ? (parseFloat(data[0].value) || 24) : 24;
 }
 
 async function getAvailabilityForTicket(supabase, ticketId, preloadedOverrides = null, preloadedSoldOutDelayHours = null) {
@@ -258,7 +267,9 @@ async function getAvailabilityForTicket(supabase, ticketId, preloadedOverrides =
             .from('ticket_config_overrides')
             .select('tier_id, price_cents, capacity')
             .eq('ticket_id', ticketId)
-            .then(({ data }) => {
+            .then(({ data, error }) => {
+                /* prix de l'admin illisibles : jamais le prix d'origine à la place */
+                if (error) throw error;
                 const map = new Map();
                 (data || []).forEach(o => map.set(o.tier_id, o));
                 return map;
@@ -280,9 +291,11 @@ async function getAvailabilityForTicket(supabase, ticketId, preloadedOverrides =
                 .then(r => r.error ? r : { data: (r.data || []).flatMap(x => Array.from({ length: Math.max(0, Number(x.quantity) || 0) }, () => ({ ticket_tier_id: x.tier_id }))), error: null })
             : supabase
                 .from('event_tickets')
-                .select('ticket_tier_id')
+                .select('ticket_tier_id, ticket_id, event_date')
                 .eq('event_name', ticket.name)
-                .eq('status', 'valid'),
+                .eq('status', 'valid')
+                /* même nom ≠ même soirée (2026/2027, deux brunchs) : seuls les billets de cette soirée comptent */
+                .then(r => r.error ? r : { data: (r.data || []).filter(l => memeSoiree(l, ticketId)), error: null }),
         supabase
             .from('event_ticket_reservations')
             .select('tier_id, quantity')
@@ -307,7 +320,7 @@ async function getAvailabilityForTicket(supabase, ticketId, preloadedOverrides =
 async function listAvailability(supabase) {
     const ticketIds = listTicketDefinitions().map(ticket => ticket.id);
 
-    const [{ data: allOverrides }, { data: settingData }] = await Promise.all([
+    const [{ data: allOverrides, error: prixErreur }, { data: settingData, error: reglageErreur }] = await Promise.all([
         supabase
             .from('ticket_config_overrides')
             .select('ticket_id, tier_id, price_cents, capacity'),
@@ -317,6 +330,9 @@ async function listAvailability(supabase) {
             .eq('key', 'sold_out_delay_hours')
             .limit(1)
     ]);
+
+    if (prixErreur) throw prixErreur;
+    if (reglageErreur) throw reglageErreur;
 
     const soldOutDelayHours = (settingData && settingData.length > 0)
         ? (parseFloat(settingData[0].value) || 24)

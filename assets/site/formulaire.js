@@ -32,9 +32,39 @@
  };
  Object.keys(REGLES).forEach(n => {
   const c = f.elements[n]; if (!c) return;
-  c.addEventListener('blur', () => { if (val(n) || c.dataset.touche) montrer(n, REGLES[n](val(n))); c.dataset.touche = '1'; });
-  c.addEventListener('input', () => { montrer(n, ''); errG.textContent = ''; });
+  const boite = c.closest('.vo-ch'), cocher = () => { if (boite) boite.classList.toggle('is-ok', !!val(n) && !REGLES[n](val(n))); };
+  c.addEventListener('blur', () => { if (val(n) || c.dataset.touche) montrer(n, REGLES[n](val(n))); c.dataset.touche = '1'; cocher(); });
+  c.addEventListener('input', () => { montrer(n, ''); errG.textContent = ''; if (boite && (!val(n) || boite.classList.contains('is-ok'))) cocher(); });
  });
+
+ /* Contact en conversation : une question à la fois ; la réponse validée devient une bulle qu'un toucher rouvre. Sans script, tout le formulaire reste affiché. */
+ const cv = f.querySelector('[data-conversation]');
+ if (cv) {
+  const barre = cv.querySelector('.fo-cv-bar'), etapes = [...cv.querySelectorAll('[data-etape]')], puces = cv.querySelector('.fo-cv-ch'), nomQ = cv.querySelector('[data-cv-nom]');
+  const champDe = et => f.elements[et.dataset.etape];
+  const viser = et => { const c = champDe(et); (c.tagName === 'SELECT' ? puces.querySelector('button') : c).focus(); };
+  const avancer = () => { const n = etapes.filter(x => x.classList.contains('is-fait')).length; barre.setAttribute('aria-valuenow', n); barre.style.setProperty('--p', n / etapes.length); };
+  const valider = et => {
+   const n = et.dataset.etape, c = champDe(et), msg = REGLES[n] ? REGLES[n](val(n)) : '';
+   if (msg) { montrer(n, msg); c.focus(); return; }
+   const a = et.querySelector('.fo-cv-a'), texte = c.tagName === 'SELECT' ? c.options[c.selectedIndex].text : val(n);
+   a.textContent = texte; a.setAttribute('aria-label', T('formulaires.cv_modifier', 'Change this answer') + ': ' + texte); a.hidden = false;
+   et.classList.add('is-fait');
+   if (n === 'name' && nomQ) nomQ.textContent = ', ' + val(n).split(/\s+/)[0];
+   const suite = etapes.find(x => !x.classList.contains('is-fait'));
+   suite.hidden = false; if (suite === etapes[etapes.length - 1]) btn.hidden = false;
+   avancer(); viser(suite);
+  };
+  cv.classList.add('is-js'); puces.hidden = false; btn.hidden = true;
+  etapes.forEach((et, i) => {
+   if (i) et.hidden = true;
+   const c = champDe(et), suivant = et.querySelector('.fo-cv-ok');
+   if (suivant) suivant.addEventListener('click', () => valider(et));
+   if (c.tagName === 'INPUT') c.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); valider(et); } });
+   et.querySelector('.fo-cv-a').addEventListener('click', () => { et.classList.remove('is-fait'); et.querySelector('.fo-cv-a').hidden = true; avancer(); viser(et); });
+  });
+  puces.addEventListener('click', ev => { const b = ev.target.closest('button[data-v]'); if (!b) return; f.elements.topic.value = b.dataset.v; valider(b.closest('[data-etape]')); });
+ }
 
  if (type === 'inscription') {
   /* L'e-mail tapé dans la liste d'invités (accueil, pied de page) est repris puis effacé du stockage. */
@@ -43,6 +73,13 @@
    if (m && !f.elements.email.value) f.elements.email.value = m.toLowerCase();
    sessionStorage.removeItem('mk-gl-email');
   } catch (e) { /* stockage interdit : le champ reste vide */ }
+  /* Carte de membre : le nom tapé s'y écrit en direct. */
+  const carte = document.querySelector('.fo-mc-n');
+  if (carte) {
+   const ecrire = () => { const n = (val('firstName') + ' ' + val('lastName')).trim(); carte.textContent = n || carte.dataset.vide; carte.classList.toggle('is-vide', !n); };
+   ['firstName', 'lastName'].forEach(n => f.elements[n].addEventListener('input', ecrire));
+   ecrire();
+  }
   const code = f.elements.countryCode, autre = f.elements.customCountryCode;
   code.addEventListener('change', () => { autre.hidden = code.value !== 'other'; if (autre.hidden) { autre.value = ''; montrer('customCountryCode', ''); } else autre.focus(); });
  }

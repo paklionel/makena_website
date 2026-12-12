@@ -17,11 +17,10 @@ test('aucune page publique n’affiche admin@makenaevents.com', async () => {
   }
 });
 
-test('/contact : formulaire « écrire un message » ; le menu et le pied y mènent', async () => {
+test('/contact : formulaire « écrire un message » ; le pied y mène', async () => {
   const h = await (await fetch(srv.url + '/contact')).text();
   assert.match(h, /data-formulaire="contact"/);
   for (const n of ['name', 'email', 'topic', 'message']) assert.match(h, new RegExp(`name="${n}"`), n);
-  assert.match(h, /class="mk-menu-ft"><a href="\/contact"/);
   assert.match(h, /<footer[\s\S]*href="\/contact"/);
 });
 
@@ -31,10 +30,15 @@ test('/contact : envoi du message, erreur puis succès, sans débordement à 375
   await p.goto(srv.url + '/contact');
   const envois = []; let statut = 500;
   await p.route('**/.netlify/functions/contact-message', r => { envois.push(JSON.parse(r.request().postData())); r.fulfill({ status: statut, contentType: 'application/json', body: JSON.stringify(statut === 200 ? { ok: true } : { error: 'Try again.' }) }); });
-  await p.click('[data-formulaire] button[type="submit"]');
-  for (const id of ['name', 'email', 'message']) assert.equal(await p.getAttribute('#' + id, 'aria-invalid'), 'true', id);
+  await p.click('[data-etape="name"] .fo-cv-ok');
+  assert.equal(await p.getAttribute('#name', 'aria-invalid'), 'true');
   assert.equal(envois.length, 0);
-  await p.fill('#name', 'Keisha B'); await p.fill('#email', 'k@mail.com'); await p.selectOption('#topic', 'tickets');
+  await p.fill('#name', 'Keisha B'); await p.press('#name', 'Enter');
+  await p.fill('#email', 'k@mail.com'); await p.press('#email', 'Enter');
+  await p.click('.fo-cv-ch button[data-v="tickets"]');
+  await p.click('[data-formulaire] button[type="submit"]');
+  assert.equal(await p.getAttribute('#message', 'aria-invalid'), 'true');
+  assert.equal(envois.length, 0);
   await p.fill('#message', 'My QR code did not arrive after paying.');
   await p.click('[data-formulaire] button[type="submit"]');
   await p.waitForFunction(() => document.querySelector('[data-formulaire-err]').textContent.includes('Try again'));

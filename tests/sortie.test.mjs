@@ -52,6 +52,7 @@ test('PC, panier vide : la souris quitte la page → suggestions ; pas avant que
   assert.ok(r.liens >= 1 && r.liens <= 3);
   assert.equal(r.petits, 0, 'cibles 44 px');
   await p.keyboard.press('Escape');
+  await p.clock.fastForward(600); /* la fenêtre redescend avant de se fermer */
   assert.equal(await ouvert(p), false);
   await quitter(p);
   assert.equal(await ouvert(p), false, 'une fois par session');

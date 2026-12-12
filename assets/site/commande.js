@@ -21,7 +21,6 @@
  </article>`;
 
  async function merci() {
-  try { localStorage.removeItem('makena_cart'); } catch (e) { /* stockage interdit */ }
   const id = params.get('session_id');
   if (!id) {
    titre.textContent = T('commande.aucune', 'No order found'); sous.textContent = '';
@@ -33,6 +32,8 @@
    const r = await fetch(`/.netlify/functions/get-checkout-session?session_id=${encodeURIComponent(id)}`);
    const d = await r.json().catch(() => ({}));
    if (!r.ok) throw new Error(d.error || T('commande.erreur_billets', 'Unable to load tickets.'));
+   /* panier vidé seulement une fois le paiement confirmé par le serveur */
+   try { localStorage.removeItem('makena_cart'); } catch (e) { /* stockage interdit */ }
    titre.textContent = T('commande.reussi', 'Payment successful');
    sous.textContent = T('commande.pret', 'Your tickets are ready. See you at the event!');
    const o = d.order || {};

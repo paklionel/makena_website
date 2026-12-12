@@ -8,7 +8,7 @@ before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 const page = async (chemin, o = {}) => { const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto(srv.url + chemin, { waitUntil: 'load' }); return p; };
 
-for (const [chemin, sel] of [['/afro-plus-dc', '#faq details'], ['/afronation', '#faq details']]) {
+for (const [chemin, sel] of [['/afronation-portimao-faq', '#faq details']]) {
   test(`${chemin} ${sel} : ouverture et fermeture animées`, async () => {
     const p = await page(chemin);
     const g = p.locator(sel).first();
@@ -34,7 +34,7 @@ for (const [chemin, sel] of [['/afro-plus-dc', '#faq details'], ['/afronation', 
 }
 
 test('mouvement réduit : les blocs s’ouvrent sans animation', async () => {
-  const p = await page('/afronation', { reducedMotion: 'reduce' });
+  const p = await page('/afronation-portimao-faq', { reducedMotion: 'reduce' });
   const g = p.locator('#faq details').first();
   await g.locator('summary').click(); await p.waitForTimeout(30);
   assert.equal(await g.evaluate(x => x.open && !x.getAnimations().length), true);

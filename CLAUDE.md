@@ -18,11 +18,12 @@ Site d'événements et de voyages Makena : soirées, festivals, voyages de group
 - **Le cœur de Makena, ce sont les événements** : soirées et séries d'événements dans une ville, par exemple Portimão (autour d'Afronation : pool parties, boat parties, after parties) et Paris (Fête de la Musique), Washington D.C. (Afro Plus DC).
 - **Les voyages de groupe (Afriskii, Jamaica…) ne font que commencer** : ils sont secondaires. Ne jamais les mettre devant les événements dans la hiérarchie d'une page, d'un menu ou d'un parcours.
 - **Tout doit pouvoir se gérer depuis l'admin (phase suivante)** : créer des pages festival, ajouter, modifier, supprimer leurs événements avec tous leurs détails, puis vendre avec Stripe. Toutes les pages sont rendues par `netlify/functions/page.mjs` depuis leur contenu (`donnees/pages/*.json` par défaut, `app_settings` une fois modifié dans l'admin) ; après un changement dans `donnees/pages`, lancer `node outils/site/genere.mjs`.
+- **Fichiers du site versionnés** : après toute modification de `assets/{socle,accueil,festival,site}`, relancer `node outils/site/genere.mjs` (empreintes `?v=` dans `netlify/functions/lib/site/versions.gen.mjs`, cache d'un an). Ne jamais citer un de ces fichiers sans passer par le moteur de rendu.
 
 ## Design (maquettes validées dans `maquettes/`)
 
 - Thème clair. Couleurs : sable `#F4EDE2`, sable 2 `#EADFCF`, papier `#FBF7EF`, rose `#FF2E93`, orange `#FF8A1F`, soleil `#C93F0A`, turquoise `#10B5B0`, marée `#07788A`, encre `#1A1410`.
-- Polices : Bricolage Grotesque (titres), Instrument Sans (texte), DM Mono (étiquettes), Unbounded (chiffres).
+- Polices : Unbounded (titres, réduite à 68 % sous le nom « Unbounded Titres », et chiffres), DM Sans (texte), DM Mono (étiquettes).
 - Interdits : sections sombres, dégradés sur boutons ou textes, italiques à empattement, visuels de flyers avec du texte, design générique.
 - Formes arrondies, séparateurs SVG courbes, halo orange pour l'élément mis en avant, sélecteurs à bulle qui glisse.
 - **PC aussi soigné que le mobile (exigence du propriétaire)** : mobile d'abord, mais sur PC (1280–1920 px) tout l'espace est occupé : pas de colonne étroite au milieu de grands vides. Largeur commune `--mk-max` du socle, mises en page en colonnes et grilles alignées sur la même grille d'une section à l'autre. Test de remplissage à 1440 et 1920 px sur chaque page.

@@ -14,7 +14,7 @@ test('festival : titre, dates, 14 événements 2026 dans l\'ordre', async () => 
   await ouvrir(p);
   const r = await p.evaluate(() => ({
     h1: document.querySelector('main#main.fs h1').textContent.trim(), title: document.title,
-    quand: document.querySelector('#top .fs-quand').textContent,
+    quand: document.querySelector('#top .fs-bp').getAttribute('aria-label'),
     ids: [...document.querySelectorAll('#recap .fs-ev')].map(e => e.dataset.id),
     jours: [...document.querySelectorAll('#recap .fs-jour')].map(j => [j.dataset.j, j.querySelectorAll('.fs-ev').length]),
     welcome: document.querySelector('#recap .fs-ev[data-id="welcome-party"]').textContent.replace(/\s+/g, ' '),
@@ -70,14 +70,14 @@ const visibles = p => p.evaluate(() => [...document.querySelectorAll('#recap .fs
 
 test('festival : compte à rebours juste, puis masqué après la date', async () => {
   const p = await page();
-  await p.addInitScript(() => { window.__fsNow = new Date('2026-12-10T00:00:00').getTime(); });
+  await p.addInitScript(() => { window.__fsNow = new Date('2026-12-09T23:00:00Z').getTime(); });
   await ouvrir(p); await p.waitForFunction(() => !document.querySelector('.fs-cd').hidden);
   assert.equal(await p.textContent('.fs-cd [data-u="d"]'), '177');
   const q = await page();
   await q.addInitScript(() => { window.__fsNow = new Date('2027-06-06T00:00:00').getTime(); });
   await ouvrir(q); await q.waitForTimeout(300);
   assert.equal(await q.isVisible('.fs-cd'), false);
-  assert.equal(await q.isVisible('.fs-quand'), true);
+  assert.equal(await q.isVisible('.fs-bp'), true);
   assert.deepEqual([...p.errs, ...q.errs], []);
 });
 
@@ -100,7 +100,7 @@ test('festival : sans JavaScript, tout est lisible', async () => {
   assert.equal((await visibles(p)).length, 14);
   assert.equal(await p.isVisible('.fs-seg'), false);
   assert.equal(await p.isVisible('.fs-cd'), false);
-  assert.equal(await p.isVisible('.fs-quand'), true);
+  assert.equal(await p.isVisible('.fs-bp'), true);
 });
 
 test('festival : « Get a pass » envoie fest_passes à Plausible', async () => {
@@ -123,7 +123,8 @@ const qualite = p => p.evaluate(() => {
   /* l'onglet choisi est lisible sur la bulle noire qui glisse derrière lui (élément frère) */
   const faibles = textes.filter(el => !el.closest('.fs-ph') && !el.closest('.fs-seg [aria-pressed="true"]') && ratio(el) < 4.5).map(el => (el.className || el.tagName) + ' ' + ratio(el).toFixed(2));
   const cibles = [...document.querySelectorAll('main a.mk-btn, main button, main summary, .fs-gd, .fs-nx, .mk-sb a')].filter(vis);
-  const bas = cibles.filter(el => el.getBoundingClientRect().height < 44).map(el => el.textContent.trim().slice(0, 20));
+  /* arrondi : une animation en cours donne 43,9995 px pour une cible de 44 px */
+  const bas = cibles.filter(el => Math.round(el.getBoundingClientRect().height * 10) / 10 < 44).map(el => el.textContent.trim().slice(0, 20));
   return { ov: document.documentElement.scrollWidth - document.documentElement.clientWidth, petits, faibles, bas };
 });
 

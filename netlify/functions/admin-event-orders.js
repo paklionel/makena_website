@@ -2,7 +2,7 @@ const Stripe = require('stripe');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
-const { listTicketDefinitions } = require('./lib/ticket-catalog');
+const { listTicketDefinitions, memeSoiree } = require('./lib/ticket-catalog');
 
 function json(statusCode, body) {
     return {
@@ -69,6 +69,22 @@ exports.handler = async function(event) {
         return json(500, { error: 'Failed to load orders.' });
     }
 
+    /* même nom ≠ même soirée (2026/2027, deux brunchs) : on ne garde que les commandes dont un billet est bien de cette soirée */
+    let commandesDirectes = directOrders || [];
+    const nom = String(ticketDef.name || '').trim().toLowerCase();
+    if (commandesDirectes.length && listTicketDefinitions().some(t => t.id !== ticketId && String(t.name || '').trim().toLowerCase() === nom)) {
+        const { data: billets, error: errBillets } = await supabase
+            .from('event_tickets')
+            .select('order_id, ticket_id, event_date')
+            .in('order_id', commandesDirectes.map(o => o.id));
+        if (errBillets) {
+            console.error('admin-event-orders tickets error:', errBillets);
+            return json(500, { error: 'Failed to load orders.' });
+        }
+        const bonnes = new Set((billets || []).filter(b => memeSoiree(b, ticketId)).map(b => b.order_id));
+        commandesDirectes = commandesDirectes.filter(o => bonnes.has(o.id));
+    }
+
     // Partial refund orders — bought a package that includes this event
     const passes = listTicketDefinitions().filter(t => Array.isArray(t.includedEventIds) && t.includedEventIds.includes(ticketId));
     const packageNames = passes.map(p => p.name);
@@ -84,7 +100,7 @@ exports.handler = async function(event) {
         return json(500, { error: 'Failed to load package orders.' });
     }
 
-    const rawFull = (directOrders || []).map(o => ({
+    const rawFull = commandesDirectes.map(o => ({
         ...o, refundType: 'full', refundAmount: o.amount_total, packageName: null
     }));
 

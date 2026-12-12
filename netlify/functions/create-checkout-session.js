@@ -255,9 +255,33 @@ exports.handler = async function(event) {
             .from('event_ticket_reservations')
             .insert(reservationPayloads);
 
+        /* Une session sans places réservées ne doit jamais rester payable. */
+        const fermerSession = async () => {
+            try { await stripe.checkout.sessions.expire(session.id); }
+            catch (e) { console.error('Stripe session expire error:', session.id, e && e.message); }
+        };
+
         if (reservationError) {
             console.error('Ticket reservation error:', reservationError);
+            await fermerSession();
             return json(500, { error: 'Unable to reserve ticket tier.' });
+        }
+
+        /* Deux acheteurs en même temps : places recomptées après l'écriture. Trop de places prises → on rend les nôtres. */
+        let survente = null;
+        for (const { ticketId, ticket, tier } of validatedItems) {
+            const apres = await getAvailabilityForTicket(supabase, ticketId);
+            const palier = apres && apres.tiers.find(t => t.id === tier.id);
+            if (palier && Number.isInteger(palier.capacity) && palier.sold + palier.reserved > palier.capacity) { survente = ticket.name; break; }
+        }
+        if (survente) {
+            const { error: renduErreur } = await supabase
+                .from('event_ticket_reservations')
+                .update({ expires_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+                .eq('stripe_session_id', session.id);
+            if (renduErreur) console.error('Ticket reservation release error:', renduErreur);
+            await fermerSession();
+            return json(409, { error: `The last tickets for ${survente} were just taken. Please try again.` });
         }
 
         return json(200, {

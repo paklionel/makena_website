@@ -1,7 +1,7 @@
 // Modèle « voyages » : la page /trips — les voyages de groupe, après un rappel des événements (le cœur de Makena).
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
 import { tt, th } from '../textes.mjs';
-import { periode } from '../format.mjs';
+import { periode, jour, JOURS, MOIS } from '../format.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -29,10 +29,21 @@ const href = l => e(lienSur(l) || '#');
 const STATUT = { interet: 'voyage.interet_statut', en_vente: 'partage.en_vente', complet: 'partage.complet', passe: 'voyage.fini_statut' };
 const BOUTON = { interet: 'voyage.rejoindre', en_vente: 'partage.reserver', complet: 'voyage.voir', passe: 'voyage.recap' };
 
+const AVION = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+const EPINGLE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const FLECHE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const jourCourt = iso => { const t = jour(iso); return `${JOURS[t.js]} ${t.j} ${MOIS[t.m - 1]}`; };
+const nuits = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+
+/* Carte « carte d'embarquement » : photo, arrivée → départ, lieu et durée, puis le talon (prix + bouton). */
 function carte(v) {
+  const n = nuits(v.debut, v.fin);
   return `<li><a class="vs-c${v.statut === 'passe' ? ' is-passe' : ''}" href="${href(v.lien)}"><span class="vs-ph" style="background-image:url(${img(v.photo)})" role="img" aria-label="${e(v.photo_alt)}"><span class="fs-chip">${th(STATUT[v.statut])} · ${e(v.age_min)}+</span></span>`
-    + `<span class="vs-b"><span class="mk-mono">${e(periode(v.debut, v.fin))} · ${e(v.lieu)}</span><b>${e(v.titre)}</b><span class="vs-t">${e(v.texte)}</span>`
-    + `<span class="vs-f">${v.prix_des ? `<span>${th('voyage.des')} <b>${e(v.prix_des)}</b></span>` : '<span></span>'}<span class="vs-go">${th(BOUTON[v.statut])} →</span></span></span></a></li>`;
+    + `<span class="vs-b"><b class="vs-n">${e(v.titre)}</b>`
+    + `<span class="vs-r"><span class="vs-j"><span class="mk-mono">${th('voyage.arrivee')}</span><b>${e(jourCourt(v.debut))}</b></span><span class="vs-tr">${AVION}</span><span class="vs-j"><span class="mk-mono">${th('voyage.depart')}</span><b>${e(jourCourt(v.fin))}</b></span></span>`
+    + `<span class="vs-l"><span class="vs-lieu">${EPINGLE}${e(v.lieu)}</span>${n > 0 ? `<span class="vs-du mk-mono">${th('voyage.duree', { d: n + 1, n })}</span>` : ''}</span>`
+    + `<span class="vs-t">${e(v.texte)}</span></span>`
+    + `<span class="vs-f">${v.prix_des ? `<span class="vs-px">${th('voyage.des')} <b>${e(v.prix_des)}</b></span>` : '<span></span>'}<span class="vs-bt vs-go">${th(BOUTON[v.statut])}${FLECHE}</span></span></a></li>`;
 }
 
 export function rendre(d, ctx) {

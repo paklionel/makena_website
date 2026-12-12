@@ -54,7 +54,7 @@ test('pages des soirées 2027 : en vente, valides, à la bonne date, sans releas
     assert.deepEqual([d.nom, d.date, d.debut, d.fin, d.type, d.billet_id], [nom, date, debut, fin, type, billet(s)]);
     const html = await rendu('/events/' + id);
     assert.equal(d.statut, 'en_vente', `${id} en vente`);
-    assert.match(html, new RegExp(`class="mk-btn mk-btn--org stripe-ticket-button"[^>]*data-ticket-id="${billet(s)}"`), `${id} : bouton d’achat`);
+    assert.match(html, new RegExp(`class="ev-tt" data-ticket-id="${billet(s)}"`), `${id} : choix des billets`);
     assert.doesNotMatch(html, /id="releases"|class="ev-rel"/, `${id} : pas de section releases`);
     for (const [n] of RELEASES) assert.ok(!html.includes(`<th scope="row">${n}</th>`), `${id} : ${n} absent`);
   }

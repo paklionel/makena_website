@@ -88,6 +88,21 @@ test('accueil : la vidéo remplace la photo, muette, en boucle, sans contrôles 
   assert.deepEqual(p.errs, []);
 });
 
+test('accueil : une vidéo est lue en entier avant de passer à la photo suivante', async () => {
+  const p = await ouvrir();
+  await p.$eval('#galerie .cf-c video', v => { v.playbackRate = .1; v.addEventListener('ratechange', () => { if (v.playbackRate !== .1) v.playbackRate = .1; }); window.__tours = 0; let av = 0; v.addEventListener('timeupdate', () => { if (v.currentTime < av) window.__tours++; av = v.currentTime; }); });
+  await p.locator('#galerie').scrollIntoViewIfNeeded();
+  await p.waitForFunction(() => { const v = document.querySelector('#galerie .cf-c video'); return !v.paused && v.currentTime > 0; }, null, { timeout: 5000 });
+  const actif = () => p.evaluate(() => [...document.querySelectorAll('#galerie .cf-c')].findIndex(c => c.getAttribute('aria-current') === 'true'));
+  const duree = await p.$eval('#galerie .cf-c video', v => v.duration / .1 * 1000);
+  assert.ok(duree > 4500, 'vidéo ralentie plus longue que le temps d’une photo : ' + duree);
+  await p.waitForTimeout(2800);
+  assert.equal(await actif(), 0, 'la vidéo n’est pas coupée au bout de 2 secondes');
+  await p.waitForFunction(() => document.querySelector('#galerie .cf-c').getAttribute('aria-current') !== 'true', null, { timeout: duree + 4000 });
+  assert.ok(await p.evaluate(() => window.__tours) >= 1, 'la vidéo est allée au bout');
+  assert.deepEqual(p.errs, []);
+});
+
 test('mouvement réduit : la vidéo reste à l’arrêt sur sa photo', async () => {
   const p = await ouvrir({ reducedMotion: 'reduce' });
   await p.locator('#galerie').scrollIntoViewIfNeeded(); await p.waitForTimeout(1500);

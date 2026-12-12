@@ -1,8 +1,9 @@
 // Modèle « accueil » : la page d'accueil, chaque texte, image, date, ville et chiffre venant du contenu.
 import { echappe as e, lienSur, imageSure, absolue, videoMuette } from '../echappe.mjs';
 import { tt, th } from '../textes.mjs';
-import { periode, periodeCourte, jour, MOIS_LONG } from '../format.mjs';
+import { periode, periodeCourte, jour, MOIS_LONG, instant } from '../format.mjs';
 import { SEP_ACCUEIL as SEP, ICONES_AMBIANCE } from './deco.mjs';
+import { discussion } from './questions.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -95,7 +96,7 @@ function hero(d, prochain) {
   const label = h.lignes.map(l => `${l.debut}${l.accent ? ' ' + l.accent : ''}`).join(' ');
   const lignes = h.lignes.map((l, i) => `<span class="ln${i ? '' : ' on'}" aria-hidden="true">${e(l.debut)}${l.accent ? ` <i>${e(l.accent)}</i>` : ''}</span>`).join('');
   const slides = h.photos.map(p => `<span class="hs" data-p="${cleFondu(p.photo)}"><i class="l0"></i><i class="l1"></i></span>`).join('');
-  const nx = prochain ? `<a class="nx" href="#ev-${e(prochain.id)}" aria-label="${e(tt('accueil.prochain_aria', { label: d.prochain.libelle, title: prochain.sous_titre, city: prochain.ville, dates: longue(prochain.debut, prochain.fin) }))}"><span class="nth" aria-hidden="true" ${bg(d.prochain.photo || prochain.photo)}></span><span class="tag" aria-hidden="true">${e(d.prochain.libelle)}</span><span class="nm"><b>${e(prochain.court || prochain.ville)}</b><span class="mono">${e(periodeCourte(prochain.debut, prochain.fin))}</span></span><span class="cd" id="ac-cd" data-cible="${e(prochain.debut)}T00:00:00" aria-hidden="true"><span><b data-u="d">00</b>d</span><span><b data-u="h">00</b>h</span><span><b data-u="m">00</b>m</span></span><span class="ar" aria-hidden="true">→</span><span class="bd neon" aria-hidden="true"></span></a>` : '';
+  const nx = prochain ? `<a class="nx" href="#ev-${e(prochain.id)}" aria-label="${e(tt('accueil.prochain_aria', { label: d.prochain.libelle, title: prochain.sous_titre, city: prochain.ville, dates: longue(prochain.debut, prochain.fin) }))}"><span class="nth" aria-hidden="true" ${bg(d.prochain.photo || prochain.photo)}></span><span class="tag" aria-hidden="true">${e(d.prochain.libelle)}</span><span class="nm"><b>${e(prochain.court || prochain.ville)}</b><span class="mono">${e(periodeCourte(prochain.debut, prochain.fin))}</span></span><span class="cd" id="ac-cd" data-cible="${e(instant(prochain.debut, null, prochain.ville))}" aria-hidden="true">${['d', 'h', 'm', 's'].map(u => `<span><b data-u="${u}">00</b><small>${e(tt('accueil.cd_' + (u === 'd' ? 'j' : u)))}</small></span>`).join('')}</span><span class="ar" aria-hidden="true">→</span><span class="bd neon" aria-hidden="true"></span></a>` : '';
   return `<div class="hero" id="hero"><div class="hb" id="hb" aria-hidden="true"><span class="hs on"><i class="l0"></i><i class="l1"></i></span>${slides}<i class="l2"></i><i class="l3"></i></div>
  ${nx}
  <div class="hm"><h1 class="trl" aria-label="${e(label)}" data-lignes="${h.lignes.length}">${lignes}</h1>
@@ -118,7 +119,7 @@ function ligne(v, i) {
   const sv = vente(v);
   const mots = v.ville.toUpperCase().split(/\s+/).map(m => `<span class="wdg" aria-hidden="true">${[...m].map(c => `<span class="tl" data-c="${e(c)}">${e(c)}</span>`).join('')}</span>`).join('');
   const et = v.etiquette || (sv ? etiquetteVente(v, sv) : tt(v.vedette ? 'accueil.a_la_une' : 'partage.inscrire'));
-  return `<div id="ev-${e(v.id)}" class="rowb${v.vedette ? ' ft" data-ft' : '"'}${sv ? ` data-vente="${sv}"` : ''} data-bgi="${urlBg(v.photo)}" style="--tc:${RGBA[v.couleur]}"><button type="button" class="bk2" aria-expanded="false" aria-controls="ac-dt${i}"><span class="tp"><b>${e(periodeCourte(v.debut, v.fin))}</b><span class="st2${v.vedette || sv ? ' soon' : ''}">${e(et)}</span></span><span class="tiles" role="img" aria-label="${e(v.ville)}">${mots}</span><span class="ev2"><span>${e(v.sous_titre)}</span></span></button><div class="dtl" id="ac-dt${i}"><div><a class="btn r" href="${href(v.bouton.href)}">${e(v.bouton.texte)}</a></div></div>${v.vedette ? '<span class="bd pulse" aria-hidden="true"></span>' : ''}</div>`;
+  return `<div id="ev-${e(v.id)}" class="rowb${v.vedette ? ' ft" data-ft' : '"'}${sv ? ` data-vente="${sv}"` : ''} data-bgi="${urlBg(v.photo)}" style="--tc:${RGBA[v.couleur]}"><a class="bk2" href="${href(v.bouton.href)}"><span class="tp"><b>${e(periodeCourte(v.debut, v.fin))}</b><span class="st2${v.vedette || sv ? ' soon' : ''}">${e(et)}</span></span><span class="tiles" role="img" aria-label="${e(v.ville)}">${mots}</span><span class="ev2"><span>${e(v.sous_titre)}</span><span class="go">${e(v.bouton.texte)}</span></span></a>${v.vedette ? '<span class="bd pulse" aria-hidden="true"></span>' : ''}</div>`;
 }
 
 function evenements(d) {
@@ -131,13 +132,15 @@ function evenements(d) {
 
 function voyages(d) {
   if (!d.voyages.length) return '';
-  const cartes = d.voyages.map(v => `<div class="pass"><i class="nb"></i><i class="nb r2"></i><div class="pm"><div class="im" ${bg(v.photo)} role="img" aria-label="${e(v.titre)}"></div>${v.badge ? `<span class="adm">${e(v.badge)}</span>` : ''}<div class="bdy"><h3>${e(v.titre)}</h3><p class="mono">${e(v.lieu)}</p><div class="row"><span>${e(periode(v.debut, v.fin))}</span>${v.accroche ? `<span>${e(v.accroche)}</span>` : ''}</div></div></div><a class="ps" href="${href(v.bouton.href)}"${v.reserver ? ' data-ac-reserve' : ''} aria-label="${e(`${v.bouton.texte}: ${v.titre}`)}"><div><b>${e(v.bouton.texte)}</b></div><span class="ar" aria-hidden="true">→</span></a></div>`).join('');
+  const cartes = d.voyages.map(v => `<div class="pass"><i class="nb"></i><i class="nb r2"></i><div class="pm"><div class="im" ${bg(v.photo)} role="img" aria-label="${e(v.titre)}"></div>${v.badge ? `<span class="adm">${e(v.badge)}</span>` : ''}<div class="bdy"><div class="hd"><h3>${e(v.titre)}</h3><span class="dte">${e(periode(v.debut, v.fin))}</span></div><p class="mono">${e(v.lieu)}</p><p class="rcp">${e(v.accroche || '')}</p></div></div><a class="ps" href="${href(v.bouton.href)}"${v.reserver ? ' data-ac-reserve' : ''} aria-label="${e(`${v.bouton.texte}: ${v.titre}`)}"><div><b>${e(v.bouton.texte)}</b></div><span class="ar" aria-hidden="true">→</span></a></div>`).join('');
   return `<section class="cal" id="trips"><div class="wrap">
  <h2 class="d h2 rv sh2" style="margin-top:12px">${titre2(d.voyages_titre)}</h2>
  <div class="tks rv" id="ac-tks">${cartes}</div><div class="dts" id="dts" aria-hidden="true">${d.voyages.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div></div>${SEP.trips}</section>`;
 }
 
-const bande = d => (d.genres.length ? `<div class="bandw"><div class="band" id="band" aria-hidden="true"><div class="bt2" data-s="1">${Array(4).fill(d.genres.map(g => `<span>${e(g.texte)}</span>`).join('')).join('')}</div></div></div>` : '');
+/* Bandeau : les genres défilent ; le script en change certains en villes (celles des événements) et certains points en icônes. */
+const bande = d => { const villes = [...new Set(d.evenements.map(v => v.court || v.ville).filter(Boolean))];
+  return d.genres.length ? `<div class="bandw"><div class="band" id="band" aria-hidden="true" data-villes="${e(villes.join('|'))}"><div class="bt2" data-s="1">${Array(4).fill(d.genres.map(g => `<span><b class="bw">${e(g.texte)}</b><i class="bi"></i></span>`).join('')).join('')}</div></div></div>` : ''; };
 
 function records(d) {
   const r = d.records;
@@ -158,9 +161,9 @@ function passes(d) {
   const n = d.passes.length, deux = i => String(i).padStart(2, '0');
   const eds = d.passes.map((p, i) => { const total = p.jours.reduce((s, j) => s + j.n, 0);
     return `<div class="pg2" style="--ac:${HEX[p.couleur]}"><div class="stg2" data-n="${deux(i + 1)}"><span class="mono kk">${deux(i + 1)} / ${deux(n)}${p.edition ? ' · ' + e(p.edition) : ''}</span><h3>${e(p.nom)}</h3>${p.lieu ? `<p class="mono">${e(p.lieu)}</p>` : ''}<p class="mono">${e(periode(p.debut, p.fin))}</p><div class="dt"><div class="nmb"><div class="cnt"><div><b aria-hidden="true" data-v="${total}">${total}</b><span class="mk-vh">${total} ${th('accueil.evenements')}</span><span class="mono" aria-hidden="true">${th('accueil.evenements')}</span></div><div><b aria-hidden="true" data-v="${p.jours.length}">${p.jours.length}</b><span class="mk-vh">${p.jours.length} ${th('partage.jours')}</span><span class="mono" aria-hidden="true">${th('partage.jours')}</span></div></div><span class="mono cap">${th('accueil.par_jour')}</span><div class="prg" style="--n:${p.jours.length}">${p.jours.map(j => `<div class="dy"><span class="stk">${'<i></i>'.repeat(Math.max(0, Math.min(12, j.n)))}</span><b class="dnum">${e(j.jour)}</b></div>`).join('')}</div></div></div></div></div>`; }).join('');
-  return `<section class="pst" id="pst"><div class="wrap"><h2 class="d h2 rv" style="margin-top:8px">${titre2(d.passes_titre, 'it', ' style="color:#C93F0A"')}</h2>
- <div class="pb" id="pb"><div class="rail" id="rail" aria-hidden="true"><i class="rl"><u id="rlf"></u></i>${'<b class="nd"></b>'.repeat(n)}<span class="cab" id="cab"></span></div>
- <div class="ps2" id="ps2" tabindex="0" role="region" aria-label="${e(tt('accueil.passes'))}"><div id="pl">${eds}</div></div></div></div>${SEP.pst}</section>`;
+  return `<section class="pst" id="pst"><div class="wrap"><h2 class="d h2 rv">${titre2(d.passes_titre, 'it', ' style="color:#C93F0A"')}</h2>
+ <div class="pb" id="pb" style="--n:${n}"><div class="pbs"><div class="rail" id="rail" aria-hidden="true"><i class="rl"><u id="rlf"></u></i>${'<b class="nd"></b>'.repeat(n)}<span class="cab" id="cab"></span></div>
+ <div class="ps2" id="ps2" role="region" aria-label="${e(tt('accueil.passes'))}"><div id="pl">${eds}</div></div></div></div></div>${SEP.pst}</section>`;
 }
 
 /** Galerie 3D des photos d'événements passés : coverflow (script), simple bande qui défile sans script. */
@@ -185,17 +188,17 @@ function histoire(d, prochain) {
   const amb = h.ambiances.map(a => `<li style="--c:${HEX[a.couleur]}"><span class="mp" ${bg(a.photo)}><i>${ICONES_AMBIANCE[a.icone]}</i></span><span class="ml">${e(a.texte)}${a.accent ? ` <em>${e(a.accent)}</em>` : ''}</span></li>`).join('');
   const rebours = prochain ? `<p class="ab-cd" id="ac-cd2" aria-live="off"><span class="mono">${e(periodeCourte(prochain.debut, prochain.fin))}${h.rebours ? ' · ' + e(h.rebours) : ''}</span> <b data-u="d">00</b>d <b data-u="h">00</b>h <b data-u="m">00</b>m</p>` : '';
   return `<section class="abx" id="abx"><div class="wrap">
- <h2 class="ab-h rv">${e(h.titre)}${h.accent ? `<br><span>${e(h.accent)}</span>` : ''}</h2>
+ <h2 data-brut class="ab-h rv">${e(h.titre)}${h.accent ? `<br><span>${e(h.accent)}</span>` : ''}</h2>
  ${h.texte ? `<p class="ab-s rv">${e(h.texte)}</p>` : ''}
  ${amb ? `<ul class="mood" id="mo">${amb}</ul>` : ''}
  <div class="ab-f rv"><b class="k20" id="k20" data-n="${e(c.nombre)}" data-s="${e(c.suffixe)}" aria-label="${e(c.nombre)}${e(c.suffixe)}">${e(c.nombre)}${e(c.suffixe)}</b><div class="afc"><span class="faces" aria-hidden="true">${h.visages.map(v => `<i ${bg(v.photo)}></i>`).join('')}</span><p>${c.fort ? `<strong>${e(c.fort)}</strong> ` : ''}${e(c.texte)}</p></div></div>
- <a class="btn w kick" href="${href(h.bouton.href)}"><span>${e(h.bouton.texte)}</span> <span aria-hidden="true">→</span><span class="bd pulse" aria-hidden="true"></span></a>
+ <a class="btn w kick" href="${href(h.bouton.href)}"><span>${e(h.bouton.texte)}</span> <span aria-hidden="true">→</span><span class="kf" aria-hidden="true"></span><span class="bd pulse" aria-hidden="true"></span></a>
  ${rebours}
 </div>${SEP.abx}</section>`;
 }
 
-const faq = d => `<section class="faq" id="faq"><div class="wrap"><h2 class="d h2 rv" style="margin:12px 0 26px">${e(d.faq.titre)}</h2>
- <div class="chat rv" id="ac-faq"><div class="cmsgs" id="ac-msgs" role="log" aria-live="polite">${d.faq.accueil ? `<div class="bub b">${e(d.faq.accueil)}</div>` : ''}</div><div class="qa">${d.faq.questions.map(q => `<details><summary>${e(q.q)}</summary><p>${e(q.r)}</p></details>`).join('')}</div><div class="qs" id="ac-qs" hidden></div></div></div>${SEP.faq}</section>`;
+const faq = d => `<section class="faq" id="faq"><div class="wrap"><h2 class="d h2 rv">${e(d.faq.titre)}</h2>
+ ${discussion(d.faq.questions, d.faq.accueil, 'rv')}</div>${SEP.faq}</section>`;
 
 const liste = d => { const l = d.liste; return `<section class="join" id="join"><div class="wrap"><div><h2 class="d h2">${e(l.titre)}</h2>${l.texte ? `<p class="t">${e(l.texte)}</p>` : ''}</div>
  <form class="wb" id="ac-jf" action="/sign-up" method="get" novalidate><div class="fm2"><fieldset><legend class="mono">${e(l.question)}</legend><div class="chips" id="ac-chips">${l.choix.map((c, i) => `<button type="button" aria-pressed="${i === 0}">${e(c.texte)}</button>`).join('')}</div></fieldset><label class="mono" for="ac-je">${th('formulaires.email')}</label><input id="ac-je" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" placeholder="${e(tt('commun.email_exemple'))}" aria-describedby="ac-jm"><button class="btn" type="submit">${e(l.bouton)}</button><p class="msg" id="ac-jm" aria-live="polite"></p></div><div class="bar" aria-hidden="true"></div></form></div></section>`; };
