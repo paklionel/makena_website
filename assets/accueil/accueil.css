@@ -743,17 +743,13 @@ html.mk[data-theme=dark] .ac .cmg.dk .sep{--f:var(--suite,#14100E)!important}
 .ac .pm{background:var(--paper);border:1px solid var(--line);border-bottom:0}
 /* bandeau : mot qui se change en ville, point qui se change en icône */
 .ac .band span::after{content:none}
-.ac .band .bw{display:inline-block;font-weight:700;white-space:nowrap;overflow:hidden;vertical-align:bottom;line-height:1.15;transition:width .45s var(--e)}
-.ac .band .bw.sort{animation:bw-s .22s ease-in forwards}
-.ac .band .bw.entre{animation:bw-e .34s var(--e) both}
+.ac .band .bw{display:inline-block;font-weight:700;white-space:nowrap;overflow:hidden;vertical-align:bottom;line-height:1.15;text-align:center;transition:color .8s}
 .ac .band .bw.v{color:var(--c1s)}
-@keyframes bw-s{to{opacity:0;transform:translateY(-55%) scale(.96);filter:blur(3px)}}
-@keyframes bw-e{from{opacity:0;transform:translateY(55%) scale(.96);filter:blur(3px)}}
 .ac .band .bi{flex:none;display:grid;place-items:center;width:.9em;height:.9em;color:var(--c1)}
 .ac .band .bi::before{content:"";width:.26em;height:.26em;border-radius:50%;background:currentColor}
 .ac .band .bi:has(svg)::before{content:none}
-.ac .band .bi svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:bi-p .4s var(--e) both}
-.ac .band .bi:nth-child(2n) svg{color:var(--c2)}
+.ac .band .bi svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;animation:bi-p .4s var(--e) both}
+.ac .band .bi:nth-child(2n) svg{color:color-mix(in srgb,var(--c2) 80%,var(--ink))}
 @keyframes bi-p{from{opacity:0;transform:scale(.2) rotate(-90deg)}}
 
 /* Past events : la scène colle à l'écran pendant que la page défile (aucune zone de défilement à part) */
@@ -884,3 +880,12 @@ html.mk[data-theme=dark] .ac .abx .mood li{color:#F3EBDD;background:rgba(243,235
 /* la scène collée reste centrée dans l'écran : pas de grand vide sous elle pendant le défilement */
 .ac .pbs{top:max(72px,calc((100svh - var(--sh)) / 2 + 36px))}
 @media(max-width:899.98px){.ac .pb{--sh:clamp(400px,54svh,460px)}}
+
+/* bandeau : le fond change parfois de couleur (clair : orange, rose, cyan ; sombre : cyan, rose, orange), le texte reste lisible */
+.ac .band{transition:background-color .8s,color .8s}
+.ac .band .bi{transition:color .8s}
+.ac .band[data-c="1"]{background:var(--org)}.ac .band[data-c="2"]{background:var(--pink)}.ac .band[data-c="3"]{background:var(--teal)}
+.ac .band:is([data-c="1"],[data-c="2"],[data-c="3"]),.ac .band:is([data-c="1"],[data-c="2"],[data-c="3"]) :is(.bw,.bw.v,.bi,.bi svg){color:#1A1410}
+html.mk[data-theme=dark] .ac .band[data-c="1"]{background:var(--teal)}html.mk[data-theme=dark] .ac .band[data-c="3"]{background:var(--org)}
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac .band[data-c="1"]{background:var(--teal)}html.mk:not([data-theme=light]) .ac .band[data-c="3"]{background:var(--org)}}
+@media(prefers-reduced-motion:reduce){.ac .band,.ac .band .bw,.ac .band .bi{transition:none}}

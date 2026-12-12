@@ -112,21 +112,39 @@
   /* pendant le défilement : au hasard, un genre devient une ville (puis revient), un point devient une icône (puis revient). Les quatre tours changent ensemble : la boucle reste sans saut. */
   const bd = $('#band'), piste = bands[0], villes = bd && (bd.dataset.villes || '').split('|').filter(Boolean);
   if (bd && villes.length) {
-   const ICO = ['<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
-    '<path d="M3 9V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a3 3 0 0 0 0 6v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a3 3 0 0 0 0-6z"/><path d="M14 6v2M14 11v2M14 16v2"/>',
-    '<path d="M12 2v3"/><circle cx="12" cy="13" r="8"/><path d="M4 13h16M12 5c-3 2.5-3 13.5 0 16M12 5c3 2.5 3 13.5 0 16M5.5 9h13M5.5 17h13"/>',
-    '<rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M12 6h.01M12 14h.01"/>',
-    '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M6 12a6 6 0 0 1 6-6"/>',
-    '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
-    '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/>',
-    '<path d="M8 22h8M12 11v11M5 3h14l-7 8z"/><path d="M7.5 6h9"/>',
-    '<path d="M13 8c0-2.8-2.2-5-5-5C6.7 3 5.5 3.5 4.6 4.300M15.4 10.900c2-2 2-5.2 0-7.1-.6-.6-1.3-1-2.1-1.300M13 8c1.3-1.3 3.3-1.3 4.6 0 .9.9 1.3 2 1.3 3.200M13 8c-1.8-1.8-4.8-1.8-6.6 0-.6.6-1 1.3-1.2 2M13 8c-1 4.7-2 9.3-2 14h3c0-4.7-.3-9.3-1-14z"/>'];
+   /* icônes de soirée : grille 24, trait 1,75 (billet, vinyle, casque, micro, cocktail, palmier, avion, soleil, étincelle, boule à facettes, note) */
+   const ICO = ['<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5v2a2.5 2.5 0 0 0 0 5v2a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5v-2a2.5 2.5 0 0 0 0-5z"/><path d="M14.5 6.5v1.6M14.5 11.2v1.6M14.5 15.9v1.6"/>',
+    '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 11.6v.8"/><path d="M6.6 9.6a6 6 0 0 1 3-3M17.4 14.4a6 6 0 0 1-3 3"/>',
+    '<path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="13.5" width="4.5" height="7" rx="2"/><rect x="16.5" y="13.5" width="4.5" height="7" rx="2"/>',
+    '<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.5M9 21h6"/>',
+    '<path d="M4.5 4h15L12 12.5z"/><path d="M12 12.5V20M8.5 20.5h7M7.2 7h9.6"/><circle cx="18" cy="4" r="2"/>',
+    '<path d="M12.4 8c.4 4.6-.4 9.3-2.6 13.5"/><path d="M12.4 8c3-2.2 7.2-1.6 9.1 2.2-1.6-.9-3.3-1.3-5-1.2"/><path d="M12.4 8C9.4 5.8 5.2 6.4 3.3 10.2c1.6-.9 3.3-1.3 5-1.2"/><path d="M12.4 8c.4-3 2.8-5 5.9-5.1-1.5.8-2.7 1.9-3.4 3.3"/><path d="M12.4 8c-.6-3-3.2-4.8-6.3-4.6 1.6.7 2.8 1.8 3.6 3.2"/><path d="M5 21.5h12.5"/>',
+    '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    '<path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+    '<path d="M12 2v4"/><circle cx="12" cy="13.5" r="7.5"/><path d="M4.5 13.5h15M5.6 9.6h12.8M5.6 17.4h12.8M12 6c-2.6 2.2-2.6 12.8 0 15M12 6c2.6 2.2 2.6 12.8 0 15"/>',
+    '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path d="M9 9.5l11-2"/>'];
    const n = piste.children.length / 4, tour = (k, sel) => [0, 1, 2, 3].map(t => $(sel, piste.children[t * n + k])), genre = [...Array(n)].map((_, k) => $('.bw', piste.children[k]).textContent);
    const etatMot = Array(n).fill(''), etatIco = Array(n).fill(-1), hasard = m => Math.floor(Math.random() * m);
+   /* chaque mot garde une largeur fixe : celle du plus long entre son genre et les villes ; plus de redimensionnement */
+   const fixer = () => { for (let k = 0; k < n; k++) { const el = $('.bw', piste.children[k]), fs = parseFloat(getComputedStyle(el).fontSize) || 16, txt = el.textContent;
+     el.style.width = 'auto'; let w = 0; for (const t of [genre[k], ...villes]) { el.textContent = t; w = Math.max(w, el.getBoundingClientRect().width); } el.textContent = txt;
+     tour(k, '.bw').forEach(x => { x.style.width = (w / fs + .06).toFixed(3) + 'em'; }); } };
+   fixer(); if (d.fonts) d.fonts.ready.then(fixer);
+   /* lettres qui défilent puis se posent une à une, de gauche à droite (comme un panneau d'affichage) */
+   const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+   const defile = (k, txt) => { const els = tour(k, '.bw'), L = txt.length, t0 = performance.now(), PAS = 55, TOURS = 6;
+     els.forEach(el => { el.dataset.m = txt; el.classList.add('fl'); });
+     const f = now => { const i = Math.floor((now - t0) / PAS); let out = '';
+       for (let j = 0; j < L; j++) { const c = txt[j]; if (i >= j + TOURS || c === ' ') out += c; else { const r = ABC[hasard(26)]; out += c === c.toLowerCase() ? r.toLowerCase() : r; } }
+       els.forEach(el => { el.textContent = out; });
+       if (i < L + TOURS) requestAnimationFrame(f); else els.forEach(el => { el.textContent = txt; el.classList.remove('fl'); delete el.dataset.m; }); };
+     requestAnimationFrame(f); };
    const mot = k => { const va = !etatMot[k], libres = villes.filter(v => !etatMot.includes(v)), txt = va ? libres[hasard(libres.length)] : genre[k]; if (!txt) return; etatMot[k] = va ? txt : '';
-    tour(k, '.bw').forEach(el => { const w0 = el.offsetWidth; el.style.width = w0 + 'px'; el.classList.remove('entre'); el.classList.add('sort');
-     setTimeout(() => { el.textContent = txt; el.classList.toggle('v', va); el.style.width = 'auto'; const w = el.offsetWidth; el.style.width = w0 + 'px'; void el.offsetWidth; el.style.width = w + 'px'; el.classList.remove('sort'); el.classList.add('entre'); }, 220); }); };
+    tour(k, '.bw').forEach(el => el.classList.toggle('v', va)); defile(k, txt); };
    const ico = k => { const va = etatIco[k] < 0 || Math.random() < .6; etatIco[k] = va ? hasard(ICO.length) : -1; tour(k, '.bi').forEach(el => { el.innerHTML = va ? `<svg viewBox="0 0 24 24">${ICO[etatIco[k]]}</svg>` : ''; }); };
+   /* le fond change parfois de couleur : base, couleur, base, autre couleur… (l'ordre des couleurs suit le thème, voir accueil.css) */
+   let teinte = 0, pas = 0; setInterval(() => { if (!vu || d.hidden) return; pas++; teinte = pas % 2 ? 1 + ((pas - 1) / 2) % 3 : 0; bd.dataset.c = teinte; }, 5500);
    let tic = 0; setInterval(() => { if (!vu || d.hidden) return; tic++; if (tic % 2) { /* au plus la moitié des mots en ville à la fois */ const k = hasard(n); if (etatMot[k] || etatMot.filter(Boolean).length < Math.ceil(n / 2)) mot(k); else mot(etatMot.findIndex(Boolean)); } else ico(hasard(n)); }, 900);
   }
  }

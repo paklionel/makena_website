@@ -8,7 +8,7 @@ before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto(srv.url + '/', { waitUntil: 'load' }); return p; };
 const etat = p => p.evaluate(() => { const t = document.querySelector('#band .bt2'), n = t.children.length / 4;
-  const lire = e => ({ mot: e.querySelector('.bw').textContent, ico: !!e.querySelector('.bi svg') });
+  const lire = e => ({ mot: e.querySelector('.bw').dataset.m || e.querySelector('.bw').textContent, /* pendant que les lettres défilent : le mot visé */ ico: !!e.querySelector('.bi svg') });
   return { n, tours: [0, 1, 2, 3].map(k => [...t.children].slice(k * n, k * n + n).map(lire)), villes: (document.querySelector('#band').dataset.villes || '').split('|'), haut: Math.round(document.querySelector('#band').getBoundingClientRect().height) }; });
 
 test('bandeau : le contenu donne les genres et les villes des événements, un point entre chaque mot', async () => {
