@@ -12,18 +12,81 @@
   const tot = sec.querySelector('.ev-tot b'), nb = sec.querySelector('.ev-tot small'), co = sec.querySelector('.ev-co'), aj = sec.querySelector('.ev-ajout');
   const lv = c.querySelector('.ev-lv'), lis = [...c.querySelectorAll('.ev-rl li')];
   const barre = document.querySelector('.mk-sb .ev-sbb');
+  const boite = sec.querySelector('.ev-tot'), rl = c.querySelector('.ev-rl');
   let prix = +c.dataset.prix, q = 0, complet = false;
+  /* intensité du fond du total : 20 % au premier billet, plus forte à chaque billet (90 % à 10) */
+  const K = n => (n ? 0.2 + 0.7 * (n - 1) / (MAX - 1) : 0);
+  const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* compteur et boutons : tout de suite */
   function maj() {
     out.textContent = q;
     mi.disabled = !q;
     pl.disabled = complet;
     pl.setAttribute('aria-disabled', String(q >= MAX));
     c.classList.toggle('on', q > 0);
-    tot.textContent = fmt(q * prix);
-    nb.textContent = q ? T(q > 1 ? 'billets_n' : 'billet_1', q > 1 ? '{n} tickets' : '1 ticket', { n: q }) : T('vide', 'Add a ticket to start');
     co.disabled = aj.disabled = !q || complet;
     if (barre) barre.textContent = q ? T('payer', 'Checkout') + ' · ' + fmt(q * prix) : barre.dataset.libelle;
+  }
+  /* niveau de la release en cours : se vide selon le nombre choisi (jamais selon le stock) */
+  const niveau = () => { if (rl) rl.style.setProperty('--lv', 1 - q / MAX); };
+  /* total : somme, nombre et couleur de fond */
+  function total() {
+    tot.textContent = fmt(q * prix);
+    nb.textContent = q ? T(q > 1 ? 'billets_n' : 'billet_1', q > 1 ? '{n} tickets' : '1 ticket', { n: q }) : T('vide', 'Add a ticket to start');
+    boite.style.setProperty('--k', K(q));
+    boite.classList.toggle('on', q > 0);
+    boite.classList.toggle('fort', K(q) > 0.5);
+  }
+  const tout = () => { maj(); niveau(); total(); };
+
+  const rejouer = cl => { const now = c.querySelector('.ev-rl li.now'); if (!now) return; now.classList.remove('give', 'take'); void now.offsetWidth; now.classList.add(cl); };
+  const coul = k => `color-mix(in srgb,var(--acf) ${Math.min(100, k * 100)}%,var(--paper))`;
+  /* onde dans le total depuis le point de chute : la nouvelle couleur s'étend ; au retour, l'ancienne se retire */
+  function onde(x, y, sortie, kAvant, kApres) {
+    const r = boite.getBoundingClientRect(), o = document.createElement('i');
+    const cx = x - r.left, cy = y - r.top, R = Math.hypot(Math.max(cx, r.width - cx), Math.max(cy, r.height - cy));
+    o.className = 'ev-sp';
+    Object.assign(o.style, { left: cx - R + 'px', top: cy - R + 'px', width: 2 * R + 'px', height: 2 * R + 'px' });
+    boite.append(o);
+    const k = sortie ? kAvant : kApres, fin = coul(k), fort = coul(k + 0.3);
+    const im = sortie ? [{ transform: 'scale(1)', background: fin }, { transform: 'scale(0)', background: fort }]
+      : [{ transform: 'scale(0)', background: fort }, { transform: 'scale(1)', background: fort, offset: 0.7 }, { transform: 'scale(1)', background: fin, boxShadow: '0 0 0 0 transparent' }];
+    o.animate(im, { duration: sortie ? 650 : 900, easing: sortie ? 'cubic-bezier(.6,0,.8,.4)' : 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' })
+      .onfinish = () => { if (!sortie) total(); o.remove(); };
+    if (sortie) total();
+  }
+  function billet(x, y) { const el = document.createElement('i'); el.className = 'ev-fly'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<i></i>'; el.style.left = x + 'px'; el.style.top = y + 'px'; document.body.append(el); return el; }
+  const points = () => {
+    const now = c.querySelector('.ev-rl li.now') || pl, a = now.getBoundingClientRect(), z = boite.getBoundingClientRect();
+    return { xa: a.left + a.width / 2, ya: a.top + a.height / 2, xt: z.left + z.width * 0.28, yt: z.top + z.height * 0.55 };
+  };
+  /* + : le billet naît dans la release, vole, se pose sur le total ; posé, il lance la couleur puis s'y fond */
+  function aller() {
+    const { xa, ya, xt, yt } = points(), dx = xt - xa, dy = yt - ya, el = billet(xa, ya);
+    rejouer('give'); niveau();
+    const pose = `translate(${dx}px,${dy}px) rotate(-22deg)`;
+    el.animate([
+      { transform: 'scale(.15)', opacity: 0, filter: 'blur(4px)', borderRadius: '50%' },
+      { transform: 'scale(1)', opacity: 1, filter: 'blur(0)', borderRadius: '5px', offset: 0.22 },
+      { transform: `translate(${dx * 0.5}px,${dy * 0.5 - 60}px) rotate(-14deg) scale(1.15)`, opacity: 1, filter: 'blur(0)', borderRadius: '5px', offset: 0.6 },
+      { transform: pose + ' scale(.85)', opacity: 1, filter: 'blur(0)', borderRadius: '6px' },
+    ], { duration: 800, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'forwards' }).onfinish = () => {
+      el.animate([{ transform: pose + ' scale(.85)', opacity: 1, filter: 'blur(0)' }, { transform: pose + ' scale(1.25)', opacity: 0.85, filter: 'blur(1px)', offset: 0.35 }, { transform: pose + ' scale(1.6)', opacity: 0, filter: 'blur(8px)' }],
+        { duration: 520, easing: 'ease-out', fill: 'forwards' }).onfinish = () => el.remove();
+      onde(xt, yt, false, K(q - 1), K(q));
+    };
+  }
+  /* − : le billet ressort du total, revole et se fond dans la release qui se remplit */
+  function retour() {
+    const { xa, ya, xt, yt } = points(), dx = xa - xt, dy = ya - yt, el = billet(xt, yt);
+    onde(xt, yt, true, K(q + 1), K(q));
+    el.animate([
+      { transform: 'scale(.15)', opacity: 0, filter: 'blur(6px)', borderRadius: '50%' },
+      { transform: 'scale(1)', opacity: 1, filter: 'blur(0)', borderRadius: '5px', offset: 0.25 },
+      { transform: `translate(${dx * 0.5}px,${dy * 0.5 - 50}px) rotate(12deg) scale(1.1)`, opacity: 1, offset: 0.6 },
+      { transform: `translate(${dx}px,${dy}px) rotate(0) scale(.15)`, opacity: 0, filter: 'blur(4px)', borderRadius: '50%' },
+    ], { duration: 850, easing: 'cubic-bezier(.4,.1,.3,1)' }).onfinish = () => { el.remove(); rejouer('take'); niveau(); };
   }
   if (barre) {
     barre.dataset.libelle = barre.textContent;
@@ -41,12 +104,17 @@
     panier().catch(() => {}); /* premier choix : le panier se charge pendant que la personne choisit, l'ajout sera immédiat */
     if (q >= MAX) { dire(T('max', '{max} max per order', { max: MAX })); return; }
     q++; maj();
+    if (RM()) { niveau(); total(); } else aller();
   });
-  mi.addEventListener('click', () => { if (q) { q--; maj(); } });
+  mi.addEventListener('click', () => {
+    if (!q) return;
+    q--; maj();
+    if (RM()) { niveau(); total(); } else retour();
+  });
 
   aj.addEventListener('click', () => {
     if (!q) return;
-    panier().then(cart => { cart.add({ id, name: c.dataset.nom, price: prix, currency: cur, quantity: q }); q = 0; maj(); }).catch(() => {});
+    panier().then(cart => { cart.add({ id, name: c.dataset.nom, price: prix, currency: cur, quantity: q }); q = 0; tout(); }).catch(() => {});
   });
   co.addEventListener('click', () => {
     if (!q) return;
@@ -87,10 +155,10 @@
       lv.hidden = false;
     }
   }
-  maj();
+  tout();
   fetch('/.netlify/functions/ticket-availability').then(r => (r.ok ? r.json() : null)).then(j => {
     const v = j && (j.events || []).find(x => x.ticketId === id);
-    if (v) { releases(v); maj(); }
+    if (v) { releases(v); tout(); }
   }).catch(() => { /* hors ligne : prix de départ affichés par la page */ });
   /* barre « % vendu » qui se remplit à l'arrivée */
   if ('IntersectionObserver' in window) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); sec.classList.add('go'); } }, { threshold: 0.2 }).observe(c);

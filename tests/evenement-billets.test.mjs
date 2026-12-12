@@ -100,7 +100,7 @@ test('choisir 3 billets : total, puis Checkout ouvre le paiement avec la quantit
   assert.equal(await p.$eval('#tickets .ev-co', x => x.disabled), true, 'paiement désactivé sans billet');
   for (let i = 0; i < 3; i++) await p.click('#tickets .ev-pl');
   assert.equal(await p.$eval('#tickets output', x => x.textContent), '3');
-  assert.match(await p.$eval('#tickets .ev-tot', x => x.textContent), /€75/);
+  await p.waitForFunction(() => /€75/.test(document.querySelector('#tickets .ev-tot').textContent), null, { timeout: 3000 }); // le total change quand le billet s'y pose
   await p.click('#tickets .ev-ajout');
   await p.waitForFunction(() => (localStorage.getItem('makena_cart') || '[]') !== '[]'); // le panier se charge à la demande
   const panier = await p.evaluate(() => JSON.parse(localStorage.getItem('makena_cart') || '[]'));
