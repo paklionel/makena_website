@@ -364,3 +364,7 @@ html.mk[data-theme=dark] .pk-or .pk-ph li:not(.now){background:rgba(212,175,55,.
 .fs-bp-pin::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--bp);opacity:0;animation:fs-pin 2.8s ease-out 1s infinite}
 @keyframes fs-pin{0%{transform:scale(.8);opacity:.6}70%,100%{transform:scale(1.6);opacity:0}}
 @media(prefers-reduced-motion:reduce){.fs-bp-pin::after{animation:none}}
+
+/* Thème sombre : les encoches de la carte des dates reprennent la bordure cyan */
+html.mk[data-theme=dark] .fs-bp::before,html.mk[data-theme=dark] .fs-bp::after{width:8px;height:15px;bottom:28px;border:1px solid rgba(51,195,214,.4)}html.mk[data-theme=dark] .fs-bp::before{left:-1px;border-left:0}html.mk[data-theme=dark] .fs-bp::after{right:-1px;border-right:0}
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .fs-bp::before,html.mk:not([data-theme=light]) .fs-bp::after{width:8px;height:15px;bottom:28px;border:1px solid rgba(51,195,214,.4)}html.mk:not([data-theme=light]) .fs-bp::before{left:-1px;border-left:0}html.mk:not([data-theme=light]) .fs-bp::after{right:-1px;border-right:0}}

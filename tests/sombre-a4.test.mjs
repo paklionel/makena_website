@@ -78,3 +78,11 @@ for (const mode of ['systeme', 'choix']) test(`sombre (${mode}) : carte des date
   assert.ok(contraste(r.t, r.f) >= 7, `texte ${r.t}`);
   assert.ok(r.bw >= 1, 'bordure');
 });
+
+test('sombre : les encoches de la carte des dates suivent la bordure (pas de points noirs)', async () => {
+  const p = await page('/afronation', 'choix');
+  const r = await p.$eval('.fs-bp', el => { const c = getComputedStyle(el), a = getComputedStyle(el, '::before'), b = getComputedStyle(el, '::after'); return { carte: c.borderTopColor, bw: parseFloat(c.borderTopWidth), ga: a.borderRightColor, gw: parseFloat(a.borderRightWidth), gl: parseFloat(a.left), da: b.borderLeftColor, dr: parseFloat(b.right) }; });
+  assert.equal(r.ga, r.carte, 'bord de l’encoche gauche'); assert.equal(r.da, r.carte, 'bord de l’encoche droite');
+  assert.ok(r.gw >= 1, 'encoche bordée');
+  assert.equal(r.gl, -r.bw, 'encoche gauche posée sur la bordure'); assert.equal(r.dr, -r.bw, 'encoche droite posée sur la bordure');
+});
