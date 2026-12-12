@@ -34,16 +34,25 @@ export function fichiersDuSite() {
   const polices = readFileSync(join(RACINE, 'assets/socle/polices.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/ ?([{};:,]) ?/g, '$1').trim();
   return { versions: tries, polices };
 }
-export function texteVersions({ versions, polices } = fichiersDuSite()) {
+/** Images du dépôt qui ont une version de 800 px (même nom suivi de -800) : cartes et petits écrans la reçoivent. */
+export function imagesReduites() {
+  return readdirSync(join(RACINE, 'images'), { recursive: true }).map(x => 'images/' + String(x).split('\\').join('/'))
+    .filter(x => /-800\.webp$/i.test(x)).map(x => '/' + x.replace(/-800\.webp$/i, '.webp'))
+    .filter(x => existsSync(join(RACINE, x.slice(1)))).sort();
+}
+export function texteVersions({ versions, polices, reduites = imagesReduites() } = fichiersDuSite()) {
   return '// Fichier généré par outils/site/genere.mjs : relancer l\'outil après toute modification de assets/{socle,accueil,festival,site}.\n'
     + `export const VERSIONS = ${JSON.stringify(versions, null, 1)};\n`
-    + `export const POLICES = ${JSON.stringify(polices)};\n`;
+    + `export const POLICES = ${JSON.stringify(polices)};\n`
+    + `export const REDUITES = ${JSON.stringify(reduites)};\n`;
 }
 
 /** Images du dépôt proposées dans l'admin (images/…, WebP, JPEG, PNG), triées. */
 export function imagesDuSite() {
   const l = readdirSync(join(RACINE, 'images'), { recursive: true }).map(x => 'images/' + String(x).split('\\').join('/'))
-    .filter(x => /\.(webp|jpe?g|png)$/i.test(x) && imageSure(x, '')).sort();
+    .filter(x => /\.(webp|jpe?g|png)$/i.test(x) && imageSure(x, ''))
+    /* version 800 px d'une image : servie automatiquement, l'admin choisit l'original */
+    .filter(x => !(/-800\.webp$/i.test(x) && existsSync(join(RACINE, x.replace(/-800\.webp$/i, '.webp'))))).sort();
   return JSON.stringify(l, null, 0) + '\n';
 }
 const lire = p => readFileSync(join(RACINE, p), 'utf8');

@@ -46,11 +46,12 @@ for (const chemin of PAGES_PC) {
       await ctx.close();
       /* Sections : au moins 75 % de la largeur utile couverte par du contenu. Pied de page (listes à colonnes) : il s'étend sur 90 % au moins. */
       /* « ab » : manifeste de deux lignes courtes, volontairement sobre depuis la réduction des titres (demande du 2026-12-11). */
-      const etroites = m.filter(s => s.id !== 'ab').filter(s => (s.id === 'vyrc' ? (s.d - s.g) / s.utile < 0.9 : s.part < 75)).map(s => `${s.id}: ${s.part} % couverts, ${s.d - s.g}px de large`);
+      /* « about » (page événement) : billet de concert vertical, étroit par choix (maquette 2 validée le 2026-12-12). */
+      const etroites = m.filter(s => s.id !== 'ab' && s.id !== 'about').filter(s => (s.id === 'vyrc' ? (s.d - s.g) / s.utile < 0.9 : s.part < 75)).map(s => `${s.id}: ${s.part} % couverts, ${s.d - s.g}px de large`);
       assert.deepEqual(etroites, [], `sections qui laissent du vide à ${w}px`);
-      const bords = m.map(s => s.g);
+      const bords = m.filter(s => s.id !== 'about').map(s => s.g);
       const ref = Math.min(...bords.filter(x => x > 0));
-      const decalees = m.filter(s => s.g > 0 && Math.abs(s.g - ref) > 24).map(s => `${s.id}: gauche ${s.g} au lieu de ${ref}`);
+      const decalees = m.filter(s => s.id !== 'about' && s.g > 0 && Math.abs(s.g - ref) > 24).map(s => `${s.id}: gauche ${s.g} au lieu de ${ref}`);
       assert.deepEqual(decalees, [], 'sections mal alignées à gauche');
     });
   }

@@ -107,7 +107,7 @@ async function chargerEmails(opts) {
 function emails() { return actuels; }
 function oublierEmails() { oublierReglages(CLE); appliquerEmails(null); }
 
-const echapper = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const { echapper } = require('./html');
 
 /** Texte brut (sujet) : {mot} remplacé, ** retirés. */
 function texte(modele, valeurs = {}) {

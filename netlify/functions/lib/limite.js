@@ -43,6 +43,15 @@ function tropDEnvois(event, nom, max, fenetreMs = DIX_MINUTES) {
     return false;
 }
 
+/** Échecs comptés par adresse (codes faux) : `bloque` lit sans noter, `echec` note un essai raté. */
+function limiteEchecs(nom, max, fenetreMs = DIX_MINUTES) {
+    const l = creerLimite({ max, fenetreMs });
+    return {
+        bloque: event => { const ip = ipClient(event); return Boolean(ip) && l.bloque(ip); },
+        echec: event => { const ip = ipClient(event); if (ip) l.noter(ip); },
+    };
+}
+
 const REPONSE_429 = { statusCode: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '600' }, body: JSON.stringify({ error: 'Too many requests. Try again in a few minutes.' }) };
 
-module.exports = { ipClient, creerLimite, tropDEnvois, REPONSE_429 };
+module.exports = { ipClient, creerLimite, tropDEnvois, limiteEchecs, REPONSE_429 };

@@ -1,5 +1,6 @@
 // Modèle « voyages » : la page /trips — les voyages de groupe, après un rappel des événements (le cœur de Makena).
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { reduite } from '../reduite.mjs';
 import { tt, th } from '../textes.mjs';
 import { periode, jour, JOURS, MOIS } from '../format.mjs';
 
@@ -24,7 +25,7 @@ export const schema = [
   { cle: 'voyages', type: 'liste', libelle: L('Voyages', 'Trips'), champs: VOYAGE },
 ];
 
-const img = p => e(imageSure(p) || '/images/accueil/boat.webp');
+const img = p => e(reduite(imageSure(p) || '/images/accueil/boat.webp'));
 const href = l => e(lienSur(l) || '#');
 const STATUT = { interet: 'voyage.interet_statut', en_vente: 'partage.en_vente', complet: 'partage.complet', passe: 'voyage.fini_statut' };
 const BOUTON = { interet: 'voyage.rejoindre', en_vente: 'partage.reserver', complet: 'voyage.voir', passe: 'voyage.recap' };

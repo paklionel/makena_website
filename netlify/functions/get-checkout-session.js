@@ -1,4 +1,4 @@
-const Stripe = require('stripe');
+const { creerStripe } = require('./lib/stripe');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const QRCode = require('qrcode');
 const { summarizePurchasedItems } = require('./lib/ticket-catalog');
@@ -35,7 +35,7 @@ exports.handler = async function(event) {
     const sessionId = event.queryStringParameters && event.queryStringParameters.session_id;
     if (!sessionId || !sessionId.startsWith('cs_')) return json(400, { error: 'Missing checkout session.' });
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const stripe = creerStripe();
 
     try {
         const session = await stripe.checkout.sessions.retrieve(sessionId, {

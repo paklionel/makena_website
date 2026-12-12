@@ -1,6 +1,7 @@
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
-const { sendAbandonedBookingEmail } = require('./lib/trip-emails');
+const { messageRelance } = require('./lib/trip-emails');
+const { envoyerParLots, idEnvoi } = require('./lib/envoi-lots');
 
 function json(statusCode, body) {
     return {
@@ -72,30 +73,30 @@ exports.handler = async function(event) {
             bookingsToSend = data || [];
         }
 
-        let sent = 0;
+        // E-mails préparés un par un (une réservation mal formée n'arrête pas les autres), puis envoyés par lots de 100.
         const failed = [];
-
+        const prets = [];
         for (const booking of bookingsToSend) {
-            try {
-                await sendAbandonedBookingEmail(booking);
-
-                const { error: marque } = await supabase
-                    .from('trip_bookings')
-                    .update({ reminder_sent_at: new Date().toISOString() })
-                    .eq('id', booking.id);
-                if (marque) console.error('admin-send-reminder: reminder sent but not recorded for', booking.id, marque);
-
-                sent++;
-            } catch (err) {
-                console.error('admin-send-reminder: failed to send to', booking.primary_email, err);
+            try { prets.push({ booking, message: await messageRelance(booking) }); } catch (err) {
+                console.error('admin-send-reminder: reminder not prepared for', booking.id, err);
                 failed.push({ id: booking.id, email: booking.primary_email, error: err.message });
             }
-
-            // Rate limiting — 200ms between sends
-            if (bookingsToSend.indexOf(booking) < bookingsToSend.length - 1) {
-                await new Promise(resolve => setTimeout(resolve, 200));
-            }
         }
+        const resultats = prets.length ? await envoyerParLots(prets.map(p => p.message), { idempotence: idEnvoi(payload.envoiId) || true }) : [];
+        const envoyees = [];
+        resultats.forEach((r, i) => {
+            const { booking } = prets[i];
+            if (r.ok) envoyees.push(booking.id);
+            else failed.push({ id: booking.id, email: booking.primary_email, error: r.error });
+        });
+        if (envoyees.length) {
+            const { error: marque } = await supabase
+                .from('trip_bookings')
+                .update({ reminder_sent_at: new Date().toISOString() })
+                .in('id', envoyees);
+            if (marque) console.error('admin-send-reminder: reminders sent but not recorded for', envoyees, marque);
+        }
+        const sent = envoyees.length;
 
         return json(200, { sent, failed, total: bookingsToSend.length });
     }

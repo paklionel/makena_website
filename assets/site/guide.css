@@ -4,7 +4,6 @@
 .gd .gd-h1{font:700 clamp(26px,3vw + 14px,48px)/1.1 var(--dsp);letter-spacing:-.02em;margin:6px 0 0}
 .gd .gd-next{padding:22px 20px;border-radius:24px;background:#1a1410;color:#f4ede2}
 .gd .gd-next .mk-mono{font-size:12px;opacity:.75;margin:0}
-.gd .gd-dates{font:700 clamp(24px,2vw + 16px,34px)/1.1 var(--dsp);letter-spacing:-.015em;margin:6px 0 10px}
 .gd .gd-next .fs-cd{margin:0 0 14px}
 .gd .gd-next .mk-btn--line{color:#f4ede2;border-color:rgba(244,237,226,.5)}
 .gd .gd-s{padding:28px 0 8px}

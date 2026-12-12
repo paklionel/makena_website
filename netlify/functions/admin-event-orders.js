@@ -1,4 +1,4 @@
-const Stripe = require('stripe');
+const { creerStripe } = require('./lib/stripe');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
@@ -23,16 +23,30 @@ function partDuPass(ticketId, pass, montant) {
     return Math.round((montant || 0) / pass.includedEventIds.length);
 }
 
+const APPELS_STRIPE_SIMULTANES = 5;
+
+/** Applique f à chaque élément, au plus n à la fois ; garde l'ordre. */
+async function parLots(liste, n, f) {
+    const res = new Array(liste.length);
+    let i = 0;
+    const ouvrier = async () => { while (i < liste.length) { const k = i++; res[k] = await f(liste[k]); } };
+    await Promise.all(Array.from({ length: Math.min(n, liste.length) }, ouvrier));
+    return res;
+}
+
+/* Remboursé réel lu chez Stripe. Stripe muet pour une commande : remboursé inconnu (null), jamais 0,
+   pour ne pas proposer de rembourser une commande peut-être déjà remboursée. */
 async function enrichWithRefundStatus(orders, stripe) {
-    return Promise.all(orders.map(async o => {
+    return parLots(orders, APPELS_STRIPE_SIMULTANES, async o => {
         if (!o.stripe_payment_intent_id) return { ...o, amountRefunded: 0 };
         try {
             const pi = await stripe.paymentIntents.retrieve(o.stripe_payment_intent_id);
             return { ...o, amountRefunded: pi.amount_received > 0 ? (pi.amount - pi.amount_received + (pi.amount_refunded || 0)) : (pi.amount_refunded || 0) };
-        } catch {
-            return { ...o, amountRefunded: 0 };
+        } catch (err) {
+            console.error('admin-event-orders: remboursé illisible chez Stripe', o.id, err.message);
+            return { ...o, amountRefunded: null, refundStatusUnknown: true };
         }
-    }));
+    });
 }
 
 exports.handler = async function(event) {
@@ -54,7 +68,7 @@ exports.handler = async function(event) {
     const ticketDef = listTicketDefinitions().find(t => t.id === ticketId);
     if (!ticketDef) return json(400, { error: 'Unknown event.' });
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const stripe = creerStripe();
 
     // Full refund orders — bought the cancelled event directly
     const { data: directOrders, error: directError } = await supabase
@@ -113,11 +127,9 @@ exports.handler = async function(event) {
         };
     });
 
-    // Fetch real-time refund status from Stripe for all orders in parallel
-    const [fullRefundOrders, partialRefundOrders] = await Promise.all([
-        enrichWithRefundStatus(rawFull, stripe),
-        enrichWithRefundStatus(rawPartial, stripe)
-    ]);
+    // Remboursé réel chez Stripe, 5 commandes à la fois (limite de débit Stripe)
+    const tout = await enrichWithRefundStatus([...rawFull, ...rawPartial], stripe);
+    const fullRefundOrders = tout.slice(0, rawFull.length), partialRefundOrders = tout.slice(rawFull.length);
 
     return json(200, {
         eventName: ticketDef.name,

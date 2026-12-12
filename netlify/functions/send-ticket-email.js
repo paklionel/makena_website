@@ -1,3 +1,4 @@
+const { delai } = require('./lib/delais');
 const QRCode = require('qrcode');
 const { getSupabase } = require('./lib/supabase');
 const mails = require('./lib/emails-site');
@@ -20,15 +21,7 @@ function cleanCode(code) {
 
 const { getBaseUrl } = require('./lib/url-site');
 
-function escapeHtml(value) {
-    return String(value || '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    }[char]));
-}
+const { echapper: escapeHtml } = require('./lib/html');
 
 function buildEmailHtml({ ticket, ticketPageUrl, qrImageUrl }) {
     const details = [
@@ -92,6 +85,7 @@ async function sendTicketEmail({ event, ticket, to, cle = null }) {
     });
 
     const response = await fetch('https://api.resend.com/emails', {
+        signal: delai(),
         method: 'POST',
         headers: {
             Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
@@ -144,6 +138,7 @@ async function sendBundleTicketEmail({ event, tickets, to, cle = null }) {
     }));
 
     const response = await fetch('https://api.resend.com/emails', {
+        signal: delai(),
         method: 'POST',
         headers: {
             Authorization: `Bearer ${process.env.RESEND_API_KEY}`,

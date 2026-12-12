@@ -175,13 +175,15 @@ function carte(ev) {
     + `<p class="fs-ds">${e(ev.description)}</p>${achat(ev)}</div></article>`;
 }
 
-/** Bas de carte : « On sale … » avant l'ouverture ; sinon le prix et, au programme, le bouton qui ajoute la soirée au panier. */
+/** Bas de carte : « On sale … » avant l'ouverture ; sinon le prix et, au programme, le bouton vers la page de la soirée (au panier si elle n'a pas de page). */
 function achat(ev) {
   if (bientot(ev._ouv)) return `<p class="fs-px fs-bientot">${th('festival.bientot', { date: jourMois(ev._ouv) })}</p>`;
   const px = prixDes(ev);
   if (!px) return '';
   const b = ev._prog && catalogue.getTicketDefinition(ev.billet_id);
   if (!b) return `<p class="fs-px">${e(px)}</p>`;
+  /* la soirée a sa page : le bouton l'ouvre (on choisit ses billets là-bas), rien ne part au panier */
+  if (ev.page) return `<div class="fs-ac"><p class="fs-px">${e(px)}</p><a class="mk-btn mk-btn--org fs-cmd" href="${href(ev.page)}" data-mk-ev="fest_event_open" aria-label="${e(tt('festival.commander_n', { name: ev.nom }))}">${th('festival.commander')}</a></div>`;
   return `<div class="fs-ac"><p class="fs-px">${e(px)}</p><button type="button" class="mk-btn mk-btn--org fs-cmd" data-ticket-id="${e(ev.billet_id)}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(b.currency || 'eur')}" data-mk-ev="fest_event_cart" aria-label="${e(tt('festival.commander_n', { name: ev.nom }))}">${th('festival.commander')}</button></div>`;
 }
 
@@ -231,7 +233,8 @@ function cartePass({ p, b }, d, top) {
   const seuls = soirees.map(id => { const bd = catalogue.getTicketDefinition(id); const t = bd && catalogue.getTicketTiers(bd)[0]; return t ? t.amount : 0; }).filter(x => x > 0);
   const valeur = choix ? Math.round(seuls.reduce((a, x) => a + x, 0) / Math.max(seuls.length, 1)) * n : seuls.reduce((a, x) => a + x, 0);
   const av = String(p.avantages || '').split('\n').map(x => x.trim()).filter(Boolean);
-  const pick = choix ? `<div class="pk-pick"><p class="pk-cnt mk-mono"><span>${th('passes.vos')}</span><b><span class="pk-k">0</span> / ${n}</b></p><div class="pk-sl" aria-hidden="true">${'<i></i>'.repeat(n)}</div><p class="pk-sn">${th('passes.aucun')}</p></div>
+  const pick = choix ? `<div class="pk-pick"><p class="pk-cnt mk-mono"><span class="pk-cl">${th('passes.vos')}</span><b class="pk-ctr"><span class="pk-k">0</span> / ${n}</b><b class="pk-pret" hidden>${OK}${th('passes.pret_c')}</b></p><div class="pk-sl" aria-hidden="true">${'<i></i>'.repeat(n)}</div><ol class="pk-pl" hidden></ol><p class="pk-sn">${th('passes.aucun')}</p></div>
+  <button type="button" class="mk-btn mk-btn--org pk-bk" hidden>${th('passes.reserver')}</button>
   <button type="button" class="mk-btn mk-btn--org pk-ch" aria-haspopup="dialog" aria-controls="pk-sheet">${th('passes.choisir', { n })}</button>`
     : `<button type="button" class="mk-btn mk-btn--org pk-add">${th('passes.prendre', { name: p.nom })}</button>`;
   return `<article class="pk-c${['or', 'nuit'].includes(p.palette) ? ' pk-' + p.palette : ''}${top ? ' pk-top' : ''}" data-pass="${e(p.billet_id)}" data-nombre="${choix ? n : 0}" data-nom="${e(b.name)}" data-titre="${e(p.nom)}" data-prix="${e(t1.amount)}" data-devise="${e(cur)}" data-soirees="${e(soirees.join(' '))}">

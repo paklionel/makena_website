@@ -1,6 +1,10 @@
 const crypto = require('crypto');
 const { getSupabase } = require('./lib/supabase');
 const { requireRole } = require('./lib/admin-auth');
+const { limiteEchecs, REPONSE_429 } = require('./lib/limite');
+
+// Codes partenaire faux : 20 essais par adresse et par 10 minutes, puis l'adresse attend.
+const essais = limiteEchecs('partenaire-afriskii', 20);
 
 function json(statusCode, body) {
     return {
@@ -37,8 +41,9 @@ async function checkAuth(event) {
 exports.handler = async function(event) {
     if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
 
+    if (essais.bloque(event)) return REPONSE_429;
     const auth = await checkAuth(event);
-    if (!auth) return json(401, { error: 'Unauthorized' });
+    if (!auth) { essais.echec(event); return json(401, { error: 'Unauthorized' }); }
 
     const supabase = getSupabase();
     if (!supabase) return json(500, { error: 'Database not configured.' });

@@ -1,3 +1,4 @@
+const { delai } = require('./delais');
 // Programme ambassadeurs, réglé dans l'admin (Réglages › Ambassadeurs, app_settings « site:ambassadeurs ») :
 // remise des codes promo créés à l'approbation et commissions. Valeurs du code par défaut.
 const { lireReglage, oublierReglages } = require('./reglages-site');
@@ -94,6 +95,7 @@ async function envoyerBienvenue({ email, prenom, code }) {
             <p style="font-size:13px;color:#6b7280">${mails.html(m.fin, v, G)}</p>
         </div>`;
     const r = await fetch('https://api.resend.com/emails', {
+        signal: delai(),
         method: 'POST',
         headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ from: process.env.TICKET_FROM_EMAIL, to: email, subject: mails.texte(m.sujet, v), html })

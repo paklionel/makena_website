@@ -2,8 +2,12 @@
 
 Usage : python3 outils/socle/polices.py   (rejouable)
 Écrit assets/socle/polices/*.woff2 et assets/socle/polices.css (sous-ensembles latin et latin-ext seulement).
+Les fichiers variables de Google contiennent toutes les graisses (100 à 1000) : ils sont coupés aux graisses
+déclarées (fontTools + brotli), soit environ 40 % de moins, rendu identique.
 """
-import os, re, urllib.request
+import io, os, re, urllib.request
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
 
 RACINE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SORTIE = os.path.join(RACINE, 'assets', 'socle', 'polices')
@@ -21,6 +25,21 @@ def lire(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=30).read()
 
 
+def couper(donnees, poids):
+    """Limite l'axe wght d'une police variable à `poids` (« 400-700 ») ; une police fixe est rendue telle quelle."""
+    if '-' not in poids:
+        return donnees
+    police = TTFont(io.BytesIO(donnees))
+    if 'fvar' not in police:
+        return donnees
+    bas, haut = (int(x) for x in poids.split('-'))
+    police = instancer.instantiateVariableFont(police, {'wght': (bas, haut)})
+    police.flavor = 'woff2'
+    sortie = io.BytesIO()
+    police.save(sortie)
+    return sortie.getvalue()
+
+
 def main():
     os.makedirs(SORTIE, exist_ok=True)
     css = lire(URL).decode()
@@ -35,7 +54,7 @@ def main():
         nom = '%s-%s-%s.woff2' % (fam.lower().replace(' ', '-'), poids, sous)
         if src not in vus:
             with open(os.path.join(SORTIE, nom), 'wb') as f:
-                f.write(lire(src))
+                f.write(couper(lire(src), poids))
             vus[src] = nom
         local = bloc.replace(src, '/assets/socle/polices/' + vus[src])
         sortie.append('/* %s */\n' % sous + local)

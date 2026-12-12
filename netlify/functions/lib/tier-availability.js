@@ -1,3 +1,4 @@
+const { toutesLignes } = require('./lignes');
 const { getTicketDefinition, getTicketTiers, listTicketDefinitions, isSiteTicketActive, memeSoiree } = require('./ticket-catalog');
 
 const ACTIVE_TICKET_IDS = new Set([
@@ -280,46 +281,45 @@ async function getAvailabilityForTicket(supabase, ticketId, preloadedOverrides =
         ? Promise.resolve(preloadedSoldOutDelayHours)
         : getSoldOutDelayHours(supabase);
 
-    const [{ data: soldTickets, error: ticketsError }, { data: reservations, error: reservationsError }, overrideMap, soldOutDelayHours] = await Promise.all([
+    const [soldTickets, reservations, overrideMap, soldOutDelayHours] = await Promise.all([
         /* pass dont les billets portent le nom des soirées : ventes lues sur les réservations payées */
         ticket.compteParReservations
-            ? supabase
+            ? toutesLignes(() => supabase
                 .from('event_ticket_reservations')
                 .select('tier_id, quantity')
                 .eq('ticket_id', ticketId)
                 .eq('status', 'paid')
-                .then(r => r.error ? r : { data: (r.data || []).flatMap(x => Array.from({ length: Math.max(0, Number(x.quantity) || 0) }, () => ({ ticket_tier_id: x.tier_id }))), error: null })
-            : supabase
+                .order('id'))
+                .then(l => l.flatMap(x => Array.from({ length: Math.max(0, Number(x.quantity) || 0) }, () => ({ ticket_tier_id: x.tier_id }))))
+            : toutesLignes(() => supabase
                 .from('event_tickets')
                 .select('ticket_tier_id, ticket_id, event_date')
                 .eq('event_name', ticket.name)
                 .eq('status', 'valid')
+                .order('id'))
                 /* même nom ≠ même soirée (2026/2027, deux brunchs) : seuls les billets de cette soirée comptent */
-                .then(r => r.error ? r : { data: (r.data || []).filter(l => memeSoiree(l, ticketId)), error: null }),
-        supabase
+                .then(l => l.filter(x => memeSoiree(x, ticketId))),
+        toutesLignes(() => supabase
             .from('event_ticket_reservations')
             .select('tier_id, quantity')
             .eq('ticket_id', ticketId)
             .eq('status', 'pending')
-            .gt('expires_at', getNowIso()),
+            .gt('expires_at', getNowIso())
+            .order('id')),
         overridesPromise,
         delayHoursPromise
     ]);
 
-    if (ticketsError) {
-        throw ticketsError;
-    }
-
-    if (reservationsError) {
-        throw reservationsError;
-    }
-
     return buildAvailability(ticketId, ticket, soldTickets || [], reservations || [], overrideMap, soldOutDelayHours);
 }
 
-async function listAvailability(supabase) {
-    const ticketIds = listTicketDefinitions().map(ticket => ticket.id);
+const parCle = (lignes, cle) => lignes.reduce((m, l) => m.set(l[cle], [...(m.get(l[cle]) || []), l]), new Map());
 
+/**
+ * Tout le catalogue en 5 requêtes groupées (au lieu de 2 à 3 par billet).
+ * Les soirées fermées ou passées ne lisent rien : buildAvailability les rend épuisées sans données.
+ */
+async function listAvailability(supabase) {
     const [{ data: allOverrides, error: prixErreur }, { data: settingData, error: reglageErreur }] = await Promise.all([
         supabase
             .from('ticket_config_overrides')
@@ -346,9 +346,39 @@ async function listAvailability(supabase) {
         overridesByTicket.get(o.ticket_id).set(o.tier_id, o);
     });
 
-    return Promise.all(ticketIds.map(ticketId =>
-        getAvailabilityForTicket(supabase, ticketId, overridesByTicket.get(ticketId) || new Map(), soldOutDelayHours)
-    ));
+    const billets = listTicketDefinitions();
+    const ouverts = billets.filter(t => !buildAvailability(t.id, t, [], [], new Map(), soldOutDelayHours).soldOut);
+    const parReservations = ouverts.filter(t => t.compteParReservations);
+    const parBillets = ouverts.filter(t => !t.compteParReservations);
+    const noms = [...new Set(parBillets.map(t => t.name))];
+
+    const [vendus, payees, enAttente] = await Promise.all([
+        noms.length
+            ? toutesLignes(() => supabase.from('event_tickets').select('ticket_tier_id, ticket_id, event_name, event_date')
+                .in('event_name', noms).eq('status', 'valid').order('id'))
+            : [],
+        parReservations.length
+            ? toutesLignes(() => supabase.from('event_ticket_reservations').select('ticket_id, tier_id, quantity')
+                .in('ticket_id', parReservations.map(t => t.id)).eq('status', 'paid').order('id'))
+            : [],
+        ouverts.length
+            ? toutesLignes(() => supabase.from('event_ticket_reservations').select('ticket_id, tier_id, quantity')
+                .in('ticket_id', ouverts.map(t => t.id)).eq('status', 'pending').gt('expires_at', getNowIso()).order('id'))
+            : []
+    ]);
+
+    const vendusParNom = parCle(vendus, 'event_name');
+    const payeesParBillet = parCle(payees, 'ticket_id');
+    const attenteParBillet = parCle(enAttente, 'ticket_id');
+    const estOuvert = new Set(ouverts.map(t => t.id));
+
+    return billets.map(t => {
+        if (!estOuvert.has(t.id)) return buildAvailability(t.id, t, [], [], overridesByTicket.get(t.id) || new Map(), soldOutDelayHours);
+        const sold = t.compteParReservations
+            ? (payeesParBillet.get(t.id) || []).flatMap(x => Array.from({ length: Math.max(0, Number(x.quantity) || 0) }, () => ({ ticket_tier_id: x.tier_id })))
+            : (vendusParNom.get(t.name) || []).filter(l => memeSoiree(l, t.id));
+        return buildAvailability(t.id, t, sold, attenteParBillet.get(t.id) || [], overridesByTicket.get(t.id) || new Map(), soldOutDelayHours);
+    });
 }
 
 module.exports = {

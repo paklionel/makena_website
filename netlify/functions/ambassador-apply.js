@@ -1,3 +1,4 @@
+const { delai } = require('./lib/delais');
 const { getSupabase } = require('./lib/supabase');
 const { champTropLong } = require('./lib/champs');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
@@ -11,11 +12,7 @@ function json(statusCode, body) {
     };
 }
 
-function escapeHtml(value) {
-    return String(value || '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-}
+const { echapper: escapeHtml } = require('./lib/html');
 
 function generateReferralCode(firstName, lastName) {
     const clean = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4).padEnd(4, 'X');
@@ -56,6 +53,7 @@ async function sendAdminNotification({ firstName, lastName, email, instagram, ci
     `;
 
     const res = await fetch('https://api.resend.com/emails', {
+        signal: delai(),
         method: 'POST',
         headers: {
             Authorization: `Bearer ${process.env.RESEND_API_KEY}`,

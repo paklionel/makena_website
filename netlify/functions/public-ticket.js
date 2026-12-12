@@ -1,4 +1,5 @@
 const { getSupabase } = require('./lib/supabase');
+const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 
 function json(statusCode, body) {
     return {
@@ -20,6 +21,8 @@ exports.handler = async function(event) {
     if (event.httpMethod !== 'GET') {
         return json(405, { error: 'Method not allowed' });
     }
+    // Codes de billet essayés en rafale depuis une même adresse : refusés (60 lectures / 10 min suffisent à un acheteur).
+    if (tropDEnvois(event, 'billet-public', 60)) return REPONSE_429;
 
     const supabase = getSupabase();
     if (!supabase) {

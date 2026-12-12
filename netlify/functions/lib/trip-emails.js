@@ -1,9 +1,10 @@
+const { delai } = require('./delais');
 // Textes et chiffres des séjours : lib/trips.js (valeurs du code + écran « Séjours » de l'admin).
 const { configEmail, chargerSejours } = require('./trips');
 const mails = require('./emails-site');
 const { processingFee: fraisCarte } = require('./currency');
 
-const echapper = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const { echapper } = require('./html');
 
 /** Config d'e-mail du séjour, textes échappés pour le HTML ; `brut` garde les textes pour les sujets. */
 function getTripConfig(tripId) {
@@ -27,6 +28,7 @@ function exigerEnvoi() {
 
 async function envoyerUn(to, subject, html) {
     const res = await fetch('https://api.resend.com/emails', {
+        signal: delai(),
         method: 'POST',
         headers: { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ from: process.env.TICKET_FROM_EMAIL, to, subject, html })
@@ -248,7 +250,8 @@ async function sendTripConfirmationEmail(supabase, bookingId, paiement = null) {
     console.log('trip-emails: trip confirmation email sent to', allEmails.join(', '));
 }
 
-async function sendAbandonedBookingEmail(booking) {
+/** E-mail de relance d'une réservation en attente, prêt à envoyer : { from, to, subject, html }. */
+async function messageRelance(booking) {
     await Promise.all([chargerSejours(), mails.chargerEmails()]);
     exigerEnvoi();
 
@@ -348,10 +351,13 @@ async function sendAbandonedBookingEmail(booking) {
 </html>`;
 
     const subject = mails.texte(mails.emails().relance.sujet, rv);
+    return { from: process.env.TICKET_FROM_EMAIL, to: booking.primary_email, subject, html };
+}
 
-    await envoyerUn(booking.primary_email, subject, html);
-
-    console.log('trip-emails: abandoned booking reminder sent to', booking.primary_email);
+async function sendAbandonedBookingEmail(booking) {
+    const m = await messageRelance(booking);
+    await envoyerUn(m.to, m.subject, m.html);
+    console.log('trip-emails: abandoned booking reminder sent to', m.to);
 }
 
 async function sendBalanceConfirmationEmail(supabase, bookingId) {
@@ -519,5 +525,6 @@ async function sendBalanceConfirmationEmail(supabase, bookingId) {
 module.exports = {
     sendTripConfirmationEmail,
     sendAbandonedBookingEmail,
+    messageRelance,
     sendBalanceConfirmationEmail
 };

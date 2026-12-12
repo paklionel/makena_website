@@ -1,3 +1,4 @@
+const { delai } = require('./delais');
 // Envoi groupé par l'API batch de Resend : 100 e-mails par appel, une courte pause entre les appels
 // pour rester sous la limite de débit. Un appel refusé compte ses adresses en échec ; les autres partent.
 const crypto = require('crypto');
@@ -17,6 +18,7 @@ async function envoyerParLots(messages, { idempotence = true } = {}) {
     let erreur = null; let parIndex = new Map();
     try {
       const res = await fetch('https://api.resend.com/emails/batch', {
+        signal: delai(),
         method: 'POST',
         headers: {
           Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json',

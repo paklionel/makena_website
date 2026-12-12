@@ -1,6 +1,7 @@
 // Modèle « voyage » : un voyage de groupe (Jamaica, Punta Cana…) — dates, prix, programme, inclus, liste d'intérêt.
 // La liste d'intérêt envoie à trip-interest exactement les mêmes champs que l'ancien formulaire (assets/site/voyage.js).
 import { echappe as e, lienSur, imageSure, videoMuette } from '../echappe.mjs';
+import { reduite } from '../reduite.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { discussion } from './questions.mjs';
 import { periode, instant } from '../format.mjs';
@@ -97,6 +98,12 @@ function action(d) {
 /* « North coast, Jamaica » contient déjà le pays : on ne le répète pas. */
 const lieuComplet = d => (d.lieu && d.pays && !String(d.lieu).toLowerCase().includes(String(d.pays).toLowerCase()) ? `${d.lieu}, ${d.pays}` : d.lieu || d.pays || '');
 
+/* Image du haut : 800 px sur mobile quand elle existe (fichier -800), grande sur PC ; chacune préchargée pour son écran. */
+function prechargerHaut(d) {
+  const g = img(d.photo), p = e(reduite(imageSure(d.photo) || '/images/accueil/boat.webp'));
+  if (p === g) return `<link rel="preload" as="image" href="${g}" fetchpriority="high">`;
+  return `<link rel="preload" as="image" href="${p}" media="(max-width: 800px)" fetchpriority="high">\n<link rel="preload" as="image" href="${g}" media="(min-width: 801px)" fetchpriority="high">\n<style>@media (max-width: 800px){.fs-ph{background-image:url(${p})!important}}</style>`;
+}
 function haut(d) {
   const a = action(d);
   return `<section class="fs-hero vo-hero" id="top"><div class="fs-hg">
@@ -218,7 +225,7 @@ export function rendre(d, ctx) {
       location: { '@type': 'Place', name: `${d.lieu}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.lieu, addressCountry: d.code_pays || '' } },
       organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
     },
-    tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/voyage.js" defer></script>${resa(d) ? '\n<link rel="stylesheet" href="/assets/site/sejour.css">\n<script src="/assets/site/sejour.js" defer></script>' : ''}${enLigne(d) ? '\n<link rel="stylesheet" href="/assets/site/achat.css">\n<script src="/assets/site/panier.js" defer></script>' : ''}`,
+    tete: `${prechargerHaut(d)}\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/voyage.js" defer></script>${resa(d) ? '\n<link rel="stylesheet" href="/assets/site/sejour.css">\n<script src="/assets/site/sejour.js" defer></script>' : ''}${enLigne(d) ? '\n<link rel="stylesheet" href="/assets/site/achat.css">\n<script src="/assets/site/panier.js" defer></script>' : ''}`,
     classe: resa(d) ? 'fs ev vo sj' : 'fs ev vo',
     corps: [haut, tarifs, programme, inclus, galerie, instagram, interet, faq].map(f => f(d)).filter(Boolean).join('\n'),
     barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a></div>`,

@@ -1,4 +1,4 @@
-const Stripe = require('stripe');
+const { creerStripe } = require('./lib/stripe');
 const { getSupabase } = require('./lib/supabase');
 const { requireRole } = require('./lib/admin-auth');
 
@@ -56,7 +56,7 @@ exports.handler = async function (event) {
     if (balanceTotal <= 0) return json(400, { error: 'Amount must be greater than $0.' });
     if (balanceTotal > fullBalance) return json(400, { error: `Amount is more than the remaining balance ($${(fullBalance / 100).toFixed(2)}).` });
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const stripe = creerStripe();
     const baseUrl = getBaseUrl(event);
     await chargerSejours();
     const sejour = TRIP_CONFIGS[booking.trip_id] || TRIP_CONFIGS.PC2026;

@@ -1,3 +1,4 @@
+const { delai } = require('./lib/delais');
 // Page Contact : le message du visiteur part par e-mail vers l'adresse réglée dans l'admin (jamais affichée sur le site).
 // « Répondre » dans la boîte de réception écrit directement au visiteur.
 const { champTropLong } = require('./lib/champs');
@@ -54,6 +55,7 @@ exports.handler = async function (event) {
     </div>`;
     try {
         const r = await fetch('https://api.resend.com/emails', {
+        signal: delai(),
             method: 'POST',
             headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({ from: process.env.TICKET_FROM_EMAIL, to, reply_to: v.email, subject: `[Contact · ${SUJETS[v.topic]}] ${v.name}`, html }),

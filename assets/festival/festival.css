@@ -139,13 +139,6 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-lu{margin:2px 0 0;font-size:14px;line-height:1.4;color:var(--mut)}
 .fs-bientot{background:transparent;color:var(--ink,#1a1410);box-shadow:inset 0 0 0 1.5px currentColor}
 .fs-ouv{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-size:13px;letter-spacing:.06em;text-transform:uppercase}.fs-ouv::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c1)}
-/* édition précédente repliée : un bouton plein écran, la liste s'ouvre en dessous */
-.fs-pass{margin-top:16px}
-.fs-pass>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 20px;border-radius:99px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font-weight:600;cursor:pointer;list-style:none}
-.fs-pass>summary::-webkit-details-marker{display:none}
-.fs-pass>summary::after{content:"+";font:600 22px/1 var(--body,inherit)}
-.fs-pass[open]>summary::after{content:"–"}
-@media (hover:hover) and (pointer:fine){.fs-pass>summary:hover{box-shadow:inset 0 0 0 1.5px var(--ink,#1a1410)}}
 
 /* haut de page : surtitre, date et pastilles sur une seule ligne (le socle réduit la taille si besoin, 12 px au plus petit) */
 .fs-k,.fs-quand{white-space:nowrap;overflow:hidden}
@@ -154,8 +147,6 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-fomo{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:12px;padding:10px 16px;border-radius:18px;background:var(--inv);color:var(--inv-t);box-shadow:inset 0 0 0 1px var(--line);font-size:15px;line-height:1.35}
 .fs-fomo b{font:700 22px/1 var(--dsp);letter-spacing:-.015em;color:var(--c1)}
 .fs-fomo span:last-child{flex:1 1 180px;min-width:0}
-.fs-fomo-pt{flex:none;width:9px;height:9px;border-radius:50%;background:var(--pink,#FF2E93);box-shadow:0 0 0 0 rgba(255,46,147,.6);animation:fs-pt 1.8s infinite}
-@keyframes fs-pt{70%{box-shadow:0 0 0 10px rgba(255,46,147,0)}100%{box-shadow:0 0 0 0 rgba(255,46,147,0)}}
 /* « Last time » : aperçu puis « See all » */
 .fs-court .fs-x{display:none}
 .fs-tout{margin-top:18px}
@@ -168,7 +159,6 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-go{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:600 14px var(--body,inherit);color:var(--fs-sun,#C93F0A)}
 .fs-go i{font-style:normal;transition:transform .3s var(--e)}
 @media(hover:hover) and (pointer:fine){.fs-gd:hover .fs-go i{transform:translateX(4px)}}
-@media(prefers-reduced-motion:reduce){.fs-fomo-pt{animation:none}}
 .fs-k{letter-spacing:max(0px,min(.1em,calc((100vw - 300px) * .02)))}
 @media(min-width:900px){.fs-court .fs-vue{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}}
 /* « Add to Cart » ajouté par le panier à côté du bouton d’achat : même gabarit que les boutons du site */
@@ -207,9 +197,6 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .pk-rel:empty{display:none}.pk-rel{display:flex;align-items:center;gap:7px;margin-top:6px;font:600 13px/1.35 var(--body);letter-spacing:0;white-space:nowrap;color:var(--c1s)}.pk-rel::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--c1)}
 .pk-px{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}.pk-px b{font:700 clamp(36px,2vw + 26px,48px)/1 var(--dsp);letter-spacing:-.015em}
 .pk-cmp{font-size:14px;line-height:1.3;color:var(--mut);white-space:nowrap}.pk-cmp s{margin-right:3px;font-weight:600;color:var(--ink);text-decoration-thickness:1.5px}.pk-cmp[hidden]{display:none}
-.pk-sv{font-size:14px;line-height:1.4;color:var(--mut)}
-.pk-sv:empty{display:none}
-.pk-sv{color:var(--ink);font-weight:600}
 .pk-in{list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;padding:0}
 .pk-in li{display:flex;align-items:center;gap:6px;font-size:14px}
 .pk-in svg{width:18px;height:18px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -224,7 +211,7 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .pk-or .pk-tag{background:linear-gradient(90deg,#B8901C,#F1DC8C 50%,#B8901C);color:#2A1E00}
 .pk-or .pk-al{color:color-mix(in srgb,var(--or) 70%,var(--ink))}
 .pk-or .pk-ph li.now{background:#8A6A12 linear-gradient(135deg,#7A5C0C,#B8901C);color:#fff}.pk-or .pk-ph li.now b{color:#fff}
-.pk-or .pk-add,.pk-or .pk-ch{background:linear-gradient(90deg,#B8901C,#E8C75A 50%,#B8901C);color:#2A1E00}
+.pk-or .pk-add,.pk-or .pk-ch,.pk-or .pk-bk{background:linear-gradient(90deg,#B8901C,#E8C75A 50%,#B8901C);color:#2A1E00}
 .pk-nuit{background:linear-gradient(180deg,#1E1A17,#120F0D);color:#F6EFE6;box-shadow:inset 0 0 0 1px #3A332D}
 .pk-nuit .pk-ct,.pk-nuit .pk-in,.pk-nuit .pk-sn,.pk-nuit .pk-cnt{color:#CFC4B6}
 
@@ -368,3 +355,14 @@ html.mk[data-theme=dark] .pk-or .pk-ph li:not(.now){background:rgba(212,175,55,.
 /* Thème sombre : les encoches de la carte des dates reprennent la bordure cyan */
 html.mk[data-theme=dark] .fs-bp::before,html.mk[data-theme=dark] .fs-bp::after{width:8px;height:15px;bottom:28px;border:1px solid rgba(51,195,214,.4)}html.mk[data-theme=dark] .fs-bp::before{left:-1px;border-left:0}html.mk[data-theme=dark] .fs-bp::after{right:-1px;border-right:0}
 @media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .fs-bp::before,html.mk:not([data-theme=light]) .fs-bp::after{width:8px;height:15px;bottom:28px;border:1px solid rgba(51,195,214,.4)}html.mk:not([data-theme=light]) .fs-bp::before{left:-1px;border-left:0}html.mk:not([data-theme=light]) .fs-bp::after{right:-1px;border-right:0}}
+/* pass au choix, tout est choisi (maquette 3) : liste numérotée, « Ready », Book your spot puis changer ses choix en bouton teinté */
+.pk-pret{display:inline-flex;align-items:center;gap:4px;color:var(--c1s)}
+.pk-pret svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pk-pret[hidden],.pk-pl[hidden],.pk-bk[hidden],.pk-sl[hidden],.pk-sn[hidden],.pk-ctr[hidden]{display:none}
+.pk-pl{list-style:none;margin:8px 0 14px;padding:0;counter-reset:pk}
+.pk-pl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35;counter-increment:pk;min-width:0}
+.pk-pl li::before{content:counter(pk,decimal-leading-zero);flex:none;font:500 12px/1 var(--mono);color:var(--mut)}
+.pk-pt{flex:none;width:10px;height:10px;border-radius:50%;background:var(--org)}.pk-pt.nuit{background:var(--pink)}.pk-pt.bateau{background:var(--teal)}
+.pk-stub .pk-ch.pk-ton{margin-top:10px;min-height:48px;font-size:15px;background:color-mix(in srgb,var(--c1) 16%,transparent);color:var(--c1s);box-shadow:none;animation:none;display:flex;align-items:center;justify-content:center;gap:8px}
+.pk-ch.pk-ton svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pk-nuit .pk-pl li{border-color:#3A332D}

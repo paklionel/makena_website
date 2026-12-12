@@ -8,7 +8,7 @@ import { entete, menu, pied, organisation, sortie } from './modeles/commun.mjs';
 import { MODELES } from './modeles/index.mjs';
 import { etendreGaleries } from './mediatheque.mjs';
 import { BASE } from './contenu.mjs';
-import { definirTextes, tt, textesClient } from './textes.mjs';
+import { definirTextes, tt, textesClient, groupesDeLaPage } from './textes.mjs';
 
 const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/assets/socle/polices/unbounded-500-700-latin.woff2" crossorigin>
 <link rel="stylesheet" href="/assets/socle/socle.css">
@@ -40,7 +40,7 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
   const image = imagePartage ? absolue(BASE, imagePartage) : r.image ? absolue(BASE, r.image) : BASE + '/images/partage-accueil.jpg';
   const grande = Boolean(imagePartage || !r.image || r.image_partage);
   const robots = r.noindex || apercu ? '\n    <meta name="robots" content="noindex">' : '';
-  return versionner(`<!DOCTYPE html>
+  const html = `<!DOCTYPE html>
 <html lang="en" class="mk">
 <head>
     <meta charset="UTF-8">
@@ -61,12 +61,12 @@ ${grande ? '    <meta property="og:image:width" content="1200">\n    <meta prope
     <meta name="twitter:description" content="${e(desc)}">
     <meta name="twitter:image" content="${e(image)}">
 ${[...(r.organisation ? [organisation(c, BASE)] : []), ...[].concat(r.ld || [])].map(o => `<script type="application/ld+json">${ld(o)}</script>`).join('\n')}
-    <script src="/theme-init.js"></script>
+    <script src="/assets/socle/theme-init.js"></script>
     <script defer data-domain="makenaevents.com" src="https://plausible.io/js/script.js"></script>
 <style id="mk-polices">${polices}</style>
 ${SOCLE_HEAD}
 ${r.tete || ''}
-${textesClient()}
+<!--mk-textes-->
 </head>
 <body>
 <a class="mk-skip" href="#main">${e(tt('commun.evitement'))}</a>
@@ -84,5 +84,7 @@ ${pied(c, r.sans_liste)}
 ${r.sans_sortie || apercu ? '' : sortie(c)}
 </body>
 </html>
-`);
+`;
+  /* textes des seuls scripts que la page charge */
+  return versionner(html.replace('<!--mk-textes-->', () => textesClient(groupesDeLaPage(html))));
 }

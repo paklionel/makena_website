@@ -40,7 +40,7 @@ for (const w of [375, 1280]) test(`description sur 2 lignes au plus (${w})`, asy
   await ctx.close();
 });
 
-test('programme : bouton pour commander, 44px, qui ajoute la soirée au panier', async () => {
+test('programme : bouton pour commander, 44px, qui ouvre la page de la soirée', async () => {
   const { p, ctx } = await page();
   const n = await p.evaluate(() => ({ prog: document.querySelectorAll('#programme .fs-ev .fs-cmd').length, recap: document.querySelectorAll('#recap .fs-cmd').length,
     cartes: [...document.querySelectorAll('#programme .fs-ev')].filter(c => !c.querySelector('.fs-bientot')).length }));
@@ -50,9 +50,9 @@ test('programme : bouton pour commander, 44px, qui ajoute la soirée au panier',
   const bt = p.locator('#programme .fs-cmd').first();
   const h = await bt.evaluate(x => x.getBoundingClientRect().height);
   assert.ok(Math.round(h * 10) / 10 >= 44, `cible ${h}`);
-  const id = await bt.getAttribute('data-ticket-id');
-  await bt.click();
-  await p.waitForFunction(i => (JSON.parse(localStorage.getItem('makena_cart') || '[]')).some(l => l.ticketId === i && l.quantity === 1 && l.name && l.price > 0), id);
+  const cible = await bt.getAttribute('href');
+  assert.match(cible, /^\/events\//);
+  await Promise.all([p.waitForURL(u => new URL(u).pathname === cible), bt.click()]);
   assert.deepEqual(p.errs, []);
   await ctx.close();
 });
