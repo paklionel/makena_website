@@ -74,7 +74,19 @@ export const entete = c => `<header class="mk-top" id="mk-top">
  </div>
 </header>`;
 
-const tete = (m, i) => `<span class="mk-menu-n" aria-hidden="true">${num(i)}</span><span class="mk-menu-l">${e(m.texte)}</span>`;
+/* icône de chaque titre du menu, choisie d'après le lien (repli : étincelle) */
+const ICONES = {
+  dest: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  trip: '<path d="M10.5 13.5 3 11l1.6-1.6 7.4.9 4.6-4.6a1.9 1.9 0 0 1 2.7 2.7L14.7 13l.9 7.4L14 22l-2.5-7.5"/>',
+  billet: '<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z" transform="translate(0 2)"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+  etoile: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  faq: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',
+  autre: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+};
+const icone = m => { const h = String(m.href || '').toLowerCase(), t = String(m.texte || '').toLowerCase();
+  const k = m.voyages_auto || /trip|voyage/.test(h + t) ? 'trip' : /ticket|billet/.test(h + t) ? 'billet' : /ambassad/.test(h + t) ? 'etoile' : /faq|question/.test(h + t) ? 'faq' : /event|destination|ville|cit/.test(h + t) ? 'dest' : 'autre';
+  return `<svg class="mk-menu-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k]}</svg>`; };
+const tete = m => `${icone(m)}<span class="mk-menu-l">${e(m.texte)}</span>`;
 const sousLien = s => { const im = imageSure(s.image); return `<a href="${href(s.href)}"><span class="mk-menu-c">${e(s.texte)}</span>${s.info ? `<span class="mk-menu-i">${e(s.info)}</span>` : ''}${im ? `<img class="mk-menu-ph" src="${e(im)}" alt="" loading="lazy" decoding="async">` : ''}</a>`; };
 /* élément simple → lien ; élément avec sous-liens → groupe dépliable (fonctionne sans JS) */
 const lienMenu = (m, i) => Array.isArray(m.sous) && m.sous.length
@@ -89,7 +101,6 @@ ${c.menu.map((m, i) => lienMenu(m, i)).join('\n')}
  </nav>
  <a class="mk-menu-cta" href="${href(c.entete_bouton.href)}" data-mk-ev="menu_tickets">${e(c.entete_bouton.texte)}<span aria-hidden="true">→</span></a>
  <fieldset class="mk-theme"><legend class="mk-menu-t">${e(tt('commun.theme'))}</legend>${[['auto', 'theme_auto'], ['light', 'theme_clair'], ['dark', 'theme_sombre']].map(([v, k]) => `<label><input type="radio" name="mk-theme" value="${v}"${v === 'auto' ? ' checked' : ''}><span>${e(tt('commun.' + k))}</span></label>`).join('')}</fieldset>
- <div class="mk-menu-ft"><a href="/contact">${th('commun.ecrire')}</a>${c.reseaux.instagram ? `<a href="${href(c.reseaux.instagram)}" target="_blank" rel="noopener">${e(c.reseaux.instagram_nom || 'Instagram')}</a>` : ''}</div>
  <span class="mk-menu-disc" aria-hidden="true"></span>
 </div>`;
 

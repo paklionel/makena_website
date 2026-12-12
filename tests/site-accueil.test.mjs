@@ -80,12 +80,12 @@ test('commun : menu, lien « écrire un message » et réseaux viennent du conte
   const c = structuredClone(DEFAUTS.commun);
   c.menu = [{ texte: 'Parties', href: '/#events' }];
   const html = await accueil({ 'site:page:en:commun': c });
-  assert.match(html, /<nav aria-label="Main">\s*<a href="\/#events"><span class="mk-menu-n" aria-hidden="true">01<\/span><span class="mk-menu-l">Parties<\/span><\/a>\s*<\/nav>/);
+  assert.match(html, /<nav aria-label="Main">\s*<a href="\/#events"><svg class="mk-menu-ic"[^>]*>.*?<\/svg><span class="mk-menu-l">Parties<\/span><\/a>\s*<\/nav>/);
   c.menu = [{ texte: 'Cities', href: '/#events', sous: [{ texte: 'Lagos', info: 'Dec 20–23', href: '/lagos', image: 'images/accueil/boat.webp' }] }];
   const h2 = await accueil({ 'site:page:en:commun': c });
-  assert.match(h2, /<details class="mk-menu-grp" open><summary><span class="mk-menu-n" aria-hidden="true">01<\/span><span class="mk-menu-l">Cities<\/span>/);
+  assert.match(h2, /<details class="mk-menu-grp" open><summary><svg class="mk-menu-ic"[^>]*>.*?<\/svg><span class="mk-menu-l">Cities<\/span>/);
   assert.match(h2, /<a href="\/lagos"><span class="mk-menu-c">Lagos<\/span><span class="mk-menu-i">Dec 20–23<\/span><img class="mk-menu-ph" src="\/images\/accueil\/boat\.webp"/);
-  assert.match(html, /class="mk-menu-ft"><a href="\/contact">Write us a message<\/a>/);
+  assert.ok(!/mk-menu-ft/.test(html), 'plus de pied de menu (message, Instagram)');
   assert.ok(!/mailto:/.test(html), 'aucun mailto');
   assert.ok(!/admin@makenaevents\.com/.test(html.split('<main')[0].split('</head>')[1] || ''));
 });

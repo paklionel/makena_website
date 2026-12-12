@@ -17,11 +17,10 @@ test('aucune page publique n’affiche admin@makenaevents.com', async () => {
   }
 });
 
-test('/contact : formulaire « écrire un message » ; le menu et le pied y mènent', async () => {
+test('/contact : formulaire « écrire un message » ; le pied y mène', async () => {
   const h = await (await fetch(srv.url + '/contact')).text();
   assert.match(h, /data-formulaire="contact"/);
   for (const n of ['name', 'email', 'topic', 'message']) assert.match(h, new RegExp(`name="${n}"`), n);
-  assert.match(h, /class="mk-menu-ft"><a href="\/contact"/);
   assert.match(h, /<footer[\s\S]*href="\/contact"/);
 });
 

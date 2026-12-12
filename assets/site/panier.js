@@ -335,7 +335,7 @@ document.addEventListener('keydown', (e) => {
             out += '<section class="cart-sugg" aria-labelledby="cart-sugg-t"><h3 id="cart-sugg-t">' + escapeHtml(r.vide ? T('sugg_vide', 'Lock in today’s price') : T('sugg', 'Complete your week')) + '</h3><ul>' +
                 r.soirees.map(function (o) {
                     return '<li class="cart-s"><a class="cart-s__l" href="' + escapeHtml(o.href) + '">' +
-                        (o.image ? '<img src="' + escapeHtml(o.image) + '" alt="" width="52" height="52" loading="lazy" decoding="async">' : '<span class="cart-s__ph" aria-hidden="true"></span>') +
+                        (o.image ? '<img src="' + escapeHtml(o.image) + '" alt="" width="400" height="200" loading="lazy" decoding="async">' : '<span class="cart-s__ph" aria-hidden="true"></span>') +
                         '<span class="cart-s__t"><b>' + escapeHtml(o.nom) + '</b><small>' + escapeHtml(o.quand) + ' · ' + escapeHtml(fmt(prixVivant(o), o.devise)) + '</small></span></a>' +
                         '<button type="button" class="cart-s__add" data-add="' + escapeHtml(o.id) + '" aria-label="' + escapeHtml(T('ajouter', 'Add {name} to cart', { name: o.nom })) + '"><span aria-hidden="true">+</span></button></li>';
                 }).join('') + '</ul></section>';

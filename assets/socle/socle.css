@@ -406,3 +406,16 @@ html.mk[data-theme=dark] footer.vy{--vy-dk:#F3EBDD;--vy-df:#1A1410;--vy-dp:#D9CC
 .vy-soc a[data-s=eventbrite]{background:#F05537}
 @media(hover:hover) and (pointer:fine){.vy-soc a[data-s]:hover{transform:translateY(-2px)}.vy-soc a[data-s=instagram]:hover{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}.vy-soc a[data-s=tiktok]:hover{background:#000}.vy-soc a[data-s=whatsapp]:hover{background:#25D366}.vy-soc a[data-s=eventbrite]:hover{background:#F05537}}
 .vy-gl3 form{min-width:0}.vy-glf input{width:0}
+/* A3 : icônes des titres du menu (couleurs tournantes), thèmes calés tout en bas du panneau */
+.mk-menu-ic{flex:none;width:20px;height:20px;margin-right:.7em;color:var(--mk-mn1)}
+.mk-menu nav>:nth-child(4n+2) .mk-menu-ic{color:var(--mk-mn2)}.mk-menu nav>:nth-child(4n+3) .mk-menu-ic{color:var(--mk-mn3)}.mk-menu nav>:nth-child(4n) .mk-menu-ic{color:var(--mk-mn4)}
+html.mk-js .mk-menu .mk-theme{margin-top:auto}
+/* A3 : panier du menu sans encadré : gros chiffre de quantité à gauche, nom puis prix, lignes en pointillés */
+.mk-mcart{gap:6px;padding:0 0 14px;border-radius:0;background:transparent;box-shadow:none;border-bottom:1px solid color-mix(in srgb,var(--mk-mfg) 14%,transparent)}
+.mk-mcart-t{font:600 18px/1.2 var(--dsp,system-ui);letter-spacing:-.01em;text-transform:none;color:var(--mk-mfg)}
+.mk-mcart-l li{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed color-mix(in srgb,var(--mk-mfg) 28%,transparent)}
+.mk-mcart-mt{display:contents}
+.mk-mcart-l li small{grid-column:1;grid-row:1/3;margin:0;font:600 24px/1 var(--dsp,system-ui);letter-spacing:-.03em;color:var(--mk-mfg);text-align:center;border-right:2px dashed color-mix(in srgb,var(--mk-mfg) 28%,transparent);padding-right:8px}
+.mk-mcart-nm{grid-column:2;grid-row:1;-webkit-line-clamp:1;line-clamp:1}
+.mk-mcart-l li b{grid-column:2;grid-row:2;font-size:14px}
+.mk-mcart-tot{margin-top:4px;align-items:baseline}.mk-mcart-tot b{font:600 20px/1 var(--num,inherit)}

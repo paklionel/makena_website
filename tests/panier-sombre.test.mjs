@@ -35,7 +35,7 @@ for (const theme of ['dark', 'light']) test(`panier ${theme} : chaque texte se l
     assert.ok(l.length, `${sel} présent`);
     for (const e of l) { assert.ok(contraste(e.t, e.f) >= 4.5, `${theme} ${sel} : ${e.t} sur ${e.f}`); assert.ok(e.o >= 0.99, `${sel} sans transparence`); assert.ok(e.px >= 12, `${sel} ${e.px}px`); }
   }
-  const fond = await p.$eval('#makena-cart-panel', e => getComputedStyle(e).backgroundColor);
+  const fond = await p.$eval('#makena-cart-panel', e => { const c = getComputedStyle(e).backgroundColor; return c === 'rgba(0, 0, 0, 0)' ? getComputedStyle(document.documentElement).backgroundColor : c; }); /* panneau fondu dans le fond qui entoure la page */
   assert.equal(lum(fond) < 0.1, theme === 'dark', `fond du panneau ${fond}`);
   assert.deepEqual(p.errs, []);
 });

@@ -105,8 +105,9 @@
   menu.querySelectorAll('nav a').forEach(a => { const u = new URL(a.href, location.href); if (u.origin === location.origin && !u.hash && u.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '')) a.setAttribute('aria-current', 'page'); });
   if (!pg) menu.classList.add('mk-menu--seul'); /* page sans enveloppe : le panneau passe au-dessus */
   let cible = null; /* ancre de la même page choisie dans le menu : on y va une fois la page restituée */
+  /* page restituée sans transition : une transformation encore en cours ferait de la page le repère de l'en-tête fixe (saut de l'en-tête) */
   const liberer = () => { if (root.classList.contains('mk-cart-on')) return; /* le panier a pris la suite : la page reste figée */
-   root.classList.remove('mk-menu-fix'); pg.scrollTop = 0; scrollTo({ top: y, behavior: 'instant' }); if (cible) { cible.scrollIntoView({ behavior: 'instant' }); cible = null; } };
+   pg.style.transition = 'none'; root.classList.remove('mk-menu-fix'); pg.scrollTop = 0; scrollTo({ top: y, behavior: 'instant' }); void pg.offsetWidth; pg.style.transition = ''; if (cible) { cible.scrollIntoView({ behavior: 'instant' }); cible = null; } };
   const set = open => {
    if (open === menu.classList.contains('on')) return;
    menu.classList.toggle('on', open); mb.setAttribute('aria-expanded', open); mb.textContent = open ? T('commun.fermer', 'Close') : T('commun.menu', 'Menu');
@@ -146,7 +147,7 @@
    if (open && !root.classList.contains('mk-menu-fix')) { cy = scrollY; root.style.setProperty('--mk-y', cy + 'px'); root.classList.add('mk-menu-fix'); pgc.scrollTop = cy; void pgc.offsetWidth; }
    else if (open) cy = parseFloat(root.style.getPropertyValue('--mk-y')) || 0;
    if (!open) ct = setTimeout(() => { if (root.classList.contains('mk-menu-on') || root.classList.contains('mk-cart-on')) return;
-    root.classList.remove('mk-menu-fix'); pgc.scrollTop = 0; scrollTo({ top: cy, behavior: 'instant' }); }, 600);
+    pgc.style.transition = 'none'; root.classList.remove('mk-menu-fix'); pgc.scrollTop = 0; scrollTo({ top: cy, behavior: 'instant' }); void pgc.offsetWidth; pgc.style.transition = ''; }, 600);
   }
   root.classList.toggle('mk-cart-on', open);
  };

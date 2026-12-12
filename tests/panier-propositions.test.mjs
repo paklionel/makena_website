@@ -158,3 +158,38 @@ test('titre des propositions : police des titres du site (pas la police machine 
   const prix = await p.locator('.cart-item__price').first().evaluate(e => getComputedStyle(e).fontFamily);
   assert.doesNotMatch(prix, /Mono/);
 });
+
+test('1280 px : panneau du panier étroit (≤ 440 px), la page reste la plus grande partie de l’écran', async () => {
+  const p = await page({ w: 1280, cart: [ligne('pt27_welcome_party')] });
+  const wd = await p.locator('.cart-panel').evaluate(e => e.getBoundingClientRect().width);
+  assert.ok(wd <= 440, `largeur ${wd}`);
+});
+
+for (const w of [375, 1280]) test(`${w} px : lignes de commande resserrées (≤ 400 px de large, chiffre étroit)`, async () => {
+  const p = await page({ w, cart: [ligne('pt27_welcome_party')] });
+  const r = await p.locator('.cart-item').first().evaluate(e => ({ w: e.getBoundingClientRect().width, q: e.querySelector('.cart-item__qty').getBoundingClientRect().width }));
+  assert.ok(r.w <= 400, `ligne ${r.w}`); assert.ok(r.q <= 40, `chiffre ${r.q}`);
+});
+
+for (const w of [375, 1280]) test(`${w} px : propositions en ruban d'affiches entières (2:1, sans carte), défilement horizontal aimanté`, async () => {
+  const p = await page({ w, cart: [ligne('pt27_welcome_party')] });
+  await p.waitForFunction(() => [...document.querySelectorAll('.cart-s img')].every(i => i.complete));
+  const r = await p.evaluate(() => { const ul = document.querySelector('.cart-sugg ul'), li = [...ul.children], s = getComputedStyle(ul);
+    return { snap: s.scrollSnapType, ox: s.overflowX, tops: li.map(x => Math.round(x.getBoundingClientRect().top)), bg: getComputedStyle(li[0]).backgroundColor, sh: getComputedStyle(li[0]).boxShadow,
+      im: li.map(x => { const i = x.querySelector('img'), b = i.getBoundingClientRect(); return { box: b.width / b.height, nat: i.naturalWidth / i.naturalHeight, fit: getComputedStyle(i).objectFit, w: b.width }; }),
+      add: li.map(x => { const a = x.querySelector('[data-add]').getBoundingClientRect(), i = x.querySelector('img').getBoundingClientRect(); return a.width >= 44 && a.height >= 44 && a.top >= i.top - 1 && a.bottom <= i.bottom + 1; }),
+      ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+  assert.match(r.snap, /x/); assert.match(r.ox, /auto|scroll/);
+  assert.equal(new Set(r.tops).size, 1, 'sur une même ligne');
+  assert.equal(r.bg, 'rgba(0, 0, 0, 0)'); assert.equal(r.sh, 'none');
+  for (const i of r.im) { assert.ok(Math.abs(i.box - i.nat) < .05, `affiche entière ${i.box} / ${i.nat}`); assert.ok(i.w >= 160); }
+  assert.ok(r.add.every(Boolean), 'bouton + de 44 px posé sur l’affiche');
+  assert.equal(r.ov, 0);
+});
+
+for (const scheme of ['light', 'dark']) test(`fond autour de la page = fond du panier (${scheme})`, async () => {
+  const p = await page({ w: 1280, colorScheme: scheme, cart: [ligne('pt27_welcome_party')] });
+  const r = await p.evaluate(() => ({ html: getComputedStyle(document.documentElement).backgroundColor, body: getComputedStyle(document.body).backgroundColor, pn: getComputedStyle(document.querySelector('.cart-panel')).backgroundColor, ft: getComputedStyle(document.querySelector('.cart-panel__footer') || document.body).backgroundColor }));
+  assert.ok(r.pn === r.html || r.pn === 'rgba(0, 0, 0, 0)', `panneau ${r.pn} / fond ${r.html}`);
+  assert.ok(r.ft === r.html || r.ft === 'rgba(0, 0, 0, 0)', `pied ${r.ft}`);
+});
