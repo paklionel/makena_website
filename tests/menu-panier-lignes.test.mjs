@@ -27,7 +27,7 @@ for (const w of [320, 375, 1280]) test(`à ${w} px : chaque commande tient sur 2
   for (const x of l) {
     assert.ok(x.lignesNom >= 1 && x.lignesNom <= 2, `${x.nom} : ${x.lignesNom} lignes de nom`);
     assert.ok(x.metaH <= x.lh * 1.6, `${x.nom} : quantité et prix sur une ligne (${x.metaH})`);
-    assert.match(x.meta, /×\s*\d/); assert.match(x.prix || '', /\d/);
+    assert.match(x.meta, /\d\s*×\s*€/); assert.match(x.prix || '', /\d/);
   }
   assert.equal(l[0].lignesNom, 1, 'un nom court tient sur une ligne : 2 lignes en tout');
   assert.deepEqual(p.errs, []);
@@ -56,7 +56,7 @@ test('un billet ajouté sur la page d’une soirée reste dans le panier du menu
   await p.click('#tickets .ev-pl'); await p.click('#tickets .ev-ajout'); await p.waitForTimeout(400);
   await p.goto(srv.url + '/sign-up', { waitUntil: 'load' });
   await p.click('#mk-mb'); await p.waitForTimeout(900);
-  assert.match(await p.textContent('#mk-mcart .mk-mcart-l'), /Welcome Party[\s\S]*×\s*1/);
+  assert.match(await p.textContent('#mk-mcart .mk-mcart-l'), /Welcome Party[\s\S]*1\s*×/);
   assert.equal(await p.$eval('#mk-mcart', s => s.hidden), false);
   assert.deepEqual(p.errs, []);
 });

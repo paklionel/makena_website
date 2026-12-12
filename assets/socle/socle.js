@@ -119,11 +119,13 @@
    }
    root.classList.toggle('mk-menu-on', open);
    if (open && mcart) { mcart.hidden = !nbBillets(); if (!mcart.hidden) chargerPanier().then(c => c.sync(), () => { mcart.hidden = true; }); }
-   if (open) menu.querySelector('nav a, nav summary').focus({ preventScroll: true });
+   /* focus sur le premier lien seulement au clavier : au toucher, Safari y dessinerait un contour */
+   if (open) (clavier ? menu.querySelector('nav a, nav summary') : menu).focus({ preventScroll: true });
   };
   const fermer = () => { set(false); mb.focus({ preventScroll: true }); };
   if (mcart) mcart.querySelector('.mk-mcart-go').addEventListener('click', () => { track('menu_checkout'); set(false); chargerPanier().then(c => c.checkout()); });
-  mb.addEventListener('click', e => { e.preventDefault(); set(!menu.classList.contains('on')); });
+  let clavier = false;
+  mb.addEventListener('click', e => { e.preventDefault(); clavier = e.detail === 0; set(!menu.classList.contains('on')); });
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('on')) fermer(); });
   menu.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.classList.contains('mk-menu-x')) { e.preventDefault(); fermer(); return; }
    const u = new URL(a.href, location.href), el = u.hash && u.origin === location.origin && u.pathname === location.pathname && d.getElementById(decodeURIComponent(u.hash.slice(1)));

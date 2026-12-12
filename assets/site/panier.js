@@ -264,8 +264,10 @@ document.addEventListener('keydown', (e) => {
         if (!cart.length) return;
         sec.querySelector('.mk-mcart-l').innerHTML = cart.map(function (item) {
             var t = TICKETS[item.ticketId];
-            return '<li><span class="mk-mcart-nm">' + escapeHtml(t.name) + '</span><span class="mk-mcart-mt"><small>× ' + item.quantity + '</small><b>' + fmt(t.price * item.quantity, t.currency) + '</b></span></li>';
+            return '<li><span class="mk-mcart-nm" title="' + escapeHtml(t.name) + '">' + escapeHtml(t.name) + '</span><span class="mk-mcart-mt"><small>' + item.quantity + ' × ' + fmt(t.price, t.currency) + '</small><b>' + fmt(t.price * item.quantity, t.currency) + '</b></span></li>';
         }).join('');
+        var n = cart.reduce(function (s, item) { return s + item.quantity; }, 0), nb = sec.querySelector('.mk-mcart-nb');
+        if (nb) nb.textContent = T(n > 1 ? 'n_billets' : 'n_billet', n > 1 ? '{n} tickets' : '{n} ticket').replace('{n}', n);
         var sub = cartTotal();
         sec.querySelector('.mk-mcart-tot b').textContent = fmt(sub + calcProcessingFee(sub), getCartCurrency(cart));
     }
@@ -371,7 +373,7 @@ document.addEventListener('keydown', (e) => {
                 '<button class="cart-item__remove" data-id="' + id + '" aria-label="' + escapeHtml(T('retirer_absent', 'Remove unavailable ticket')) + '">×</button></div>';
             return '<div class="cart-item' + (item.ticketId === dernierAjout ? ' cart-item--new' : '') + '" data-id="' + id + '">' +
                 '<div class="cart-item__info">' +
-                    '<span class="cart-item__name">' + escapeHtml(t.name) + '</span>' +
+                    '<span class="cart-item__name" title="' + escapeHtml(t.name) + '">' + escapeHtml(t.name) + '</span>' +
                     (item.detail ? '<span class="cart-item__detail">' + escapeHtml(item.detail) + '</span>' : '') +
                     '<span class="cart-item__price">' + escapeHtml(T('chacun', '{price} each', { price: fmt(t.price, t.currency) })) + '</span>' +
                 '</div>' +

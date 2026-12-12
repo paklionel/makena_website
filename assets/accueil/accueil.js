@@ -134,10 +134,10 @@
  const VZ = {
   c1: k => { $('.viz', k).innerHTML = Array.from({ length: 13 }, (_, i) => `<i style="--i:${i}"></i>`).join(''); },
   c2: k => { $('.eq', k).innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="--h:${8 + Math.round(Math.random() * 24)}px;--d:${(i * .07).toFixed(2)}s"></i>`).join(''); },
-  c3: k => { $('.viz', k).innerHTML = [8, 28, 47, 68, 89].map((x, i) => `<span class="pin" style="left:${x}%;--i:${i};--c:${['#FF2E93', '#FF8A1F', '#10B5B0', '#07788A', '#1A1410'][i]};bottom:${i % 2 ? 9 : 1}px"><u></u><s></s></span>`).join(''); },
+  c3: k => { $('.viz', k).innerHTML = [8, 28, 47, 68, 89].map((x, i) => `<span class="pin" style="left:${x}%;--i:${i};--c:${['#FF2E93', '#FF8A1F', '#10B5B0', '#07788A', 'currentColor'][i]};bottom:${i % 2 ? 9 : 1}px"><u></u><s></s></span>`).join(''); },
   c4: k => { const P = 'M11 0 L3 -1.8 L-1.5 -9 L-4.5 -9 L-2.5 -1.6 L-8 -1.6 L-9.5 -4.4 L-12 -4.4 L-10.5 0 L-12 4.4 L-9.5 4.4 L-8 1.6 L-2.5 1.6 L-4.5 9 L-1.5 9 L3 1.8Z';
    const pl = RM ? `<path transform="translate(75 9)" d="${P}" fill="#FF8A1F"/>` : `<path d="${P}" fill="#FF8A1F"><animateMotion begin="indefinite" dur="3.8s" repeatCount="indefinite" rotate="auto"><mpath href="#ac-fp"/></animateMotion></path>`;
-   $('.viz', k).innerHTML = `<svg viewBox="0 0 150 40" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path id="ac-fp" d="M8 34 Q75 -16 142 34" fill="none" stroke="#1A1410" stroke-opacity=".55" stroke-width="1.8" stroke-dasharray="3 5"/>${pl}</svg>`; }
+   $('.viz', k).innerHTML = `<svg viewBox="0 0 150 40" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path id="ac-fp" d="M8 34 Q75 -16 142 34" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.8" stroke-dasharray="3 5"/>${pl}</svg>`; }
  };
  const kid = k => [...k.classList].find(c => /^c\d$/.test(c));
  /* l'avion part avec les compteurs : lancé ici, pas par l'horloge SVG (Safari démarre tard une animation insérée) */

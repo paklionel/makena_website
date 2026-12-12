@@ -140,6 +140,12 @@ for (const w of [375, 1280]) test(`${w} px : lignes de commande compactes (≤ 9
   for (const c of r) { assert.ok(c.h <= 96, `hauteur ${c.h}`); assert.ok(c.b.every(x => x >= 44), c.b.join()); }
 });
 
+for (const w of [375, 1280]) test(`${w} px : nom de l'event sur une seule ligne (points de suspension si trop long)`, async () => {
+  const p = await page({ w, cart: [ligne('pt27_welcome_party'), ligne('pt27_closing_night')] });
+  const r = await p.$$eval('.cart-item:not(.cart-item--absent) .cart-item__name', l => l.map(e => { const s = getComputedStyle(e); return { h: e.getBoundingClientRect().height, lh: parseFloat(s.lineHeight), ws: s.whiteSpace, to: s.textOverflow, t: e.title }; }));
+  for (const c of r) { assert.ok(c.h <= c.lh + 1, `deux lignes : ${c.h}`); assert.equal(c.ws, 'nowrap'); assert.equal(c.to, 'ellipsis'); assert.ok(c.t.length > 0, 'nom complet au survol'); }
+});
+
 for (const scheme of ['light', 'dark']) test(`lignes de commande sans carte (${scheme}) : talon de billet, gros chiffre de quantité, perforation`, async () => {
   const p = await page({ colorScheme: scheme, cart: [ligne('pt27_welcome_party'), ligne('pt27_closing_night')] });
   const r = await p.$$eval('.cart-item:not(.cart-item--absent)', l => l.map(e => { const s = getComputedStyle(e), q = e.querySelector('.cart-item__qty'), qs = getComputedStyle(q);

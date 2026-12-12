@@ -37,18 +37,48 @@ for (const [w, y] of [[375, 1200], [1280, 1200], [375, 0]]) test(`${w} px, défi
   assert.equal(await p.evaluate(() => Math.round(scrollY)), y, 'position de lecture gardée');
 });
 
-test('panier du menu : sans encadré, gros chiffre de quantité à gauche, lignes séparées par des pointillés', async () => {
+test('panier du menu : nom entier sur une ligne, quantité × prix unitaire dessous, total de ligne à droite, filets fins, total en vedette', async () => {
   for (const w of [375, 1280]) {
     const ctx = await b.newContext({ viewport: { width: w, height: 812 } }); await horsLigne(ctx);
     await ctx.addInitScript(() => localStorage.setItem('makena_cart', JSON.stringify([{ ticketId: 'pt27_welcome_party', quantity: 2, name: 'Welcome Party', price: 1500, currency: 'eur' }, { ticketId: 'pt27_closing_night', quantity: 1, name: 'Makena Closing Night', price: 1500, currency: 'eur' }])));
     const p = await ctx.newPage(); await p.goto(srv.url + '/afronation', { waitUntil: 'load' }); await ouvrir(p);
     await p.locator('#mk-mcart:not([hidden]) li').first().waitFor();
-    const r = await p.evaluate(() => { const s = document.getElementById('mk-mcart'), cs = getComputedStyle(s);
-      return { bg: cs.backgroundColor, sh: cs.boxShadow, l: [...s.querySelectorAll('li')].map(li => { const q = li.querySelector('.mk-mcart-mt small'), n = li.querySelector('.mk-mcart-nm');
-        return { fs: parseFloat(getComputedStyle(q).fontSize), avant: q.getBoundingClientRect().right <= n.getBoundingClientRect().left + 1, sep: getComputedStyle(li).borderBottomStyle }; }) }; });
+    const r = await p.evaluate(() => { const s = document.getElementById('mk-mcart'), cs = getComputedStyle(s), ul = s.querySelector('.mk-mcart-l').getBoundingClientRect();
+      return { bg: cs.backgroundColor, sh: cs.boxShadow, nb: s.querySelector('.mk-mcart-nb')?.textContent || '', tot: parseFloat(getComputedStyle(s.querySelector('.mk-mcart-tot b')).fontSize),
+        l: [...s.querySelectorAll('li')].map(li => { const n = li.querySelector('.mk-mcart-nm'), q = li.querySelector('.mk-mcart-mt small'), b = li.querySelector('.mk-mcart-mt b'), ns = getComputedStyle(n);
+          return { g: Math.round(n.getBoundingClientRect().left - ul.left), h: n.getBoundingClientRect().height, lh: parseFloat(ns.lineHeight), fs: parseFloat(ns.fontSize), ws: ns.whiteSpace, q: q.textContent, dessous: q.getBoundingClientRect().top >= n.getBoundingClientRect().bottom - 1, droite: Math.round(ul.right - b.getBoundingClientRect().right), sep: getComputedStyle(li).borderBottomStyle }; }) }; });
     assert.equal(r.bg, 'rgba(0, 0, 0, 0)'); assert.equal(r.sh, 'none');
-    for (const x of r.l) { assert.ok(x.fs >= 22, `chiffre ${x.fs}`); assert.ok(x.avant, 'chiffre à gauche du nom'); }
-    assert.match(r.l[0].sep, /dashed|dotted/);
+    assert.match(r.nb, /3 tickets/i, 'nombre de billets à côté du titre');
+    assert.ok(r.tot >= 20, `total ${r.tot}`);
+    assert.match(r.l[0].q, /^2 × €15\.00$/); assert.match(r.l[1].q, /^1 × €15\.00$/);
+    for (const x of r.l) { assert.ok(x.g <= 1, `nom sur toute la largeur (${x.g})`); assert.equal(x.ws, 'nowrap'); assert.ok(x.h <= x.lh + 1, 'une ligne'); assert.ok(x.fs >= 14, `taille ${x.fs}`); assert.ok(x.dessous); assert.ok(x.droite <= 1, `total à droite (${x.droite})`); }
+    assert.equal(r.l[0].sep, 'solid');
     await ctx.close();
   }
+});
+
+for (const w of [375, 1280]) test(`${w} px : pas de contour sur le menu ouvert au toucher (clavier : lien qui glisse, sans contour)`, async () => {
+  const ctx = await b.newContext({ viewport: { width: w, height: 800 }, hasTouch: true }); await horsLigne(ctx);
+  const p = await ctx.newPage(); await p.goto(srv.url + '/sign-up', { waitUntil: 'load' });
+  await p.tap('#mk-mb'); await p.waitForTimeout(700);
+  const vis = () => p.evaluate(() => [...document.querySelectorAll('#mk-menu nav a, #mk-menu nav summary')].filter(x => x.matches(':focus-visible') || getComputedStyle(x).outlineStyle !== 'none').length);
+  assert.equal(await vis(), 0, 'toucher : aucun contour');
+  assert.equal(await p.evaluate(() => document.activeElement.matches('#mk-menu nav a, #mk-menu nav summary')), false, 'toucher : aucun lien ne reçoit le focus (Safari y dessine un contour)');
+  const g = '#mk-menu details.mk-menu-grp summary';
+  await p.tap(g); await p.waitForTimeout(500);
+  assert.equal(await vis(), 0, 'après avoir touché Destinations');
+  const q = await page(w, '/sign-up');
+  await q.focus('#mk-mb'); await q.keyboard.press('Enter'); await q.waitForTimeout(700);
+  const k = await q.evaluate(() => { const a = document.activeElement; return { lien: a.matches('#mk-menu nav a, #mk-menu nav summary'), o: getComputedStyle(a).outlineStyle, t: getComputedStyle(a.querySelector('.mk-menu-l')).transform }; });
+  assert.equal(k.lien, true, 'clavier : focus sur le premier lien');
+  assert.equal(k.o, 'none', 'clavier : pas de contour non plus');
+  assert.notEqual(k.t, 'none', 'clavier : le lien actif glisse comme au survol');
+});
+
+test('icône Trips : une valise (corps + poignée), plus l’avion en papier', async () => {
+  const p = await page(375, '/sign-up');
+  const svg = await p.$$eval('#mk-menu nav summary, #mk-menu nav a', l => { const t = l.find(x => /^\s*Trips/.test(x.textContent)); return t && t.querySelector('svg.mk-menu-ic').innerHTML; });
+  assert.ok(svg, 'lien Trips avec icône');
+  assert.match(svg, /<rect/, 'corps de la valise');
+  assert.doesNotMatch(svg, /M10\.5 13\.5/, 'ancien avion');
 });

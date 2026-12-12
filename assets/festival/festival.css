@@ -223,7 +223,7 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .pk-or{--or:#C9A227;--or-c:#F1DC8C;--pk-bg:linear-gradient(160deg,color-mix(in srgb,var(--or-c) 34%,var(--paper)),var(--paper) 55%,color-mix(in srgb,var(--or-c) 22%,var(--paper)));--pk-bc:var(--or);--pk-bw:2px}
 .pk-or .pk-tag{background:linear-gradient(90deg,#B8901C,#F1DC8C 50%,#B8901C);color:#2A1E00}
 .pk-or .pk-al{color:color-mix(in srgb,var(--or) 70%,var(--ink))}
-.pk-or .pk-ph li.now{background:linear-gradient(135deg,#7A5C0C,#B8901C);color:#fff}.pk-or .pk-ph li.now b{color:#fff}
+.pk-or .pk-ph li.now{background:#8A6A12 linear-gradient(135deg,#7A5C0C,#B8901C);color:#fff}.pk-or .pk-ph li.now b{color:#fff}
 .pk-or .pk-add,.pk-or .pk-ch{background:linear-gradient(90deg,#B8901C,#E8C75A 50%,#B8901C);color:#2A1E00}
 .pk-nuit{background:linear-gradient(180deg,#1E1A17,#120F0D);color:#F6EFE6;box-shadow:inset 0 0 0 1px #3A332D}
 .pk-nuit .pk-ct,.pk-nuit .pk-in,.pk-nuit .pk-sn,.pk-nuit .pk-cnt{color:#CFC4B6}
@@ -350,3 +350,11 @@ html.mk[data-theme=dark] .pk-c:not(.pk-or) .pk-ph li.now{background:var(--teal)}
 @media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .pk-c:not(.pk-or) .pk-ph li.now{background:var(--teal)}}
 /* release : ni contour ni halo sur les cases, pass doré compris */
 .pk-ph li,.pk-ph li.now,.pk-ph .pk-mtc{box-shadow:none;border:0}
+
+/* A4 — plaque or en sombre : noir profond, feuille d'or */
+html.mk[data-theme=dark] .pk-or{--or:#D4AF37;--or-c:#F1DC8C;--pk-bg:linear-gradient(160deg,#2E2410 0%,#17120A 48%,#0F0C07 70%,#2A200C 100%);--pk-bc:#D4AF37;--pk-bw:2px}
+html.mk[data-theme=dark] .pk-or .pk-nm{color:#EBCB6B}
+html.mk[data-theme=dark] .pk-or .pk-px b{color:#E8C75A}
+html.mk[data-theme=dark] .pk-or .pk-al{color:#D4AF37}
+html.mk[data-theme=dark] .pk-or .pk-ph li:not(.now){background:rgba(212,175,55,.1)}
+@media (prefers-color-scheme:dark){html.mk:not([data-theme=light]) .pk-or{--or:#D4AF37;--or-c:#F1DC8C;--pk-bg:linear-gradient(160deg,#2E2410 0%,#17120A 48%,#0F0C07 70%,#2A200C 100%);--pk-bc:#D4AF37;--pk-bw:2px}html.mk:not([data-theme=light]) .pk-or .pk-nm{color:#EBCB6B}html.mk:not([data-theme=light]) .pk-or .pk-px b{color:#E8C75A}html.mk:not([data-theme=light]) .pk-or .pk-al{color:#D4AF37}html.mk:not([data-theme=light]) .pk-or .pk-ph li:not(.now){background:rgba(212,175,55,.1)}}

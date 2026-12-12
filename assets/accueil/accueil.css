@@ -977,3 +977,44 @@ html.mk[data-theme=dark] .ac .hero .nx .cd>span:last-child b{color:var(--teal)}
 @media (prefers-reduced-motion:reduce){.ac .ln,.ac #hb,.ac .hero .bt,.ac .hero .nx{animation:none!important}.ac .ln{color:#fff;-webkit-text-stroke-color:transparent}.ac .ln i{color:var(--ac)}.ac .hero .nx .cd>span.tic b{animation:none}}
 /* A6 : carte du prochain événement centrée sur toutes les largeurs */
 .ac .hero .nx{align-self:center;justify-self:center;margin-inline:auto}
+
+/* A4 — thème sombre : bandeau du haut, chiffres clés, bloc communauté, cartes voyages */
+html.mk[data-theme=dark] .ac .hero .nx{background:rgba(29,24,21,.94);color:#F3EBDD;box-shadow:inset 0 0 0 1px rgba(243,235,221,.16)}
+html.mk[data-theme=dark] .ac .hero .nx .nm b{color:#F3EBDD}
+html.mk[data-theme=dark] .ac .hero .nx .nm .mono{color:#B6A798}
+html.mk[data-theme=dark] .ac .hero .nx .cd>span{background:#2A221E}
+html.mk[data-theme=dark] .ac .hero .nx .cd b{color:#F3EBDD}
+html.mk[data-theme=dark] .ac .hero .nx .cd small{color:rgba(243,235,221,.72)}
+html.mk[data-theme=dark] .ac .arc{background:#0C4A53}
+html.mk[data-theme=dark] .ac .arc h2 em{color:#FFC285}
+html.mk[data-theme=dark] .ac .rc.c1{background:#8E2457;color:#F3EBDD}
+html.mk[data-theme=dark] .ac .pins{background-image:radial-gradient(circle,rgba(243,235,221,.22) 1.1px,transparent 1.6px)}
+html.mk[data-theme=dark] .ac .abx{background:#4A1630;color:#F3EBDD}
+html.mk[data-theme=dark] .ac .abx .ab-h{color:#F3EBDD}
+html.mk[data-theme=dark] .ac .abx .ab-h span{color:#FF4FA3}
+html.mk[data-theme=dark] .ac .abx .ab-s,html.mk[data-theme=dark] .ac .abx .ab-f p,html.mk[data-theme=dark] .ac .abx .k20,html.mk[data-theme=dark] .ac .ab-cd{color:#F3EBDD}
+html.mk[data-theme=dark] .ac .cal .pm{background:#1F2A2B;border:1px solid rgba(51,195,214,.45);border-bottom:0}
+html.mk[data-theme=dark] .ac .cal .ps,html.mk[data-theme=dark] .ac .cal a.ps{box-shadow:inset 0 0 0 1px rgba(51,195,214,.55)}
+@media (prefers-color-scheme:dark){
+ html.mk:not([data-theme=light]) .ac .hero .nx{background:rgba(29,24,21,.94);color:#F3EBDD;box-shadow:inset 0 0 0 1px rgba(243,235,221,.16)}
+ html.mk:not([data-theme=light]) .ac .hero .nx .nm b{color:#F3EBDD}
+ html.mk:not([data-theme=light]) .ac .hero .nx .nm .mono{color:#B6A798}
+ html.mk:not([data-theme=light]) .ac .hero .nx .cd>span{background:#2A221E}
+ html.mk:not([data-theme=light]) .ac .hero .nx .cd b{color:#F3EBDD}
+ html.mk:not([data-theme=light]) .ac .hero .nx .cd small{color:rgba(243,235,221,.72)}
+ html.mk:not([data-theme=light]) .ac .arc{background:#0C4A53}
+ html.mk:not([data-theme=light]) .ac .arc h2 em{color:#FFC285}
+ html.mk:not([data-theme=light]) .ac .rc.c1{background:#8E2457;color:#F3EBDD}
+ html.mk:not([data-theme=light]) .ac .pins{background-image:radial-gradient(circle,rgba(243,235,221,.22) 1.1px,transparent 1.6px)}
+ html.mk:not([data-theme=light]) .ac .abx{background:#4A1630;color:#F3EBDD}
+ html.mk:not([data-theme=light]) .ac .abx .ab-h{color:#F3EBDD}
+ html.mk:not([data-theme=light]) .ac .abx .ab-h span{color:#FF4FA3}
+ html.mk:not([data-theme=light]) .ac .abx .ab-s,html.mk:not([data-theme=light]) .ac .abx .ab-f p,html.mk:not([data-theme=light]) .ac .abx .k20,html.mk:not([data-theme=light]) .ac .ab-cd{color:#F3EBDD}
+ html.mk:not([data-theme=light]) .ac .cal .pm{background:#1F2A2B;border:1px solid rgba(51,195,214,.45);border-bottom:0}
+ html.mk:not([data-theme=light]) .ac .cal .ps,html.mk:not([data-theme=light]) .ac .cal a.ps{box-shadow:inset 0 0 0 1px rgba(51,195,214,.55)}
+}
+html.mk[data-theme=dark] .ac .ab>.sep{--f:#4A1630!important}
+@media (prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac .ab>.sep{--f:#4A1630!important}}
+html.mk[data-theme=dark] .ac .arc h2{color:#F3EBDD}
+html.mk[data-theme=dark] .ac .abx .mood li{color:#F3EBDD;background:rgba(243,235,221,.08)}
+@media (prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac .arc h2{color:#F3EBDD}html.mk:not([data-theme=light]) .ac .abx .mood li{color:#F3EBDD;background:rgba(243,235,221,.08)}}

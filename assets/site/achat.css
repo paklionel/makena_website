@@ -156,3 +156,7 @@ html.mk[data-theme=dark] .cart-item__qty::before{color:var(--teal,#33C3D6)}
 .cart-s__add{position:absolute;top:calc(100px - 52px);right:8px;background:var(--paper,#fbf7ef);color:var(--ink,#1a1410);box-shadow:0 2px 10px rgba(26,20,16,.18)}
 /* le panneau ouvert se fond dans le fond qui entoure la page (même couleur, clair et sombre) */
 html.mk-menu-fix.mk-cart-on .cart-panel,html.mk-menu-fix.mk-cart-on .cart-panel__footer{background:transparent}
+
+/* nom de l'event : une seule ligne, points de suspension (nom complet au survol) */
+.cart-item__name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:none;line-clamp:none;min-width:0}
+.cart-item__info{min-width:0}

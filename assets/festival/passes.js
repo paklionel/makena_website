@@ -40,7 +40,8 @@
     lis.forEach((li, m) => {
       li.hidden = m > j + 2;
       const k = t.findIndex(x => x.id === li.dataset.t), x = t[k];
-      li.className = i < 0 ? '' : m === j ? 'now' : (m < j || (x && x.soldOut)) ? 'done' : '';
+      /* sans release active connue, on garde le marquage du serveur (la première release, celle du prix affiché) */
+      if (i >= 0) li.className = m === j ? 'now' : (m < j || (x && x.soldOut)) ? 'done' : '';
       if (x) li.querySelector('b').textContent = fmt(x.amount, x.currency || cur);
     });
     if (mtc) mtc.hidden = lis.length - 1 - j <= 2;
