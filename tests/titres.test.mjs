@@ -30,3 +30,15 @@ test('titres : l’autocollant ne touche pas ce qui suit (pastilles, cartes)', a
     await ctx.close();
   }
 });
+
+test('accueil : grand titre du haut, lettres desserrées (au plus -0,02 em), toujours une ligne par phrase, sans débordement', async () => {
+  for (const w of [375, 1280]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: 900 } }); await horsLigne(ctx);
+    const p = await ctx.newPage(); await p.goto(srv.url + '/'); await p.evaluate(() => document.fonts.ready);
+    const r = await p.evaluate(() => ({ l: [...document.querySelectorAll('.ac .trl .ln')].map(e => { const s = getComputedStyle(e), g = document.createRange(); g.selectNodeContents(e); return { e: parseFloat(s.letterSpacing) / parseFloat(s.fontSize), une: (t => t.length > 0 && Math.max(...t) - Math.min(...t) < parseFloat(s.fontSize) * 0.6)([...g.getClientRects()].filter(c => c.width > 1).map(c => c.top)), sort: g.getBoundingClientRect().right > e.getBoundingClientRect().right + 1 }; }), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+    assert.ok(r.l.length >= 3);
+    for (const x of r.l) { assert.ok(x.e >= -0.021, `${w} : ${x.e}`); assert.ok(x.une && !x.sort, `${w}`); }
+    assert.equal(r.ov, 0);
+    await ctx.close();
+  }
+});

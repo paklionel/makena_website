@@ -427,7 +427,7 @@ html.ac-js .ac .rv:not(.in){opacity:0;transform:translateY(34px)}
 .ac .hero .nx .cd b{color:#C93F0A}
 .ac .hero .nx .nth::after{box-shadow:0 0 0 3px var(--sand)}
 .ac .trl{display:block;margin:0 var(--pad);container-type:inline-size}
-.ac .ln{display:block;font:700 calc(100cqw/var(--k))/.9 var(--dsp);letter-spacing:-.03em;color:rgba(255,255,255,.5);white-space:nowrap;transition:color .6s var(--e);text-shadow:0 2px 26px rgba(26,20,16,.4)}
+.ac .ln{display:block;font:700 calc(100cqw/var(--k))/.9 var(--dsp);letter-spacing:-.015em;color:rgba(255,255,255,.5);white-space:nowrap;transition:color .6s var(--e);text-shadow:0 2px 26px rgba(26,20,16,.4)}
 .ac .ln i{font-style:normal;transition:color .6s}
 .ac .ln:nth-child(1){--k:4.9}
 .ac .ln:nth-child(2){--k:5.15;text-align:right}
