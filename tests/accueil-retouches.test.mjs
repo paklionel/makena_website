@@ -34,16 +34,27 @@ test('tailles sobres : titres de section, boutons et talon des cartes voyage', a
 test('chiffres clés : les quatre cartes partent ensemble, l\'avion repart du début avec elles', async () => {
   const p = await page(375, 812);
   await p.waitForTimeout(2500); /* l'avion aurait déjà volé si son animation partait du chargement */
-  await p.evaluate(() => { const r = document.getElementById('rg').getBoundingClientRect(); scrollTo({ top: scrollY + r.top - innerHeight * .55, behavior: 'instant' }); });
-  await p.waitForTimeout(250);
-  const r = await p.evaluate(() => ({
-    nums: [...document.querySelectorAll('#rg .num')].map(b => b.textContent !== b.dataset.n + b.dataset.s),
-    avion: (() => { const a = document.querySelector('#rg .c4 animateMotion'); return a.ownerSVGElement.getCurrentTime() - a.getStartTime(); })(),
-    depart: document.querySelector('#rg .c4 animateMotion').getAttribute('begin'),
+  /* mesure faite dans la page, à l'instant où chaque compteur commence (sous charge, une lecture après coup arrive trop tard) */
+  const r = await p.evaluate(() => new Promise(fin => {
+    const nums = [...document.querySelectorAll('#rg .num')], av = () => document.querySelector('#rg .c4 animateMotion'); /* relu à chaque fois : le lancement redessine le SVG */
+    const t = nums.map(() => null); let avion = null;
+    const vol = () => { const a = av(); try { return a.ownerSVGElement.getCurrentTime() - a.getStartTime(); } catch { return null; } };
+    /* décalage entre le départ de l'avion et celui du premier compteur (l'avion n'a d'intervalle qu'au tick SVG suivant) */
+    const lire = () => { const v = vol(); if (v === null) return setTimeout(lire, 20); avion = v - (performance.now() - Math.min(...t)) / 1000; fini(); };
+    const fini = () => { fin({ ecart: Math.max(...t) - Math.min(...t), avion, depart: av().getAttribute('begin'), partis: t.map(x => x !== null) }); };
+    const o = new MutationObserver(() => {
+      const now = performance.now();
+      nums.forEach((n, i) => { if (t[i] === null && n.textContent !== n.dataset.n + n.dataset.s) t[i] = now; });
+      if (t.every(x => x !== null)) { o.disconnect(); lire(); }
+    });
+    o.observe(document.getElementById('rg'), { subtree: true, childList: true, characterData: true });
+    setTimeout(() => { o.disconnect(); fin({ ecart: t.every(x => x !== null) ? Math.max(...t) - Math.min(...t) : Infinity, avion, depart: av().getAttribute('begin'), partis: t.map(x => x !== null) }); }, 8000);
+    const g = document.getElementById('rg').getBoundingClientRect(); scrollTo({ top: scrollY + g.top - innerHeight * .55, behavior: 'instant' });
   }));
   assert.equal(r.depart, 'indefinite', 'l\'avion est lancé par le script, pas par l\'horloge du navigateur (Safari)');
-  assert.deepEqual(r.nums, [true, true, true, true], 'compteurs lancés ensemble');
-  assert.ok(r.avion < 1, `avion à ${r.avion.toFixed(2)} s de son vol`);
+  assert.deepEqual(r.partis, [true, true, true, true], 'les quatre compteurs démarrent');
+  assert.ok(r.ecart < 100, `compteurs lancés ensemble (écart ${r.ecart} ms)`);
+  assert.ok(r.avion !== null && Math.abs(r.avion) < 1, r.avion === null ? 'l\'avion n\'a pas décollé avec les compteurs' : `avion décalé de ${r.avion} s par rapport aux compteurs`);
   assert.deepEqual(p.errs, []);
 });
 
