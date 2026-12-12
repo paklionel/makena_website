@@ -96,7 +96,7 @@ function haut(d) {
   <h1>${e(d.titre)}</h1>
   ${faits([['date', quand], ['duree', d.duree], ['lieu', d.pays]])}
   <p class="fs-accroche">${e(d.accroche)}</p>
-  ${fini(d) ? '' : `<div class="fs-cd" data-cible="${e(instant(d.debut, null, d.lieu, d.pays))}" aria-hidden="true" hidden>${compte('voyage.avant')}</div>`}
+  ${fini(d) ? '' : `<div class="fs-cd" data-cible="${e(instant(d.debut, null, d.lieu, d.pays))}" aria-hidden="true" hidden>${compte('voyage.avant', true)}</div>`}
   ${avecSuite(d) ? `<p class="ev-fini"><b>${th(d.statut === 'passe' ? 'voyage.fini' : 'voyage.complet')}</b> ${th('voyage.prochain', { title: d.suite.titre })} <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}
   <div class="fs-bt"><a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>${avecPrix(d) ? `<a class="mk-btn mk-btn--line" href="#prix">${th('voyage.voir_prix')}</a>` : ''}</div>
  </div></div></section>`;

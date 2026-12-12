@@ -128,3 +128,6 @@ html.mk[data-theme=dark] .vs .vs-c{--cb:#F4EDE2;--ct:#1A1410;--cm:#6B5B4E;--ca:#
 @media (prefers-reduced-motion:reduce){.vo-igc{transition:none}.vo-igc:hover{transform:none}}
 .vo-igph{display:grid;place-items:center;aspect-ratio:4/5;background:linear-gradient(160deg,color-mix(in srgb,var(--org,#ff8a1f) 30%,var(--paper,#fff)),color-mix(in srgb,var(--sun,#c93f0a) 22%,var(--paper,#fff)));color:var(--sun,#c93f0a)}
 .vo-igph svg{width:44px;height:44px}
+
+/* Compte à rebours du trip : centré, secondes comprises, légende dessous */
+.vo #top .fs-cd{flex-direction:column;align-items:center;row-gap:8px;text-align:center}

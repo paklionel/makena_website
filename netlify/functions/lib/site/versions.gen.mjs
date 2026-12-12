@@ -18,7 +18,7 @@ export const VERSIONS = {
  "/assets/site/panier.js": "5837d2604d",
  "/assets/site/sejour.css": "b64eade5d7",
  "/assets/site/sejour.js": "e4a8c7558c",
- "/assets/site/voyage.css": "2c6a792a1f",
+ "/assets/site/voyage.css": "eae97ec128",
  "/assets/site/voyage.js": "9c971d30ba",
  "/assets/socle/logo-120.webp": "c12929a927",
  "/assets/socle/logo.webp": "ac665c008c",
