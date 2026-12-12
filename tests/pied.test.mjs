@@ -80,6 +80,25 @@ test('platine de DJ : socle, plateau, disque qui tourne, bras et boutons', async
   assert.notEqual(r.fond, r.pied, 'le socle se détache du fond');
 });
 
+test('contrôleur DJ : deux plateaux, table de mixage au centre, pads de couleur', async () => {
+  for (const w of [375, 1280]) {
+    const p = await ouvrir(w);
+    const r = await p.evaluate(() => {
+      const c = s => document.querySelector(s).getBoundingClientRect(), deck = c('.vy-platine'), j = [...document.querySelectorAll('.vy-platine .vy-disc')].map(x => x.getBoundingClientRect()), k = c('#vyarm');
+      const pads = [...document.querySelectorAll('.vy-platine .vy-pad')];
+      return { ratio: deck.width / deck.height, jogs: j.length, rond: j.every(x => Math.abs(x.width - x.height) < 1), dans: j.every(x => x.left >= deck.left && x.right <= deck.right && x.top >= deck.top && x.bottom <= deck.bottom),
+        centre: j.length === 2 && k.left > j[0].right && k.right < j[1].left, pads: pads.length, couleurs: new Set(pads.map(x => getComputedStyle(x).fill)).size,
+        sousJog: j.length === 2 && pads.every(x => x.getBoundingClientRect().top >= j[0].bottom - 1), ov: document.documentElement.scrollWidth - innerWidth,
+        titre: (() => { const b = document.querySelector('#vynpt'); return b.scrollWidth <= b.clientWidth + 1; })() };
+    });
+    assert.ok(r.ratio > 1.6, `contrôleur plus large que haut (${r.ratio})`);
+    assert.equal(r.jogs, 2); assert.ok(r.rond && r.dans, 'plateaux ronds, dans le contrôleur');
+    assert.ok(r.centre, 'le bouton central est entre les deux plateaux');
+    assert.equal(r.pads, 16); assert.ok(r.couleurs >= 6, `pads de couleur (${r.couleurs})`); assert.ok(r.sousJog, 'pads sous les plateaux');
+    assert.ok(r.ov <= 0); assert.ok(r.titre, 'titre « Events » entier');
+  }
+});
+
 test('réseaux : logos aux couleurs des plateformes, TikTok ajouté avec son lien', async () => {
   const h = pied(C);
   assert.match(h, /href="https:\/\/tiktok\.com\/@makena_entertainment"[^>]*data-s="tiktok"/);

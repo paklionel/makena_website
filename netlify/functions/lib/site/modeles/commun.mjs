@@ -1,6 +1,6 @@
 // Modèle « commun » : ce qui est partagé par toutes les pages (marque, en-tête, menu, pied de page, réseaux).
 import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
-import { PIED_DISQUE, PIED_BRAS, PIED_SOCLE, ICONES_RESEAUX } from './deco.mjs';
+import { PIED_BRAS, PIED_SOCLE, PIED_JOG, ICONES_RESEAUX } from './deco.mjs';
 import { tt, th } from '../textes.mjs';
 /* Logo par défaut : 120 px suffit à l'écran (58 px affichés), 240 px pour les écrans très denses. */
 const LOGO = '<img src="/assets/socle/logo-120.webp" srcset="/assets/socle/logo-120.webp 120w, /assets/socle/logo.webp 240w" sizes="58px"';
@@ -116,7 +116,7 @@ export function pied(c, sansListe = false) {
   const l = c.liste;
   return `<footer class="vy${sansListe ? ' vy-nogl' : ''}" id="vyrc"><div class="mk-wrap vy-rcw">
  <div class="vy-np" aria-live="off"><p class="vy-k">${th('commun.en_lecture')}</p><b id="vynpt">${e(a[0]?.titre || '')}</b><small id="vynps">${a[0] ? e(sub(0, a[0])) : ''}</small></div>
- <div class="vy-deck vy-platine" aria-hidden="true">${PIED_SOCLE}<div class="vy-disc">${PIED_DISQUE}</div><div class="vy-arm" id="vyarm">${PIED_BRAS}</div></div>
+ <div class="vy-deck vy-platine" aria-hidden="true">${PIED_SOCLE}<div class="vy-disc">${PIED_JOG}</div><div class="vy-disc vy-disc2">${PIED_JOG}</div><div class="vy-arm" id="vyarm">${PIED_BRAS}</div></div>
  <nav class="vy-sa" aria-label="${e(tt('commun.nav_pied'))}"><p class="vy-sh"><span>${th('commun.face_a')}</span><span>${e(c.marque.nom.split(' ')[0])}</span></p><ol class="vy-tkr" id="vytrk">${pistes}</ol></nav>
  <nav class="vy-sb2" aria-label="${e(tt('commun.nav_aide'))}"><span>${th('commun.face_b')}</span>${b}</nav>
 ${sansListe ? '' : ` <section class="vy-gl3 vy-cp" aria-labelledby="vyglt"><h2 id="vyglt">${e(l.titre)}${l.accent ? ` <em>${e(l.accent)}</em>` : ''}${l.fin ? ' ' + e(l.fin) : ''}</h2>
