@@ -439,3 +439,5 @@ html.mk-js .mk-menu .mk-theme{margin-top:auto}
 /* menu : aucun contour de focus (même au clavier) ; le lien actif glisse et prend la couleur d'accent, comme au survol */
 .mk-menu nav a:focus,.mk-menu summary:focus,.mk-menu nav a:focus-visible,.mk-menu summary:focus-visible{outline:none}
 .mk-menu nav>a:focus-visible .mk-menu-l,.mk-menu summary:focus-visible .mk-menu-l,.mk-menu-sub a:focus-visible{transform:translateX(8px);color:var(--mk-macc)}
+/* Petits titres (moins de 17 px) : Unbounded, affichée à 68 %, y devient illisible. Ils gardent la police du texte, en gras. */
+html.mk :is(.mk-menu-c,.ac .cl2,.ac .tl2,.ac .mood .ml,.vy-sb2 a,.fs-bp-d b,.vs-j b,.vo-cmp thead th,.vy-gl3 h2,.fs-t-p,.fs-eb h4 a,.fo-ml-p i){font-family:var(--body);letter-spacing:-.01em}
