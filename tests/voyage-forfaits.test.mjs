@@ -45,17 +45,17 @@ test('/afriskii : tableau « ce qui est compris » par formule, formule vedette 
   assert.ok(r.large <= 0, 'le tableau tient dans la largeur'); assert.equal(r.ov, 0); assert.deepEqual(p.errs, []);
 });
 
-test('/afriskii : cartes empilées sur téléphone, sans la liste déjà dans le tableau, boutons de 44 px', async () => {
+test('/afriskii : cartes en ligne horizontale sur téléphone (comme les pass), sans la liste déjà dans le tableau, boutons de 44 px', async () => {
   const p = await ouvre('/afriskii', 375);
   const r = await p.evaluate(() => {
     const g = document.querySelector('#prix .vo-pxs'), c = [...g.children].map(x => x.getBoundingClientRect());
-    return { defile: g.scrollWidth - g.clientWidth, empile: c.every((x, i) => !i || x.top >= c[i - 1].bottom), pts: [...g.children].map(x => x.querySelectorAll('.vo-pts li').length),
+    return { defile: g.scrollWidth - g.clientWidth, ligne: c.every((x, i) => !i || (x.left >= c[i - 1].right && Math.abs(x.top - c[0].top) < 2)), pts: [...g.children].map(x => x.querySelectorAll('.vo-pts li').length),
       petits: [...document.querySelectorAll('#prix a, #prix button')].filter(x => x.offsetParent && x.getBoundingClientRect().height < 44).length,
-      h: document.getElementById('prix').getBoundingClientRect().height };
+      h: document.getElementById('prix').getBoundingClientRect().height, ov: document.documentElement.scrollWidth - document.documentElement.clientWidth };
   });
-  assert.ok(r.defile <= 1, 'plus de carrousel'); assert.ok(r.empile, 'cartes l’une sous l’autre');
+  assert.ok(r.defile > 20, 'les cartes défilent horizontalement'); assert.ok(r.ligne, 'cartes côte à côte');
   assert.deepEqual(r.pts, [0, 0, 0, 3], 'seule l’option garde sa liste');
-  assert.equal(r.petits, 0); assert.ok(r.h < 2050, `zone des prix ${r.h}px`);
+  assert.equal(r.petits, 0); assert.ok(r.h < 1300, `zone des prix ${r.h}px`); assert.equal(r.ov, 0);
 });
 
 test('/afriskii sombre : tableau lisible, colonne vedette en cyan', async () => {

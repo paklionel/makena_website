@@ -31,17 +31,17 @@ test('prix : prix par nuit à côté du prix, bouton « Hold this room » qui ch
   assert.deepEqual(p.errs, []);
 });
 
-test('mobile : prix empilés (maquette), semaine et inclus compacts, formulaire court', async () => {
+test('mobile : prix en carrousel horizontal, semaine et inclus compacts, formulaire court', async () => {
   const p = await page(375);
   const r = await p.evaluate(() => {
     const H = id => document.getElementById(id).getBoundingClientRect().height;
     const g = document.querySelector('.vo-pxs');
     const top = n => document.querySelector(`[name="${n}"]`).getBoundingClientRect().top;
-    return { empile: g.scrollWidth <= g.clientWidth + 1, semaine: H('programme'), inclus: H('inclus'), noms: Math.abs(top('firstName') - top('lastName')) < 2,
+    return { carrousel: g.scrollWidth > g.clientWidth + 20, semaine: H('programme'), inclus: H('inclus'), noms: Math.abs(top('firstName') - top('lastName')) < 2,
       pays: Math.abs(top('country') - top('guests')) < 2, av: document.querySelectorAll('#interet .vo-av li').length, ov: document.documentElement.scrollWidth - innerWidth,
       petits: [...document.querySelectorAll('#prix a, #prix button, #interet button, #interet input, #interet select')].filter(e => e.offsetParent && e.type !== 'radio' && e.getBoundingClientRect().height < 44).length };
   });
-  assert.ok(r.empile, 'prix empilés, sans défilement horizontal');
+  assert.ok(r.carrousel, 'carrousel de prix');
   assert.ok(r.semaine < 1000, `semaine ${r.semaine}`);
   assert.ok(r.inclus < 600, `inclus ${r.inclus}`);
   assert.ok(r.noms && r.pays, 'champs côte à côte');
