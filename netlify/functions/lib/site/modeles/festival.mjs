@@ -233,7 +233,8 @@ function cartePass({ p, b }, d, top) {
   const seuls = soirees.map(id => { const bd = catalogue.getTicketDefinition(id); const t = bd && catalogue.getTicketTiers(bd)[0]; return t ? t.amount : 0; }).filter(x => x > 0);
   const valeur = choix ? Math.round(seuls.reduce((a, x) => a + x, 0) / Math.max(seuls.length, 1)) * n : seuls.reduce((a, x) => a + x, 0);
   const av = String(p.avantages || '').split('\n').map(x => x.trim()).filter(Boolean);
-  const pick = choix ? `<div class="pk-pick"><p class="pk-cnt mk-mono"><span>${th('passes.vos')}</span><b><span class="pk-k">0</span> / ${n}</b></p><div class="pk-sl" aria-hidden="true">${'<i></i>'.repeat(n)}</div><p class="pk-sn">${th('passes.aucun')}</p></div>
+  const pick = choix ? `<div class="pk-pick"><p class="pk-cnt mk-mono"><span class="pk-cl">${th('passes.vos')}</span><b class="pk-ctr"><span class="pk-k">0</span> / ${n}</b><b class="pk-pret" hidden>${OK}${th('passes.pret_c')}</b></p><div class="pk-sl" aria-hidden="true">${'<i></i>'.repeat(n)}</div><ol class="pk-pl" hidden></ol><p class="pk-sn">${th('passes.aucun')}</p></div>
+  <button type="button" class="mk-btn mk-btn--org pk-bk" hidden>${th('passes.reserver')}</button>
   <button type="button" class="mk-btn mk-btn--org pk-ch" aria-haspopup="dialog" aria-controls="pk-sheet">${th('passes.choisir', { n })}</button>`
     : `<button type="button" class="mk-btn mk-btn--org pk-add">${th('passes.prendre', { name: p.nom })}</button>`;
   return `<article class="pk-c${['or', 'nuit'].includes(p.palette) ? ' pk-' + p.palette : ''}${top ? ' pk-top' : ''}" data-pass="${e(p.billet_id)}" data-nombre="${choix ? n : 0}" data-nom="${e(b.name)}" data-titre="${e(p.nom)}" data-prix="${e(t1.amount)}" data-devise="${e(cur)}" data-soirees="${e(soirees.join(' '))}">

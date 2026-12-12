@@ -47,7 +47,7 @@ export const GROUPES = [
     ['aucun', 'No party picked yet', 1], ['vos', 'Your parties'], ['prendre', 'Get the {name}'], ['ajoute', '{name} added to your cart', 1],
     ['feuille', 'Choose {n} parties', 1], ['aide', 'One party or several: all different, the same night with your crew, or a mix.'],
     ['reste', '{n} left to place', 1], ['plein', 'All {n} placed. Remove one to swap it.', 1], ['pret', 'All set', 1],
-    ['valider', 'Add to cart', 1], ['moins', 'Remove one ticket, {name}', 1], ['plus', 'Add one ticket, {name}', 1],
+    ['valider', 'Add to cart', 1], ['reserver', 'Book your spot', 1], ['vos_n', 'Your {n} parties', 1], ['pret_c', 'Ready', 1], ['moins', 'Remove one ticket, {name}', 1], ['plus', 'Add one ticket, {name}', 1],
     ['puis', 'Next release: {price}', 1], ['epargne', 'Save {price} vs single tickets', 1], ['peu', 'A few tickets left at this price', 1], ['pct', '{pct}% left at this price', 1], ['seuls', 'in single tickets'], ['suite', 'More to come'],
     ['complet', 'Sold out', 1], ['barre', 'Passes from {price}'], ['cta', 'Get a pass'], ['fomo', 'Prices rise each release. Lock yours now.'], ['phases', 'Price releases'], ['devise', 'Please checkout tickets in one currency at a time.', 1],
   ] },

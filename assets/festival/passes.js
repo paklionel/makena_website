@@ -25,7 +25,7 @@
     const id = c.dataset.pass, v = dispo[id], cur = c.dataset.devise, n = +c.dataset.nombre;
     const ids = c.dataset.soirees.split(' ').filter(Boolean);
     const rel = c.querySelector('.pk-rel'), add = c.querySelector('.pk-add, .pk-ch');
-    if (v && v.soldOut) { rel.textContent = T('complet', 'Sold out'); c.classList.add('is-out'); if (add) add.disabled = true; return; }
+    if (v && v.soldOut) { rel.textContent = T('complet', 'Sold out'); c.classList.add('is-out'); if (add) add.disabled = true; c.querySelectorAll('.pk-bk').forEach(x => { x.disabled = true; }); return; }
     const a = v && v.activeTier ? v.activeTier : null;
     const p = a ? a.amount : +c.dataset.prix;
     PRIX[id] = p;
@@ -61,9 +61,20 @@
     c.querySelector('.pk-k').textContent = s.length;
     c.querySelectorAll('.pk-sl i').forEach((i, k) => { i.className = s[k] ? 'on ' + ((sh.querySelector(`.pk-o[data-e="${s[k]}"]`) || {}).dataset || {}).type : ''; });
     c.querySelector('.pk-sn').textContent = s.length ? resume(s) : T('aucun', 'No party picked yet');
-    c.querySelector('.pk-ch').textContent = s.length ? T('changer', 'Change my picks') : T('choisir', 'Choose your {n} parties', { n });
+    /* tout est choisi : liste numérotée des soirées, « Ready », « Book your spot » en premier, changer ses choix juste dessous */
+    const plein = s.length >= n, bk = c.querySelector('.pk-bk'), ch = c.querySelector('.pk-ch'), pl = c.querySelector('.pk-pl');
+    c.classList.toggle('pk-plein', plein);
+    [c.querySelector('.pk-sl'), c.querySelector('.pk-sn'), c.querySelector('.pk-ctr')].forEach(x => { if (x) x.hidden = plein; });
+    c.querySelector('.pk-pret').hidden = !plein; pl.hidden = !plein; bk.hidden = !plein;
+    c.querySelector('.pk-cl').textContent = plein ? T('vos_n', 'Your {n} parties', { n }) : T('vos', 'Your parties');
+    pl.replaceChildren(...(plein ? s.map(id => { const li = d.createElement('li'), o = sh.querySelector(`.pk-o[data-e="${id}"]`), pt = d.createElement('i');
+      pt.className = 'pk-pt ' + ((o && o.dataset.type) || ''); pt.setAttribute('aria-hidden', 'true'); li.append(pt, nomDe(id)); return li; }) : []));
+    bk.textContent = T('reserver', 'Book your spot') + ' · ' + fmt(PRIX[c.dataset.pass] || +c.dataset.prix, c.dataset.devise);
+    ch.classList.toggle('pk-ton', plein);
+    ch.innerHTML = plein ? SWAP : ''; ch.append(s.length ? T('changer', 'Change my picks') : T('choisir', 'Choose your {n} parties', { n }));
   }
 
+  const SWAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
   /* feuille de choix */
   let C = null;
   function sync(msg) {
@@ -148,6 +159,8 @@
   cartes.forEach(c => {
     const ch = c.querySelector('.pk-ch'), add = c.querySelector('.pk-add');
     if (ch) ch.addEventListener('click', () => { if (sh) ouvrir(c); });
+    const bk = c.querySelector('.pk-bk'); /* le pass et ses soirées partent au panier, qui s'ouvre */
+    if (bk) bk.addEventListener('click', () => { ajouter(c, (SEL[c.dataset.pass] || []).slice()); });
     if (add) add.addEventListener('click', () => { ajouter(c, null); });
     prix(c);
   });
@@ -157,6 +170,6 @@
   fetch('/.netlify/functions/ticket-availability').then(r => (r.ok ? r.json() : null)).then(j => {
     if (!j) return;
     (j.events || []).forEach(v => { dispo[v.ticketId] = v; });
-    cartes.forEach(prix);
+    cartes.forEach(c => { prix(c); carteChoix(c); });
   }).catch(() => { /* hors ligne : prix de départ affichés par la page */ });
 })();

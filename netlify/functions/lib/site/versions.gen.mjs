@@ -2,9 +2,9 @@
 export const VERSIONS = {
  "/assets/accueil/accueil.css": "4bc3d5341d",
  "/assets/accueil/accueil.js": "907675d66c",
- "/assets/festival/festival.css": "f58c3b0bab",
+ "/assets/festival/festival.css": "6b0797dbf4",
  "/assets/festival/festival.js": "45034be5fd",
- "/assets/festival/passes.js": "f93215e9f5",
+ "/assets/festival/passes.js": "3349a9be36",
  "/assets/site/achat.css": "2a53326369",
  "/assets/site/billets-soiree.js": "dbac971c35",
  "/assets/site/commande.css": "ad1baf9693",
