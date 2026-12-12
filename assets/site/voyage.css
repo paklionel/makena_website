@@ -8,7 +8,7 @@
 .vo .vo-px.is-top{border:2px solid var(--c1)}
 .vo .vo-px h3{font-size:18px;font-weight:600;margin:0}
 .vo .vo-px p{margin:8px 0 0;font-size:15px;line-height:1.5}
-.vo .vo-prix b{font:700 clamp(28px,2vw + 18px,40px)/1 var(--dsp);letter-spacing:-.03em}
+.vo .vo-prix b{font:700 clamp(28px,2vw + 18px,40px)/1 var(--dsp);letter-spacing:-.015em}
 .vo .vo-prix small{font-size:14px;opacity:.7;margin-left:6px}
 .vo .vo-prix{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 0}
 .vo .vo-pn{margin-left:10px;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--c1) 18%,var(--paper,#fff));font-size:14px;font-weight:600;line-height:1.3}
@@ -69,7 +69,7 @@
 
 /* page /trips */
 .vs .vs-top{padding:96px 0 24px;background:var(--sand)}
-.vs .vs-h1{font:700 clamp(26px,3vw + 14px,48px)/1.1 var(--dsp);letter-spacing:-.04em;margin:0}
+.vs .vs-h1{font:700 clamp(26px,3vw + 14px,48px)/1.1 var(--dsp);letter-spacing:-.02em;margin:0}
 .vs .vs-h1 em{font-style:normal;color:var(--sun,#c93f0a)}
 .vs .vs-grille{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
 .vs .vs-c{--cb:#1A1410;--ct:#F3EBDD;--cm:#B6A798;--ca:#FF8A1F;--cl:rgba(243,235,221,.22);--co:#1A1410;position:relative;display:flex;flex-direction:column;height:100%;border-radius:24px;overflow:hidden;background:var(--cb);color:var(--ct);text-decoration:none;box-shadow:0 14px 30px rgba(26,20,16,.2);transition:transform .2s ease-out}
@@ -79,11 +79,11 @@ html.mk[data-theme=dark] .vs .vs-c{--cb:#F4EDE2;--ct:#1A1410;--cm:#6B5B4E;--ca:#
 .vs .vs-ph{position:relative;display:block;aspect-ratio:16/8;border-radius:24px 24px 0 0;background:var(--sand2) center/cover}
 .vs .vs-ph .fs-chip{position:absolute;top:12px;left:12px}
 .vs .vs-b{display:flex;flex-direction:column;gap:12px;padding:16px 18px 16px;flex:1;min-width:0}
-.vs .vs-n{font:700 clamp(22px,2.4vw + 14px,32px)/1.05 var(--dsp);letter-spacing:-.03em}
+.vs .vs-n{font:700 clamp(22px,2.4vw + 14px,32px)/1.05 var(--dsp);letter-spacing:-.015em}
 .vs .vs-r{display:flex;align-items:center;gap:10px}
 .vs .vs-j{display:flex;flex-direction:column;gap:5px;min-width:0}.vs .vs-j:last-child{text-align:right}
 .vs .vs-j .mk-mono{font-size:12px;color:var(--cm)}
-.vs .vs-j b{font:600 clamp(15px,1vw + 12px,20px)/1 var(--dsp);letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap}
+.vs .vs-j b{font:600 clamp(15px,1vw + 12px,20px)/1 var(--dsp);letter-spacing:-.015em;text-transform:uppercase;white-space:nowrap}
 .vs .vs-tr{flex:1;min-width:24px;height:0;border-top:1.5px dashed var(--cl);position:relative}
 .vs .vs-tr svg{position:absolute;left:50%;top:-10px;margin-left:-13px;padding:0 4px;box-sizing:content-box;background:var(--cb);color:var(--ca);transform:rotate(90deg)}
 .vs .vs-l{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -95,7 +95,7 @@ html.mk[data-theme=dark] .vs .vs-c{--cb:#F4EDE2;--ct:#1A1410;--cm:#6B5B4E;--ca:#
 .vs .vs-f::before{left:-8px}.vs .vs-f::after{right:-8px}
 .vs .vs-pa .vs-f::before,.vs .vs-pa .vs-f::after{background:var(--sand)}
 .vs .vs-px{display:flex;flex-direction:column;gap:3px;font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cm)}
-.vs .vs-px b{font:600 22px/1 var(--dsp);letter-spacing:-.04em;color:var(--ct)}
+.vs .vs-px b{font:600 22px/1 var(--dsp);letter-spacing:-.02em;color:var(--ct)}
 .vs .vs-bt{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;min-width:150px;padding:0 20px;border-radius:99px;background:var(--ca);color:var(--co);font-weight:700;font-size:16px;white-space:nowrap;transition:transform .2s var(--e)}
 .vs .vs-bt svg{transition:transform .2s var(--e)}
 .vs .vs-c:active .vs-bt{transform:scale(.97)}
@@ -135,7 +135,7 @@ html.mk[data-theme=dark] .vs .vs-c{--cb:#F4EDE2;--ct:#1A1410;--cm:#6B5B4E;--ca:#
 .vo .vo-cmp-w{margin:18px 0 0;border-radius:20px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08);overflow:hidden}
 .vo .vo-cmp{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.3}
 .vo .vo-cmp thead td{width:43%}
-.vo .vo-cmp thead th{padding:10px 4px;font:600 13px/1.2 var(--dsp);letter-spacing:-.01em;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
+.vo .vo-cmp thead th{padding:10px 4px;font:600 13px/1.2 var(--dsp);letter-spacing:-.005em;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
 .vo .vo-cmp thead th.is-top{background:var(--c1);color:#1a1410}
 .vo .vo-cmp tbody th{padding:7px 6px 7px 14px;font-weight:500;text-align:left}
 .vo .vo-cmp tbody td{padding:7px 4px;text-align:center;vertical-align:middle;opacity:.55}

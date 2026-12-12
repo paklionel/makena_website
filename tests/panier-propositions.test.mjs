@@ -160,7 +160,7 @@ for (const scheme of ['light', 'dark']) test(`lignes de commande sans carte (${s
 test('titre des propositions : police des titres du site (pas la police machine à écrire), sur une ligne', async () => {
   const p = await page({ cart: [ligne('pt27_welcome_party')] });
   const r = await p.locator('#cart-sugg-t').evaluate(e => { const s = getComputedStyle(e); return { f: s.fontFamily, tt: s.textTransform, h: e.getBoundingClientRect().height, lh: parseFloat(s.lineHeight) }; });
-  assert.match(r.f, /Bricolage/); assert.equal(r.tt, 'none'); assert.ok(r.h <= r.lh * 1.2, 'une ligne');
+  assert.match(r.f, /Unbounded Titres/); assert.equal(r.tt, 'none'); assert.ok(r.h <= r.lh * 1.2, 'une ligne');
   const prix = await p.locator('.cart-item__price').first().evaluate(e => getComputedStyle(e).fontFamily);
   assert.doesNotMatch(prix, /Mono/);
 });

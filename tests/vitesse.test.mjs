@@ -18,8 +18,12 @@ test('vitesse : polices servies par le site, aucune requête à Google Fonts', a
   await p.goto(srv.url + '/', { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
   assert.ok(!hotes.some(h => /fonts\.(googleapis|gstatic)/.test(h)));
-  const ok = await p.evaluate(() => Promise.all(['400 16px "Bricolage Grotesque"', '600 16px Unbounded', '400 16px "DM Sans"', '700 16px "DM Sans"', '400 16px "DM Mono"'].map(f => document.fonts.load(f).then(l => l.length > 0))));
-  assert.deepEqual(ok, [true, true, true, true, true]);
+  const ok = await p.evaluate(() => Promise.all(['700 16px "Unbounded Titres"', '500 16px "Unbounded Titres"', '600 16px Unbounded', '400 16px "DM Sans"', '700 16px "DM Sans"', '400 16px "DM Mono"'].map(f => document.fonts.load(f).then(l => l.length > 0))));
+  assert.deepEqual(ok, [true, true, true, true, true, true]);
+  for (const f of ['assets/socle/socle.css', 'assets/accueil/accueil.css', 'assets/socle/polices.css', '404.html', 'netlify/functions/lib/site/rendu.mjs', 'netlify/functions/lib/site/modeles/deco.mjs']) assert.ok(!/Bricolage/i.test(lire(f)), f + ' : titres en Unbounded');
+  assert.match(lire('assets/socle/polices.css'), /font-family: 'Unbounded Titres';[^}]*size-adjust: 68%/, 'titres réduits pour garder la largeur des anciens');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('h3')).fontFamily.split(',')[0].replace(/["']/g, '')), 'Unbounded Titres');
+  assert.match(await rendu('/'), /rel="preload" as="font"[^>]*unbounded-[^"]*latin\.woff2/);
   for (const f of ['assets/socle/socle.css', 'assets/accueil/accueil.css', 'assets/socle/polices.css', '404.html']) assert.ok(!/Instrument Sans/.test(lire(f)), f + ' : texte en DM Sans');
   assert.equal(await p.evaluate(() => getComputedStyle(document.body).fontFamily.split(',')[0].replace(/["']/g, '')), 'DM Sans');
   for (const m of lire('assets/socle/polices.css').matchAll(/url\((\/assets\/socle\/polices\/[^)]+)\)/g)) assert.ok(statSync(join(RACINE, m[1])).size > 0, m[1]);

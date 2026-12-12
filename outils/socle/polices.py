@@ -8,10 +8,13 @@ import os, re, urllib.request
 RACINE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SORTIE = os.path.join(RACINE, 'assets', 'socle', 'polices')
 CSS = os.path.join(RACINE, 'assets', 'socle', 'polices.css')
-URL = ('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700'
-       '&family=Unbounded:wght@600;700&family=DM+Sans:opsz,wght@9..40,400..700&family=DM+Mono:wght@400;500&display=swap')
+URL = ('https://fonts.googleapis.com/css2?family=Unbounded:wght@500..700'
+       '&family=DM+Sans:opsz,wght@9..40,400..700&family=DM+Mono:wght@400;500&display=swap')
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 GARDER = ('latin', 'latin-ext')
+# Titres : Unbounded est environ 40 % plus large que l'ancienne police des titres. La même police est déclarée une
+# seconde fois, réduite, pour que chaque titre garde sa largeur sans retoucher les tailles une à une.
+TITRES, REDUCTION = 'Unbounded Titres', '68%'
 
 
 def lire(url):
@@ -34,7 +37,10 @@ def main():
             with open(os.path.join(SORTIE, nom), 'wb') as f:
                 f.write(lire(src))
             vus[src] = nom
-        sortie.append('/* %s */\n' % sous + bloc.replace(src, '/assets/socle/polices/' + vus[src]))
+        local = bloc.replace(src, '/assets/socle/polices/' + vus[src])
+        sortie.append('/* %s */\n' % sous + local)
+        if fam == 'Unbounded':
+            sortie.append('/* %s, titres */\n' % sous + local.replace("font-family: 'Unbounded';", "font-family: '%s';\n  size-adjust: %s;" % (TITRES, REDUCTION)))
     with open(CSS, 'w', encoding='utf-8') as f:
         f.write('/* Polices du socle servies par le site (Google Fonts, SIL Open Font License 1.1). Généré par outils/socle/polices.py. */\n' + '\n'.join(sortie) + '\n')
     print(len(sortie), 'faces,', len(vus), 'fichiers')

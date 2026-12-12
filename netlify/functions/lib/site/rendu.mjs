@@ -10,7 +10,7 @@ import { etendreGaleries } from './mediatheque.mjs';
 import { BASE } from './contenu.mjs';
 import { definirTextes, tt, textesClient } from './textes.mjs';
 
-const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/assets/socle/polices/bricolage-grotesque-400-700-latin.woff2" crossorigin>
+const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/assets/socle/polices/unbounded-500-700-latin.woff2" crossorigin>
 <link rel="stylesheet" href="/assets/socle/socle.css">
 <script src="/assets/socle/socle.js" defer data-achat="/assets/site/achat.css" data-panier="/assets/site/panier.js"></script>`;
 

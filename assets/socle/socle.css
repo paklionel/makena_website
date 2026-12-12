@@ -5,7 +5,7 @@
    Menu (--mk-m*) : couleur du logo — cyan #10B5B0 sur les deux thèmes (bouton panier magenta, remplissage orange) ; textes en noir de la charte
    (contraste ≥ 4,5 sur les deux) ; boutons dans les deux autres couleurs du logo. */
 html.mk{--mk-mbg:#10B5B0;--mk-mfg:#1A1410;--mk-macc:#1A1410;--mk-mn1:#1A1410;--mk-mn2:#1A1410;--mk-mn3:#1A1410;--mk-mn4:#1A1410;--mk-mgo:#FF2E93;--mk-mfill:#FF8A1F;--sand:#F4EDE2;--sand2:#EADFCF;--paper:#FBF7EF;--ink:#1A1410;--pink:#FF2E93;--org:#FF8A1F;--sun:#C93F0A;--teal:#10B5B0;--tide:#06717F;--mut:#6B5B4E;--line:rgba(26,20,16,.16);
- --dsp:'Bricolage Grotesque',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--num:'Unbounded','Bricolage Grotesque',system-ui,sans-serif;
+ --dsp:'Unbounded Titres',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--num:'Unbounded',system-ui,sans-serif;
  --e:cubic-bezier(.22,1,.36,1);--pad:clamp(18px,5vw,80px);--mk-max:1680px;--sh:clamp(34px,9vw,70px);
  color-scheme:light;background:var(--sand);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-behavior:smooth;scroll-padding-top:70px}
 /* thème : clair par défaut, sombre si l'appareil l'est (data-theme="light" ou "dark" force le choix fait dans le menu).
@@ -90,7 +90,7 @@ html:not(.mk-js) .mk-menu:target{visibility:visible}
 .mk-menu summary::-webkit-details-marker{display:none}
 .mk-menu-n{flex:none;width:1.9em;font:500 12px/1 var(--mono);letter-spacing:.06em;color:var(--mk-mn1)}
 .mk-menu nav>:nth-child(4n+2) .mk-menu-n{color:var(--mk-mn2)}.mk-menu nav>:nth-child(4n+3) .mk-menu-n{color:var(--mk-mn3)}.mk-menu nav>:nth-child(4n) .mk-menu-n{color:var(--mk-mn4)}
-.mk-menu-l{font:600 clamp(17px,2.35vw,30px)/1.15 var(--dsp);letter-spacing:-.035em;min-width:0;transition:transform .35s var(--e),color .25s}
+.mk-menu-l{font:600 clamp(17px,2.35vw,30px)/1.15 var(--dsp);letter-spacing:-.018em;min-width:0;transition:transform .35s var(--e),color .25s}
 .mk-menu summary::after{content:'';margin-left:auto;align-self:center;width:9px;height:9px;border:solid var(--mk-macc);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .35s var(--e)}
 .mk-menu details:not([open]) summary::after{transform:rotate(-45deg)}
 .mk-menu nav>a::after{content:'↗';margin-left:auto;align-self:center;font-size:clamp(14px,1.4vw,18px);color:var(--mk-macc);opacity:0;transform:translate(-8px,6px);transition:opacity .25s,transform .35s var(--e)}
@@ -99,7 +99,7 @@ html:not(.mk-js) .mk-menu:target{visibility:visible}
 /* sous-liens : chaque destination (ville + dates) sur un rail, photo de la ville en fond du panneau au survol */
 .mk-menu-sub{display:flex;flex-direction:column;margin:0 0 12px calc(1.9em + clamp(6px,1.2vw,18px));padding-left:clamp(10px,1vw,16px);border-left:1px solid color-mix(in srgb,var(--mk-mfg) 18%,transparent);font-size:12px}
 .mk-menu-sub a{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:44px;padding:9px 0;color:color-mix(in srgb,var(--mk-mfg) 88%,transparent);text-decoration:none;touch-action:manipulation}
-.mk-menu-c{position:relative;font:500 clamp(15px,1.6vw,20px)/1.2 var(--dsp);letter-spacing:-.02em;transition:transform .35s var(--e),color .25s}
+.mk-menu-c{position:relative;font:500 clamp(15px,1.6vw,20px)/1.2 var(--dsp);letter-spacing:-.01em;transition:transform .35s var(--e),color .25s}
 .mk-menu-c::before{content:'';position:absolute;left:calc(-1 * clamp(10px,1vw,16px) - 4px);top:.55em;width:7px;height:7px;border-radius:50%;background:var(--mk-macc);transform:scale(0);transition:transform .3s var(--e)}
 .mk-menu-sub a[aria-current=page] .mk-menu-c::before{transform:none}
 .mk-menu-i{flex:none;font:500 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:color-mix(in srgb,var(--mk-mfg) 74%,transparent)}
@@ -138,7 +138,7 @@ html.mk-menu-on{overflow:hidden}html.mk.mk-menu-fix{background:var(--mk-mbg);ove
 @media(prefers-reduced-motion:reduce){.mk-top{transition:background .2s}.mk-menu-l,.mk-menu-c,.mk-menu-c::before,.mk-menu-cta span,.vy-tkr b,.vy-soc a{transition:none!important}.mk-menu-x{transition:background .2s,color .2s!important}.mk-menu-ph{transition:opacity .2s!important}.vy-tkr a.vy-cur b{transform:none}html.mk-js .mk-menu,html.mk-js .mk-menu>*,html.mk-js .mk-menu nav>*,.mk-page{transition:none!important;transform:none!important}html.mk-js .mk-menu{z-index:110;box-shadow:-20px 0 60px rgba(0,0,0,.35)}html.mk-js .mk-menu>:not(.mk-menu-disc),html.mk-js .mk-menu nav>*{opacity:1}html.mk-js .mk-menu-disc{opacity:.55}.mk-menu-on .mk-page{border-radius:0;box-shadow:none}}
 
 /* ---------- pied de page « le vinyle » (source : maquettes/_pied) ---------- */
-footer.vy{--vy-sand2:#EADFCF;--vy-paper:#FBF7EF;--vy-pink:#FF2E93;--vy-org:#FF8A1F;--vy-sun:#C93F0A;--vy-teal:#10B5B0;--vy-ink:#1A1410;--vy-mut:#6B5B4E;--vy-line:rgba(26,20,16,.14);--vy-e:cubic-bezier(.22,1,.36,1);--vy-dsp:"Bricolage Grotesque",system-ui,sans-serif;--vy-body:"DM Sans",system-ui,sans-serif;--vy-mono:"DM Mono",ui-monospace,monospace;
+footer.vy{--vy-sand2:#EADFCF;--vy-paper:#FBF7EF;--vy-pink:#FF2E93;--vy-org:#FF8A1F;--vy-sun:#C93F0A;--vy-teal:#10B5B0;--vy-ink:#1A1410;--vy-mut:#6B5B4E;--vy-line:rgba(26,20,16,.14);--vy-e:cubic-bezier(.22,1,.36,1);--vy-dsp:"Unbounded Titres",system-ui,sans-serif;--vy-body:"DM Sans",system-ui,sans-serif;--vy-mono:"DM Mono",ui-monospace,monospace;
  position:relative;z-index:4;color:var(--vy-ink);box-shadow:none;font-family:var(--vy-body);text-align:left}
 footer.vy *{box-sizing:border-box}footer.vy p,footer.vy h3,footer.vy ol{margin:0}
 :where(footer.vy) a{min-width:0}
@@ -153,7 +153,7 @@ footer.vy{background:var(--vy-sand2);padding:8px 0 calc(18px + var(--vy-pb,0px) 
 .vy-np .vy-k::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--vy-pink)}
 @media(prefers-reduced-motion:no-preference){.vy.vy-on .vy-np .vy-k::before{animation:vyblink 1.2s steps(2) infinite}}
 @keyframes vyblink{50%{opacity:.2}}
-.vy-np b{display:block;margin-top:6px;font:700 clamp(26px,7.4vw,64px)/.92 var(--vy-dsp);letter-spacing:-.05em}
+.vy-np b{display:block;margin-top:6px;font:700 clamp(26px,7.4vw,64px)/.92 var(--vy-dsp);letter-spacing:-.025em}
 .vy-np small{display:none;margin-top:4px;font:500 12px var(--vy-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--vy-mut)}
 /* deck */
 .vy-deck{grid-area:deck;position:relative;width:clamp(100px,28vw,330px);aspect-ratio:1;margin:6px -6px 0 0}
@@ -170,17 +170,17 @@ footer.vy{background:var(--vy-sand2);padding:8px 0 calc(18px + var(--vy-pb,0px) 
 .vy-tkr{list-style:none;margin:0;padding:0}
 .vy-tkr a{position:relative;display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid rgba(26,20,16,.14);color:var(--vy-ink);text-decoration:none}
 .vy-tkr .vy-tn{font:500 12px var(--vy-mono);color:#a8350a}
-.vy-tkr b{font:700 clamp(20px,5.4vw,28px)/1 var(--vy-dsp);letter-spacing:-.04em;transition:transform .4s var(--vy-e)}
+.vy-tkr b{font:700 clamp(20px,5.4vw,28px)/1 var(--vy-dsp);letter-spacing:-.02em;transition:transform .4s var(--vy-e)}
 .vy-tkr small{font:500 12px var(--vy-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--vy-mut);text-align:right}
 .vy-tkr a.vy-cur b{color:var(--vy-ink);text-decoration:underline 3px var(--vy-pink);text-underline-offset:5px;transform:translateX(6px)}
 .vy-tkr a.vy-cur .vy-tn::before{content:"▶";font-size:9px;margin-right:3px}
 .vy-sb2{grid-area:b;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;padding:6px 0;border-bottom:1px solid rgba(26,20,16,.14)}
 .vy-sb2 span{font:500 12px var(--vy-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--vy-mut);margin-right:2px}
-.vy-sb2 a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 8px;border-radius:99px;color:var(--vy-ink);text-decoration:none;font:600 15px var(--vy-dsp);letter-spacing:-.02em}
+.vy-sb2 a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 8px;border-radius:99px;color:var(--vy-ink);text-decoration:none;font:600 15px var(--vy-dsp);letter-spacing:-.01em}
 .vy-sb2 a.vy-cur{background:var(--vy-paper);color:var(--vy-ink);box-shadow:inset 0 -3px 0 var(--vy-pink)}
 /* guest list */
 .vy-gl3{grid-area:gl;margin-top:14px;display:grid;gap:10px;min-width:0}
-:root.mk .vy-gl3 h2{min-width:0;font:700 clamp(18px,4.8vw,22px)/1.15 var(--vy-dsp);letter-spacing:-.02em}.vy-gl3 h2 em{font-style:normal;color:var(--vy-sun)}
+:root.mk .vy-gl3 h2{min-width:0;font:700 clamp(18px,4.8vw,22px)/1.15 var(--vy-dsp);letter-spacing:-.01em}.vy-gl3 h2 em{font-style:normal;color:var(--vy-sun)}
 .vy-cp{position:relative;padding:12px 12px 10px;border-radius:18px;background:var(--vy-paper);border:1.5px dashed color-mix(in srgb,var(--vy-ink) 30%,transparent)}
 .vy-cp h2 em{display:inline-block;padding:1px 8px;border-radius:8px;background:var(--vy-org);color:var(--vy-ink);transform:rotate(-2deg)}
 .vy-cp .vy-glf{box-shadow:inset 0 0 0 1px var(--vy-line);background:var(--vy-sand2)}
@@ -222,7 +222,7 @@ footer.vy{background:var(--vy-sand2);padding:8px 0 calc(18px + var(--vy-pb,0px) 
 /* ---------- barre collante (.mk-sb, contenu propre à chaque page) ---------- */
 .mk-sb{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:95;max-width:520px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 20px;border-radius:99px;background:var(--paper);box-shadow:0 14px 40px -12px rgba(26,20,16,.35),inset 0 0 0 1px var(--line);transform:translateY(170%);transition:transform .6s var(--e)}
 .mk-sb.on{transform:none}
-.mk-sb .mk-sb-l{display:flex;flex-direction:column;min-width:0;line-height:1.15}.mk-sb .mk-sb-l .mk-mono{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mk-sb .mk-sb-l b{font:700 18px var(--dsp);letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk-sb .mk-sb-l{display:flex;flex-direction:column;min-width:0;line-height:1.15}.mk-sb .mk-sb-l .mk-mono{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mk-sb .mk-sb-l b{font:700 18px var(--dsp);letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mk-sb .mk-btn{min-height:48px;padding:0 20px;flex:none}
 @media(prefers-reduced-motion:reduce){.mk-sb{transition:none}}
 
@@ -338,6 +338,7 @@ dialog.mk-glisse.mk-sort::backdrop{animation:mk-voile-out .34s ease-in forwards}
    Le remplissage vertical d'un élément en ligne agrandit la zone sans déplacer le texte. */
 :root.mk #mk-page :is(p,li,b,h4)>a:not([class]):not(footer a){padding-block:14px}
 /* Titres de section « affiche » : autocollant d'icône puis titre en majuscules sur la même ligne, dernier mot en couleur. Une ligne : la taille se règle sur la largeur (--w, en em, posée par le moteur). */
+html.mk .mk-tt{margin-bottom:18px}
 .mk-tt{container-type:inline-size;position:relative;margin:0 0 18px;padding-top:5px;text-align:left}
 .mk-tt-l{--ic:38px;--pl:50px;--mx:clamp(28px,1.6vw + 22px,44px);display:flex;align-items:center;gap:12px}
 .mk-tt-ic{flex:none;display:grid;place-items:center;width:var(--ic);height:var(--ic);border-radius:50%;background:var(--c1);color:var(--tt-on,#1A1410);transform:rotate(-8deg);outline:1.5px solid var(--c1);outline-offset:3px}
@@ -414,10 +415,10 @@ dialog.mk-glisse.mk-sort::backdrop{animation:mk-voile-out .34s ease-in forwards}
 html.mk-js .mk-menu .mk-theme{margin-top:auto}
 /* A3 : panier du menu sans encadré : gros chiffre de quantité à gauche, nom puis prix, lignes en pointillés */
 .mk-mcart{gap:6px;padding:0 0 14px;border-radius:0;background:transparent;box-shadow:none;border-bottom:1px solid color-mix(in srgb,var(--mk-mfg) 14%,transparent)}
-.mk-mcart-t{font:600 18px/1.2 var(--dsp,system-ui);letter-spacing:-.01em;text-transform:none;color:var(--mk-mfg)}
+.mk-mcart-t{font:600 18px/1.2 var(--dsp,system-ui);letter-spacing:-.005em;text-transform:none;color:var(--mk-mfg)}
 .mk-mcart-l li{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed color-mix(in srgb,var(--mk-mfg) 28%,transparent)}
 .mk-mcart-mt{display:contents}
-.mk-mcart-l li small{grid-column:1;grid-row:1/3;margin:0;font:600 24px/1 var(--dsp,system-ui);letter-spacing:-.03em;color:var(--mk-mfg);text-align:center;border-right:2px dashed color-mix(in srgb,var(--mk-mfg) 28%,transparent);padding-right:8px}
+.mk-mcart-l li small{grid-column:1;grid-row:1/3;margin:0;font:600 24px/1 var(--dsp,system-ui);letter-spacing:-.015em;color:var(--mk-mfg);text-align:center;border-right:2px dashed color-mix(in srgb,var(--mk-mfg) 28%,transparent);padding-right:8px}
 .mk-mcart-nm{grid-column:2;grid-row:1;-webkit-line-clamp:1;line-clamp:1}
 .mk-mcart-l li b{grid-column:2;grid-row:2;font-size:14px}
 .mk-mcart-tot{margin-top:4px;align-items:baseline}.mk-mcart-tot b{font:600 20px/1 var(--num,inherit)}

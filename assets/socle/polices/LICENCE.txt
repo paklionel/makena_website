@@ -1,10 +1,5 @@
 Polices du socle Makena — toutes sous SIL Open Font License, Version 1.1 (texte complet ci-dessous).
-Bricolage Grotesque, Unbounded, DM Sans, DM Mono : copyright de leurs auteurs respectifs (voir github.com/google/fonts/tree/main/ofl).
-
-=== bricolagegrotesque ===
-Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
+Unbounded, DM Sans, DM Mono : copyright de leurs auteurs respectifs (voir github.com/google/fonts/tree/main/ofl).
 
 === unbounded ===
 Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)

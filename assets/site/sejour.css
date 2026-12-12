@@ -9,7 +9,7 @@
 .sj .sj-ch h3{padding-right:36px}
 .sj .sj-dep{font-weight:600}
 .sj .sj-pa{border:0;margin:26px 0 0;padding:0;min-width:0}
-.sj .sj-pa legend{font:700 20px/1.2 var(--dsp,inherit);letter-spacing:-.02em;margin-bottom:12px;padding:0}
+.sj .sj-pa legend{font:700 20px/1.2 var(--dsp,inherit);letter-spacing:-.01em;margin-bottom:12px;padding:0}
 .sj .sj-pa,.sj .sj-suite{max-width:520px}
 .sj .sj-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .sj .sj-seg.sj-deux{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -45,7 +45,7 @@
 .sj .sj-bill [data-sj-lignes] p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;padding:10px 0;font-size:15px;border-bottom:1px dashed rgba(244,237,226,.25)}
 .sj .sj-due{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:14px 0 0}
 .sj .sj-due span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--org)}
-.sj .sj-due b{font:700 36px/1 var(--dsp,inherit);letter-spacing:-.03em}
+.sj .sj-due b{font:700 36px/1 var(--dsp,inherit);letter-spacing:-.015em}
 html.mk[data-theme=dark] .sj .sj-bill-t,html.mk[data-theme=dark] .sj .sj-due span{color:var(--teal)}
 @media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .sj .sj-bill-t,html.mk:not([data-theme=light]) .sj .sj-due span{color:var(--teal)}}
 .sj .sj-go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:28px 0 0}
