@@ -33,7 +33,7 @@ export const GROUPES = [
     ['ajouter', 'Add to cart'], ['payer', 'Checkout', 1], ['plus', 'Add one, {name}'], ['moins', 'Remove one, {name}'],
   ] },
   { cle: 'festival', fr: 'Page d’une destination', en: 'Destination page', champs: [
-    ['presente', 'Makena presents · {country}'], ['photo', 'Makena party in {city}'], ['avant', 'until the first party'], ['bp_debut', 'First party'], ['bp_fin', 'Last party'], ['bp_jour', 'One day only'],
+    ['presente', 'Makena presents · {country}'], ['photo', 'Makena party in {city}'], ['avant', 'until the first party'], ['bp_debut', 'First party'], ['bp_fin', 'Last party'], ['bp_jour', 'One day only'], ['bp_jours', '{n} days'], ['bp_jour1', '1 day'],
     ['voir', 'See {year}'], ['derniere', 'Last time in *{city}.*'], ['un', '{n} event'], ['plusieurs', '{n} events'],
     ['filtre', 'Filter the {year} events by day'], ['tous_jours', 'All days'], ['tous', 'All'], ['tenue', 'Dress code: {dress}'],
     ['ambiance', 'The *vibe.*'], ['photos', 'Photos from Makena parties, scroll sideways'], ['savoir', 'Good to *know.*'], ['savoir_liste', 'Good to know, swipe sideways'],

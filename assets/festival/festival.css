@@ -299,8 +299,6 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-bp-l+.fs-bp-d{text-align:right}
 .fs-bp-l{position:relative;flex:1;min-width:36px;height:18px;color:var(--bp);container-type:inline-size}
 .fs-bp-l::before{content:"";position:absolute;inset:50% 0 auto;border-top:1.5px dashed currentColor;opacity:.6}
-.fs-bp-l svg{position:absolute;top:0;left:calc(50% - 9px);animation:fs-vol 1.5s cubic-bezier(.2,.8,.2,1) .3s both}
-@keyframes fs-vol{from{transform:translateX(calc(9px - 50cqw));opacity:0}}
 .fs-bp-o{display:flex;align-items:center;gap:6px;margin:8px 0 0;padding-top:7px;border-top:1px dashed var(--bp-l);font-size:13px;font-weight:500;line-height:1.3}
 .fs-bp::before,.fs-bp::after{content:"";position:absolute;bottom:29px;width:7px;height:13px;background:var(--sand)}
 .fs-bp::before{left:0;border-radius:0 7px 7px 0}.fs-bp::after{right:0;border-radius:7px 0 0 7px}
@@ -358,3 +356,11 @@ html.mk[data-theme=dark] .pk-or .pk-px b{color:#E8C75A}
 html.mk[data-theme=dark] .pk-or .pk-al{color:#D4AF37}
 html.mk[data-theme=dark] .pk-or .pk-ph li:not(.now){background:rgba(212,175,55,.1)}
 @media (prefers-color-scheme:dark){html.mk:not([data-theme=light]) .pk-or{--or:#D4AF37;--or-c:#F1DC8C;--pk-bg:linear-gradient(160deg,#2E2410 0%,#17120A 48%,#0F0C07 70%,#2A200C 100%);--pk-bc:#D4AF37;--pk-bw:2px}html.mk:not([data-theme=light]) .pk-or .pk-nm{color:#EBCB6B}html.mk:not([data-theme=light]) .pk-or .pk-px b{color:#E8C75A}html.mk:not([data-theme=light]) .pk-or .pk-al{color:#D4AF37}html.mk:not([data-theme=light]) .pk-or .pk-ph li:not(.now){background:rgba(212,175,55,.1)}}
+
+/* Carte des dates : pilule du nombre de jours à la place de l'avion, épingle du lieu dans une pastille */
+.fs-bp-l{display:flex;align-items:center;justify-content:center;height:24px}
+.fs-bp-n{position:relative;padding:2px 7px;border:1px solid var(--bp);border-radius:99px;background:var(--bp-e);color:var(--bp);font:700 12px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.fs-bp-o .fs-bp-pin{position:relative;flex:none;overflow:visible;min-width:22px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--bp) 18%,transparent);color:var(--bp);--pin-in:var(--bp-e)}
+.fs-bp-pin::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--bp);opacity:0;animation:fs-pin 2.8s ease-out 1s infinite}
+@keyframes fs-pin{0%{transform:scale(.8);opacity:.6}70%,100%{transform:scale(1.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fs-bp-pin::after{animation:none}}

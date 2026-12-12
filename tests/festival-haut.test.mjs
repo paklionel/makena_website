@@ -17,7 +17,7 @@ test('carte d’embarquement : dates, lieu et année, sur toute la largeur et co
       return {
         w: q.width, h: q.height, col: (cs => c.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))(getComputedStyle(c.parentElement)), texte: c.textContent.replace(/\s+/g, ' ').trim(), nom: c.getAttribute('aria-label'),
         dates: [...c.querySelectorAll('.fs-bp-d b')].map(x => x.textContent.trim()), mentions: [...c.querySelectorAll('.fs-bp-d small')].map(x => x.textContent.trim()),
-        lieu: c.querySelector('.fs-bp-o span').textContent.trim(), an: c.querySelector('.fs-bp-a').textContent.trim(), avion: !!c.querySelector('.fs-bp-l svg'),
+        lieu: c.querySelector('.fs-bp-o>span:not(.fs-bp-pin)').textContent.trim(), an: c.querySelector('.fs-bp-a').textContent.trim(), jours: (c.querySelector('.fs-bp-n') || {}).textContent, avion: !!c.querySelector('.fs-bp-l svg'), pin: !!c.querySelector('.fs-bp-o .fs-bp-pin svg'),
         petits: [...c.querySelectorAll('*')].filter(x => x.children.length === 0 && x.textContent.trim() && parseFloat(getComputedStyle(x).fontSize) < 12).length,
         deborde: [c, ...c.querySelectorAll('*')].filter(x => x.scrollWidth > x.clientWidth + 1 && !x.closest('svg')).map(x => x.className),
         ecran: q.left >= 0 && q.right <= innerWidth, page: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
@@ -26,7 +26,7 @@ test('carte d’embarquement : dates, lieu et année, sur toute la largeur et co
     });
     assert.deepEqual(r.dates, ['Sat 5 Jun', 'Sun 13 Jun'], String(w));
     assert.deepEqual(r.mentions, ['First party', 'Last party']);
-    assert.equal(r.lieu, 'Portimão, Portugal'); assert.equal(r.an, '2027'); assert.ok(r.avion);
+    assert.equal(r.lieu, 'Portimão, Portugal'); assert.equal(r.an, '2027'); assert.equal(r.jours, '9 days'); assert.ok(!r.avion, 'plus d’avion'); assert.ok(r.pin, 'épingle en pastille');
     assert.match(r.nom, /Jun 5–13, 2027/);
     assert.ok(Math.abs(r.w - r.col) <= 1, `${w} : ${r.w}px pour une colonne de ${r.col}px`);
     assert.ok(r.h <= 100, `${w} : haute de ${r.h}px`);
@@ -44,8 +44,8 @@ test('carte d’embarquement : sombre sur thème clair, sombre aussi sur thème 
   assert.equal(await fond({ colorScheme: 'dark' }), 'rgb(42, 34, 30)');
 });
 
-test('carte d’embarquement : l’avion glisse au chargement, pas en mouvement réduit', async () => {
-  const anim = async o => (await page('/afronation', o)).$eval('#top .fs-bp-l svg', el => getComputedStyle(el).animationName);
+test('carte d’embarquement : l’épingle du lieu pulse doucement, pas en mouvement réduit', async () => {
+  const anim = async o => (await page('/afronation', o)).$eval('#top .fs-bp-pin', el => getComputedStyle(el, '::after').animationName);
   assert.notEqual(await anim({}), 'none');
   assert.equal(await anim({ reducedMotion: 'reduce' }), 'none');
 });

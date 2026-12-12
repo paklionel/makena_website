@@ -128,13 +128,14 @@ export function titreStyle(d) {
 }
 
 /* Dates et lieu en carte d'embarquement : première soirée → avion → dernière soirée, puis ville, pays et année. */
-const AVION = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21.5 12c0 .7-.6 1.3-1.4 1.3h-5.2l-4.6 7.2H8.4l2.2-7.2H6.1l-1.6 2.1H2.9l1-3.4-1-3.4h1.6l1.6 2.1h4.5L8.4 3.5h1.9l4.6 7.2h5.2c.8 0 1.4.6 1.4 1.3z"/></svg>';
-const EPINGLE = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>';
+/* nombre de jours du premier au dernier event, bornes comprises ; 0 si une date manque */
+const jours = d => { const a = Date.parse(d.debut), b = Date.parse(d.fin); return Number.isFinite(a) && Number.isFinite(b) && b >= a ? Math.round((b - a) / 864e5) + 1 : 0; };
+const EPINGLE = '<span class="fs-bp-pin" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M12 2.5a6.8 6.8 0 0 0-6.8 6.8c0 4.6 5.6 11 6.3 11.8a.7.7 0 0 0 1 0c.7-.8 6.3-7.2 6.3-11.8A6.8 6.8 0 0 0 12 2.5z"/><circle cx="12" cy="9.3" r="2.6" fill="var(--pin-in)"/></svg></span>';
 const quai = (cle, iso) => { const t = jour(iso); return `<p class="fs-bp-d"><small>${th(cle)}</small><b>${JOURS[t.js]} ${t.j} ${MOIS[t.m - 1]}</b></p>`; };
 export function embarquement(d) {
   const seul = d.debut === d.fin, lieu = [d.ville, d.pays].filter(Boolean).join(', ');
   return `<div class="fs-bp${seul ? ' fs-bp--1' : ''}" role="group" aria-label="${e(`${periode(d.debut, d.fin)} · ${lieu}`)}">
-   <div class="fs-bp-v">${seul ? quai('festival.bp_jour', d.debut) : `${quai('festival.bp_debut', d.debut)}<span class="fs-bp-l" aria-hidden="true">${AVION}</span>${quai('festival.bp_fin', d.fin)}`}</div>
+   <div class="fs-bp-v">${seul ? quai('festival.bp_jour', d.debut) : `${quai('festival.bp_debut', d.debut)}<span class="fs-bp-l" aria-hidden="true">${jours(d) ? `<span class="fs-bp-n">${th(jours(d) > 1 ? 'festival.bp_jours' : 'festival.bp_jour1', { n: jours(d) })}</span>` : ''}</span>${quai('festival.bp_fin', d.fin)}`}</div>
    <p class="fs-bp-o">${EPINGLE}<span>${e(lieu)}</span><b class="fs-bp-a">${e(String(d.debut || '').slice(0, 4))}</b></p>
   </div>`;
 }
