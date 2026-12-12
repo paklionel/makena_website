@@ -27,7 +27,7 @@
 .ev .ev-lu li{padding:14px 16px;border-radius:16px;background:#1a1410;color:#f4ede2;display:flex;flex-direction:column;gap:4px}
 .ev .ev-lu small{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.08em}
 .ev .ev-lu b{font-size:18px;font-weight:600}
-.ev .ev-rg{font-size:14px;line-height:1.5;opacity:.75;padding-top:8px;padding-bottom:110px}
+.ev .ev-rg{font-size:14px;line-height:1.5;opacity:.75;padding-top:8px;padding-bottom:40px}
 
 @media (min-width:1100px){
  .ev .ev-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}

@@ -25,7 +25,7 @@ html.mk[data-theme=dark] .ac{--sand:#14100E;--sand2:#1D1815;--ink:#F3EBDD;--ink2
 .ac .btn.w{background:var(--sand);color:var(--ink)}
 .ac .btn:active{transform:scale(.96)}
 @media(hover:hover) and (pointer:fine){.ac .btn:hover{transform:translateY(-3px)}}
-.ac section{position:relative;padding-block:clamp(26px,5vw,60px)}
+.ac section{position:relative;padding-block:clamp(20px,3.5vw,40px)}
 .ac .dk{background:var(--ink);color:var(--sand)}
 /* thread (background) */
 /* header */
@@ -504,12 +504,12 @@ html.ac-js .ac .rv:not(.in){opacity:0;transform:translateY(34px)}
 .ac .sep{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(34px,9vw,70px);display:block;pointer-events:none;z-index:3}
 .ac .sep path{fill:var(--f)}
 .ac .hero>.sep{position:absolute;z-index:3}
-.ac .cal{margin-top:0;padding-top:30px;padding-bottom:calc(clamp(34px,9vw,70px) + 16px);z-index:1}
-.ac .cmg{padding-top:34px;padding-bottom:calc(clamp(34px,9vw,70px) + 30px);z-index:2}
+.ac .cal{margin-top:0;padding-top:30px;padding-bottom:calc(clamp(34px,9vw,70px) + 4px);z-index:1}
+.ac .cmg{padding-top:34px;padding-bottom:calc(clamp(34px,9vw,70px) + 8px);z-index:2}
 .ac .bandw{margin:-30px 0 -34px;padding:0;z-index:7;position:relative}
 .ac .band{background:var(--sand);color:var(--ink)}
-.ac .arc{clip-path:none;padding-top:46px;padding-bottom:calc(clamp(34px,9vw,70px) + 20px);z-index:3}
-.ac .pst{margin-top:0;clip-path:none;padding-top:22px;padding-bottom:calc(clamp(34px,9vw,70px) + 24px);z-index:2}
+.ac .arc{clip-path:none;padding-top:30px;padding-bottom:calc(clamp(34px,9vw,70px) + 6px);z-index:3}
+.ac .pst{margin-top:0;clip-path:none;padding-top:22px;padding-bottom:calc(clamp(34px,9vw,70px) + 8px);z-index:2}
 .ac .ab{margin-top:0;padding-top:30px;padding-bottom:6px;z-index:1}
 .ac .faq{padding-bottom:calc(clamp(34px,9vw,70px) + 18px)!important}
 .ac .join{margin-top:0;clip-path:none;padding-top:34px;z-index:1}

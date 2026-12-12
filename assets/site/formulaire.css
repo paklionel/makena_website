@@ -60,7 +60,7 @@ html.mk[data-theme=dark] .fo .vo-ch.is-ok label::after,html.mk[data-theme=dark] 
 .fo .fo-tel [aria-invalid=true]{border-color:#b42318;box-shadow:0 0 0 1px #b42318}
 .fo .vo-ch textarea{font:inherit;font-size:16px;line-height:1.5;padding:10px 14px;border-radius:14px;border:1px solid var(--bord,rgba(0,0,0,.2));background:var(--champ,#fff);color:var(--ink,#1a1410);width:100%;resize:vertical;min-height:120px}
 .fo .fo-aide{margin:0;font-size:14px;line-height:1.4;opacity:.75}
-.fo .fo-s{margin-top:44px}
+.fo .fo-s{margin-top:16px}
 .fo .fo-nv{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .fo .fo-n{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:22px;background:var(--paper,#fff);border:1px solid var(--line)}
 .fo .fo-n.is-top{background:var(--noir,#1a1410);color:var(--creme,#f4ede2);border:2px solid var(--c1)}
@@ -69,9 +69,9 @@ html.mk[data-theme=dark] .fo .vo-ch.is-ok label::after,html.mk[data-theme=dark] 
 .fo .fo-st{font-size:15px;opacity:.8}
 .fo .fo-n ul{margin:10px 0 0;padding-left:1.2em;display:grid;gap:6px;font-size:16px;line-height:1.45}
 .fo .vo-ok-box:not([hidden]){display:grid;gap:12px;justify-items:start}
-.fo .fs-fq{padding-bottom:110px}
+.fo .fs-fq{padding-bottom:40px}
 @media (min-width:1100px){
- .fo .fo-top{padding:120px 0 56px}
+ .fo .fo-top{padding:120px 0 28px}
  .fo .fo-g{grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);gap:56px;align-items:start}
  .fo .fo-side{position:sticky;top:88px}
  .fo .fo-carte{padding:30px}

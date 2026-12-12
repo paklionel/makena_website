@@ -2,7 +2,7 @@
 .fs{--fs-sun:var(--sunt)}
 .fs .fs-h2{font:700 clamp(22px,1.8vw + 14px,36px)/1.1 var(--dsp);letter-spacing:-.03em}
 .fs .fs-h2 em{font-style:normal;color:var(--fs-sun)}
-.fs section{padding:34px 0 40px}
+.fs section{padding:26px 0 28px}
 .fs .fs-sub{margin-top:10px;color:var(--mut)}
 
 /* apparition au défilement : seulement quand le script tourne */

@@ -65,7 +65,7 @@
 .vo .vo-envoi{width:100%;margin-top:6px}
 .vo .vo-ok-box h3{font-size:22px;margin:0}
 .vo .vo-ok-box p{font-size:16px;line-height:1.5}
-.vo #faq{padding-bottom:110px}
+.vo #faq{padding-bottom:40px}
 
 /* page /trips */
 .vs .vs-top{padding:96px 0 24px;background:var(--sand)}
@@ -99,7 +99,7 @@ html.mk[data-theme=dark] .vs .vs-c{--cb:#F4EDE2;--ct:#1A1410;--cm:#6B5B4E;--ca:#
 .vs .vs-bt{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;min-width:150px;padding:0 20px;border-radius:99px;background:var(--ca);color:var(--co);font-weight:700;font-size:16px;white-space:nowrap;transition:transform .2s var(--e)}
 .vs .vs-bt svg{transition:transform .2s var(--e)}
 .vs .vs-c:active .vs-bt{transform:scale(.97)}
-.vs .vs-pa{padding:40px 0 110px}
+.vs .vs-pa{padding:40px 0 40px}
 @media (hover:hover) and (pointer:fine){.vs .vs-c:hover{transform:translateY(-3px)}.vs .vs-c:hover .vs-bt svg{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.vs .vs-c,.vs .vs-bt,.vs .vs-bt svg{transition:none}}
 
