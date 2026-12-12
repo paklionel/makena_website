@@ -38,10 +38,10 @@ test('carte d’embarquement : dates, lieu et année, sur toute la largeur et co
   }
 });
 
-test('carte d’embarquement : sombre sur thème clair, crème sur thème sombre', async () => {
+test('carte d’embarquement : sombre sur thème clair, sombre aussi sur thème sombre (A4)', async () => {
   const fond = async o => (await page('/afronation', o)).$eval('#top .fs-bp', el => getComputedStyle(el).backgroundColor);
   assert.equal(await fond({ colorScheme: 'light' }), 'rgb(26, 20, 16)');
-  assert.equal(await fond({ colorScheme: 'dark' }), 'rgb(244, 237, 226)');
+  assert.equal(await fond({ colorScheme: 'dark' }), 'rgb(42, 34, 30)');
 });
 
 test('carte d’embarquement : l’avion glisse au chargement, pas en mouvement réduit', async () => {

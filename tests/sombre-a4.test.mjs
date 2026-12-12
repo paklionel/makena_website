@@ -70,3 +70,11 @@ for (const mode of ['systeme', 'choix']) test(`sombre (${mode}) : plaque or du g
   assert.ok(r.bw >= 2 && or(r.bc), `bordure ${r.bw} ${r.bc}`);
   assert.ok(or(r.nm), `nom ${r.nm}`); assert.ok(or(r.px), `prix ${r.px}`);
 });
+
+for (const mode of ['systeme', 'choix']) test(`sombre (${mode}) : carte des dates de la destination sombre, accents cyan, bordure fine`, async () => {
+  const p = await page('/afronation', mode);
+  const r = await p.$eval('.fs-bp', el => { const s = getComputedStyle(el); return { f: s.backgroundColor, t: s.color, bw: parseFloat(s.borderTopWidth) }; });
+  assert.ok(lum(r.f) < 0.05, `fond ${r.f}`);
+  assert.ok(contraste(r.t, r.f) >= 7, `texte ${r.t}`);
+  assert.ok(r.bw >= 1, 'bordure');
+});
