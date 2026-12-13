@@ -20,9 +20,9 @@ test('fusion : clé inconnue ignorée, vide ou non-texte = texte d’origine', (
 });
 
 test('th échappe le texte et les valeurs, *mot* devient <em> ; tt reste brut', () => {
-  definirTextes({ festival: { derniere: '<b>Last</b> in *{city}.*' } });
-  assert.equal(th('festival.derniere', { city: 'D&C' }), '&lt;b&gt;Last&lt;/b&gt; in <em>D&amp;C.</em>');
-  assert.equal(tt('festival.derniere', { city: 'D&C' }), '<b>Last</b> in D&C.');
+  definirTextes({ festival: { presente: '<b>Last</b> in *{city}.*' } });
+  assert.equal(th('festival.presente', { city: 'D&C' }), '&lt;b&gt;Last&lt;/b&gt; in <em>D&amp;C.</em>');
+  assert.equal(tt('festival.presente', { city: 'D&C' }), '<b>Last</b> in D&C.');
   definirTextes(null);
 });
 

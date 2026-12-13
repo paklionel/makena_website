@@ -34,7 +34,7 @@ for (const [chemin, type, n] of CAS) test(`${chemin} : soirées ${type} de 2027 
   assert.equal(new Set(r.avenir.map(c => c.nom + c.lien)).size, r.avenir.length, 'aucun doublon');
   assert.ok(r.passe.length >= 1 && r.passe.length <= 4, `l'an dernier : ${r.passe.length}`);
   assert.ok(r.passe.every(c => c.type === type && !c.cmd));
-  assert.equal(r.voirPasse, '/afronation#recap');
+  assert.equal(r.voirPasse, '', 'plus de lien vers le bloc retiré de la page destination');
   assert.ok(r.mots > 350, `texte assez riche (${r.mots} mots)`);
   assert.deepEqual(p.errs, []);
   await ctx.close();

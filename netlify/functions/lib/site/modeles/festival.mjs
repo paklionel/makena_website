@@ -76,6 +76,7 @@ export const schema = [
   { cle: 'galerie_etiquette', type: 'texte', libelle: L('Ajouter les photos de la médiathèque qui ont l’étiquette…', 'Add media library items tagged…'), max: 40, aide: L('Ex. portimao. Elles s’ajoutent après les photos de cette galerie.', 'E.g. portimao. They come after this gallery’s own photos.') },
   { cle: 'galerie', type: 'liste', libelle: L('Galerie', 'Gallery'), champs: [
     { cle: 'photo', type: 'image', libelle: L('Photo', 'Photo'), requis: true }, T('alt', 'Description de la photo', 'Photo description', { requis: true }), { cle: 'video', type: 'video', libelle: L('Vidéo courte et muette (facultative, remplace la photo ; MP4 ou WebM, 4 Mo max)', 'Short muted video (optional, replaces the photo; MP4 or WebM, 4 MB max)') }] },
+  { cle: 'plan_actif', type: 'booleen', libelle: L('Afficher « Plan your week » (bon à savoir + guides) sur la page', 'Show “Plan your week” (good to know + guides) on the page'), aide: L('Éteint : le bloc est masqué.', 'Off: the block is hidden.') },
   { cle: 'infos', type: 'liste', libelle: L('Bon à savoir', 'Good to know'), champs: [
     { cle: 'icone', type: 'choix', libelle: L('Icône', 'Icon'), requis: true, valeurs: ['avion', 'carte', 'tshirt', 'lune', 'calendrier', 'horloge', 'billet', 'soleil'] },
     T('titre', 'Titre', 'Title', { requis: true }), TL('texte', 'Texte', 'Text', { requis: true })] },
@@ -85,8 +86,6 @@ export const schema = [
   { cle: 'faq_lien', type: 'groupe', libelle: L('Lien vers toutes les questions', 'Link to all questions'), champs: LIEN },
   { cle: 'guides', type: 'liste', libelle: L('Guides', 'Guides'), champs: [
     T('titre', 'Titre', 'Title', { requis: true }), T('texte', 'Texte', 'Text', { requis: true }), { cle: 'lien', type: 'lien', libelle: L('Lien', 'Link'), requis: true }] },
-  { cle: 'autres', type: 'liste', libelle: L('Autres villes', 'Other cities'), champs: [
-    T('ville', 'Ville', 'City', { requis: true }), T('dates', 'Dates', 'Dates', { requis: true }), { cle: 'lien', type: 'lien', libelle: L('Lien', 'Link'), requis: true }] },
 ];
 
 const NOM_TYPE = { jour: () => tt('partage.type_jour'), nuit: () => tt('partage.type_nuit'), bateau: () => tt('partage.type_bateau') };
@@ -151,7 +150,7 @@ function haut(d) {
   <p class="fs-accroche">${e(d.accroche)}</p>
   <div class="fs-cd" data-cible="${e(instant(d.debut, null, d.ville, d.pays))}" aria-hidden="true" hidden>${compte('festival.avant', true)}</div>
   ${d.statut === 'annonce' && bientot(ouv(d.ouverture)) ? `<p class="fs-ouv mk-mono">${th('festival.vente_le', { date: `${jourMois(d.ouverture)}, ${d.ouverture.slice(0, 4)}` })}</p>` : ''}
-  <div class="fs-bt">${lesPasses(d).length ? `<a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a>` : `<a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>`}${(d.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#programme">${th('festival.voir_programme')}</a>` : (ed.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#recap">${th('festival.voir', { year: ed.annee })}</a>` : ''}</div>
+  <div class="fs-bt">${lesPasses(d).length ? `<a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a>` : `<a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>`}${(d.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#programme">${th('festival.voir_programme')}</a>` : ''}</div>
  </div></div>
 </section>`;
 }
@@ -200,13 +199,14 @@ function parJour(liste, annee) {
   const evs = [...liste].sort((a, b) => (a.date + (a.debut || '')).localeCompare(b.date + (b.debut || '')));
   const jours = [];
   for (const ev of evs) { if (!jours.length || jours.at(-1)[0] !== ev.date) jours.push([ev.date, []]); jours.at(-1)[1].push(ev); }
-  const seg = [`<button type="button" data-j="" aria-pressed="true" aria-label="${e(tt('festival.tous_jours'))}"><b>${th('festival.tous')}</b></button>`];
+  const seg = [];
   const grp = [];
   for (const [j, l] of jours) {
     const t = jour(j), n = l.length;
     seg.push(`<button type="button" data-j="${e(j)}" aria-pressed="false" aria-label="${JOURS_LONG[t.js]}, ${MOIS_LONG[t.m - 1]} ${t.j}"><small>${JOURS[t.js]}</small><b>${t.j}</b></button>`);
     grp.push(`<div class="fs-jour" data-j="${e(j)}"><h3><span class="fs-jd">${JOURS_LONG[t.js]}, ${MOIS_LONG[t.m - 1]} ${t.j}</span><i aria-hidden="true"></i><span class="fs-jn">${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</span></h3>${l.map(carte).join('')}</div>`);
   }
+  seg.push(`<button type="button" data-j="" aria-pressed="true" aria-label="${e(tt('festival.tous_jours'))}"><b>${th('festival.tous')}</b></button>`);
   return { n: evs.length, html: `<div class="fs-seg" role="group" aria-label="${e(tt('festival.filtre', { year: annee }))}" hidden><span class="fs-bb" aria-hidden="true"></span>${seg.join('')}</div>\n <div class="fs-vue">${grp.join('')}</div>` };
 }
 
@@ -300,21 +300,6 @@ function programme(d) {
 </div></section>`;
 }
 
-/** Édition précédente : en entier sans programme à venir, repliée sinon (le programme passe d'abord). */
-function recap(d) {
-  const ed = d.edition_passee || {};
-  if (!(ed.evenements || []).length) return '';
-  const { n, html } = parJour(ed.evenements, ed.annee);
-  const titre = `<h2 class="fs-h2 fs-rv">${th('festival.derniere', { city: String(d.ville).replace(/\.$/, '') })}</h2>
- <p class="mk-mono fs-sub">${e(periode(ed.debut, ed.fin))} · ${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</p>`;
-  /* quelques soirées seulement (festival.js masque le reste), puis « See all » ; tout reste lisible sans JS */
-  const corps = `${html}\n <button type="button" class="mk-btn mk-btn--line fs-tout" aria-expanded="false" aria-controls="recap" hidden>${th('festival.passee', { n, year: ed.annee })}</button>`;
-  return `<section class="fs-rc${(d.evenements || []).length ? ' fs-rc2' : ''}" id="recap" data-apercu="${(d.evenements || []).length ? 2 : 4}"><div class="mk-wrap">
- ${titre}
- ${corps}
-</div></section>`;
-}
-
 /** Pages « Plan your week » (guides) : les soirées de la destination liée, filtrées par type, avec la billetterie sur
  *  chacune, puis quelques soirées de l'édition passée. Sans soirée du type au programme : toute la semaine en vente. */
 export function soireesGuide(f0, { type = 'tout', passees = 4, repertoire } = {}) {
@@ -339,7 +324,6 @@ export function soireesGuide(f0, { type = 'tout', passees = 4, repertoire } = {}
  <h2 class="fs-h2 fs-rv">${th('pages.an_dernier', { year: ed.annee })}</h2>
  <p class="mk-mono fs-sub">${e(periode(ed.debut, ed.fin))}</p>
  <div class="fs-vue">${anciens.map(carte).join('')}</div>
- <a class="mk-btn mk-btn--line fs-plus" href="${lien}#recap">${th('festival.passee', { n: (ed.evenements || []).length, year: ed.annee })} →</a>
 </div></section>` : '';
   return { avenir, passe };
 }
@@ -349,10 +333,14 @@ const section = (cls, id, titre, corps) => `<section class="${cls}" id="${id}"><
 const galerie = d => (d.galerie.length ? section('fs-gal', 'gal', th('festival.ambiance'),
   `<div class="fs-strip" tabindex="0" role="group" aria-label="${e(tt('festival.photos'))}">${d.galerie.map(g => `<figure class="fs-gp"><img src="${img(g.photo)}" alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async">${videoMuette(g.video, imageSure(g.photo), g.alt)}</figure>`).join('')}</div>`) : '');
 
-/* Good to know : cartes à faire défiler (doigt, souris, clavier), numérotées, barre de progression dessous */
-const infos = d => (d.infos.length ? section('fs-gk', 'know', th('festival.savoir'),
-  `<div class="fs-gw"><ul class="fs-gl" tabindex="0" role="group" aria-label="${e(tt('festival.savoir_liste'))}">${d.infos.map((i, n) => `<li class="fs-gi fs-rv"><div class="fs-gh"><span class="fs-ico">${svg(i.icone)}</span><span class="fs-gn mk-mono">${String(n + 1).padStart(2, '0')}</span></div><h3>${e(i.titre)}</h3><p>${e(i.texte)}</p></li>`).join('')}</ul>
- <div class="fs-gb" aria-hidden="true"><i></i></div></div>`) : '');
+/* Plan your week (maquette F3) : les infos pratiques en liste compacte, puis les guides en tuiles de couleur.
+   Masqué tant que l'admin ne l'active pas. */
+function plan(d) {
+  if (!d.plan_actif || !(d.infos.length || d.guides.length)) return '';
+  const liste = d.infos.length ? `<ul class="fs-pl">${d.infos.map(i => `<li class="fs-rv"><span class="fs-ico">${svg(i.icone)}</span><span><h3>${e(i.titre)}</h3><p>${e(i.texte)}</p></span></li>`).join('')}</ul>` : '';
+  const tuiles = d.guides.length ? `<p class="fs-pk mk-mono">${th('festival.plus_loin')}</p><div class="fs-pg2">${d.guides.map(g => `<a href="${href(g.lien)}"><span class="mk-mono">${th('festival.guide')}</span><b>${e(g.titre)} <i aria-hidden="true">→</i></b></a>`).join('')}</div>` : '';
+  return section('fs-pw', 'plan', th('festival.guides'), `${liste}\n ${tuiles}`);
+}
 
 function faq(d) {
   if (!d.faq.length) return '';
@@ -360,12 +348,6 @@ function faq(d) {
   const plus = d.faq_lien && d.faq_lien.href ? `<a class="mk-btn mk-btn--line fs-plus" href="${href(d.faq_lien.href)}">${e(d.faq_lien.texte)} →</a>` : '';
   return section('fs-fq', 'faq', th('partage.reponses'), `${qs}\n ${plus}`);
 }
-
-const guides = d => (d.guides.length ? section('fs-gu', 'guides', th('festival.guides'),
-  `<ul class="fs-gds">${d.guides.map(g => `<li><a class="fs-gd" href="${href(g.lien)}"><b>${e(g.titre)}</b><span>${e(g.texte)}</span><span class="fs-go">${th('festival.lire_guide')} <i aria-hidden="true">→</i></span></a></li>`).join('')}</ul>`) : '');
-
-const autres = d => (d.autres.length ? section('fs-mo', 'more', th('festival.autres'),
-  `<ul class="fs-nxs">${d.autres.map(a => `<li><a class="fs-nx" href="${href(a.lien)}"><b>${e(a.ville)}</b><span>${e(a.dates)}</span><i aria-hidden="true">→</i></a></li>`).join('')}</ul>`) : '');
 
 export function rendre(d0, ctx) {
   const d1 = avecOuverture(d0);
@@ -386,7 +368,7 @@ export function rendre(d0, ctx) {
     },
     tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>${lesPasses(d).length ? '\n<script src="/assets/festival/passes.js" defer></script>' : ''}`,
     classe: 'fs',
-    corps: [haut, passes, programme, recap, galerie, infos, faq, guides, autres].map(f => f(d)).filter(Boolean).join('\n'),
+    corps: [haut, passes, programme, galerie, plan, faq].map(f => f(d)).filter(Boolean).join('\n'),
     barre: lesPasses(d).length
       ? `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${th('passes.barre', { price: desPass(lesPasses(d)) })}</b></span><a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a></div>`
       : `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.ville)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`,

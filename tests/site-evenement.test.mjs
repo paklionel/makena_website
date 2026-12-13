@@ -62,9 +62,9 @@ test('anciennes adresses : 301 vers /events/…', async () => {
   }
 });
 
-test('festival D.C. : chaque soirée 2026 mène à sa page', async () => {
+test('festival D.C. : les soirées 2026 ne sont plus listées (2026-12-13)', async () => {
   const h = await rendu('/afro-plus-dc');
-  for (const neuf of Object.values(ANCIENNES).filter(c => c.includes('/dc-'))) assert.ok(h.includes(`href="${neuf}"`), neuf);
+  for (const neuf of Object.values(ANCIENNES).filter(c => c.includes('/dc-'))) assert.ok(!h.includes(`href="${neuf}"`), neuf);
 });
 
 let srv, b;
