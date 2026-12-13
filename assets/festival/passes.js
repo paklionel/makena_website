@@ -43,6 +43,7 @@
       /* sans release active connue, on garde le marquage du serveur (la première release, celle du prix affiché) */
       if (i >= 0) li.className = m === j ? 'now' : (m < j || (x && x.soldOut)) ? 'done' : '';
       if (x) li.querySelector('b').textContent = fmt(x.amount, x.currency || cur);
+      li.dataset.so = T('complet', 'Sold out');
     });
     if (mtc) mtc.hidden = lis.length - 1 - j <= 2;
     /* la release en cours visible, la précédente juste avant elle */
@@ -166,6 +167,11 @@
     for (let i = 0; i < Math.min(10, Math.max(1, x.fois || 1)); i++) suite = suite.then(fait => fait && ajouter(c, null));
     suite.then(fait => { if (fait) retirer(x.retirer || []); });
   });
+  /* Switch lancé depuis le panier d'une autre page : repris ici, une seule fois */
+  try {
+    const rep = JSON.parse(sessionStorage.getItem('mk_switch') || 'null');
+    if (rep && rep.pass) { sessionStorage.removeItem('mk_switch'); setTimeout(() => d.dispatchEvent(new CustomEvent('mk:pass-switch', { detail: rep, cancelable: true })), 0); }
+  } catch (e) { /* stockage indisponible : rien à reprendre */ }
 
   function ajouter(c, events) {
     const p = { id: c.dataset.pass, name: c.dataset.nom, price: PRIX[c.dataset.pass] || +c.dataset.prix, currency: c.dataset.devise, erreurDevise: T('devise', 'Please checkout tickets in one currency at a time.') };

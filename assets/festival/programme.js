@@ -54,8 +54,10 @@
     const MAX = +t.dataset.max || 10, out = t.querySelector('output'), mi = t.querySelector('.fs-qm'), pl = t.querySelector('.fs-qp'), aj = t.querySelector('.fs-add');
     let q = 1;
     const maj = () => { out.textContent = q; mi.disabled = q <= 1; pl.setAttribute('aria-disabled', String(q >= MAX)); };
-    mi.addEventListener('click', () => { if (q > 1) { q--; maj(); } });
-    pl.addEventListener('click', () => { if (q < MAX) { q++; maj(); } charger().catch(() => {}); });
+    /* déjà au panier : changer la quantité propose d'en ajouter (« Add more ») */
+    const plus = () => { if (aj.classList.contains('is-in')) aj.textContent = T('festival.ajouter_plus', 'Add more'); };
+    mi.addEventListener('click', () => { if (q > 1) { q--; maj(); plus(); } });
+    pl.addEventListener('click', () => { if (q < MAX) { q++; maj(); plus(); } charger().catch(() => {}); });
     aj.addEventListener('click', () => {
       if (t.classList.contains('is-out')) return;
       aj.disabled = true;
@@ -107,11 +109,14 @@
   function cacher() { if (!barre || barre.hidden) return; barre.hidden = true; d.body.classList.remove('fs-cb-on'); }
   const hauteur = () => d.body.style.setProperty('--fs-cb-h', barre.offsetHeight + 'px');
   /* déplier / replier : la liste grandit ou se referme en hauteur (rien en mouvement réduit) */
+  /* nom trop long pour la ligne : texte réduit d'un cran (13 → 12 px) avant de couper le nom */
+  const serrer = () => { const ls = barre && barre.querySelector('.fs-cb-ls'); if (!ls || ls.hidden) return;
+    ls.querySelectorAll('li').forEach(li => { li.classList.remove('is-serre'); const n = li.querySelector('.fs-cb-n'); if (n && n.scrollWidth > n.clientWidth + 1) li.classList.add('is-serre'); }); };
   function basculer() {
     const w = barre.querySelector('.fs-cb-lw'), ls = barre.querySelector('.fs-cb-ls');
     ouvert = !ouvert; barre.dataset.ouvert = String(ouvert); libelle();
     if (ouvert) {
-      ls.hidden = false;
+      ls.hidden = false; serrer();
       if (!RM()) { const h = ls.offsetHeight; w.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
       hauteur();
     } else if (RM()) { ls.hidden = true; hauteur(); }
@@ -144,9 +149,17 @@
       billets += i.quantity; total += prix;
       const li = d.createElement('li'), q = d.createElement('span'), nm = d.createElement('span'), p = d.createElement('b');
       q.className = 'fs-cb-d' + (k % 2 ? ' fs-cb-d2' : ''); q.textContent = t.dataset.quand;
-      nm.textContent = `${t.dataset.soiree} × ${i.quantity}`; p.textContent = fmt(prix);
-      li.append(q, ' ', nm, ' ', p); ul.append(li);
+      const n = d.createElement('span'), x2 = d.createElement('span'); n.className = 'fs-cb-n'; x2.className = 'fs-cb-q';
+      n.textContent = t.dataset.soiree; x2.textContent = `\u00a0× ${i.quantity}`; nm.append(n, x2); p.textContent = fmt(prix);
+      /* corriger une erreur : − et + (1 à 10), ✕ retire la ligne */
+      const ed = d.createElement('span'); ed.className = 'fs-cb-ed';
+      const bouton = (cls, txt, label, off) => { const x = d.createElement('button'); x.type = 'button'; x.className = cls; x.dataset.id = i.ticketId; x.textContent = txt; x.setAttribute('aria-label', label); x.disabled = !!off; ed.append(x); };
+      bouton('fs-cb-qm', '−', T('festival.ligne_moins', 'One less for {name}', { name: t.dataset.soiree }), i.quantity <= 1);
+      bouton('fs-cb-qp', '+', T('festival.ligne_plus', 'One more for {name}', { name: t.dataset.soiree }), i.quantity >= (+t.dataset.max || 10));
+      bouton('fs-cb-x', '✕', T('festival.ligne_retirer', 'Remove {name}', { name: t.dataset.soiree }));
+      li.append(q, ' ', nm, ' ', p, ed); ul.append(li);
     });
+    serrer();
     barre.querySelector('.fs-cb-t small').textContent = (billets > 1 ? T('evenement.billets_n', '{n} tickets', { n: billets }) : T('evenement.billet_1', '1 ticket'))
       + ' · ' + (soirees > 1 ? T('festival.soirees_n', '{n} parties', { n: soirees }) : T('festival.soiree_1', '1 party'));
     barre.querySelector('.fs-cb-t b').textContent = fmt(total);
@@ -166,7 +179,8 @@
     const places = ls.reduce((s, i) => s + i.quantity, 0), gens = Math.max(...ls.map(i => i.quantity));
     const besoin = p => (p.choix ? places : k);
     const ok = passes().filter(p => p.n > besoin(p) && ls.every(i => p.soirees.includes(i.ticketId)));
-    const cible = k < 2 ? null : k >= 4 ? ok[ok.length - 1] : ok[0];
+    /* plusieurs soirées : 2 → le plus petit pass, 4 et plus → le plus grand ; une soirée à plusieurs : le plus petit pass au choix qui couvre les places */
+    const cible = k >= 2 ? (k >= 4 ? ok[ok.length - 1] : ok[0]) : places >= 2 ? ok.find(p => p.choix) : null;
     const fois = cible && !cible.choix ? gens : 1, cout = cible ? cible.prix * fois : 0, unite = total / places;
     if (!cible || cout <= total || cible.prix / cible.n >= unite) { if (!of.hidden) { of.hidden = true; hauteur(); } return; }
     const plus = fmt(cout - total), tout = cible.n === Math.max(...passes().map(p => p.n)) && k >= 4, reste = cible.n - besoin(cible);
@@ -203,7 +217,16 @@
   }
 
   d.addEventListener('makena:cart', suivre);
-  addEventListener('resize', () => { if (barre && !barre.hidden) hauteur(); });
+  d.addEventListener('click', e => {
+    const x = e.target.closest('.fs-cb-ed button'); if (!x || x.disabled) return;
+    charger().then(c => { panier = c;
+      if (x.classList.contains('fs-cb-x')) c.remove(x.dataset.id); else c.quantite(x.dataset.id, x.classList.contains('fs-cb-qp') ? 1 : -1);
+      suivre();
+      /* la liste est redessinée : le focus revient sur le même bouton de la même ligne (ou sur Details si la ligne est partie) */
+      const m = barre && (barre.querySelector(`.fs-cb-ed .${x.classList[0]}[data-id="${CSS.escape(x.dataset.id)}"]:not(:disabled)`) || barre.querySelector('.fs-cb-tg'));
+      if (m && !barre.hidden) m.focus(); }).catch(() => {});
+  });
+  addEventListener('resize', () => { if (barre && !barre.hidden) { serrer(); hauteur(); } });
   suivre();
   /* panier déjà rempli sur une autre visite : le charger pour que la barre suive ses changements */
   if (lignesDuPanier().some(i => i && parId.has(i.ticketId))) charger().then(c => { panier = c; suivre(); }).catch(() => {});

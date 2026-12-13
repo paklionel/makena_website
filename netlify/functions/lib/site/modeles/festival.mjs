@@ -248,8 +248,8 @@ const OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5
 const NON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
 function cartePass({ p, b }, d, top) {
-  const choix = catalogue.choixDuPass(p.billet_id);
-  const soirees = choix ? choix.soirees : b.includedEventIds;
+  const choix = catalogue.choixDuPass(p.billet_id, d.evenements);
+  const soirees = choix ? choix.soirees : catalogue.soireesIncluses(p.billet_id, d.evenements);
   const evs = (d.evenements || []).filter(ev => soirees.includes(ev.billet_id));
   const n = choix ? choix.nombre : soirees.length;
   const tiers = catalogue.getTicketTiers(b), t1 = tiers[0];
@@ -284,7 +284,7 @@ const ICONE_TYPE = {
 
 /** Feuille de choix : soirées des pass au choix, groupées par jour ; le script n'affiche que celles du pass ouvert. */
 function feuille(d, ps) {
-  const ids = new Set(ps.flatMap(({ p }) => (catalogue.choixDuPass(p.billet_id) || { soirees: [] }).soirees));
+  const ids = new Set(ps.flatMap(({ p }) => (catalogue.choixDuPass(p.billet_id, d.evenements) || { soirees: [] }).soirees));
   const evs = (d.evenements || []).filter(ev => ids.has(ev.billet_id)).sort((a, b) => (a.date + (a.debut || '')).localeCompare(b.date + (b.debut || '')));
   if (!evs.length) return '';
   const jours = [];

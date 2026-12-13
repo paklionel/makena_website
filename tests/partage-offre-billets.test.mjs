@@ -4,7 +4,7 @@
 // - billets d'une soirée (B1) : description facultative et autres billets avec leurs propres releases.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, serveur, horsLigne } from './aide.mjs';
+import { chromium, serveur, horsLigne, toutVoir } from './aide.mjs';
 process.env.MK_SOIREES_OUVERTES = '1';
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
@@ -13,7 +13,7 @@ after(async () => { await b.close(); srv.close(); });
 const page = async (chemin = '/afronation', o = {}) => {
   const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, ...o }); await horsLigne(ctx);
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-  await p.goto(srv.url + chemin, { waitUntil: 'load' }); return p;
+  await p.goto(srv.url + chemin, { waitUntil: 'load' }); await toutVoir(p); return p;
 };
 
 test('partage : une icône discrète de 44 px à droite du nom de chaque soirée, nom toujours sur une ligne', async () => {
@@ -84,6 +84,35 @@ test('bandeau pass : rien pour 1 soirée, 3X pour 2, le pass suivant pour 3, le 
   await ajouter(p, 3);
   o = await offre(p);
   assert.equal(o.pass, ps.at(-1).id); assert.match(o.texte, /^All \d+ parties for €\d+ more\./); assert.equal(o.vip, ps.at(-1).or);
+  assert.deepEqual(p.errs, []);
+});
+
+test('bandeau pass : une seule soirée pour 2 personnes propose le 3X, pour 3 le pass au choix suivant, rien quand le pass ne fait pas monter le panier', async () => {
+  const p = await page();
+  const ps = (await passes(p)).filter(x => !x.or);
+  await ajouter(p, 0, 2);
+  let o = await offre(p);
+  assert.ok(o, 'bandeau affiché pour 2 places');
+  assert.equal(o.pass, ps.find(x => x.n > 2).id); assert.match(o.texte, /^One more party for €\d+\./);
+  const p2 = await page();
+  await ajouter(p2, 0, 3);
+  o = await offre(p2);
+  assert.equal(o.pass, ps.find(x => x.n > 3).id);
+  const p3 = await page();
+  await ajouter(p3, 0, 4);
+  assert.equal(await offre(p3), null, '4 × 15 € : Elite à 59 € ne fait pas monter le panier, pas de proposition');
+  assert.deepEqual(p.errs, []);
+});
+
+test('après Add to cart, changer la quantité transforme « In cart » en « Add more »', async () => {
+  const p = await page();
+  await ajouter(p, 0);
+  const dr = (await p.$$('#programme .fs-dr'))[0], aj = await dr.$('.fs-add');
+  assert.match(await aj.textContent(), /In cart · 1/);
+  await (await dr.$('.fs-qp')).click();
+  assert.equal((await aj.textContent()).trim(), 'Add more');
+  await aj.click();
+  await p.waitForFunction(() => /In cart · 3/.test(document.querySelector('#programme .fs-dr .fs-add').textContent));
   assert.deepEqual(p.errs, []);
 });
 

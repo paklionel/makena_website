@@ -5,7 +5,7 @@
 // - « Most popular » sur les soirées les plus vendues, sans aucun chiffre.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, serveur, horsLigne } from './aide.mjs';
+import { chromium, serveur, horsLigne, toutVoir } from './aide.mjs';
 process.env.MK_SOIREES_OUVERTES = '1';
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
@@ -15,7 +15,7 @@ const page = async (chemin = '/afronation', o = {}, avant = null) => {
   const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, ...o }); await horsLigne(ctx);
   if (avant) await avant(ctx);
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-  await p.goto(srv.url + chemin, { waitUntil: 'load' }); return p;
+  await p.goto(srv.url + chemin, { waitUntil: 'load' }); await toutVoir(p); return p;
 };
 const ajouter = async (p, i) => {
   const dr = (await p.$$('#programme .fs-dr'))[i];
