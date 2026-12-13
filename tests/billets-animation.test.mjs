@@ -11,7 +11,8 @@ before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
 const PAGE = '/events/portimao-2027-all-white-night';
-const T = (id, nom, montant, cap, rest, extra = {}) => ({ id, name: nom, amount: montant, currency: 'eur', capacity: cap, remaining: rest, soldOut: rest === 0, lowInventory: false, active: false, ...extra });
+/* forme publique : jamais de stock, seulement la part restante arrondie à 5 % */
+const T = (id, nom, montant, cap, rest, extra = {}) => ({ id, name: nom, amount: montant, currency: 'eur', reste: Math.min(100, Math.max(5, Math.round(rest / cap * 20) * 5)), soldOut: rest === 0, lowInventory: false, active: false, ...extra });
 const DISPO = { events: [{ ticketId: 'pt27_all_white_night', soldOut: false,
   tiers: [T('tier_1', 'Community Release', 1500, 20, 0), T('tier_2', 'Early Bird', 2000, 30, 0), T('tier_3', 'First Release', 2500, 80, 40, { active: true }),
     T('tier_4', 'Second Release', 3000, 170, 170), T('tier_5', 'Third Release', 4000, 200, 200), T('tier_6', 'Final Release', 5000, 100, 100)] }] };

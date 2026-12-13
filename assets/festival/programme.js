@@ -194,9 +194,10 @@
   }
   /* ── « Most popular » : les 3 soirées les plus vendues de la page (ventes > 0), sans jamais montrer de chiffre ── */
   function populaires(evs) {
-    const ventes = new Map();
-    evs.forEach(v => { const t = parId.get(v.ticketId); if (!t || v.soldOut) return; const n = (v.tiers || []).reduce((s, x) => s + (Number(x.sold) || 0), 0); ventes.set(t.dataset.ev, (ventes.get(t.dataset.ev) || 0) + n); });
-    const top = new Set([...ventes].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([ev]) => ev));
+    /* rang donné par le serveur (1 = le plus vendu) : le meilleur billet de chaque soirée compte */
+    const rangs = new Map();
+    evs.forEach(v => { const t = parId.get(v.ticketId); if (!t || v.soldOut || !v.rang) return; const ev = t.dataset.ev; rangs.set(ev, Math.min(rangs.get(ev) || Infinity, v.rang)); });
+    const top = new Set([...rangs].sort((a, b) => a[1] - b[1]).slice(0, 3).map(([ev]) => ev));
     d.querySelectorAll('#programme .fs-pop').forEach(x => x.remove());
     top.forEach(ev => { const a = d.getElementById('soiree-' + ev); if (!a) return; const s = d.createElement('span'); s.className = 'fs-pop'; s.textContent = T('festival.populaire', 'Most popular'); a.append(s); });
   }

@@ -124,7 +124,7 @@ test('Most popular : les 3 soirées les plus vendues, sans aucun chiffre', async
   const ids = [...new Set([...html.matchAll(/class="fs-dr"[^>]*data-ticket-id="([^"]+)"/g)].map(m => m[1]))];
   assert.ok(ids.length >= 6, 'billets des soirées');
   const ventes = [3, 40, 0, 12, 25, 1];
-  const events = ids.slice(0, 6).map((id, i) => ({ ticketId: id, soldOut: false, tiers: [{ id: 'tier_1', amount: 1500, sold: ventes[i], active: true }] }));
+  const events = ids.slice(0, 6).map((id, i) => ({ ticketId: id, soldOut: false, tiers: [{ id: 'tier_1', amount: 1500, active: true }], ...(ventes[i] ? { rang: [...ventes].sort((a, b) => b - a).indexOf(ventes[i]) + 1 } : {}) }));
   const p = await page('/afronation', {}, ctx => ctx.route('**/ticket-availability', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ events }) })));
   await p.waitForSelector('.fs-pop');
   const pop = await p.$$eval('#programme .fs-ev', l => l.filter(a => a.querySelector('.fs-pop')).map(a => a.querySelector('.fs-dr').dataset.ticketId));
