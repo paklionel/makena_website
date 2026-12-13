@@ -137,12 +137,35 @@
       const ordre = opts().map(o => o.dataset.e); s.sort((x, y) => ordre.indexOf(x) - ordre.indexOf(y));
       sync(); carteChoix(C);
     });
-    sh.addEventListener('close', () => { if (C) { carteChoix(C); const b = C.querySelector('.pk-ch'); if (b) b.focus(); } });
+    sh.addEventListener('close', () => { ECH = null; if (C) { carteChoix(C); const b = C.querySelector('.pk-ch'); if (b) b.focus(); } });
     sh.querySelector('.pk-ok').addEventListener('click', () => {
       const c = C, s = SEL[c.dataset.pass].slice();
-      ajouter(c, s).then(fait => { if (fait) fermer(); });
+      ajouter(c, s).then(fait => { if (!fait) return; if (ECH && ECH.pass === c.dataset.pass) retirer(ECH.retirer); fermer(); });
     });
   }
+
+  /* « Switch » depuis la barre du programme : le pass remplace les billets seuls du panier.
+     Pass au choix : ses places sont déjà remplies avec les soirées du panier, la feuille s'ouvre pour compléter,
+     les billets seuls ne partent qu'à la validation. Pass à soirées fixes : ajouté tout de suite (une fois par personne). */
+  let ECH = null;
+  const retirer = ids => { const mk = window.MK && window.MK.chargerPanier; if (mk) mk().then(cart => { if (cart.remove) ids.forEach(id => cart.remove(id)); }, () => {}); };
+  d.addEventListener('mk:pass-switch', ev => {
+    const x = ev.detail || {}, c = cartes.find(k => k.dataset.pass === x.pass);
+    if (!c || c.classList.contains('is-out')) return;
+    const n = +c.dataset.nombre;
+    if (n) {
+      if (!sh) return;
+      ev.preventDefault();
+      const ok = new Set(c.dataset.soirees.split(' '));
+      SEL[x.pass] = (x.events || []).filter(e => ok.has(e)).slice(0, n);
+      carteChoix(c); ouvrir(c); ECH = { pass: x.pass, retirer: x.retirer || [] };
+      return;
+    }
+    ev.preventDefault();
+    let suite = Promise.resolve(true);
+    for (let i = 0; i < Math.min(10, Math.max(1, x.fois || 1)); i++) suite = suite.then(fait => fait && ajouter(c, null));
+    suite.then(fait => { if (fait) retirer(x.retirer || []); });
+  });
 
   function ajouter(c, events) {
     const p = { id: c.dataset.pass, name: c.dataset.nom, price: PRIX[c.dataset.pass] || +c.dataset.prix, currency: c.dataset.devise, erreurDevise: T('devise', 'Please checkout tickets in one currency at a time.') };

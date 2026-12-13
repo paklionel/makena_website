@@ -18,10 +18,15 @@
   };
   const copier = url => (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject(new Error('presse-papiers')))
     .catch(() => { const z = d.createElement('textarea'); z.value = url; z.setAttribute('readonly', ''); z.style.cssText = 'position:fixed;opacity:0'; d.body.append(z); z.select(); const ok = d.execCommand && d.execCommand('copy'); z.remove(); if (!ok) throw new Error('copie'); });
+  /* code ambassadeur gardé depuis un lien (?ref=, 30 jours) : il suit les liens partagés */
+  const ref = () => { try { const r = JSON.parse(localStorage.getItem('makena_ref')); return r && Date.now() - r.t < 2592e6 ? r.code : ''; } catch (e) { return ''; } };
   d.addEventListener('click', ev => {
     const b = ev.target.closest('.fs-sh'); if (!b) return;
-    const a = b.closest('.fs-ev'), url = location.origin + location.pathname + '#' + a.id;
-    copier(url).then(() => annoncer(T('festival.copie', 'Link copied')), () => annoncer(T('festival.copie_ko', 'Copy this link: {url}', { url })));
+    const a = b.closest('.fs-ev'), code = ref(), url = location.origin + location.pathname + (code ? '?ref=' + encodeURIComponent(code) : '') + '#' + a.id;
+    const parCopie = () => copier(url).then(() => annoncer(T('festival.copie', 'Link copied')), () => annoncer(T('festival.copie_ko', 'Copy this link: {url}', { url })));
+    /* téléphone : sa propre feuille de partage (Messages, WhatsApp…) ; annulée = rien, autre échec = copie */
+    if (navigator.share) navigator.share({ title: a.querySelector('h4').textContent, url }).catch(er => { if (!er || er.name !== 'AbortError') parCopie(); });
+    else parCopie();
   });
   function allerA() {
     const m = /^#soiree-([\w-]+)$/.exec(location.hash); if (!m) return;
@@ -71,13 +76,18 @@
     barre.setAttribute('role', 'region'); barre.setAttribute('aria-label', T('festival.barre', 'Your tickets'));
     barre.innerHTML = '<div class="fs-cb-in"><button class="fs-cb-tg" type="button" aria-expanded="false" aria-controls="fs-cb-ls"></button>'
       + '<div class="fs-cb-lw"><ul class="fs-cb-ls" id="fs-cb-ls" hidden></ul></div>'
-      + '<div class="fs-cb-of" hidden><p></p><button class="fs-cb-ofb" type="button" data-mk-ev="fest_upsell"></button></div>'
+      + '<div class="fs-cb-of" hidden><p></p><button class="fs-cb-ofb" type="button" data-mk-ev="fest_switch"></button></div>'
+      + '<p class="fs-cb-up" hidden></p>'
       + '<div class="fs-cb-r"><p class="fs-cb-t"><small></small><b></b></p><button class="mk-btn fs-cb-go" type="button" data-mk-ev="fest_checkout"></button></div></div>';
     barre.querySelector('.fs-cb-go').textContent = T('evenement.payer', 'Checkout');
     barre.querySelector('.fs-cb-tg').addEventListener('click', basculer);
     barre.querySelector('.fs-cb-go').addEventListener('click', () => charger().then(c => c.checkout()).catch(() => {}));
+    /* « Switch » : passes.js remplace les billets seuls par le pass (soirées déjà placées) ; sans lui, on montre le pass */
     barre.querySelector('.fs-cb-ofb').addEventListener('click', ev => {
-      const c = d.querySelector(`#passes .pk-c[data-pass="${ev.currentTarget.dataset.pass}"]`); if (!c) return;
+      const id = ev.currentTarget.dataset.pass, ls = lignesDuPanier().filter(i => i && parId.has(i.ticketId) && i.quantity > 0);
+      const detail = { pass: id, events: ls.flatMap(i => Array(i.quantity).fill(i.ticketId)), retirer: ls.map(i => i.ticketId), fois: Math.max(1, ...ls.map(i => i.quantity)) };
+      if (!d.dispatchEvent(new CustomEvent('mk:pass-switch', { detail, cancelable: true }))) return;
+      const c = d.querySelector(`#passes .pk-c[data-pass="${id}"]`); if (!c) return;
       const g = c.closest('.pk-g');
       c.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' });
       if (g && g.scrollWidth > g.clientWidth) g.scrollTo({ left: c.offsetLeft - (g.clientWidth - c.offsetWidth) / 2, behavior: RM() ? 'auto' : 'smooth' });
@@ -141,29 +151,54 @@
       + ' · ' + (soirees > 1 ? T('festival.soirees_n', '{n} parties', { n: soirees }) : T('festival.soiree_1', '1 party'));
     barre.querySelector('.fs-cb-t b').textContent = fmt(total);
     offre(ls, total);
+    hausse(ls);
     montrer(); hauteur();
   }
   /* ── bandeau pass au-dessus du total (maquette U1) : seulement quand le pass fait monter le panier et revient
-     moins cher par soirée. 2 soirées → le plus petit pass au-delà, 3 → le suivant, 4 et plus → le plus grand (VIP). ── */
+     moins cher par place. 2 soirées → le plus petit pass au-delà, 3 → le suivant, 4 et plus → le plus grand (VIP).
+     Pass « au choix » : chaque place = une personne à une soirée (2 personnes × 2 soirées = 4 places). ── */
   const passes = () => [...d.querySelectorAll('#passes .pk-c')].filter(c => !c.classList.contains('is-out')).map(c => {
-    const soirees = (c.dataset.soirees || '').split(' ').filter(Boolean);
-    return { c, id: c.dataset.pass, n: +c.dataset.nombre || soirees.length, soirees, prix: +(c.dataset.prixVif || c.dataset.prix) || 0, or: c.classList.contains('pk-or') };
+    const soirees = (c.dataset.soirees || '').split(' ').filter(Boolean), choix = +c.dataset.nombre > 0;
+    return { c, id: c.dataset.pass, choix, n: +c.dataset.nombre || soirees.length, soirees, prix: +(c.dataset.prixVif || c.dataset.prix) || 0, or: c.classList.contains('pk-or') };
   }).filter(p => p.n > 0 && p.prix > 0).sort((a, b) => a.n - b.n);
   function offre(ls, total) {
-    const of = barre.querySelector('.fs-cb-of'), k = new Set(ls.map(i => parId.get(i.ticketId).dataset.ev)).size, gens = Math.max(...ls.map(i => i.quantity));
-    const ok = passes().filter(p => p.n > k && ls.every(i => p.soirees.includes(i.ticketId)));
+    const of = barre.querySelector('.fs-cb-of'), k = new Set(ls.map(i => parId.get(i.ticketId).dataset.ev)).size;
+    const places = ls.reduce((s, i) => s + i.quantity, 0), gens = Math.max(...ls.map(i => i.quantity));
+    const besoin = p => (p.choix ? places : k);
+    const ok = passes().filter(p => p.n > besoin(p) && ls.every(i => p.soirees.includes(i.ticketId)));
     const cible = k < 2 ? null : k >= 4 ? ok[ok.length - 1] : ok[0];
-    const cout = cible ? cible.prix * gens : 0;
-    if (!cible || cout <= total || cible.prix / cible.n >= total / (k * gens)) { if (!of.hidden) { of.hidden = true; hauteur(); } return; }
-    const plus = fmt(cout - total), tout = cible.n === Math.max(...passes().map(p => p.n)) && k >= 4;
+    const fois = cible && !cible.choix ? gens : 1, cout = cible ? cible.prix * fois : 0, unite = total / places;
+    if (!cible || cout <= total || cible.prix / cible.n >= unite) { if (!of.hidden) { of.hidden = true; hauteur(); } return; }
+    const plus = fmt(cout - total), tout = cible.n === Math.max(...passes().map(p => p.n)) && k >= 4, reste = cible.n - besoin(cible);
     const tete = tout ? T('festival.offre_tout', 'All {n} parties for {diff} more.', { n: cible.n, diff: plus })
-      : cible.n - k === 1 ? T('festival.offre_1', 'One more party for {diff}.', { diff: plus }) : T('festival.offre_n', '{n} more parties for {diff}.', { n: cible.n - k, diff: plus });
+      : reste === 1 ? T('festival.offre_1', 'One more party for {diff}.', { diff: plus }) : T('festival.offre_n', '{n} more parties for {diff}.', { n: reste, diff: plus });
+    /* économie : les mêmes places au prix moyen du panier ; affichée seulement quand elle existe */
+    const avant = Math.round(unite * cible.n / 100) * 100, v = { name: cible.c.dataset.titre, n: cible.n, price: fmt(cible.prix), was: fmt(avant) };
     const p = of.querySelector('p'), b = d.createElement('b');
     b.textContent = tete; p.textContent = '';
-    p.append(b, ' ' + T('festival.offre_detail', '{name}: {n} parties, {price} ({each} each)', { name: cible.c.dataset.titre, n: cible.n, price: fmt(cible.prix), each: fmt(Math.round(cible.prix / cible.n)) }));
-    const bt = of.querySelector('button'); bt.textContent = T('festival.offre_voir', 'See pass'); bt.dataset.pass = cible.id;
+    p.append(b, ' ' + (avant > cible.prix ? T('festival.offre_detail', '{name}: {n} parties, {price} instead of {was}', v) : T('festival.offre_detail_court', '{name}: {n} parties, {price}', v)));
+    const bt = of.querySelector('button'); bt.textContent = T('festival.offre_switch', 'Switch to pass'); bt.dataset.pass = cible.id;
     of.classList.toggle('vip', cible.or);
     if (of.hidden) { of.hidden = false; hauteur(); }
+  }
+  /* ── urgence : la release en cours d'un billet du panier est suivie d'une plus chère (jamais de stock affiché) ── */
+  const montantDe = li => parseFloat(((li && li.querySelector('b')) || {}).textContent.replace(/[^\d.]/g, '')) || 0;
+  function hausse(ls) {
+    const up = barre.querySelector('.fs-cb-up');
+    const oui = ls.some(i => {
+      const lis = [...parId.get(i.ticketId).querySelectorAll('.fs-rl li')], j = lis.findIndex(li => li.classList.contains('now'));
+      return j >= 0 && lis.slice(j + 1).some(li => !li.classList.contains('done') && montantDe(li) > montantDe(lis[j]));
+    });
+    up.textContent = oui ? T('festival.hausse', 'Today’s release price. The next release costs more.') : '';
+    if (up.hidden === oui) { up.hidden = !oui; hauteur(); }
+  }
+  /* ── « Most popular » : les 3 soirées les plus vendues de la page (ventes > 0), sans jamais montrer de chiffre ── */
+  function populaires(evs) {
+    const ventes = new Map();
+    evs.forEach(v => { const t = parId.get(v.ticketId); if (!t || v.soldOut) return; const n = (v.tiers || []).reduce((s, x) => s + (Number(x.sold) || 0), 0); ventes.set(t.dataset.ev, (ventes.get(t.dataset.ev) || 0) + n); });
+    const top = new Set([...ventes].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([ev]) => ev));
+    d.querySelectorAll('#programme .fs-pop').forEach(x => x.remove());
+    top.forEach(ev => { const a = d.getElementById('soiree-' + ev); if (!a) return; const s = d.createElement('span'); s.className = 'fs-pop'; s.textContent = T('festival.populaire', 'Most popular'); a.append(s); });
   }
 
   d.addEventListener('makena:cart', suivre);
@@ -174,6 +209,7 @@
 
   /* ── releases en direct : prix de la release en cours, épuisées, soirée complète ── */
   fetch('/.netlify/functions/ticket-availability').then(r => (r.ok ? r.json() : null)).then(j => {
+    populaires(j && j.events || []);
     (j && j.events || []).forEach(v => {
       const t = parId.get(v.ticketId); if (!t) return;
       const lis = [...t.querySelectorAll('.fs-rl li')], tiers = v.tiers || [];
@@ -194,5 +230,6 @@
         li.querySelector('small').textContent = k === j0 ? T('evenement.r_vente', 'On sale') : k < j0 ? T('evenement.r_fini', 'Sold out') : k === lis.length - 1 ? T('evenement.r_der', 'Last') : T('evenement.r_suite', 'Next');
       });
     });
+    suivre(); /* releases à jour : l'urgence de la barre suit */
   }).catch(() => { /* hors ligne : prix de départ posés par la page */ });
 })();

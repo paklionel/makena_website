@@ -668,6 +668,10 @@ document.addEventListener('keydown', (e) => {
             if (referralInput && referralInput.value.trim()) {
                 body.referralCode = referralInput.value.trim().toUpperCase();
             }
+            /* sinon le code d'un lien d'ambassadeur (gardé 30 jours) : remise d'office sur les billets seuls */
+            if (!body.referralCode) {
+                try { var ref = JSON.parse(localStorage.getItem('makena_ref') || 'null'); if (ref && ref.code && Date.now() - ref.t < 2592e6) body.referralCode = String(ref.code).slice(0, 30); } catch (e) {}
+            }
 
             // Include group mode metadata from sessionStorage
             if (items) {
@@ -756,6 +760,7 @@ document.addEventListener('keydown', (e) => {
     window.MakenaCart = {
         open: openCartPanel,
         addPass: addPass,
+        remove: removeItem,
         add: addTicket,
         buy: buyTicket,
         sync: syncCartUI,

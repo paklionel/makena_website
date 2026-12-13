@@ -1,6 +1,6 @@
 // Programme d'une destination :
 // - partage discret (maquette S3) : icône lien à droite du nom, copie un lien qui ouvre le programme sur le jour et la soirée ;
-// - bandeau pass au-dessus du total (U1) : 2 soirées → plus petit pass au-delà, 3 → le suivant, 4 et plus → le plus grand (or) ;
+// - bandeau pass au-dessus du total (U1, « Switch » testé dans conversion.test.mjs) : 2 soirées → plus petit pass au-delà, 3 → le suivant, 4 et plus → le plus grand (or) ;
 // - billets d'une soirée (B1) : description facultative et autres billets avec leurs propres releases.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -77,7 +77,7 @@ test('bandeau pass : rien pour 1 soirée, 3X pour 2, le pass suivant pour 3, le 
   await ajouter(p, 0); assert.equal(await offre(p), null, '1 soirée : rien');
   await ajouter(p, 1);
   let o = await offre(p);
-  assert.equal(o.pass, ps.find(x => x.n > 2).id); assert.match(o.texte, /^One more party for €\d+\./); assert.equal(o.bouton, 'See pass'); assert.equal(o.vip, false);
+  assert.equal(o.pass, ps.find(x => x.n > 2).id); assert.match(o.texte, /^One more party for €\d+\./); assert.equal(o.bouton, 'Switch to pass'); assert.equal(o.vip, false);
   await ajouter(p, 2);
   o = await offre(p);
   assert.equal(o.pass, ps.find(x => x.n > 3).id); assert.match(o.texte, /more parties for €\d+\./);
@@ -85,15 +85,6 @@ test('bandeau pass : rien pour 1 soirée, 3X pour 2, le pass suivant pour 3, le 
   o = await offre(p);
   assert.equal(o.pass, ps.at(-1).id); assert.match(o.texte, /^All \d+ parties for €\d+ more\./); assert.equal(o.vip, ps.at(-1).or);
   assert.deepEqual(p.errs, []);
-});
-
-test('bandeau pass : « See pass » amène au pass proposé', async () => {
-  const p = await page();
-  await ajouter(p, 0); await ajouter(p, 1);
-  const id = (await offre(p)).pass;
-  await p.click('.fs-cb-ofb'); await p.waitForTimeout(900);
-  const vu = await p.$eval(`#passes .pk-c[data-pass="${id}"]`, c => { const q = c.getBoundingClientRect(); return q.top < innerHeight && q.bottom > 0 && q.left < innerWidth && q.right > 0; });
-  assert.ok(vu);
 });
 
 test('bandeau pass : couleur du thème (orange clair, cyan sombre), lisible, au-dessus du total', async () => {
