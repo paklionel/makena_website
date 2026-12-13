@@ -142,7 +142,7 @@ document.addEventListener('keydown', (e) => {
     }
 
     var dernierAjout = null;
-    function addToCart(ticketId, n) {
+    function addToCart(ticketId, n, discret) {
         n = Math.max(1, Math.min(Number(n) || 1, 10));
         if (ticketAvailability[ticketId] && ticketAvailability[ticketId].soldOut) {
             alert('This event is sold out.');
@@ -162,14 +162,15 @@ document.addEventListener('keydown', (e) => {
         if (existing) { existing.quantity = Math.min(existing.quantity + n, 10); }
         else { cart.push(ticket ? { ticketId: ticketId, quantity: n, name: ticket.name, price: ticket.price, currency: ticket.currency } : { ticketId: ticketId, quantity: n }); }
         saveCart(cart);
-        openCartPanel();
+        if (!discret) openCartPanel(); /* discret : la page montre sa propre barre (programme d'une destination) */
+        return true;
     }
 
     /* billet d'une soirée posé par la page (catalogue du serveur) : nom, prix et devise connus avant l'ajout */
     function addTicket(p) {
         if (!p || !p.id) return;
         if (!TICKETS[p.id]) TICKETS[p.id] = { name: String(p.name || p.id).slice(0, 120), price: Number(p.price) || 0, currency: p.currency || 'eur' };
-        addToCart(p.id, p.quantity);
+        return addToCart(p.id, p.quantity, p.ouvrir === false);
     }
 
     /* paiement direct depuis la page d'une soirée, avec la quantité choisie */
@@ -667,6 +668,10 @@ document.addEventListener('keydown', (e) => {
             if (referralInput && referralInput.value.trim()) {
                 body.referralCode = referralInput.value.trim().toUpperCase();
             }
+            /* sinon le code d'un lien d'ambassadeur (gardé 30 jours) : remise d'office sur les billets seuls */
+            if (!body.referralCode) {
+                try { var ref = JSON.parse(localStorage.getItem('makena_ref') || 'null'); if (ref && ref.code && Date.now() - ref.t < 2592e6) body.referralCode = String(ref.code).slice(0, 30); } catch (e) {}
+            }
 
             // Include group mode metadata from sessionStorage
             if (items) {
@@ -755,10 +760,13 @@ document.addEventListener('keydown', (e) => {
     window.MakenaCart = {
         open: openCartPanel,
         addPass: addPass,
+        remove: removeItem,
         add: addTicket,
         buy: buyTicket,
         sync: syncCartUI,
         count: cartCount,
+        /* lignes du panier (copie) : la barre du programme s'en sert pour ses totaux */
+        items: function () { return getCart().map(function (i) { return { ticketId: i.ticketId, quantity: i.quantity, price: i.price, name: i.name }; }); },
         checkout: function () { var items = getCart(); if (items.length) openCheckout(null, null, items); else openCartPanel(); }
     };
 

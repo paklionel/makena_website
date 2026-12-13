@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { chromium, serveur, horsLigne } from './aide.mjs';
 import { chargerOffres } from '../netlify/functions/lib/site/contenu.mjs';
 import offres from '../netlify/functions/offres.mjs';
+/* Pages des soirées archivées (302) : ces tests gardent leur rendu, rouvrable par MK_SOIREES_OUVERTES=1. */
+process.env.MK_SOIREES_OUVERTES = '1';
 
 const MAINTENANT = new Date('2026-12-11T12:00:00Z');
 let srv, b, OFFRES;

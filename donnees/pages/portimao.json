@@ -579,22 +579,5 @@
    "texte": "Plan your boat day.",
    "lien": "/boat-parties-portimao"
   }
- ],
- "autres": [
-  {
-   "ville": "Berlin",
-   "dates": "May 14–17",
-   "lien": "/#ev-berlin"
-  },
-  {
-   "ville": "Paris",
-   "dates": "Jun 18–22",
-   "lien": "/fete-de-la-musique"
-  },
-  {
-   "ville": "Washington D.C.",
-   "dates": "Sep 2–6",
-   "lien": "/afro-plus-dc"
-  }
  ]
 }
