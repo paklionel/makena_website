@@ -109,11 +109,14 @@
   function cacher() { if (!barre || barre.hidden) return; barre.hidden = true; d.body.classList.remove('fs-cb-on'); }
   const hauteur = () => d.body.style.setProperty('--fs-cb-h', barre.offsetHeight + 'px');
   /* déplier / replier : la liste grandit ou se referme en hauteur (rien en mouvement réduit) */
+  /* nom trop long pour la ligne : texte réduit d'un cran (13 → 12 px) avant de couper le nom */
+  const serrer = () => { const ls = barre && barre.querySelector('.fs-cb-ls'); if (!ls || ls.hidden) return;
+    ls.querySelectorAll('li').forEach(li => { li.classList.remove('is-serre'); const n = li.querySelector('.fs-cb-n'); if (n && n.scrollWidth > n.clientWidth + 1) li.classList.add('is-serre'); }); };
   function basculer() {
     const w = barre.querySelector('.fs-cb-lw'), ls = barre.querySelector('.fs-cb-ls');
     ouvert = !ouvert; barre.dataset.ouvert = String(ouvert); libelle();
     if (ouvert) {
-      ls.hidden = false;
+      ls.hidden = false; serrer();
       if (!RM()) { const h = ls.offsetHeight; w.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
       hauteur();
     } else if (RM()) { ls.hidden = true; hauteur(); }
@@ -146,7 +149,8 @@
       billets += i.quantity; total += prix;
       const li = d.createElement('li'), q = d.createElement('span'), nm = d.createElement('span'), p = d.createElement('b');
       q.className = 'fs-cb-d' + (k % 2 ? ' fs-cb-d2' : ''); q.textContent = t.dataset.quand;
-      nm.textContent = `${t.dataset.soiree} × ${i.quantity}`; p.textContent = fmt(prix);
+      const n = d.createElement('span'), x2 = d.createElement('span'); n.className = 'fs-cb-n'; x2.className = 'fs-cb-q';
+      n.textContent = t.dataset.soiree; x2.textContent = `\u00a0× ${i.quantity}`; nm.append(n, x2); p.textContent = fmt(prix);
       /* corriger une erreur : − et + (1 à 10), ✕ retire la ligne */
       const ed = d.createElement('span'); ed.className = 'fs-cb-ed';
       const bouton = (cls, txt, label, off) => { const x = d.createElement('button'); x.type = 'button'; x.className = cls; x.dataset.id = i.ticketId; x.textContent = txt; x.setAttribute('aria-label', label); x.disabled = !!off; ed.append(x); };
@@ -155,6 +159,7 @@
       bouton('fs-cb-x', '✕', T('festival.ligne_retirer', 'Remove {name}', { name: t.dataset.soiree }));
       li.append(q, ' ', nm, ' ', p, ed); ul.append(li);
     });
+    serrer();
     barre.querySelector('.fs-cb-t small').textContent = (billets > 1 ? T('evenement.billets_n', '{n} tickets', { n: billets }) : T('evenement.billet_1', '1 ticket'))
       + ' · ' + (soirees > 1 ? T('festival.soirees_n', '{n} parties', { n: soirees }) : T('festival.soiree_1', '1 party'));
     barre.querySelector('.fs-cb-t b').textContent = fmt(total);
@@ -221,7 +226,7 @@
       const m = barre && (barre.querySelector(`.fs-cb-ed .${x.classList[0]}[data-id="${CSS.escape(x.dataset.id)}"]:not(:disabled)`) || barre.querySelector('.fs-cb-tg'));
       if (m && !barre.hidden) m.focus(); }).catch(() => {});
   });
-  addEventListener('resize', () => { if (barre && !barre.hidden) hauteur(); });
+  addEventListener('resize', () => { if (barre && !barre.hidden) { serrer(); hauteur(); } });
   suivre();
   /* panier déjà rempli sur une autre visite : le charger pour que la barre suive ses changements */
   if (lignesDuPanier().some(i => i && parId.has(i.ticketId))) charger().then(c => { panier = c; suivre(); }).catch(() => {});

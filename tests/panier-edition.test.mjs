@@ -2,7 +2,7 @@
 // (quantités comprises, seulement quand le panier monte) avec Switch en un clic.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, serveur, horsLigne } from './aide.mjs';
+import { chromium, serveur, horsLigne, toutVoir } from './aide.mjs';
 import { chargerOffres } from '../netlify/functions/lib/site/contenu.mjs';
 process.env.MK_SOIREES_OUVERTES = '1';
 let srv, b, OFFRES;
@@ -91,4 +91,25 @@ test('page Cart ailleurs : Switch ouvre la page du pass et y reprend le choix', 
   await p.waitForFunction(() => document.querySelector('dialog.pk-sh') && document.querySelector('dialog.pk-sh').open);
   assert.equal(await p.$eval('dialog.pk-sh .pk-o[data-e="pt27_welcome_party"] output', o => o.textContent), '2');
   assert.deepEqual(p.errs, []);
+});
+
+test('barre, 375 px : chaque ligne tient sur une seule ligne (nom le plus long, quantité 10), texte ≥ 12 px', async () => {
+  const p = await page();
+  await toutVoir(p);
+  const n = await p.$$eval('#programme .fs-dr', ds => ds.reduce((a, x, k) => (x.dataset.soiree || '').length > (ds[a].dataset.soiree || '').length ? k : a, 0));
+  const dr = (await p.$$('#programme .fs-dr'))[n]; await dr.scrollIntoViewIfNeeded();
+  for (let k = 1; k < 10; k++) await (await dr.$('.fs-qp')).click();
+  await (await dr.$('.fs-add')).click();
+  await p.waitForSelector('.fs-cb:not([hidden]) .fs-cb-ls li', { state: 'attached' });
+  await p.click('.fs-cb-tg'); await p.waitForTimeout(500);
+  const l = await p.$eval('.fs-cb-ls li', li => {
+    const r = li.getBoundingClientRect(), enfants = [...li.children].map(x => x.getBoundingClientRect());
+    const tailles = [...li.querySelectorAll('*')].filter(x => x.childNodes.length && [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(x => parseFloat(getComputedStyle(x).fontSize));
+    return { h: r.height, centres: enfants.map(x => Math.round(x.top + x.height / 2)), min: Math.min(...tailles), texte: li.textContent };
+  });
+  assert.ok(l.h <= 56, `hauteur ${l.h}`);
+  assert.ok(Math.max(...l.centres) - Math.min(...l.centres) <= 4, `alignés ${l.centres}`);
+  assert.ok(l.min >= 12, `taille ${l.min}`);
+  assert.match(l.texte, /× ?10/);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
 });
