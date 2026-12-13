@@ -4,11 +4,40 @@
    Jamais de quantité en stock affichée. Rien ne bouge en mouvement réduit. */
 (() => {
   const d = document, tiroirs = [...d.querySelectorAll('.fs-dr')];
-  if (!tiroirs.length) return;
   let X = {};
   try { X = JSON.parse(d.getElementById('mk-textes').textContent); } catch (e) { /* textes par défaut */ }
   const T = (k, def, v) => String(X[k] || def).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
   const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── partage (maquette S3) : le lien #soiree-… ouvre le programme sur le jour de la soirée et la montre ── */
+  let bulle = null, minuterie = 0;
+  const annoncer = txt => {
+    if (!bulle) { bulle = d.createElement('p'); bulle.className = 'fs-toast'; bulle.setAttribute('role', 'status'); d.body.append(bulle); }
+    bulle.textContent = txt; bulle.classList.add('on'); clearTimeout(minuterie);
+    minuterie = setTimeout(() => bulle.classList.remove('on'), 2600);
+  };
+  const copier = url => (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject(new Error('presse-papiers')))
+    .catch(() => { const z = d.createElement('textarea'); z.value = url; z.setAttribute('readonly', ''); z.style.cssText = 'position:fixed;opacity:0'; d.body.append(z); z.select(); const ok = d.execCommand && d.execCommand('copy'); z.remove(); if (!ok) throw new Error('copie'); });
+  d.addEventListener('click', ev => {
+    const b = ev.target.closest('.fs-sh'); if (!b) return;
+    const a = b.closest('.fs-ev'), url = location.origin + location.pathname + '#' + a.id;
+    copier(url).then(() => annoncer(T('festival.copie', 'Link copied')), () => annoncer(T('festival.copie_ko', 'Copy this link: {url}', { url })));
+  });
+  function allerA() {
+    const m = /^#soiree-([\w-]+)$/.exec(location.hash); if (!m) return;
+    const a = d.getElementById('soiree-' + m[1]); if (!a) return;
+    const j = a.closest('.fs-jour'), zone = a.closest('section');
+    const bt = j && zone && zone.querySelector(`.fs-seg button[data-j="${j.dataset.j}"]`);
+    if (bt && bt.getAttribute('aria-pressed') !== 'true') bt.click();
+    const repli = a.closest('details'); if (repli) repli.open = true;
+    requestAnimationFrame(() => {
+      a.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' });
+      a.classList.remove('is-cible'); void a.offsetWidth; a.classList.add('is-cible'); setTimeout(() => a.classList.remove('is-cible'), 2000);
+    });
+  }
+  allerA(); addEventListener('hashchange', allerA);
+
+  if (!tiroirs.length) return;
   const cur = (tiroirs[0].dataset.devise || 'eur').toUpperCase();
   const fmt = a => new Intl.NumberFormat('en-US', { style: 'currency', currency: cur, maximumFractionDigits: a % 100 ? 2 : 0 }).format(a / 100);
   const parId = new Map(tiroirs.map(t => [t.dataset.ticketId, t]));
@@ -42,10 +71,18 @@
     barre.setAttribute('role', 'region'); barre.setAttribute('aria-label', T('festival.barre', 'Your tickets'));
     barre.innerHTML = '<div class="fs-cb-in"><button class="fs-cb-tg" type="button" aria-expanded="false" aria-controls="fs-cb-ls"></button>'
       + '<div class="fs-cb-lw"><ul class="fs-cb-ls" id="fs-cb-ls" hidden></ul></div>'
+      + '<div class="fs-cb-of" hidden><p></p><button class="fs-cb-ofb" type="button" data-mk-ev="fest_upsell"></button></div>'
       + '<div class="fs-cb-r"><p class="fs-cb-t"><small></small><b></b></p><button class="mk-btn fs-cb-go" type="button" data-mk-ev="fest_checkout"></button></div></div>';
     barre.querySelector('.fs-cb-go').textContent = T('evenement.payer', 'Checkout');
     barre.querySelector('.fs-cb-tg').addEventListener('click', basculer);
     barre.querySelector('.fs-cb-go').addEventListener('click', () => charger().then(c => c.checkout()).catch(() => {}));
+    barre.querySelector('.fs-cb-ofb').addEventListener('click', ev => {
+      const c = d.querySelector(`#passes .pk-c[data-pass="${ev.currentTarget.dataset.pass}"]`); if (!c) return;
+      const g = c.closest('.pk-g');
+      c.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' });
+      if (g && g.scrollWidth > g.clientWidth) g.scrollTo({ left: c.offsetLeft - (g.clientWidth - c.offsetWidth) / 2, behavior: RM() ? 'auto' : 'smooth' });
+      c.classList.remove('is-cible'); void c.offsetWidth; c.classList.add('is-cible'); setTimeout(() => c.classList.remove('is-cible'), 2000);
+    });
     d.body.append(barre);
     libelle();
   }
@@ -91,6 +128,7 @@
     if (!barre) creer();
     const ul = barre.querySelector('.fs-cb-ls'); ul.textContent = '';
     let billets = 0, total = 0;
+    const soirees = new Set(ls.map(i => parId.get(i.ticketId).dataset.ev)).size;
     ls.forEach((i, k) => {
       const t = parId.get(i.ticketId), prix = (Number(i.price) || +t.dataset.prix) * i.quantity;
       billets += i.quantity; total += prix;
@@ -100,10 +138,34 @@
       li.append(q, ' ', nm, ' ', p); ul.append(li);
     });
     barre.querySelector('.fs-cb-t small').textContent = (billets > 1 ? T('evenement.billets_n', '{n} tickets', { n: billets }) : T('evenement.billet_1', '1 ticket'))
-      + ' · ' + (ls.length > 1 ? T('festival.soirees_n', '{n} parties', { n: ls.length }) : T('festival.soiree_1', '1 party'));
+      + ' · ' + (soirees > 1 ? T('festival.soirees_n', '{n} parties', { n: soirees }) : T('festival.soiree_1', '1 party'));
     barre.querySelector('.fs-cb-t b').textContent = fmt(total);
+    offre(ls, total);
     montrer(); hauteur();
   }
+  /* ── bandeau pass au-dessus du total (maquette U1) : seulement quand le pass fait monter le panier et revient
+     moins cher par soirée. 2 soirées → le plus petit pass au-delà, 3 → le suivant, 4 et plus → le plus grand (VIP). ── */
+  const passes = () => [...d.querySelectorAll('#passes .pk-c')].filter(c => !c.classList.contains('is-out')).map(c => {
+    const soirees = (c.dataset.soirees || '').split(' ').filter(Boolean);
+    return { c, id: c.dataset.pass, n: +c.dataset.nombre || soirees.length, soirees, prix: +(c.dataset.prixVif || c.dataset.prix) || 0, or: c.classList.contains('pk-or') };
+  }).filter(p => p.n > 0 && p.prix > 0).sort((a, b) => a.n - b.n);
+  function offre(ls, total) {
+    const of = barre.querySelector('.fs-cb-of'), k = new Set(ls.map(i => parId.get(i.ticketId).dataset.ev)).size, gens = Math.max(...ls.map(i => i.quantity));
+    const ok = passes().filter(p => p.n > k && ls.every(i => p.soirees.includes(i.ticketId)));
+    const cible = k < 2 ? null : k >= 4 ? ok[ok.length - 1] : ok[0];
+    const cout = cible ? cible.prix * gens : 0;
+    if (!cible || cout <= total || cible.prix / cible.n >= total / (k * gens)) { if (!of.hidden) { of.hidden = true; hauteur(); } return; }
+    const plus = fmt(cout - total), tout = cible.n === Math.max(...passes().map(p => p.n)) && k >= 4;
+    const tete = tout ? T('festival.offre_tout', 'All {n} parties for {diff} more.', { n: cible.n, diff: plus })
+      : cible.n - k === 1 ? T('festival.offre_1', 'One more party for {diff}.', { diff: plus }) : T('festival.offre_n', '{n} more parties for {diff}.', { n: cible.n - k, diff: plus });
+    const p = of.querySelector('p'), b = d.createElement('b');
+    b.textContent = tete; p.textContent = '';
+    p.append(b, ' ' + T('festival.offre_detail', '{name}: {n} parties, {price} ({each} each)', { name: cible.c.dataset.titre, n: cible.n, price: fmt(cible.prix), each: fmt(Math.round(cible.prix / cible.n)) }));
+    const bt = of.querySelector('button'); bt.textContent = T('festival.offre_voir', 'See pass'); bt.dataset.pass = cible.id;
+    of.classList.toggle('vip', cible.or);
+    if (of.hidden) { of.hidden = false; hauteur(); }
+  }
+
   d.addEventListener('makena:cart', suivre);
   addEventListener('resize', () => { if (barre && !barre.hidden) hauteur(); });
   suivre();

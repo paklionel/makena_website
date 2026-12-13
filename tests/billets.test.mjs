@@ -186,14 +186,15 @@ test('palier : identifiant stable — supprimer le premier palier ne donne pas s
   assert.deepEqual(def.tiers.map(t => t.id), ['tier_2', 'tier_3']);
 });
 
-test('billet du site : nom d’un billet du code refusé (compteur de ventes partagé) ; dollars seulement', async () => {
+test('billet du site : nom d’un billet du code refusé (compteur de ventes partagé) ; dollars par défaut, euros possibles', async () => {
   const base = baseMemoire();
   const nomCode = catalogue.getTicketDefinition('dc_welcome_party').name;
   const r = await appel(base, { action: 'billets', contenu: { billets: [{ ...BRUNCH, nom: ' ' + nomCode.toUpperCase() }] }, version: null });
   assert.equal(r.status, 400);
   assert.ok((await r.json()).erreurs.some(e => e.champ === 'billets[0].nom'));
-  assert.equal(billets.versCatalogue({ ...BRUNCH, devise: 'eur' }).currency, 'usd');
-  assert.ok(!/"eur"/.test(JSON.stringify(SCHEMA_BILLETS)));
+  assert.equal(billets.versCatalogue({ ...BRUNCH, devise: 'eur' }).currency, 'eur');
+  assert.equal(billets.versCatalogue({ ...BRUNCH, devise: 'gbp' }).currency, 'usd');
+  assert.equal(billets.versCatalogue(BRUNCH).currency, 'usd');
   assert.ok(!/–/.test(JSON.stringify(SCHEMA_BILLETS)), 'exemple d’horaire avec un trait d’union, lu par la fin de vente');
 });
 

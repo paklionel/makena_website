@@ -1,6 +1,6 @@
 // Billets ajoutés depuis l'admin du site (app_settings « site:billets »).
 // Ils complètent le catalogue du code (ticket-catalog.js) sans jamais en remplacer un : identifiants « site_… » seulement.
-// Format enregistré par l'admin : { id, nom, description, date AAAA-MM-JJ, heure, lieu, actif, paliers: [{ id tier_N, nom, prix, capacite, seuil }] }.
+// Format enregistré par l'admin : { id, nom, description, devise usd|eur (usd par défaut), date AAAA-MM-JJ, heure, lieu, actif, paliers: [{ id tier_N, nom, prix, capacite, seuil }] }.
 // L'identifiant de palier est stable (attribué par l'admin, jamais réutilisé) : prix modifiés et ventes y sont rattachés.
 const { setSiteTickets } = require('./ticket-catalog');
 
@@ -53,7 +53,7 @@ function versCatalogue(b) {
         name: texte(b.nom, 200),
         description: texte(b.description, 1000),
         amount: tiers[0].amount,
-        currency: 'usd',
+        currency: b.devise === 'eur' ? 'eur' : 'usd',
         date: `${MOIS[m - 1]} ${j}, ${a}`,
         time: texte(b.heure, 80),
         location: texte(b.lieu, 200),

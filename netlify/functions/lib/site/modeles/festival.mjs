@@ -27,6 +27,15 @@ const EVENEMENT = [
   { cle: 'page', type: 'lien', libelle: L('Page de la soirée', 'Party page') },
   { cle: 'billets', type: 'lien', libelle: L('Lien billets', 'Tickets link') },
   T('billet_id', 'Identifiant du billet (prix « dès »)', 'Ticket id (“from” price)', { max: 60, motif: '^[a-z0-9_]+$' }),
+  T('billet_nom', 'Nom du billet affiché (vide : General admission)', 'Ticket name shown (empty: General admission)', { max: 40 }),
+  TL('billet_note', 'Description du billet (facultatif)', 'Ticket description (optional)', { max: 200, aide: L('Une ou deux phrases sous le nom du billet. Ex. « Entrée avant 1 h, shot de bienvenue offert. » Vide : rien ne s’affiche.', 'One or two sentences under the ticket name. E.g. “Entry before 1 AM, free welcome shot.” Empty: nothing is shown.') }),
+  { cle: 'autres_billets', type: 'liste', unique: 'billet_id', libelle: L('Autres billets de la soirée (VIP, table…)', 'Other tickets for the party (VIP, table…)'),
+    aide: L('Chaque billet a ses propres releases : créez-le dans Billets (identifiant site_…, paliers de prix), puis mettez son identifiant ici. Il s’affiche sous l’entrée générale, avec son bouton Add to cart.', 'Each ticket has its own releases: create it in Tickets (site_… id, price tiers), then put its id here. It shows under general admission, with its own Add to cart button.'),
+    champs: [
+      T('billet_id', 'Identifiant du billet (Billets)', 'Ticket id (Tickets)', { requis: true, max: 65, motif: '^[a-z0-9_]+$' }),
+      T('nom', 'Nom affiché', 'Name shown', { requis: true, max: 40, aide: L('Ex. VIP table · up to 6', 'E.g. VIP table · up to 6') }),
+      TL('note', 'Description (facultatif)', 'Description (optional)', { max: 200 }),
+    ] },
   { cle: 'ouverture', type: 'date', libelle: L('Ouverture des billets (vide : celle de la page)', 'Tickets open (empty: the page’s date)') },
 ];
 const LIEN = [T('texte', 'Texte du lien', 'Link text', { requis: true }), { cle: 'href', type: 'lien', libelle: L('Adresse', 'URL'), requis: true }];
@@ -150,7 +159,7 @@ function haut(d) {
   <p class="fs-accroche">${e(d.accroche)}</p>
   <div class="fs-cd" data-cible="${e(instant(d.debut, null, d.ville, d.pays))}" aria-hidden="true" hidden>${compte('festival.avant', true)}</div>
   ${d.statut === 'annonce' && bientot(ouv(d.ouverture)) ? `<p class="fs-ouv mk-mono">${th('festival.vente_le', { date: `${jourMois(d.ouverture)}, ${d.ouverture.slice(0, 4)}` })}</p>` : ''}
-  <div class="fs-bt">${lesPasses(d).length ? `<a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a>` : `<a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>`}${(d.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#programme">${th('festival.voir_programme')}</a>` : ''}</div>
+  <div class="fs-bt">${lesPasses(d).length ? `<a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a>` : `<a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>`}${(d.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#programme">${th('festival.billets_unite')}</a>` : ''}</div>
  </div></div>
 </section>`;
 }
@@ -164,12 +173,14 @@ const jourMois = iso => { const t = jour(iso); return `${MOIS[t.m - 1]} ${t.j}`;
 /** Statut « annonce » et date d'ouverture atteinte : la page est en vente. */
 const avecOuverture = d => (d.statut === 'annonce' && ouv(d.ouverture) && !bientot(ouv(d.ouverture)) ? { ...d, statut: 'en_vente' } : d);
 
+/* partage discret (maquette S3) : copie le lien qui ouvre le programme sur ce jour et cette soirée */
+const LIEN_ICONE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>';
 function carte(ev) {
   /* lieu juste après l'horaire, sans libellé ; rien quand il n'est pas connu (jamais de « TBA ») */
   const lieu = [ev.lieu, ev.adresse].filter(Boolean).join(', ');
   const artistes = (ev._artistes || []).map(a => a.nom);
-  return `<article class="fs-ev" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">`
-    + `<div class="fs-eb"><h4>${e(ev.nom)}</h4><p class="fs-m"><i aria-hidden="true"></i><span>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</span>${lieu ? `<span class="fs-lieu" title="${e(lieu)}">${e(lieu)}</span>` : ''}</p>`
+  return `<article class="fs-ev" id="soiree-${e(ev.id)}" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">`
+    + `<div class="fs-eb"><div class="fs-nt"><h4>${e(ev.nom)}</h4><button class="fs-sh" type="button" data-mk-ev="fest_share" aria-label="${e(tt('festival.partager', { name: ev.nom }))}">${LIEN_ICONE}</button></div><p class="fs-m"><i aria-hidden="true"></i><span>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</span>${lieu ? `<span class="fs-lieu" title="${e(lieu)}">${e(lieu)}</span>` : ''}</p>`
     + (ev._prog && artistes.length ? `<p class="fs-lu">${th('festival.lineup', { names: artistes.join(' · ') })}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
     + `<p class="fs-ds">${e(ev.description)}</p>${achat(ev)}</div></article>`;
 }
@@ -180,22 +191,25 @@ function achat(ev) {
   if (bientot(ev._ouv)) return `<p class="fs-px fs-bientot">${th('festival.bientot', { date: jourMois(ev._ouv) })}</p>`;
   const px = prixDes(ev);
   if (!px) return '';
-  const b = ev._prog && catalogue.getTicketDefinition(ev.billet_id);
-  return b ? tiroir(ev, b) : `<p class="fs-px">${e(px)}</p>`;
+  if (!ev._prog) return `<p class="fs-px">${e(px)}</p>`;
+  /* maquette B1 : l'entrée générale, puis chaque autre billet de la soirée, chacun avec ses releases */
+  const billets = [{ billet_id: ev.billet_id, nom: ev.billet_nom || tt('evenement.entree'), note: ev.billet_note, principal: true }, ...(ev.autres_billets || [])]
+    .map(x => ({ ...x, b: x.billet_id && catalogue.getTicketDefinition(x.billet_id) })).filter(x => x.b);
+  return billets.length ? billets.map(x => tiroir(ev, x)).join('') : `<p class="fs-px">${e(px)}</p>`;
 }
 
 const montant = (a, c) => new Intl.NumberFormat('en-US', { style: 'currency', currency: (c || 'eur').toUpperCase(), maximumFractionDigits: a % 100 ? 2 : 0 }).format(a / 100);
 const court = n => String(n || '').replace(/ Release$/, '');
 /** Tiroir toujours ouvert (maquette W4) : entrée et âge, 4 releases (l'en-cours d'abord), − quantité +, Add to cart.
  *  Jamais de quantité en stock. La barre de paiement est posée par programme.js au premier ajout. */
-function tiroir(ev, b) {
+function tiroir(ev, { b, billet_id, nom, note, principal }) {
   const cur = b.currency || 'eur', tiers = catalogue.getTicketTiers(b);
   const i0 = Math.max(0, tiers.findIndex(t => t.amount === b.amount)), debut = Math.max(0, Math.min(i0, tiers.length - 4));
-  const t = jour(ev.date), nom = ev.billet_nom || tt('evenement.entree');
+  const t = jour(ev.date);
   const rl = tiers.length > 1 ? `<ol class="fs-rl" aria-label="${e(tt('evenement.releases'))}">${tiers.map((x, k) => `<li data-t="${e(x.id)}"${k === i0 ? ' class="now"' : k < i0 ? ' class="done"' : ''}${k < debut || k > debut + 3 ? ' hidden' : ''}><small>${th(k === i0 ? 'evenement.r_vente' : k < i0 ? 'evenement.r_fini' : k === tiers.length - 1 ? 'evenement.r_der' : 'evenement.r_suite')}</small><span>${e(court(x.name))}</span><b>${e(montant(x.amount, cur))}</b></li>`).join('')}</ol>` : '';
-  return `<div class="fs-dr" data-ticket-id="${e(ev.billet_id)}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(cur)}" data-max="10" data-quand="${e(`${JOURS[t.js]} ${t.j}`.toUpperCase())}" data-soiree="${e(ev.nom)}" data-nuit="${ev.type === 'jour' ? '0' : '1'}">`
-    + `<p class="fs-ga mk-mono">${e(nom)} · ${th('festival.age_id', { age: ev._age || 18 })}</p>${rl}`
-    + `<div class="fs-da"><span class="fs-stp"><button class="fs-qm" type="button" aria-label="${e(tt('evenement.moins', { name: ev.nom }))}" disabled>−</button><output aria-live="polite">1</output><button class="fs-qp" type="button" aria-label="${e(tt('evenement.plus', { name: ev.nom }))}">+</button></span>`
+  return `<div class="fs-dr" data-ticket-id="${e(billet_id)}" data-ev="${e(ev.id)}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(cur)}" data-max="10" data-quand="${e(`${JOURS[t.js]} ${t.j}`.toUpperCase())}" data-soiree="${e(principal ? ev.nom : `${ev.nom} · ${nom}`)}" data-nuit="${ev.type === 'jour' ? '0' : '1'}">`
+    + `<p class="fs-ga mk-mono">${e(nom)} · ${th('festival.age_id', { age: ev._age || 18 })}</p>${note ? `<p class="fs-gn">${e(note)}</p>` : ''}${rl}`
+    + `<div class="fs-da"><span class="fs-stp"><button class="fs-qm" type="button" aria-label="${e(tt('evenement.moins', { name: principal ? ev.nom : `${ev.nom} · ${nom}` }))}" disabled>−</button><output aria-live="polite">1</output><button class="fs-qp" type="button" aria-label="${e(tt('evenement.plus', { name: principal ? ev.nom : `${ev.nom} · ${nom}` }))}">+</button></span>`
     + `<button class="mk-btn fs-add" type="button" data-mk-ev="fest_event_cart">${th('evenement.ajouter')}</button></div></div>`;
 }
 

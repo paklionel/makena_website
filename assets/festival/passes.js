@@ -28,7 +28,7 @@
     if (v && v.soldOut) { rel.textContent = T('complet', 'Sold out'); c.classList.add('is-out'); if (add) add.disabled = true; c.querySelectorAll('.pk-bk').forEach(x => { x.disabled = true; }); return; }
     const a = v && v.activeTier ? v.activeTier : null;
     const p = a ? a.amount : +c.dataset.prix;
-    PRIX[id] = p;
+    PRIX[id] = p; c.dataset.prixVif = p; /* lu par le bandeau pass de la barre de paiement */
     /* urgence sous les releases : « a few left » ou part restante arrondie (≤ 80 %), jamais de quantités */
     const part = a && a.capacity > 0 && a.remaining != null ? a.remaining / a.capacity * 100 : 100;
     rel.textContent = a && a.lowInventory ? T('peu', 'A few tickets left at this price') : part <= 80 ? T('pct', '{pct}% left at this price', { pct: Math.max(5, Math.round(part / 5) * 5) }) : '';

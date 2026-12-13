@@ -395,3 +395,38 @@ html.mk[data-theme=dark] .fs-bp::before,html.mk[data-theme=dark] .fs-bp::after{w
 .pk-stub .pk-ch.pk-ton{margin-top:10px;min-height:48px;font-size:15px;background:color-mix(in srgb,var(--c1) 16%,transparent);color:var(--c1s);box-shadow:none;animation:none;display:flex;align-items:center;justify-content:center;gap:8px}
 .pk-ch.pk-ton svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pk-nuit .pk-pl li{border-color:#3A332D}
+
+/* Thème sombre : les dates prennent la couleur principale (cyan), comme les plaques encre du thème clair */
+html.mk[data-theme=dark] .fs-u b,html.mk[data-theme=dark] .fs-bp-d b{color:var(--teal)}
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .fs-u b,html.mk:not([data-theme=light]) .fs-bp-d b{color:var(--teal)}}
+
+/* Partage discret d'une soirée (maquette S3) : icône lien à droite du nom, toast « Link copied », arrivée par le lien */
+.fs-nt{display:flex;align-items:center;gap:2px;min-width:0}
+.fs-nt h4{flex:1 1 auto;min-width:0;margin:0}
+.fs-sh{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-10px -10px -10px 0;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.fs-sh svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.fs-sh:focus-visible{outline:2px solid var(--c1);outline-offset:-4px}
+@media(hover:hover) and (pointer:fine){.fs-sh:hover{color:var(--ink);background:var(--sand2)}}
+.fs-sh:active{color:var(--ink)}
+.fs-ev{scroll-margin-top:84px}
+.fs-ev.is-cible{animation:fs-cible 1.8s ease-out}
+@keyframes fs-cible{0%,30%{box-shadow:inset 0 0 0 2px var(--c1),0 0 0 4px color-mix(in srgb,var(--c1) 25%,transparent)}100%{box-shadow:inset 0 0 0 1px var(--line),0 0 0 0 transparent}}
+.fs-toast{position:fixed;left:50%;bottom:calc(var(--fs-cb-h,0px) + 16px);z-index:70;max-width:calc(100vw - 32px);margin:0;padding:10px 16px;border-radius:99px;background:var(--ink);color:var(--paper);font:500 14px/1.3 var(--body);overflow-wrap:anywhere;opacity:0;transform:translate(-50%,8px);transition:opacity .2s,transform .2s;pointer-events:none}
+.fs-toast.on{opacity:1;transform:translate(-50%,0)}
+body:not(.fs-cb-on) .fs-toast{bottom:16px}
+@media(prefers-reduced-motion:reduce){.fs-ev.is-cible{animation:none;box-shadow:inset 0 0 0 2px var(--c1)}.fs-toast{transition:none}}
+
+/* Bandeau pass au-dessus du total (maquette U1) : couleur du thème, or pour le VIP */
+.fs-cb-of{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--org);color:#1a1410}
+.fs-cb-of[hidden]{display:none}
+.fs-cb-of p{flex:1;min-width:0;margin:0;font:400 14px/1.3 var(--body)}
+.fs-cb-of b{font-weight:700}
+.fs-cb-of.vip{background:linear-gradient(135deg,#E9C46A,#C9973B);color:#1a1410}
+.fs-cb-ofb{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:99px;background:#1a1410;color:#fbf7ef;font:600 14px var(--body);cursor:pointer;touch-action:manipulation}
+.pk-c.is-cible{animation:fs-cible 1.8s ease-out}
+html.mk[data-theme=dark] .fs-cb-of:not(.vip){background:var(--teal);color:#14100d}html.mk[data-theme=dark] .fs-cb-ofb{background:#14100d;color:#F3EBDD}
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .fs-cb-of:not(.vip){background:var(--teal);color:#14100d}html.mk:not([data-theme=light]) .fs-cb-ofb{background:#14100d;color:#F3EBDD}}
+@media(prefers-reduced-motion:reduce){.pk-c.is-cible{animation:none}}
+
+/* Billets d'une soirée (maquette B1) : description facultative sous le nom du billet */
+.fs-gn{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--mut)}
