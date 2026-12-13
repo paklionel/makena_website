@@ -78,15 +78,16 @@ test('propositions liées : même destination, sans doublon, ajout rapide en un 
   assert.deepEqual(p.errs, []);
 });
 
-test('deux soirées : le pass de la destination est proposé ; soirées couvertes par un pass jamais reproposées', async () => {
+test('deux soirées : offre de pass (Switch) quand elle fait monter le panier ; soirées couvertes par un pass jamais reproposées', async () => {
   let p = await page({ cart: [ligne('pt27_welcome_party'), ligne('pt27_closing_night')] });
-  const lien = p.locator('.cart-pass');
-  assert.ok(await lien.isVisible());
-  assert.equal(await lien.getAttribute('href'), '/afronation#passes');
+  const of = p.locator('.cart-of');
+  assert.ok(await of.isVisible());
+  assert.match(await of.textContent(), /One more party for €\d+\./);
+  assert.equal(await p.locator('.cart-of__b').textContent(), 'Switch to pass');
   p = await page({ cart: [ligne('pt27_pass_all')] });
   const ids = await p.$$eval('.cart-sugg [data-add]', l => l.map(x => x.dataset.add));
   assert.deepEqual(ids.filter(id => OFFRES.passes.find(x => x.id === 'pt27_pass_all').soirees.includes(id)), [], 'déjà dans le pass');
-  assert.equal(await p.locator('.cart-pass').count(), 0, 'pas de pass proposé à qui en a un');
+  assert.equal(await p.locator('.cart-of').count(), 0, 'pas de pass proposé à qui en a un');
 });
 
 test('panier vide : soirées en vente proposées et lien vers les events', async () => {

@@ -36,6 +36,8 @@
    placer(b);
   };
   seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) choisir(b); });
+  /* programme : premier jour choisi d'office (All reste au bout de la rangée) */
+  if (zone.id === 'programme' && boutons.length > 2 && boutons[0].dataset.j) choisir(boutons[0]);
   addEventListener('resize', () => placer(actif()));
   const repli = seg.closest('details'); if (repli) repli.addEventListener('toggle', () => placer(actif()));
   requestAnimationFrame(() => placer(actif()));

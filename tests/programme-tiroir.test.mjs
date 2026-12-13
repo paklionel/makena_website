@@ -4,7 +4,7 @@
 // archivées : elles renvoient au programme de leur destination.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, serveur, horsLigne } from './aide.mjs';
+import { chromium, serveur, horsLigne, toutVoir } from './aide.mjs';
 import page from '../netlify/functions/page.mjs';
 import { construire } from '../netlify/functions/sitemap.mjs';
 import { lireIndex } from '../netlify/functions/lib/site/contenu.mjs';
@@ -17,7 +17,7 @@ const ouvrir = async (o = {}, chemin = '/afronation') => {
   const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await p.goto(srv.url + chemin, { waitUntil: 'domcontentloaded' });
   await p.evaluate(() => localStorage.clear());
-  await p.reload({ waitUntil: 'domcontentloaded' });
+  await p.reload({ waitUntil: 'domcontentloaded' }); await toutVoir(p);
   return p;
 };
 const carte = id => `#programme .fs-ev[data-id="${id}"]`;
@@ -111,7 +111,7 @@ test('barre : Details déplie (lignes datées), Hide details replie, animés ; C
   assert.equal(await bar.getAttribute('data-ouvert'), 'true');
   assert.equal(await bar.locator('.fs-cb-tg').textContent(), 'Hide details ▾');
   await bar.locator('.fs-cb-ls').waitFor({ state: 'visible' });
-  const lignes = await bar.locator('.fs-cb-ls li').evaluateAll(l => l.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
+  const lignes = await bar.locator('.fs-cb-ls li').evaluateAll(l => l.map(x => { const c = x.cloneNode(true); c.querySelectorAll('.fs-cb-ed').forEach(e => e.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); }));
   assert.deepEqual(lignes, ['SAT 5 Welcome Party × 1 €15', 'SUN 6 Brunch & Day Party × 1 €15']);
   await bar.locator('.fs-cb-tg').click();
   assert.ok(await anims() > 0, 'repliage animé');

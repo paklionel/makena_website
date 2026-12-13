@@ -68,7 +68,8 @@ test('billets invalides ignorés : identifiant hors site_, date fausse, aucun pa
 
 test('chargement depuis app_settings : appliqué, mis en cache 60 s, panne sans exception', async () => {
   let appels = 0;
-  const f = async () => { appels++; return new Response(JSON.stringify([{ value: JSON.stringify([BRUNCH]) }])); };
+  /* seules les lectures de site:billets comptent (le programme des destinations est lu juste après) */
+  const f = async u => { if (String(u).includes('site%3Abillets')) appels++; return new Response(JSON.stringify([{ value: JSON.stringify([BRUNCH]) }])); };
   const env = { SUPABASE_URL: 'https://sb.test', SUPABASE_SERVICE_ROLE_KEY: 'k' };
   billets.oublierCache();
   assert.equal(await billets.chargerBilletsSite({ env, f, maintenant: 1000 }), true);

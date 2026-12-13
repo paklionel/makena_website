@@ -35,18 +35,18 @@ test('destination : ni « Last time » ni « More with Makena », Quick answers 
   assert.deepEqual(p.errs, []);
 });
 
-test('programme : « All » en fin de barre des jours, choisi au départ', async () => {
+test('programme : « All » en fin de barre des jours, le premier jour choisi au départ', async () => {
   const p = await page(srv);
   await p.waitForFunction(() => !document.querySelector('#programme .fs-seg').hidden);
-  const r = await p.evaluate(() => { const l = [...document.querySelectorAll('#programme .fs-seg button')]; return { der: l.at(-1).dataset.j, prem: l[0].dataset.j, actif: l.at(-1).getAttribute('aria-pressed') }; });
+  const r = await p.evaluate(() => { const l = [...document.querySelectorAll('#programme .fs-seg button')]; return { der: l.at(-1).dataset.j, prem: l[0].dataset.j, actif: l[0].getAttribute('aria-pressed') }; });
   assert.equal(r.der, '', '« All » est le dernier bouton');
   assert.notEqual(r.prem, '', 'le premier bouton est un jour');
   assert.equal(r.actif, 'true');
-  /* la bulle est sous « All » au départ */
-  const ecart = () => p.evaluate(() => { const bb = document.querySelector('#programme .fs-bb').getBoundingClientRect(), a = [...document.querySelectorAll('#programme .fs-seg button')].at(-1).getBoundingClientRect(); return Math.abs(bb.left - a.left); });
-  await p.waitForFunction(() => { const bb = document.querySelector('#programme .fs-bb').getBoundingClientRect(), a = [...document.querySelectorAll('#programme .fs-seg button')].at(-1).getBoundingClientRect(); return Math.abs(bb.left - a.left) < 2; }, null, { timeout: 3000 }).catch(() => {});
+  /* la bulle est sous le premier jour au départ */
+  const ecart = () => p.evaluate(() => { const bb = document.querySelector('#programme .fs-bb').getBoundingClientRect(), a = document.querySelector('#programme .fs-seg button').getBoundingClientRect(); return Math.abs(bb.left - a.left); });
+  await p.waitForFunction(() => { const bb = document.querySelector('#programme .fs-bb').getBoundingClientRect(), a = document.querySelector('#programme .fs-seg button').getBoundingClientRect(); return Math.abs(bb.left - a.left) < 2; }, null, { timeout: 3000 }).catch(() => {});
   const x = await ecart();
-  assert.ok(x < 2, 'bulle sous All, écart ' + x);
+  assert.ok(x < 2, 'bulle sous le premier jour, écart ' + x);
   assert.deepEqual(p.errs, []);
 });
 

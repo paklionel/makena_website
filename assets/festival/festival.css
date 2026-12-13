@@ -437,3 +437,11 @@ html.mk[data-theme=dark] .fs-cb-of:not(.vip){background:var(--teal);color:#14100
 html.mk[data-theme=dark] .fs-pop{background:var(--teal);color:#14100d}
 @media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .fs-pop{background:var(--teal);color:#14100d}}
 .fs-ev>.fs-th{grid-row:1;grid-column:1}
+/* barre : corriger une ligne (− + ✕), cibles 44 px, pastilles discrètes */
+.fs-cb-ls li{align-items:center;flex-wrap:wrap}
+.fs-cb-ed{display:inline-flex;margin-left:auto;flex:none}
+.fs-cb-ed button{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:inherit;font:600 18px/1 var(--body);cursor:pointer;touch-action:manipulation;position:relative}
+.fs-cb-ed button::before{content:"";position:absolute;inset:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.35}
+.fs-cb-ed button:disabled{opacity:.35;cursor:default}
+.fs-cb-ed .fs-cb-x{font-size:15px}
+.fs-cb-ed button:focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:50%}

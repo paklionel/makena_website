@@ -288,6 +288,45 @@ document.addEventListener('keydown', (e) => {
     }
     function complet(id) { return !!(ticketAvailability[id] && ticketAvailability[id].soldOut); }
 
+    /* Offre de pass (mêmes règles que la barre du programme) : plusieurs soirées d'une destination, 2 → le plus petit pass
+       au-delà, 4 et plus → le plus grand ; une soirée à plusieurs → le plus petit pass au choix qui couvre les places.
+       Proposé seulement quand le pass fait monter le panier et revient moins cher par place. */
+    function offrePass(cart, g, soireeDe, devise) {
+        var ls = cart.filter(function (i) { return soireeDe[i.ticketId] && soireeDe[i.ticketId].groupe === g; });
+        if (!ls.length) return null;
+        var k = ls.length, places = 0, gens = 0, total = 0;
+        ls.forEach(function (i) { var q = Number(i.quantity) || 1; places += q; gens = Math.max(gens, q);
+            total += (Number(i.price) || prixVivant(soireeDe[i.ticketId])) * q; });
+        var ok = offres.passes.filter(function (o) {
+            return o.groupe === g && !complet(o.id) && (!devise || o.devise === devise) && o.nombre > (o.choix ? places : k)
+                && ls.every(function (i) { return o.soirees.indexOf(i.ticketId) >= 0; });
+        }).sort(function (a, b) { return a.nombre - b.nombre; });
+        var cible = k >= 2 ? (k >= 4 ? ok[ok.length - 1] : ok[0]) : places >= 2 ? ok.filter(function (o) { return o.choix; })[0] : null;
+        if (!cible) return null;
+        var prix = prixVivant(cible), fois = cible.choix ? 1 : gens, cout = prix * fois, unite = total / places;
+        if (cout <= total || prix / cible.nombre >= unite) return null;
+        var max = Math.max.apply(null, offres.passes.filter(function (o) { return o.groupe === g; }).map(function (o) { return o.nombre; }));
+        return { o: cible, prix: prix, fois: fois, plus: cout - total, reste: cible.nombre - (cible.choix ? places : k), tout: cible.nombre === max && k >= 4,
+            avant: Math.round(unite * cible.nombre / 100) * 100,
+            events: [].concat.apply([], ls.map(function (i) { return Array(Number(i.quantity) || 1).fill(i.ticketId); })),
+            retirer: ls.map(function (i) { return i.ticketId; }) };
+    }
+
+    /* Switch depuis le panier : sur la page du pass, même geste que la barre (feuille de choix ou ajout direct) ;
+       ailleurs, la page du pass le reprend à l'arrivée. */
+    var offreCourante = null;
+    function basculer() {
+        var r = offreCourante; if (!r) return;
+        var detail = { pass: r.o.id, events: r.events, retirer: r.retirer, fois: r.fois };
+        if (document.querySelector('#passes .pk-c[data-pass="' + r.o.id + '"]')) {
+            closeCartPanel();
+            document.dispatchEvent(new CustomEvent('mk:pass-switch', { detail: detail, cancelable: true }));
+            return;
+        }
+        try { sessionStorage.setItem('mk_switch', JSON.stringify(detail)); } catch (e) { /* stockage refusé : la page des pass s'ouvre sans la reprise */ }
+        location.href = r.o.href;
+    }
+
     /* Ce qui va avec le panier : soirées de la même destination et de la même devise, jamais déjà dans le panier
        ni couvertes par un pass du panier ; panier vide : les prochaines soirées en vente. À partir de 2 soirées
        d'une destination sans pass, le pass de cette destination qui les couvre. */
@@ -312,11 +351,7 @@ document.addEventListener('keydown', (e) => {
             return !ids[o.id] && !couvertes[o.id] && !complet(o.id) && (vide || (groupes[o.groupe] && (!devise || o.devise === devise)));
         }).slice(0, vide ? 4 : 3);
         var pass = null;
-        Object.keys(nb).forEach(function (g) {
-            if (pass || avecPass[g] || nb[g] < 2) return;
-            pass = offres.passes.filter(function (o) { return o.groupe === g && o.nombre >= nb[g] && !complet(o.id) && (!devise || o.devise === devise); })
-                .sort(function (a, b) { return a.nombre - b.nombre; })[0] || null;
-        });
+        Object.keys(nb).forEach(function (g) { if (!pass && !avecPass[g]) pass = offrePass(cart, g, soireeDe, devise); });
         return { soirees: liste, pass: pass, vide: vide };
     }
 
@@ -329,10 +364,14 @@ document.addEventListener('keydown', (e) => {
     function htmlPropositions(cart) {
         var r = propositions(cart);
         var out = '';
+        offreCourante = r.pass;
         if (r.pass) {
-            var p = r.pass;
-            out += '<a class="cart-pass" href="' + escapeHtml(p.href) + '" data-mk-ev="cart_pass"><span class="cart-pass__k">' + escapeHtml(T('pass_titre', 'Make it a pass')) + '</span>' +
-                '<b>' + escapeHtml(p.nom) + '</b><small>' + escapeHtml(T(p.choix ? 'pass_choix' : 'pass_tout', p.choix ? '{n} parties of your choice · from {price}' : 'Every party · from {price}', { n: p.nombre, price: fmt(prixVivant(p), p.devise) })) + '</small><i aria-hidden="true">→</i></a>';
+            var x = r.pass, f = function (c) { return fmt(c, x.o.devise); };
+            var tete = x.tout ? T('offre_tout', 'All {n} parties for {diff} more.', { n: x.o.nombre, diff: f(x.plus) })
+                : x.reste === 1 ? T('offre_1', 'One more party for {diff}.', { diff: f(x.plus) }) : T('offre_n', '{n} more parties for {diff}.', { n: x.reste, diff: f(x.plus) });
+            var v = { name: x.o.nom, n: x.o.nombre, price: f(x.prix), was: f(x.avant) };
+            out += '<div class="cart-of"><p><b>' + escapeHtml(tete) + '</b> ' + escapeHtml(x.avant > x.prix ? T('offre_detail', '{name}: {n} parties, {price} instead of {was}', v) : T('offre_detail_court', '{name}: {n} parties, {price}', v)) + '</p>' +
+                '<button type="button" class="cart-of__b" data-mk-ev="cart_switch">' + escapeHtml(T('offre_switch', 'Switch to pass')) + '</button></div>';
         }
         if (r.soirees.length) {
             out += '<section class="cart-sugg" aria-labelledby="cart-sugg-t"><h3 id="cart-sugg-t">' + escapeHtml(r.vide ? T('sugg_vide', 'Lock in today’s price') : T('sugg', 'Complete your week')) + '</h3><ul>' +
@@ -515,6 +554,7 @@ document.addEventListener('keydown', (e) => {
             }
             var rem = e.target.closest('.cart-item__remove');
             if (rem) removeItem(rem.dataset.id);
+            if (e.target.closest('.cart-of__b')) basculer();
             var plus = e.target.closest('[data-add]');
             if (plus) ajoutRapide(plus.dataset.add);
         });
@@ -761,6 +801,8 @@ document.addEventListener('keydown', (e) => {
         open: openCartPanel,
         addPass: addPass,
         remove: removeItem,
+        /* + ou − sur une ligne (1 à 10) */
+        quantite: setQty,
         add: addTicket,
         buy: buyTicket,
         sync: syncCartUI,
