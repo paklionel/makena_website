@@ -62,9 +62,50 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-tag{display:inline-flex;margin-top:6px;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--tide,#06717F) 14%,transparent);color:var(--tide,#065F6D);font-weight:600;font-size:14px}
 .fs-ds{margin-top:4px;font-size:15px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 /* prix et bouton pour commander, sur une ligne */
-.fs-ac{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
-.fs-ac .fs-px{margin:0}
-.fs-cmd{min-height:44px;padding:0 20px;font-size:15px;white-space:nowrap}
+/* Tiroir de billets d'une soirée (maquette W4) : toujours ouvert, sans quantité en stock */
+.fs-dr{--q:var(--org);margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.fs-ga{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.fs-rl{list-style:none;margin:10px 0 0;padding:0;display:flex;gap:6px}
+.fs-rl li{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;min-width:0;padding:7px 4px 8px;border-radius:12px;background:var(--sand2);line-height:1.2}
+.fs-rl li[hidden]{display:none}
+.fs-rl small{font:500 12px var(--mono,monospace);letter-spacing:.02em;color:var(--mut);white-space:nowrap}
+.fs-rl span{font-size:12px;font-weight:600;white-space:nowrap}
+.fs-rl b{font:700 16px var(--num,inherit);font-variant-numeric:tabular-nums}
+.fs-rl li.now{background:var(--q);color:#1a1410}.fs-rl li.now small{color:#1a1410}
+.fs-rl li.done{opacity:.55}.fs-rl li.done b{text-decoration:line-through}
+.fs-da{display:flex;align-items:center;gap:10px;margin-top:12px}
+.fs-stp{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:99px;background:var(--sand2);flex:none}
+.fs-stp button{width:44px;height:44px;border:0;border-radius:50%;background:var(--paper);color:inherit;font:600 22px/1 var(--body,inherit);cursor:pointer;touch-action:manipulation;transition:transform .12s}
+.fs-stp .fs-qp{background:var(--q);color:#1a1410}
+.fs-stp button:active{transform:scale(.92)}.fs-stp button:disabled{opacity:.4;cursor:default}
+.fs-stp output{min-width:26px;text-align:center;font:700 17px var(--num,inherit);font-variant-numeric:tabular-nums}
+.fs-add{flex:1;min-height:44px;min-width:44px;padding:0 18px;font-size:15px;background:var(--q);color:#1a1410;white-space:nowrap;transition:background-color .25s,color .25s,box-shadow .25s}
+.fs-add.is-in{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.fs-dr.is-out .fs-add{opacity:.5;cursor:default}
+/* Barre de paiement pliable (au premier ajout) */
+.fs-cb{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#1a1410;color:#fbf7ef;border-top:1px solid rgba(251,247,239,.14);box-shadow:0 -10px 24px rgba(26,20,16,.18);padding:6px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+/* panier ou menu ouvert : la barre s'efface (le panneau du panier passe sous la page quand le menu est fixé) */
+html.mk-menu-on .fs-cb,body:has(.cart-panel--open) .fs-cb{visibility:hidden}
+.fs-cb[hidden]{display:none}
+.fs-cb-in{max-width:760px;margin:0 auto}
+.fs-cb-tg{display:block;margin:0 0 2px auto;min-height:44px;padding:0 4px;border:0;background:none;color:#FFB873;font:600 14px var(--body,inherit);cursor:pointer}
+.fs-cb-lw{overflow:hidden}
+.fs-cb-ls{list-style:none;margin:0;padding:0 0 8px;border-bottom:1px solid rgba(251,247,239,.14)}
+.fs-cb-ls[hidden]{display:none}
+.fs-cb-ls li{display:flex;align-items:baseline;gap:8px;padding:5px 0;font-size:15px}
+.fs-cb-ls li span:nth-child(2){flex:1;min-width:0}
+.fs-cb-ls b{font-variant-numeric:tabular-nums}
+.fs-cb-d{font:500 12px var(--mono,monospace);letter-spacing:.06em;color:#FFB873;flex:none}.fs-cb-d2{color:#FF7AB8}
+.fs-cb-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px}
+.fs-cb-t{margin:0;display:flex;flex-direction:column}
+.fs-cb-t small{font:500 12px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:#d9cdbd}
+.fs-cb-t b{font:700 20px var(--num,inherit)}
+.fs-cb-go{min-height:44px;padding:0 24px;background:var(--org);color:#1a1410;font-size:15px}
+body.fs-cb-on{padding-bottom:var(--fs-cb-h,96px)}
+body.fs-cb-on .mk-sb{display:none}
+@media(prefers-reduced-motion:reduce){.fs-add,.fs-stp button{transition:none}}
+html.mk[data-theme=dark] .fs-dr{--q:var(--teal)}html.mk[data-theme=dark] .fs-cb{background:var(--paper);color:var(--ink);border-top-color:rgba(243,235,221,.18);box-shadow:0 -10px 24px rgba(0,0,0,.4)}html.mk[data-theme=dark] .fs-cb-tg,html.mk[data-theme=dark] .fs-cb-d{color:var(--teal)}html.mk[data-theme=dark] .fs-cb-d2{color:var(--pink)}html.mk[data-theme=dark] .fs-cb-t small{color:var(--mut)}html.mk[data-theme=dark] .fs-cb-go{background:var(--teal)}html.mk[data-theme=dark] .fs-cb-ls{border-bottom-color:rgba(243,235,221,.16)}
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .fs-dr{--q:var(--teal)}html.mk:not([data-theme=light]) .fs-cb{background:var(--paper);color:var(--ink);border-top-color:rgba(243,235,221,.18);box-shadow:0 -10px 24px rgba(0,0,0,.4)}html.mk:not([data-theme=light]) .fs-cb-tg,html.mk:not([data-theme=light]) .fs-cb-d{color:var(--teal)}html.mk:not([data-theme=light]) .fs-cb-d2{color:var(--pink)}html.mk:not([data-theme=light]) .fs-cb-t small{color:var(--mut)}html.mk:not([data-theme=light]) .fs-cb-go{background:var(--teal)}html.mk:not([data-theme=light]) .fs-cb-ls{border-bottom-color:rgba(243,235,221,.16)}}
 
 /* ---------- galerie ---------- */
 .fs .fs-gal{background:var(--sand)}
@@ -124,7 +165,7 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 @media(min-width:1500px){.fs-vue{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* Zone tactile 44 px sans décaler la mise en page */
-.fs-eb h4 a{display:inline-block;padding:12px 0;margin:-12px 0}
+:root.mk .fs-eb h4{font:700 17px/1.2 var(--body);letter-spacing:0} /* le grand nom est déjà sur l'image : ici la police du texte, sur une ligne même réduite */
 
 /* ---------- programme de l'édition à venir ---------- */
 .fs .fs-pg{background:var(--sand2)}

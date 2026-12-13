@@ -6,6 +6,8 @@ import page from '../netlify/functions/page.mjs';
 import { fusionner, DEFAUTS_TEXTES, definirTextes, th, tt } from '../netlify/functions/lib/site/textes.mjs';
 import { traiter } from '../netlify/functions/lib/site/admin.mjs';
 import { baseMemoire, createAdminToken } from './aide-admin.mjs';
+/* Pages des soirées archivées (302) : ces tests gardent leur rendu, rouvrable par MK_SOIREES_OUVERTES=1. */
+process.env.MK_SOIREES_OUVERTES = '1';
 
 const lecteur = textes => async cle => (cle === 'site:textes' && textes ? JSON.stringify(textes) : null);
 const rendu = async (chemin, textes) => (await page(new Request('https://makenaevents.com' + chemin), {}, lecteur(textes))).text();

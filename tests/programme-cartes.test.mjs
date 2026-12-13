@@ -40,18 +40,16 @@ for (const w of [375, 1280]) test(`description sur 2 lignes au plus (${w})`, asy
   await ctx.close();
 });
 
-test('programme : bouton pour commander, 44px, qui ouvre la page de la soirée', async () => {
+test('programme : Add to cart dans chaque soirée en vente, 44px, sans lien vers les pages archivées', async () => {
   const { p, ctx } = await page();
-  const n = await p.evaluate(() => ({ prog: document.querySelectorAll('#programme .fs-ev .fs-cmd').length,
-    cartes: [...document.querySelectorAll('#programme .fs-ev')].filter(c => !c.querySelector('.fs-bientot')).length }));
+  const n = await p.evaluate(() => ({ prog: document.querySelectorAll('#programme .fs-ev .fs-dr .fs-add').length,
+    cartes: [...document.querySelectorAll('#programme .fs-ev')].filter(c => !c.querySelector('.fs-bientot')).length,
+    liens: document.querySelectorAll('#programme a[href^="/events/"]').length }));
   assert.ok(n.prog > 0, 'boutons présents');
   assert.equal(n.prog, n.cartes, 'un bouton par soirée en vente');
-  const bt = p.locator('#programme .fs-cmd').first();
-  const h = await bt.evaluate(x => x.getBoundingClientRect().height);
+  assert.equal(n.liens, 0);
+  const h = await p.locator('#programme .fs-add').first().evaluate(x => x.getBoundingClientRect().height);
   assert.ok(Math.round(h * 10) / 10 >= 44, `cible ${h}`);
-  const cible = await bt.getAttribute('href');
-  assert.match(cible, /^\/events\//);
-  await Promise.all([p.waitForURL(u => new URL(u).pathname === cible), bt.click()]);
   assert.deepEqual(p.errs, []);
   await ctx.close();
 });

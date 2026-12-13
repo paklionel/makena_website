@@ -169,21 +169,34 @@ function carte(ev) {
   const lieu = [ev.lieu, ev.adresse].filter(Boolean).join(', ');
   const artistes = (ev._artistes || []).map(a => a.nom);
   return `<article class="fs-ev" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">`
-    + `<div class="fs-eb"><h4>${ev.page ? `<a href="${href(ev.page)}">${e(ev.nom)}</a>` : e(ev.nom)}</h4><p class="fs-m"><i aria-hidden="true"></i><span>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</span>${lieu ? `<span class="fs-lieu" title="${e(lieu)}">${e(lieu)}</span>` : ''}</p>`
+    + `<div class="fs-eb"><h4>${e(ev.nom)}</h4><p class="fs-m"><i aria-hidden="true"></i><span>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</span>${lieu ? `<span class="fs-lieu" title="${e(lieu)}">${e(lieu)}</span>` : ''}</p>`
     + (ev._prog && artistes.length ? `<p class="fs-lu">${th('festival.lineup', { names: artistes.join(' · ') })}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
     + `<p class="fs-ds">${e(ev.description)}</p>${achat(ev)}</div></article>`;
 }
 
-/** Bas de carte : « On sale … » avant l'ouverture ; sinon le prix et, au programme, le bouton vers la page de la soirée (au panier si elle n'a pas de page). */
+/** Bas de carte : « On sale … » avant l'ouverture ; au programme, le tiroir de billets de la soirée ; sinon le prix.
+ *  Les pages des soirées sont archivées (2026-12-13) : tout se passe ici. */
 function achat(ev) {
   if (bientot(ev._ouv)) return `<p class="fs-px fs-bientot">${th('festival.bientot', { date: jourMois(ev._ouv) })}</p>`;
   const px = prixDes(ev);
   if (!px) return '';
   const b = ev._prog && catalogue.getTicketDefinition(ev.billet_id);
-  if (!b) return `<p class="fs-px">${e(px)}</p>`;
-  /* la soirée a sa page : le bouton l'ouvre (on choisit ses billets là-bas), rien ne part au panier */
-  if (ev.page) return `<div class="fs-ac"><p class="fs-px">${e(px)}</p><a class="mk-btn mk-btn--org fs-cmd" href="${href(ev.page)}" data-mk-ev="fest_event_open" aria-label="${e(tt('festival.commander_n', { name: ev.nom }))}">${th('festival.commander')}</a></div>`;
-  return `<div class="fs-ac"><p class="fs-px">${e(px)}</p><button type="button" class="mk-btn mk-btn--org fs-cmd" data-ticket-id="${e(ev.billet_id)}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(b.currency || 'eur')}" data-mk-ev="fest_event_cart" aria-label="${e(tt('festival.commander_n', { name: ev.nom }))}">${th('festival.commander')}</button></div>`;
+  return b ? tiroir(ev, b) : `<p class="fs-px">${e(px)}</p>`;
+}
+
+const montant = (a, c) => new Intl.NumberFormat('en-US', { style: 'currency', currency: (c || 'eur').toUpperCase(), maximumFractionDigits: a % 100 ? 2 : 0 }).format(a / 100);
+const court = n => String(n || '').replace(/ Release$/, '');
+/** Tiroir toujours ouvert (maquette W4) : entrée et âge, 4 releases (l'en-cours d'abord), − quantité +, Add to cart.
+ *  Jamais de quantité en stock. La barre de paiement est posée par programme.js au premier ajout. */
+function tiroir(ev, b) {
+  const cur = b.currency || 'eur', tiers = catalogue.getTicketTiers(b);
+  const i0 = Math.max(0, tiers.findIndex(t => t.amount === b.amount)), debut = Math.max(0, Math.min(i0, tiers.length - 4));
+  const t = jour(ev.date), nom = ev.billet_nom || tt('evenement.entree');
+  const rl = tiers.length > 1 ? `<ol class="fs-rl" aria-label="${e(tt('evenement.releases'))}">${tiers.map((x, k) => `<li data-t="${e(x.id)}"${k === i0 ? ' class="now"' : k < i0 ? ' class="done"' : ''}${k < debut || k > debut + 3 ? ' hidden' : ''}><small>${th(k === i0 ? 'evenement.r_vente' : k < i0 ? 'evenement.r_fini' : k === tiers.length - 1 ? 'evenement.r_der' : 'evenement.r_suite')}</small><span>${e(court(x.name))}</span><b>${e(montant(x.amount, cur))}</b></li>`).join('')}</ol>` : '';
+  return `<div class="fs-dr" data-ticket-id="${e(ev.billet_id)}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(cur)}" data-max="10" data-quand="${e(`${JOURS[t.js]} ${t.j}`.toUpperCase())}" data-soiree="${e(ev.nom)}" data-nuit="${ev.type === 'jour' ? '0' : '1'}">`
+    + `<p class="fs-ga mk-mono">${e(nom)} · ${th('festival.age_id', { age: ev._age || 18 })}</p>${rl}`
+    + `<div class="fs-da"><span class="fs-stp"><button class="fs-qm" type="button" aria-label="${e(tt('evenement.moins', { name: ev.nom }))}" disabled>−</button><output aria-live="polite">1</output><button class="fs-qp" type="button" aria-label="${e(tt('evenement.plus', { name: ev.nom }))}">+</button></span>`
+    + `<button class="mk-btn fs-add" type="button" data-mk-ev="fest_event_cart">${th('evenement.ajouter')}</button></div></div>`;
 }
 
 /** « From €15 » : le plus petit prix des paliers du billet (catalogue du serveur). */
@@ -292,7 +305,7 @@ const desPass = ps => { const l = ps.map(({ b }) => ({ a: catalogue.getTicketTie
 /** Programme de l'édition à venir. */
 function programme(d) {
   if (!(d.evenements || []).length) return '';
-  const { n, html } = parJour(d.evenements.map(ev => ({ ...ev, _ouv: ouv(ev.ouverture) || ouv(d.ouverture), _prog: true })), String(d.debut).slice(0, 4));
+  const { n, html } = parJour(d.evenements.map(ev => ({ ...ev, _ouv: ouv(ev.ouverture) || ouv(d.ouverture), _prog: true, _age: d.age_min })), String(d.debut).slice(0, 4));
   return `<section class="fs-rc fs-pg" id="programme"><div class="mk-wrap">
  <h2 class="fs-h2 fs-rv">${th('festival.programme')}</h2>
  <p class="mk-mono fs-sub">${e(periode(d.debut, d.fin))} · ${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</p>
@@ -306,7 +319,7 @@ export function soireesGuide(f0, { type = 'tout', passees = 4, repertoire } = {}
   if (!f0 || typeof f0 !== 'object') return { avenir: '', passe: '' };
   const f = avecOuverture(f0);
   const du = l => (type === 'tout' ? l : l.filter(ev => ev.type === type));
-  const prog = (f.evenements || []).map(ev => ({ ...resoudre(ev, repertoire), _ouv: ouv(ev.ouverture) || ouv(f.ouverture), _prog: true }));
+  const prog = (f.evenements || []).map(ev => ({ ...resoudre(ev, repertoire), _ouv: ouv(ev.ouverture) || ouv(f.ouverture), _prog: true, _age: f.age_min }));
   const choix = du(prog);
   const liste = choix.length ? choix : prog;
   const annee = String(f.debut || '').slice(0, 4);
@@ -366,7 +379,7 @@ export function rendre(d0, ctx) {
       location: { '@type': 'Place', name: `${d.ville}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.ville, addressRegion: d.region || '', addressCountry: d.code_pays || '' } },
       organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
     },
-    tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>${lesPasses(d).length ? '\n<script src="/assets/festival/passes.js" defer></script>' : ''}`,
+    tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${lesPasses(d).length ? '\n<script src="/assets/festival/passes.js" defer></script>' : ''}`,
     classe: 'fs',
     corps: [haut, passes, programme, galerie, plan, faq].map(f => f(d)).filter(Boolean).join('\n'),
     barre: lesPasses(d).length

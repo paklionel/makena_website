@@ -7,6 +7,8 @@ import { rendrePage } from '../netlify/functions/lib/site/rendu.mjs';
 import { MODELES } from '../netlify/functions/lib/site/modeles/index.mjs';
 import { DEFAUTS, INDEX } from '../netlify/functions/lib/site/defauts.gen.mjs';
 import page from '../netlify/functions/page.mjs';
+/* Pages des soirées archivées (302) : ces tests gardent leur rendu, rouvrable par MK_SOIREES_OUVERTES=1. */
+process.env.MK_SOIREES_OUVERTES = '1';
 
 const sans = async () => null;
 const avec = obj => async cle => (cle in obj ? JSON.stringify(obj[cle]) : null);

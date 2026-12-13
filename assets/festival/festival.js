@@ -74,12 +74,4 @@
   blocs.forEach(b => io.observe(b));
  }
 
- /* « Get tickets » d'une soirée sans page : la soirée va au panier (script du panier chargé au besoin), qui s'ouvre */
- d.querySelectorAll('button.fs-cmd').forEach(bt => bt.addEventListener('click', () => {
-  const mk = window.MK && window.MK.chargerPanier;
-  if (!mk) return;
-  bt.disabled = true;
-  mk().then(c => { if (c.add) c.add({ id: bt.dataset.ticketId, name: bt.dataset.nom, price: +bt.dataset.prix, currency: bt.dataset.devise }); })
-   .catch(() => {}).finally(() => { bt.disabled = false; });
- }));
 })();

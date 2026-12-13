@@ -40,8 +40,8 @@ test('festival : aucune vente, aucun lien mort, voyages absents', async () => {
   /* le pied de page commun garde le lien vers le profil Eventbrite de Makena (réseau social) : on contrôle le contenu de la page */
   const html = await p.evaluate(() => document.querySelector('main').outerHTML + document.querySelector('.mk-sb').outerHTML);
   for (const m of ['$', 'eventbrite', 'buy=1', 'All Access']) assert.ok(!html.toLowerCase().includes(m.toLowerCase()), 'contient ' + m);
-  /* prix affichés : packages (#passes) et « From €15 » de chaque soirée 2027 ; nulle part ailleurs */
-  const prix = await p.evaluate(() => { const m = document.querySelector('main').cloneNode(true); m.querySelectorAll('.fs-px, #passes').forEach(x => x.remove()); return m.outerHTML.includes('€'); });
+  /* prix affichés : packages (#passes) et tiroir de billets de chaque soirée 2027 ; nulle part ailleurs */
+  const prix = await p.evaluate(() => { const m = document.querySelector('main').cloneNode(true); m.querySelectorAll('.fs-px, .fs-dr, #passes').forEach(x => x.remove()); return m.outerHTML.includes('€'); });
   assert.equal(prix, false, '€ hors des packages et des pastilles « From »');
   const hrefs = await p.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')))].filter(h => h.startsWith('/') && !h.startsWith('//')));
   for (const h of hrefs) { const r = await fetch(srv.url + h.split('#')[0]); assert.equal(r.status, 200, h); }

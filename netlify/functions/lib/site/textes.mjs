@@ -38,6 +38,7 @@ export const GROUPES = [
     ['filtre', 'Filter the {year} events by day'], ['tous_jours', 'All days'], ['tous', 'All'], ['tenue', 'Dress code: {dress}'],
     ['ambiance', 'The *vibe.*'], ['photos', 'Photos from Makena parties, scroll sideways'],
     ['guides', 'Plan your *week.*'], ['plus_loin', 'Go deeper'], ['guide', 'Guide'],
+    ['age_id', '{age}+ with photo ID'], ['au_panier', '✓ In cart · {n}', 1], ['details', 'Details', 1], ['masquer', 'Hide details', 1], ['soiree_1', '1 party', 1], ['soirees_n', '{n} parties', 1], ['barre', 'Your tickets', 1],
     ['programme', 'The *programme.*'], ['voir_programme', 'See the programme'], ['des', 'From {price}'], ['vente_le', 'Tickets on sale {date}'], ['commander', 'Get tickets'], ['commander_n', 'Get tickets for {name}'], ['lineup', 'Line-up: {names}'], ['bientot', 'On sale {date}'], ['lire_guide', 'Read the guide'],
   ] },
   { cle: 'passes', fr: 'Packages (pass) d’une page destination', en: 'Destination page passes', champs: [
@@ -189,7 +190,7 @@ export function th(chemin, v) {
 const GROUPES_SCRIPTS = {
   '/assets/festival/passes.js': ['passes'], '/assets/accueil/accueil.js': ['accueil'], '/assets/site/paliers.js': ['evenement', 'partage'],
   '/assets/site/voyage.js': ['voyage', 'formulaires'], '/assets/site/commande.js': ['commande'], '/assets/site/sejour.js': ['reservation'],
-  '/assets/site/billets-soiree.js': ['evenement'], '/assets/site/formulaire.js': ['formulaires'],
+  '/assets/site/billets-soiree.js': ['evenement'], '/assets/festival/programme.js': ['festival', 'evenement'], '/assets/site/formulaire.js': ['formulaires'],
 };
 /** Groupes de textes utiles à une page, d'après les scripts qu'elle cite. */
 export function groupesDeLaPage(html) {
