@@ -10,6 +10,7 @@ import { SCHEMA_BILLETS } from './billets.mjs';
 import { REGLAGES } from './reglages.mjs';
 import billetsSite from '../site-tickets.js';
 import catalogue from '../ticket-catalog.js';
+import promo from '../codes-promo.js';
 
 const CLE_BILLETS = 'site:billets';
 
@@ -51,6 +52,31 @@ async function trouver(base, id) {
   return index.find(p => p.id === id) || null;
 }
 
+/* parent de chaque page pour l'arbre de l'admin : la destination d'une soirée ou d'un guide, le voyage d'une
+   réservation (d'après le lien saisi dans la page, version en ligne sinon celle du code), la page Trips d'un voyage */
+const SITE = /^https?:\/\/(www\.)?makenaevents\.com(?=\/|$)/i;
+const LIEN_PARENT = { evenement: c => c?.festival?.lien, guide: c => c?.cible?.lien, reservation: c => c?.retour?.href };
+async function parents(base, index, enLigne) {
+  const parChemin = new Map(index.flatMap(p => [p.chemin, ...(p.anciens || [])].filter(Boolean).map(c => [normaliser(c), p.id])));
+  const trips = index.find(p => p.modele === 'voyages')?.id ?? null;
+  const paires = await Promise.all(index.map(async p => {
+    if (p.modele === 'voyage' || p.modele === 'festival') { /* fin du séjour ou de la semaine : range ce qui est passé */
+      const c = (enLigne.has(p.id) ? valeur(await base.lire(cle.page('en', p.id))) : null) || DEFAUTS[p.id] || {};
+      const fin = [c.fin, c.debut].find(x => /^\d{4}-\d{2}-\d{2}$/.test(x || '')) || null;
+      return [p.id, { ...(p.modele === 'voyage' ? { parent: trips } : {}), fin }];
+    }
+    if (!LIEN_PARENT[p.modele]) return [p.id, {}];
+    const c = (enLigne.has(p.id) ? valeur(await base.lire(cle.page('en', p.id))) : null) || DEFAUTS[p.id] || {};
+    const lien = LIEN_PARENT[p.modele](c);
+    const parent = typeof lien === 'string' && lien ? parChemin.get(normaliser(lien.replace(SITE, ''))) ?? null : null;
+    const date = p.modele === 'evenement' && /^\d{4}-\d{2}-\d{2}$/.test(c.date || '') ? c.date : null;
+    /* soirée : la liste affiche le nom publié (une page renommée garde sinon son nom de création) */
+    const nom = p.modele === 'evenement' && enLigne.has(p.id) && typeof c.nom === 'string' && c.nom.trim() ? { titre: c.nom.trim() } : {};
+    return [p.id, { parent: parent === p.id ? null : parent, date, ...nom }];
+  }));
+  return new Map(paires);
+}
+
 async function liste(base) {
   const [index, publiees, brouillons, ligneIndex] = await Promise.all([
     lireIndex(async k => (await base.lire(k))?.value ?? null), base.lister('site:page:en:'), base.lister('site:brouillon:en:'), base.lire(cle.index),
@@ -58,7 +84,8 @@ async function liste(base) {
   const maj = new Map(publiees.map(l => [l.key.slice('site:page:en:'.length), l]));
   /* brouillon enregistré mais pas publié : signalé dans la liste pour ne pas l'oublier */
   const enAttente = new Set(brouillons.map(l => l.key.slice('site:brouillon:en:'.length)));
-  const pages = [...index, COMMUN].map(p => ({ id: p.id, modele: p.modele, chemin: p.chemin, titre: p.titre, statut: p.statut, brouillon: enAttente.has(p.id), maj: maj.get(p.id)?.updated_at ?? null, par: maj.get(p.id)?.updated_by ?? null }));
+  const liens = await parents(base, index, new Set(maj.keys()));
+  const pages = [...index, COMMUN].map(p => ({ id: p.id, modele: p.modele, chemin: p.chemin, titre: p.titre, statut: p.statut, brouillon: enAttente.has(p.id), maj: maj.get(p.id)?.updated_at ?? null, par: maj.get(p.id)?.updated_by ?? null, ...liens.get(p.id) }));
   return json(200, { pages, versionIndex: ligneIndex?.updated_at ?? null });
 }
 
@@ -73,6 +100,8 @@ async function page(base, id, langue) {
   /* choix proposés dans les champs « ref » : le répertoire de Commun (version en ligne) */
   const c = valeur(await base.lire(cle.page(langue, 'commun'))) || DEFAUTS.commun || {};
   const references = Object.fromEntries(['lieux', 'artistes'].map(k => [k, (Array.isArray(c[k]) ? c[k] : []).filter(x => x && x.id).map(x => ({ id: x.id, nom: x.nom || x.id, info: x.ville || x.role || '' }))]));
+  /* pages citées par les champs « ref » de page (une seule saisie : la page citée garde ses infos) */
+  for (const m of ['festival', 'voyage', 'evenement']) references['pages_' + m] = index.filter(x => x.modele === m && x.statut !== 'archive').map(x => ({ id: x.id, nom: x.titre || x.id, info: x.chemin }));
   const schema = MODELES[p.modele].schema;
   return json(200, {
     page: p, schema, source, contenu: completer(schema, b || pub || DEFAUTS[id] || {}),
@@ -111,9 +140,11 @@ async function enregistrer(base, purger, qui, corps) {
   /* republier le même contenu ne pousse pas une version identique dans l'historique */
   if (!avant || JSON.stringify(valeur(avant)) !== texte) await garderVersion(base, cle.historique(langue, id), avant ? { contenu: valeur(avant), le: avant.updated_at, par: avant.updated_by } : { contenu: DEFAUTS[id] || null, le: null, par: null }, qui);
   await base.supprimer(garde(cle.brouillon(langue, id)));
-  const enLigne = id !== 'commun' && p.statut !== 'publie' && await mettreEnLigne(base, qui, id);
-  /* commun, nouvelle page, destination (le menu liste ses dates) ou voyage (l'accueil reprend ses dates) : tout le site ; sinon la page seule */
-  const purge = await purgerSansEchec(purger, [id === 'commun' || enLigne || p.modele === 'festival' || p.modele === 'voyage' ? 'site' : `page-${id}`]);
+  const enLigne = id !== 'commun' && p.statut !== 'publie';
+  const titre = nomPublie(p, langue, contenu);
+  if (enLigne || titre) await majIndex(base, qui, id, titre);
+  /* page reprise ailleurs (destination, voyage, soirée, commun) ou nouvelle page : tout le site ; sinon la page seule */
+  const purge = await purgerSansEchec(purger, [id === 'commun' || enLigne || ['festival', 'voyage', 'evenement'].includes(p.modele) ? 'site' : `page-${id}`]);
   return json(200, { ok: true, version: r.version, purge });
 }
 
@@ -151,7 +182,7 @@ async function restaurer(base, qui, corps) {
   return json(200, { ok: true, version: r.version });
 }
 
-async function creer(base, qui, { modele, titre, chemin, depuis, versionIndex }, langue) {
+async function creer(base, qui, { modele, titre, chemin, depuis, parent, versionIndex }, langue) {
   if (!CREABLES.includes(modele)) return json(400, { erreur: 'modele' });
   const nom = typeof titre === 'string' ? titre.trim() : '';
   if (!nom || nom.length > 120) return json(400, { erreur: 'titre' });
@@ -167,6 +198,9 @@ async function creer(base, qui, { modele, titre, chemin, depuis, versionIndex },
     /* la copie ne reprend ni le référencement de l'original ni son code statistiques */
     contenu = { ...contenu, seo_titre: '', seo_description: '' };
   }
+  /* soirée créée sous sa destination : le lien « Destination parente » la range dans le programme */
+  const dest = modele === 'evenement' && typeof parent === 'string' ? index.find(p => p.id === parent && p.modele === 'festival') : null;
+  if (dest) contenu = { ...contenu, festival: { nom: dest.titre || dest.id, lien: dest.chemin } };
   const racine = chemin.slice(1).replace(/^events\//, '').replace(/\//g, '-').slice(0, 60);
   const ids = new Set([...index.map(p => p.id), 'commun']);
   let id = racine, n = 2;
@@ -180,22 +214,57 @@ async function creer(base, qui, { modele, titre, chemin, depuis, versionIndex },
   return json(200, { ok: true, id, versionIndex: r.version });
 }
 
-/** Une page publiée qui était en brouillon ou archivée passe « publie » dans l'index (deux essais en cas d'écriture concurrente). */
-async function mettreEnLigne(base, qui, id) {
+/** Nom d'une soirée publiée (version anglaise) quand il diffère de son nom dans l'index ; sinon null. */
+function nomPublie(p, langue, contenu) {
+  const nom = p.modele === 'evenement' && langue === 'en' && typeof contenu.nom === 'string' ? contenu.nom.trim() : '';
+  return nom && nom !== p.titre ? nom.slice(0, 120) : null;
+}
+
+/** Page publiée : passe « publie » dans l'index et, pour une soirée renommée, prend son nouveau nom (deux essais en cas d'écriture concurrente). */
+async function majIndex(base, qui, id, titre) {
   for (let essai = 0; essai < 2; essai++) {
     const { index, version } = await indexAvecVersion(base);
     const p = index.find(x => x.id === id);
-    if (!p || p.statut === 'publie') return false;
-    const r = await base.ecrire(garde(cle.index), JSON.stringify(index.map(x => (x.id === id ? { ...x, statut: 'publie' } : x))), { version, qui });
-    if (!r.conflit) return true;
+    if (!p || (p.statut === 'publie' && (!titre || p.titre === titre))) return;
+    const r = await base.ecrire(garde(cle.index), JSON.stringify(index.map(x => (x.id === id ? { ...x, statut: 'publie', ...(titre ? { titre } : {}) } : x))), { version, qui });
+    if (!r.conflit) return;
   }
   throw new Error('index modifié pendant la publication');
 }
 
+const idBillet = x => (x && typeof x.billet_id === 'string' && x.billet_id ? x.billet_id : '');
+/** Billets vendus par une page destination : soirées du programme (et leurs autres billets), packages. */
+function billetsDeDestination(c) {
+  const evs = Array.isArray(c?.evenements) ? c.evenements : [];
+  return [idBillet(c), ...evs.flatMap(ev => [idBillet(ev), ...(Array.isArray(ev?.autres_billets) ? ev.autres_billets.map(idBillet) : [])]),
+    ...(Array.isArray(c?.packages?.liste) ? c.packages.liste.map(idBillet) : [])].filter(Boolean);
+}
+
+/** Rangement des billets pour l'écran Billets : billet → destination (page festival qui le vend, ou parent de la page soirée). */
+async function rangementBillets(base) {
+  const [index, publiees] = await Promise.all([lireIndex(async k => (await base.lire(k))?.value ?? null), base.lister('site:page:en:')]);
+  const enLigne = new Set(publiees.map(l => l.key.slice('site:page:en:'.length)));
+  const lire = async p => (enLigne.has(p.id) ? valeur(await base.lire(cle.page('en', p.id))) : null) || DEFAUTS[p.id] || {};
+  const festivals = index.filter(p => p.modele === 'festival' && p.statut !== 'archive');
+  const evenements = index.filter(p => p.modele === 'evenement');
+  const [contenus, evs] = await Promise.all([Promise.all(festivals.map(lire)), Promise.all(evenements.map(lire))]);
+  /* page soirée : sa destination est la page festival vers laquelle pointe son lien « festival » */
+  const parChemin = new Map(festivals.flatMap(p => [p.chemin, ...(p.anciens || [])].filter(Boolean).map(c => [normaliser(c), p.id])));
+  const rangement = {};
+  festivals.forEach((p, i) => { for (const b of billetsDeDestination(contenus[i])) rangement[b] ??= p.id; });
+  evenements.forEach((p, i) => {
+    const b = idBillet(evs[i]);
+    const lien = evs[i]?.festival?.lien;
+    const dest = typeof lien === 'string' && lien ? parChemin.get(normaliser(lien.replace(SITE, ''))) : null;
+    if (b && dest) rangement[b] ??= dest;
+  });
+  return { rangement, destinations: festivals.map(p => ({ id: p.id, titre: p.titre || p.id, chemin: p.chemin || null })) };
+}
+
 async function lireBillets(base) {
-  const l = await base.lire(CLE_BILLETS);
+  const [l, r] = await Promise.all([base.lire(CLE_BILLETS), rangementBillets(base).catch(err => { console.error('rangement des billets', err); return { rangement: {}, destinations: [] }; })]);
   const v = valeur(l);
-  return json(200, { schema: SCHEMA_BILLETS, contenu: completer(SCHEMA_BILLETS, { billets: Array.isArray(v) ? v : [] }), version: l?.updated_at ?? null });
+  return json(200, { schema: SCHEMA_BILLETS, contenu: completer(SCHEMA_BILLETS, { billets: Array.isArray(v) ? v : [] }), version: l?.updated_at ?? null, ...r });
 }
 
 /** Donne un code stable (tier_N) aux paliers qui n'en ont pas ; N n'est jamais réutilisé pour un même billet. */
@@ -273,7 +342,9 @@ async function lireReglageAdmin(base, nom, n = null, le = null) {
     return json(200, { schema: r.schema, contenu: completer(r.schema, h.contenu), version: l?.updated_at ?? null });
   }
   const v = valeur(l);
-  return json(200, { schema: r.schema, contenu: completer(r.schema, v && typeof v === 'object' ? v : r.defauts()), version: l?.updated_at ?? null });
+  /* codes promo : nombre de paiements par code (une clé par paiement, écrite par le webhook) */
+  const usages = r.usages ? promo.usagesParCode((await base.lister(r.usages)).map(x => x.key)) : undefined;
+  return json(200, { schema: r.schema, contenu: completer(r.schema, v && typeof v === 'object' ? v : r.defauts()), version: l?.updated_at ?? null, usages });
 }
 
 async function historiqueReglage(base, nom) {

@@ -36,25 +36,24 @@ test('connexion : mauvais mot de passe expliqué, bon mot de passe → liste des
   assert.deepEqual(p.errs, []);
 });
 
-test('liste : recherche, filtre par type, lien vers chaque page', async () => {
+test('liste : arbre, recherche, filtre de statut, lien vers chaque page', async () => {
   const p = await ouvrir();
   await p.waitForSelector('[data-ad-ligne="accueil"]');
-  assert.equal(await p.$$eval('[data-ad-ligne]', l => l.length), 25, 'une page de 25');
   assert.equal(await p.$eval('[data-ad-ligne]', l => l.dataset.adLigne), 'accueil', 'l’accueil reste en tête de liste');
-  const titres = await p.$$eval('[data-ad-ligne] a > span > span:first-child', l => l.map(a => a.textContent.trim()));
+  const titres = await p.$$eval('[data-ad-ligne] .ad-arbre-titre', l => l.map(a => a.textContent.trim()));
+  assert.ok(titres.length > 40, 'toutes les pages sont rangées dans l’arbre, sans pagination');
   assert.equal(new Set(titres).size, titres.length, 'deux pages n’ont jamais le même titre');
-  assert.match(await p.textContent('.ad-pagination'), /1–25 sur \d+/);
-  await p.click('.ad-pagination button:has-text("Suivant")');
-  assert.ok(await p.$('[data-ad-ligne="commun"]') || await p.$('[data-ad-ligne="privacy"]'));
   await p.keyboard.press('/');
   assert.equal(await p.evaluate(() => document.activeElement.id), 'ad-cherche');
   await p.keyboard.type('afriskii');
-  assert.deepEqual((await p.$$eval('[data-ad-ligne]', l => l.map(x => x.dataset.adLigne))).sort(), ['afriskii', 'afriskii-snow-escape']);
+  const trouves = '.ad-arbre-noeud:not(.ad-arbre-noeud--contexte) > [data-ad-ligne]';
+  assert.deepEqual((await p.$$eval(trouves, l => l.map(x => x.dataset.adLigne))).sort(), ['afriskii', 'afriskii-snow-escape']);
+  assert.equal(await p.isVisible('[data-ad-ligne="trips"]'), true, 'la page parente reste visible pour situer le résultat');
   await p.fill('#ad-cherche', '');
-  await p.selectOption('#ad-type', 'voyage');
-  const ids = await p.$$eval('[data-ad-ligne]', l => l.map(x => x.dataset.adLigne));
-  assert.deepEqual(ids.sort(), ['afriskii', 'jamaica', 'punta-cana']);
+  await p.click('[data-ad-basculer="trips"]');
   assert.match(await p.getAttribute('[data-ad-ligne="jamaica"] a', 'href'), /#\/page\/jamaica$/);
+  await p.click('[data-ad-filtre="attente"]');
+  await p.waitForSelector('[data-ad-rien]:visible');
 });
 
 test('éditer puis publier : le titre modifié est envoyé, la page est annoncée en ligne', async () => {
@@ -63,6 +62,7 @@ test('éditer puis publier : le titre modifié est envoyé, la page est annoncé
   await p.waitForSelector('[data-ad-ligne]');
   await p.fill('#ad-cherche', 'privacy');
   await p.click('[data-ad-ligne="privacy"] a');
+  await p.click('[data-pg-fiche="privacy"] [data-pg-editer]');
   await p.waitForSelector('[data-chemin="titre"]');
   assert.equal(await p.inputValue('[data-chemin="titre"]'), 'Privacy Policy');
   await p.fill('[data-chemin="titre"]', 'Privacy Policy 2027');
@@ -155,16 +155,17 @@ test('modification non enregistrée : quitter vers la liste demande confirmation
   await p.goto(srv.url + '/admin#/page/terms');
   await p.waitForSelector('[data-chemin="titre"]');
   await p.fill('[data-chemin="titre"]', 'Changé');
-  let vu = '';
-  p.once('dialog', d => { vu = d.message(); d.dismiss(); });
+  const confirme = p.waitForEvent('dialog').then(async d => { const m = d.message(); await d.dismiss(); return m; });
   await p.click('[data-ad-retour]');
+  await p.click('[data-ad-tiroir-pages] [data-ad-liste-complete]');
+  const vu = await confirme;
   assert.match(vu, /pas enregistr/);
-  assert.match(p.url(), /#\/page\/terms$/);
+  assert.equal(await p.evaluate(() => location.hash), '#/page/terms');
 });
 
 for (const largeur of [375, 1280]) test(`aucun débordement à ${largeur}px (liste et éditeur)`, async () => {
   const p = await ouvrir({ largeur });
-  await p.waitForSelector('[data-ad-ligne="accueil"]');
+  await p.waitForSelector(largeur < 768 ? '[data-ad-dossier="site"]' : '[data-ad-ligne="accueil"]');
   const deborde = () => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   assert.equal(await deborde(), false, 'liste');
   await p.goto(srv.url + '/admin#/page/portimao');

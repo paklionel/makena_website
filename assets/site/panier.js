@@ -447,11 +447,56 @@ document.addEventListener('keydown', (e) => {
         var aide = document.getElementById('makena-cart-aide');
         if (aide) aide.hidden = !pret;
 
+        demanderFois(cart);
+
         var referralSection = document.getElementById('makena-referral-section');
         if (referralSection) {
             var hasPackageInCart = cart.some(function (item) { return PACKAGE_IDS.has(item.ticketId); });
-            referralSection.hidden = !hasPackageInCart;
+            var passNote = document.getElementById('makena-referral-pass');
+            if (passNote) passNote.hidden = !hasPackageInCart;
         }
+    }
+
+    /* Paiement en plusieurs fois : proposé seulement si chaque billet du panier l'a (réglé dans l'admin, Billets et prix).
+       Le serveur calcule l'échéancier ; « Pay in full » reste choisi par défaut. */
+    var fois = { cle: '', plan: null, minuterie: 0 };
+    function demanderFois(cart) {
+        var cle = JSON.stringify(cart.map(function (i) { return [i.ticketId, i.quantity]; }));
+        if (cle === fois.cle) { afficherFois(); return; }
+        fois.cle = cle; fois.plan = null; afficherFois();
+        clearTimeout(fois.minuterie);
+        if (!cart.length) return;
+        fois.minuterie = setTimeout(function () {
+            fetch('/.netlify/functions/paiement-fois-apercu', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: cart.map(function (i) { return { ticketId: i.ticketId, quantity: i.quantity }; }) }) })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) { if (fois.cle !== cle) return; fois.plan = d && d.offert ? d : null; afficherFois(); })
+                .catch(function () {});
+        }, 250);
+    }
+    function dateCourte(iso) {
+        try { return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); } catch (e) { return iso; }
+    }
+    function foisChoisi() {
+        var r = document.querySelector('#makena-cart-fois input[value="1"]');
+        return !!(fois.plan && r && r.checked);
+    }
+    function afficherFois() {
+        var bloc = document.getElementById('makena-cart-fois');
+        if (!bloc) return;
+        var plan = fois.plan;
+        bloc.hidden = !plan;
+        if (!plan) { var plein = bloc.querySelector('input[value="0"]'); if (plein) plein.checked = true; return; }
+        document.getElementById('makena-fois-plein').textContent = fmt(plan.total, plan.devise);
+        document.getElementById('makena-fois-n').textContent = T('fois_n', 'Pay in {n}', { n: plan.fois });
+        document.getElementById('makena-fois-auj').textContent = T('fois_auj', '{amount} today', { amount: fmt(plan.acompte, plan.devise) });
+        var ech = document.getElementById('makena-fois-ech');
+        ech.innerHTML = '<li><span>' + escapeHtml(T('fois_aujourdhui', 'Today')) + '</span><b>' + escapeHtml(fmt(plan.acompte, plan.devise)) + '</b></li>' +
+            plan.echeances.map(function (e) { return '<li><span>' + escapeHtml(dateCourte(e.date)) + '</span><b>' + escapeHtml(fmt(e.montant, plan.devise)) + '</b></li>'; }).join('');
+        ech.hidden = !foisChoisi();
+        var go = document.getElementById('makena-cart-checkout');
+        var l = go && go.querySelector('.cart-go__l');
+        if (l) l.textContent = foisChoisi() ? T('payer_total', 'Checkout · {total}', { total: fmt(plan.acompte, plan.devise) }) : T('payer_total', 'Checkout · {total}', { total: fmt(plan.total, plan.devise) });
     }
 
     function renderTicketTierSummary(button, availability) {
@@ -529,9 +574,17 @@ document.addEventListener('keydown', (e) => {
             '<div class="cart-panel__footer" id="makena-cart-footer" hidden>' +
                 '<div class="cart-panel__total-row cart-panel__total-row--frais"><span>' + escapeHtml(T('frais', 'Processing fee')) + '</span><span id="makena-cart-fee">—</span></div>' +
                 '<div class="cart-panel__total-row"><span>' + escapeHtml(T('total', 'Total')) + '</span><span id="makena-cart-total">$0.00</span></div>' +
-                '<div class="cart-panel__referral" id="makena-referral-section" hidden>' +
-                    '<p class="cart-panel__referral-notice">Package passes are not eligible for price discounts. Enter a referral code to credit your ambassador.</p>' +
-                    '<input type="text" id="makena-referral-code" class="cart-panel__referral-input" placeholder="Referral code (optional)" maxlength="50">' +
+                '<fieldset class="cart-fois" id="makena-cart-fois" hidden>' +
+                    '<legend class="cart-panel__referral-label">' + escapeHtml(T('fois_titre', 'How do you want to pay?')) + '</legend>' +
+                    '<label class="cart-fois__o"><input type="radio" name="makena-fois" value="0" checked><span>' + escapeHtml(T('fois_plein', 'Pay in full')) + '</span><b id="makena-fois-plein"></b></label>' +
+                    '<label class="cart-fois__o"><input type="radio" name="makena-fois" value="1"><span id="makena-fois-n"></span><b id="makena-fois-auj"></b></label>' +
+                    '<ol class="cart-fois__ech" id="makena-fois-ech" hidden></ol>' +
+                '</fieldset>' +
+                '<div class="cart-panel__referral" id="makena-referral-section">' +
+                    '<label class="cart-panel__referral-label" for="makena-referral-code">' + escapeHtml(T('code_promo', 'Promo or referral code')) + '</label>' +
+                    '<p class="cart-panel__referral-notice" id="makena-referral-pass" hidden>' + escapeHtml(T('code_pass', 'Passes are not discounted; a referral code still credits your ambassador.')) + '</p>' +
+                    '<input type="text" id="makena-referral-code" class="cart-panel__referral-input" placeholder="' + escapeHtml(T('code_option', 'Optional')) + '" maxlength="50" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="makena-promo-err">' +
+                    '<p class="cart-panel__referral-err" id="makena-promo-err" role="alert" hidden></p>' +
                 '</div>' +
                 '<button type="button" class="btn btn-primary cart-panel__checkout-btn" id="makena-cart-checkout"><span class="cart-go__l">' + escapeHtml(T('payer', 'Checkout')) + '</span><span class="cart-go__f" aria-hidden="true">→</span></button>' +
                 '<p class="cart-go__aide" id="makena-cart-aide" hidden>' + escapeHtml(T('glisser', 'Slide right or tap to pay')) + '</p>' +
@@ -544,6 +597,8 @@ document.addEventListener('keydown', (e) => {
         document.body.appendChild(overlay);
 
         document.getElementById('makena-cart-close').addEventListener('click', closeCartPanel);
+        document.getElementById('makena-referral-code').addEventListener('input', function () { montrerErreurCode(''); });
+        document.getElementById('makena-cart-fois').addEventListener('change', afficherFois);
         overlay.addEventListener('click', closeCartPanel);
 
         panel.addEventListener('click', function (e) {
@@ -687,6 +742,15 @@ document.addEventListener('keydown', (e) => {
 
     // ticketId+quantity for Buy Now, items[] for cart checkout
     var checkoutOpenedAt = 0;
+    function montrerErreurCode(message) {
+        var err = document.getElementById('makena-promo-err');
+        var champ = document.getElementById('makena-referral-code');
+        if (!err || !champ) return;
+        err.textContent = message || '';
+        err.hidden = !message;
+        if (message) champ.setAttribute('aria-invalid', 'true'); else champ.removeAttribute('aria-invalid');
+    }
+
     async function openCheckout(ticketId, quantity, items) {
         if (!document.getElementById('makena-checkout-modal')) buildCheckoutModal();
         checkoutOpenedAt = Date.now();
@@ -702,11 +766,13 @@ document.addEventListener('keydown', (e) => {
 
         try {
             var body = items ? { items: items } : { ticketId: ticketId, quantity: quantity };
+            if (items && foisChoisi()) body.plusieursFois = true;
 
             // Include referral code from cart panel input (package purchases only)
             var referralInput = document.getElementById('makena-referral-code');
             if (referralInput && referralInput.value.trim()) {
                 body.referralCode = referralInput.value.trim().toUpperCase();
+                body.codeSaisi = true;
             }
             /* sinon le code d'un lien d'ambassadeur (gardé 30 jours) : remise d'office sur les billets seuls */
             if (!body.referralCode) {
@@ -738,6 +804,7 @@ document.addEventListener('keydown', (e) => {
             });
             /* une panne (page HTML 502/504) ne doit pas montrer une erreur d'analyse JSON */
             var data = await response.json().catch(function () { return {}; });
+            if (data.champ === 'promo') montrerErreurCode(data.error);
             if (!response.ok || !data.clientSecret) throw new Error(data.error || 'Unable to start checkout. Please try again in a moment.');
 
             await loadStripeJs();
@@ -809,7 +876,21 @@ document.addEventListener('keydown', (e) => {
         count: cartCount,
         /* lignes du panier (copie) : la barre du programme s'en sert pour ses totaux */
         items: function () { return getCart().map(function (i) { return { ticketId: i.ticketId, quantity: i.quantity, price: i.price, name: i.name }; }); },
-        checkout: function () { var items = getCart(); if (items.length) openCheckout(null, null, items); else openCartPanel(); }
+        /* barre de paiement : si le panier a droit au paiement en plusieurs fois, le panier s'ouvre pour laisser choisir */
+        checkout: function () {
+            var items = getCart();
+            if (!items.length) { openCartPanel(); return; }
+            var fini = false;
+            var direct = setTimeout(function () { if (!fini) { fini = true; openCheckout(null, null, items); } }, 2500);
+            fetch('/.netlify/functions/paiement-fois-apercu', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: items.map(function (i) { return { ticketId: i.ticketId, quantity: i.quantity }; }) }) })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .catch(function () { return null; })
+                .then(function (d) {
+                    if (fini) return; fini = true; clearTimeout(direct);
+                    if (d && d.offert) openCartPanel(); else openCheckout(null, null, items);
+                });
+        }
     };
 
     // ── Bundle nudge (individual DC event pages only) ─────────────────────────

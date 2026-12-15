@@ -1,10 +1,15 @@
 // Trouve la page d'un chemin et son contenu : brouillon (aperçu) → publié (app_settings) → défaut du dépôt.
 import { INDEX, DEFAUTS } from './defauts.gen.mjs';
+import { accueilAuto } from './accueil-auto.mjs';
 import { MODELES } from './modeles/index.mjs';
-import { completer } from './champs.mjs';
+import { completer, sansMasques } from './champs.mjs';
 import { periodeCourte } from './format.mjs';
 import { imageSure } from './echappe.mjs';
 import catalogue from '../ticket-catalog.js';
+import { programmeAuto } from './programme-auto.mjs';
+import { voyagesAuto } from './voyages-auto.mjs';
+import { voyagesAccueil } from './voyages-accueil.mjs';
+import { cibleAuto, suggestionDe } from './cible-auto.mjs';
 
 export const BASE = 'https://makenaevents.com';
 export const cle = { index: 'site:index', page: (l, id) => `site:page:${l}:${id}`, brouillon: (l, id) => `site:brouillon:${l}:${id}`, historique: (l, id) => `site:historique:${l}:${id}` };
@@ -32,25 +37,65 @@ export async function lireIndex(lireReglage) {
 }
 
 /** { page, contenu } ou null. `id` permet de charger une page sans passer par son chemin (404, admin). */
-export async function chargerPage({ chemin, id, langue = 'en', apercu = false, lireReglage }) {
+export async function chargerPage({ chemin, id, langue = 'en', apercu = false, lireReglage, sansLiens = false, contenuForce = null }) {
   const index = await lireIndex(lireReglage);
   const c = chemin && normaliser(chemin);
   const page = index.find(p => (id ? p.id === id : p.chemin === c) && (p.statut === 'publie' || (apercu && p.statut !== 'archive')));
   if (!page || !MODELES[page.modele]) return null;
   const langues = langue === 'en' ? ['en'] : [langue, 'en'];
-  let contenu = null;
-  for (const l of langues) {
+  /* aperçu en direct de l'éditeur : contenu en cours de saisie, jamais enregistré */
+  let contenu = contenuForce && typeof contenuForce === 'object' && !Array.isArray(contenuForce) ? contenuForce : null;
+  for (const l of contenu ? [] : langues) {
     if (apercu) contenu = await lireJson(lireReglage, cle.brouillon(l, page.id));
     contenu = contenu || await lireJson(lireReglage, cle.page(l, page.id));
     if (contenu) break;
   }
   contenu = contenu || DEFAUTS[page.id];
   if (!contenu || typeof contenu !== 'object') return null;
-  const complet = completer(MODELES[page.modele].schema, contenu);
-  if (page.modele === 'accueil') return { page, contenu: await chiffresAuto(await datesLiees(complet, index, lireReglage), index, lireReglage) };
+  const complet = sansMasques(MODELES[page.modele].schema, completer(MODELES[page.modele].schema, contenu)); /* masqué dans l'admin : absent du site */
+  if (sansLiens) return { page, contenu: complet };
+  if (page.modele === 'accueil') {
+    const auto = accueilAuto(complet, await pagesLiees(lireReglage, ['festival'], { index })); /* Coming up : une carte par destination publiée */
+    if (auto.voyages_afficher) Object.assign(auto, voyagesAccueil(auto, await pagesLiees(lireReglage, ['voyage'], { index }).catch(() => ({})))); /* Group trips, si allumé */
+    return { page, contenu: await chiffresAuto(await datesLiees(auto, index, lireReglage), index, lireReglage) };
+  }
+  if (complet.cible && complet.cible.destination && ['guide', 'formulaire', 'simple'].includes(page.modele)) {
+    /* carte « prochain événement » : la destination choisie fait foi (dates, titre, photo, lien) */
+    const d = await destinationLiee(complet.cible.destination, lireReglage, index);
+    if (d) complet.cible = cibleAuto(complet.cible, d);
+  }
   if (page.modele === 'guide') return { page, contenu: await festivalLie(complet, lireReglage) };
+  if (page.modele === 'festival') {
+    /* programme : les pages soirée publiées qui citent cette destination (une page illisible est ignorée) */
+    const soirees = await pagesLiees(lireReglage, ['evenement'], { index }).catch(() => ({}));
+    return { page, contenu: { ...complet, evenements: programmeAuto(complet, [page.chemin, ...(page.anciens || [])], soirees) } };
+  }
+  if (page.modele === 'voyages') {
+    /* /trips (et le menu Trips) : dates et statut repris des pages voyage publiées, voyages absents ajoutés */
+    const voyages = await pagesLiees(lireReglage, ['voyage'], { index }).catch(() => ({}));
+    return { page, contenu: { ...complet, voyages: voyagesAuto(complet, voyages) } };
+  }
   return { page, contenu: complet };
 }
+
+/** Pages publiées des modèles donnés : identifiant → contenu complété, avec _id, _chemin et _modele.
+ *  Sert aux pages qui reprennent une autre page (une seule saisie) ; une page illisible est ignorée. */
+export async function pagesLiees(lireReglage, modeles, { index } = {}) {
+  const ix = index || await lireIndex(lireReglage);
+  const pages = ix.filter(p => modeles.includes(p.modele) && p.statut === 'publie');
+  const lus = await Promise.all(pages.map(p => chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null)));
+  return Object.fromEntries(lus.filter(Boolean).map(({ page, contenu }) => [page.id, { ...contenu, _id: page.id, _chemin: page.chemin, _anciens: page.anciens || [], _modele: page.modele }]));
+}
+
+/** Page destination publiée citée par son identifiant, avec _chemin, ou null (page illisible ou autre modèle). */
+async function destinationLiee(id, lireReglage, index) {
+  const p = typeof id === 'string' && (index || await lireIndex(lireReglage)).find(x => x.id === id && x.modele === 'festival' && x.statut === 'publie');
+  const r = p && await chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null);
+  return r ? { ...r.contenu, _id: p.id, _chemin: p.chemin } : null;
+}
+
+/** Page citée par un champ « ref » de page, ou null. */
+export const lier = (pages, id) => (typeof id === 'string' && id && pages && Object.hasOwn(pages, id) ? pages[id] : null);
 
 /** Guide « Plan your week » avec un type de soirées : il reprend les soirées de la destination de son compte à rebours
  *  (une seule saisie des soirées et des billets). Page illisible ou autre modèle : le guide reste sans soirées. */
@@ -69,7 +114,7 @@ const SITE = /^https?:\/\/(www\.)?makenaevents\.com(\/|$)/i;
 async function datesLiees(contenu, index, lireReglage) {
   const liees = index.filter(p => (p.modele === 'festival' || p.modele === 'voyage') && p.statut === 'publie');
   const dates = new Map((await Promise.all(liees.map(async p => {
-    const r = await chargerPage({ id: p.id, lireReglage }).catch(() => null);
+    const r = await chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null); /* dates seules : sans les soirées */
     const d = r?.contenu;
     return d && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || '') ? [p.chemin, d] : null;
   }))).filter(Boolean));
@@ -82,7 +127,7 @@ async function datesLiees(contenu, index, lireReglage) {
  *  et date d'ouverture de la page, sauf si la carte a la sienne. */
 export function venteLiee(carte, page, auj = new Date().toISOString().slice(0, 10)) {
   const o = /^\d{4}-\d{2}-\d{2}$/.test(page.ouverture || '') ? page.ouverture : '';
-  const statut_lie = page.statut === 'annonce' && o && o <= auj ? 'en_vente' : page.statut || '';
+  const statut_lie = (page.statut === 'annonce' || page.statut === 'annonce_cache') && o && o <= auj ? 'en_vente' : page.statut || '';
   return o && !carte.ouverture ? { statut_lie, ouverture: o } : { statut_lie };
 }
 
@@ -91,7 +136,7 @@ async function chiffresAuto(contenu, index, lireReglage) {
   const r = contenu.records;
   if (!r || !['evenements', 'destinations', 'voyages'].some(k => r[k] && r[k].auto)) return contenu;
   const publiees = m => index.filter(p => p.modele === m && p.statut === 'publie');
-  const lire = async m => (await Promise.all(publiees(m).map(p => chargerPage({ id: p.id, lireReglage }).catch(() => null)))).filter(Boolean).map(x => x.contenu);
+  const lire = async m => (await Promise.all(publiees(m).map(p => chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null)))).filter(Boolean).map(x => x.contenu);
   const out = { ...r };
   if (r.evenements?.auto) out.evenements = { ...r.evenements, nombre: publiees('evenement').length };
   if (r.destinations?.auto) {
@@ -113,7 +158,7 @@ async function chiffresAuto(contenu, index, lireReglage) {
 export async function chargerDestinations(lireReglage, { maintenant = new Date() } = {}) {
   const auj = maintenant.toISOString().slice(0, 10);
   const pages = (await lireIndex(lireReglage)).filter(p => p.modele === 'festival' && p.statut === 'publie');
-  const liste = (await Promise.all(pages.map(p => chargerPage({ id: p.id, lireReglage }).catch(() => null)))).filter(Boolean)
+  const liste = (await Promise.all(pages.map(p => chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null)))).filter(Boolean)
     .filter(({ contenu: d }) => d.ville && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || ''))
     .map(({ page, contenu: d }) => ({ texte: d.ville, info: periodeCourte(d.debut, d.fin), href: page.chemin, image: d.photo_haut || '', debut: d.debut, passe: (d.fin || d.debut) < auj }));
   const prochaines = liste.filter(x => !x.passe).sort((a, b) => a.debut.localeCompare(b.debut));
@@ -142,8 +187,23 @@ export async function chargerCommun(lireReglage, langue = 'en', { maintenant, ap
     c = c || await lireJson(lireReglage, cle.page(l, 'commun'));
     if (c) break;
   }
-  const commun = completer(MODELES.commun.schema, c && typeof c === 'object' ? c : DEFAUTS.commun);
-  if (!commun.menu.some(m => m.auto || m.voyages_auto)) return commun;
+  const commun = sansMasques(MODELES.commun.schema, completer(MODELES.commun.schema, c && typeof c === 'object' ? c : DEFAUTS.commun));
+  const avecMenu = commun.menu.some(m => m.auto || m.voyages_auto) ? await menuAuto(commun, lireReglage, maintenant) : commun;
+  return sortieLiee(avecMenu, lireReglage);
+}
+
+/** Fenêtre de sortie : la destination choisie passe en tête des suggestions (3 au plus, sans doublon). */
+async function sortieLiee(commun, lireReglage) {
+  const x = commun.sortie;
+  const d = x && x.destination && await destinationLiee(x.destination, lireReglage);
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d.debut || '')) return commun;
+  const base = (x.suggestions || []).length ? x.suggestions : commun.menu.flatMap(m => m.sous || []);
+  const lien = h => normaliser(String(h || '').replace(SITE, '/'));
+  const suggestions = [suggestionDe(d, periodeCourte(d.debut, d.fin)), ...base.filter(s => s && s.href && s.texte && lien(s.href) !== d._chemin)].slice(0, 3);
+  return { ...commun, sortie: { ...x, suggestions } };
+}
+
+async function menuAuto(commun, lireReglage, maintenant) {
   const [dest, voy] = await Promise.all([
     commun.menu.some(m => m.auto) ? chargerDestinations(lireReglage, { maintenant }) : [],
     commun.menu.some(m => m.voyages_auto) ? chargerVoyagesMenu(lireReglage, { maintenant }) : []]);
@@ -179,8 +239,18 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
         passes.push({ id: p.billet_id, nom: String(p.nom || b.name), href: page.chemin + '#passes', groupe: page.chemin, prix: b.amount, devise: b.currency || 'eur',
           nombre: choix ? choix.nombre : couvertes.length, choix: !!choix, soirees: couvertes });
       }
+      /* soirées vendues par le programme de la destination (leurs pages peuvent rester en annonce), une fois les ventes ouvertes */
+      for (const ev of d.evenements || []) {
+        const b = !ev.billets && ev.billet_id && catalogue.getTicketDefinition(ev.billet_id);
+        const o = [ev.ouverture, d.ouverture].find(x => jour.test(x || ''));
+        if (!b || !jour.test(ev.date || '') || ev.date < auj || (o && o > auj)) continue;
+        soirees.push({ id: ev.billet_id, nom: String(ev.nom || b.name), date: ev.date, quand: periodeCourte(ev.date), href: ev.page || page.chemin + '#programme',
+          image: imageSure(ev.photo) || '', groupe: page.chemin, prix: b.amount, devise: b.currency || 'eur' });
+      }
     }
   }
-  soirees.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom));
-  return { soirees, passes };
+  const vues = new Set(); /* une soirée en vente par sa page et par le programme : proposée une fois (la page d'abord) */
+  const uniques = soirees.filter(o => !vues.has(o.id) && vues.add(o.id));
+  uniques.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom));
+  return { soirees: uniques, passes };
 }

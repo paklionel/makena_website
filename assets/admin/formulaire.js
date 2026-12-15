@@ -3,6 +3,7 @@
 import { remplir } from './dom.js';
 import { t, lib } from './i18n.js';
 import { choisirImage, srcImage } from './images.js';
+import { centrerImage, lireCentre } from './centrer.js';
 
 const MAX = { texte: 300, texte_long: 5000 };
 /** Libellé d'une valeur de liste de choix ; la valeur brute si elle n'a pas de traduction. */
@@ -47,7 +48,7 @@ export function erreurChamp(c, v) {
   return '';
 }
 
-export function creerFormulaire(schema, contenu, { surChangement = () => {}, liens = [], references = {} } = {}) {
+export function creerFormulaire(schema, contenu, { surChangement = () => {}, liens = [], references = {}, decouper = false } = {}) {
   const etat = structuredClone(contenu);
   const racine = el('div', { class: 'ad-form' });
   const champs = new Map(); // chemin → { c, input }
@@ -104,8 +105,22 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     }
     const err = el('p', { class: 'ad-err', id: 'err-' + idDe(chemin) });
     if (c.type === 'booleen') return el('div', { class: 'ad-champ ad-champ--case' }, el('div', { class: 'ad-case' }, input, libelle), aide, err);
-    if (apercu) return el('div', { class: 'ad-champ ad-champ--image' }, libelle, aide, el('div', { class: 'ad-image-ligne' }, apercu, el('div', { class: 'ad-image-saisie' }, input, choisir)), err);
-    return el('div', { class: 'ad-champ' + (c.type === 'texte_long' ? ' ad-champ--large' : '') }, libelle, aide, input, err);
+    /* centre de la photo : champ voisin « <cle>_centre », appliqué partout où la photo est affichée */
+    let centrer = null;
+    if (c.type === 'image') {
+      const cleCentre = chemin + '_centre';
+      const poser = () => { const [x, y] = lireCentre(lire(etat, cleCentre)); apercu.style.objectPosition = `${x}% ${y}%`; };
+      poser();
+      centrer = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-image-centrer': chemin, texte: t('img_centrer'), onclick: async () => {
+        if (!input.value) return input.focus();
+        const r = await centrerImage({ src: srcImage(input.value), centre: lire(etat, cleCentre) });
+        if (r) { changer(cleCentre, r); poser(); }
+      } });
+    }
+    if (apercu) return el('div', { class: 'ad-champ ad-champ--image' }, libelle, aide, el('div', { class: 'ad-image-ligne' }, apercu, el('div', { class: 'ad-image-saisie' }, input, el('div', { class: 'ad-image-boutons' }, choisir, centrer))), err);
+    /* champ court (nombre, date, heure) : deux par ligne sur téléphone */
+    const court = ['nombre', 'date', 'heure'].includes(c.type);
+    return el('div', { class: 'ad-champ' + (c.type === 'texte_long' ? ' ad-champ--large' : '') + (court ? ' ad-champ--court' : '') }, libelle, aide, input, err);
   }
 
   function groupe(c, chemin) {
@@ -124,15 +139,20 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
   /** Résumé d'un élément replié : son nom, puis sa date s'il en a une. */
   function resumeElement(c, item, i) {
     const date = ['date', 'debut', 'quand', 'dates'].map(k => item?.[k]).find(v => typeof v === 'string' && v);
-    return date ? `${nomElement(c, item, i)} · ${date}` : nomElement(c, item, i);
+    const r = date ? `${nomElement(c, item, i)} · ${date}` : nomElement(c, item, i);
+    return masquable(c) && item?.masque ? `${r} · ${t('masque_etat')}` : r;
   }
 
+  /* même règle que le serveur (champs.mjs) : grands éléments (2 champs ou plus), sauf répertoires */
+  const masquable = c => c.type === 'liste' && c.masquable !== false && c.champs.length >= 2;
   const REPLIER_DES = 4; /* une liste de 4 éléments ou plus s'affiche repliée : on voit les titres, on ouvre celui à modifier */
   function liste(c, chemin) {
     if (!Array.isArray(lire(etat, chemin))) ecrire(etat, chemin, []);
     const boite = el('div', { class: 'ad-liste', 'data-liste': chemin });
     const ouverts = new WeakSet(); /* éléments ouverts par l'utilisateur, gardés ouverts quand la liste se redessine */
-    const replier = lire(etat, chemin).length >= REPLIER_DES;
+    /* téléphone : dès 2 éléments, chacun replié sous son nom (on ouvre celui à modifier) */
+    const n = lire(etat, chemin).length;
+    const replier = n >= REPLIER_DES || (n >= 2 && window.matchMedia?.('(max-width: 767.98px)').matches);
     const dessiner = () => {
       for (const k of [...champs.keys()]) if (k.startsWith(chemin + '[')) champs.delete(k);
       const items = lire(etat, chemin);
@@ -147,6 +167,10 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
             items.splice(i + 1, 0, copie); ouverts.add(copie); surChangement(); dessiner();
             boite.querySelector(`[data-element]:nth-child(${i + 2}) input, [data-element]:nth-child(${i + 2}) textarea`)?.focus();
           } }),
+          masquable(c) ? el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-element-masquer': true, 'aria-pressed': String(!!item.masque), texte: t(item.masque ? 'afficher' : 'masquer'), onclick: () => {
+            item.masque = !item.masque; ouverts.add(item); surChangement(); dessiner();
+            boite.querySelector(`[data-element]:nth-child(${i + 1}) [data-element-masquer]`)?.focus();
+          } }) : null,
           el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--danger', 'data-element-suppr': true, texte: t('supprimer'), onclick: () => {
             if (!window.confirm(t('confirmer_suppr', { n: nomElement(c, item, i) }))) return;
             items.splice(i, 1); surChangement(); dessiner();
@@ -154,10 +178,11 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
             const voisin = boite.querySelector(`[data-element]:nth-child(${Math.min(i + 1, items.length)})`);
             (voisin ? voisin.querySelector(':scope > summary') || voisin.querySelector('input, textarea, select, button') : ajouter)?.focus();
           } }));
-        const champsEl = c.champs.map(s => champ(s, `${chemin}[${i}].${s.cle}`));
-        if (!replier) return el('fieldset', { class: 'ad-element', 'data-element': true }, el('legend', { texte: nomElement(c, item, i) }), outils, ...champsEl);
-        const d = el('details', { class: 'ad-element ad-element--replie', 'data-element': true, open: ouverts.has(item) },
-          el('summary', { texte: resumeElement(c, item, i) }), outils, ...champsEl);
+        const champsEl = el('div', { class: 'ad-el-champs' }, ...c.champs.map(s => champ(s, `${chemin}[${i}].${s.cle}`)));
+        const cls = 'ad-element' + (masquable(c) && item?.masque ? ' ad-element--masque' : '');
+        if (!replier) return el('fieldset', { class: cls, 'data-element': true }, el('legend', { texte: resumeElement(c, item, i) }), outils, champsEl);
+        const d = el('details', { class: cls + ' ad-element--replie', 'data-element': true, open: ouverts.has(item) },
+          el('summary', { texte: resumeElement(c, item, i) }), outils, champsEl);
         d.addEventListener('toggle', () => { if (d.open) ouverts.add(item); else ouverts.delete(item); });
         return d;
       }));
@@ -182,7 +207,14 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
   const simples = schema.filter(c => !seo.includes(c) && c.type !== 'groupe' && c.type !== 'liste');
   const blocs = schema.filter(c => c.type === 'groupe' || c.type === 'liste');
   const section = (titre, ...contenu) => el('section', { class: 'ad-section' }, el('h2', { texte: titre }), ...contenu);
-  if (simples.length) racine.append(section(t('section_page'), ...simples.map(c => champ(c, c.cle))));
+  /* éditeur de page : « Contenu principal » long coupé en blocs plus courts (texte, date et options, médias) */
+  const familles = { image: 'medias', video: 'medias', texte: 'essentiel', texte_long: 'essentiel', lien: 'essentiel' };
+  if (decouper && simples.length >= 6) {
+    for (const f of ['essentiel', 'date', 'medias']) {
+      const liste = simples.filter(c => (familles[c.type] || 'date') === f);
+      if (liste.length) racine.append(section(t('section_' + f), ...liste.map(c => champ(c, c.cle))));
+    }
+  } else if (simples.length) racine.append(section(t('section_page'), ...simples.map(c => champ(c, c.cle))));
   for (const c of blocs) racine.append(el('section', { class: 'ad-section' }, champ(c, c.cle)));
   if (seo.length) racine.append(section(t('section_seo'), ...seo.map(c => champ(c, c.cle))));
 
@@ -206,6 +238,8 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
   function ouvrir(input) {
     if (!input) return;
     for (let d = input.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+    /* l'éditeur affiche d'abord la section qui contient le champ */
+    input.dispatchEvent(new CustomEvent('ad-montrer', { bubbles: true }));
     input.focus();
   }
 

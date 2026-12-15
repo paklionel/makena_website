@@ -6,6 +6,7 @@ import { periode, horaire, dateLongue, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
 import { faits } from './faits.mjs';
 import { resoudre } from './repertoire.mjs';
+import { tailles } from '../tailles.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -16,8 +17,8 @@ export const schema = [
   T('slug', 'Code statistiques', 'Analytics code', { requis: true, max: 60 }),
   T('nom', 'Nom de la soirée', 'Party name', { requis: true, max: 80 }),
   TL('accroche', 'Accroche', 'Intro line', { requis: true, max: 300 }),
-  { cle: 'statut', type: 'choix', libelle: L('Statut', 'Status'), requis: true, valeurs: ['annonce', 'en_vente', 'passe'],
-    aide: L('annonce : bouton « Get notified » ; en vente : bouton billets ; passé : renvoi vers la prochaine édition.', 'announced: “Get notified” button; on sale: tickets button; past: points to the next edition.') },
+  { cle: 'statut', type: 'choix', libelle: L('Statut', 'Status'), requis: true, valeurs: ['annonce', 'annonce_cache', 'en_vente', 'passe'],
+    aide: L('annonce : billets affichés sans achat et bouton « Get notified » ; annonce billets cachés : aucun billet ; en vente : bouton billets ; passé : renvoi vers la prochaine édition.', 'announced: tickets shown without checkout and “Get notified” button; announced, tickets hidden: no tickets; on sale: tickets button; past: points to the next edition.') },
   { cle: 'type', type: 'choix', libelle: L('Type', 'Kind'), requis: true, valeurs: ['jour', 'nuit', 'bateau'] },
   { cle: 'date', type: 'date', libelle: L('Date', 'Date'), requis: true },
   { cle: 'debut', type: 'heure', libelle: L('Début', 'Start'), requis: true },
@@ -73,6 +74,7 @@ const court = n => String(n || '').replace(/ Release$/, '');
 
 /** Choix des billets (maquette validée) : releases centrées avant la description, % vendu dès 80 %, compteur, total, paiement. */
 function billets(d) {
+  if (apercuBillets(d)) return billetsApercu(d);
   if (!enLigne(d)) return '';
   const b = catalogue.getTicketDefinition(d.billet_id), cur = b.currency || 'eur';
   const tiers = Array.isArray(b.tiers) ? b.tiers : [];
@@ -91,6 +93,23 @@ function billets(d) {
 </div></section>`;
 }
 
+/** Annonce, billets affichés : le billet, ses releases et ses prix, sans compteur ni paiement. */
+const apercuBillets = d => d.statut === 'annonce' && !d.billets && !!d.billet_id && !!catalogue.getTicketDefinition(d.billet_id);
+function billetsApercu(d) {
+  const b = catalogue.getTicketDefinition(d.billet_id), cur = b.currency || 'eur';
+  const tiers = Array.isArray(b.tiers) ? b.tiers : [];
+  const i0 = Math.max(0, tiers.findIndex(t => t.amount === b.amount));
+  const rl = tiers.length > 1 ? `<ol class="ev-rl" aria-label="${e(tt('evenement.releases'))}">${tiers.map((t, k) => `<li${k === i0 ? ' class="now"' : ''}${k > 3 ? ' hidden' : ''}><small>${th(k === i0 ? 'evenement.r_ouv' : k === tiers.length - 1 ? 'evenement.r_der' : 'evenement.r_suite')}</small><span>${e(court(t.name))}</span><b>${e(montant(t.amount, cur))}</b></li>`).join('')}</ol>` : '';
+  return `<section class="ev-tk ev-tk--ap" id="tickets"><div class="mk-wrap">
+ <h2 class="fs-h2 fs-rv">${th('evenement.choisir')}</h2>
+ <div class="ev-tt"><div class="ev-th"><h3>${e(d.billet_nom || tt('evenement.entree'))}</h3><b class="ev-tp">${e(montant(b.amount, cur))}</b></div>
+  ${rl}
+  ${d.billet_texte ? `<p class="ev-td">${e(d.billet_texte)}</p>` : ''}
+  <p class="fs-px fs-bientot">${th('festival.pas_encore')}</p>
+ </div>
+</div></section>`;
+}
+
 /** Le bouton principal dépend du statut : billets, prochaine édition ou inscription. */
 function action(d) {
   if (d.statut === 'en_vente' && d.billets) return { texte: d.prix_des ? tt('evenement.billets_des', { price: d.prix_des }) : tt('evenement.billets'), lien: d.billets, ev: 'event_tickets' };
@@ -102,7 +121,7 @@ function haut(d) {
   const a = action(d), lieu = [d.lieu, d.ville].filter(Boolean).join(' · ');
   const avenir = d.statut !== 'passe';
   return `<section class="fs-hero ev-hero" id="top"><div class="fs-hg">
- <div class="fs-ph ev-ph" style="--ev-img:url(${img(d.photo)})"><img src="${img(d.photo)}" alt="${e(d.photo_alt)}" width="900" height="450" fetchpriority="high" decoding="async"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${NOM_TYPE[d.type] ? th(NOM_TYPE[d.type]) : ''}</span></div></div>
+ <div class="fs-ph ev-ph" style="--ev-img:url(${img(d.photo)})"><img src="${img(d.photo)}"${tailles(imageSure(d.photo) || '/images/accueil/boat.webp', '(min-width: 1024px) 900px, 100vw')} alt="${e(d.photo_alt)}" width="900" height="450" fetchpriority="high" decoding="async"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${NOM_TYPE[d.type] ? th(NOM_TYPE[d.type]) : ''}</span></div></div>
  <div class="fs-ht mk-wrap">
   <h1>${e(d.nom)}</h1>
   ${faits([['date', dateLongue(d.date)], ['duree', horaire(d)], ['lieu', d.lieu ? lieu : [tt('evenement.lieu_annonce'), d.ville].filter(Boolean).join(' · ')]])}

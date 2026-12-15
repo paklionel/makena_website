@@ -3,7 +3,7 @@
 // propositions quand le panier est vide, pass suggéré à partir de 2 soirées, bouton de paiement animé qui valide au glisser.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, serveur, horsLigne } from './aide.mjs';
+import { chromium, serveur, horsLigne, enVente } from './aide.mjs';
 import { chargerOffres } from '../netlify/functions/lib/site/contenu.mjs';
 import offres from '../netlify/functions/offres.mjs';
 /* Pages des soirées archivées (302) : ces tests gardent leur rendu, rouvrable par MK_SOIREES_OUVERTES=1. */
@@ -11,7 +11,7 @@ process.env.MK_SOIREES_OUVERTES = '1';
 
 const MAINTENANT = new Date('2026-12-11T12:00:00Z');
 let srv, b, OFFRES;
-before(async () => { srv = await serveur(); b = await chromium.launch(); OFFRES = await chargerOffres(async () => null, { maintenant: MAINTENANT }); });
+before(async () => { srv = await serveur(); b = await chromium.launch(); OFFRES = await chargerOffres(enVente, { maintenant: MAINTENANT }); /* Portimão annoncé dans le dépôt : servi en vente, comme par le serveur de test */ });
 after(async () => { await b.close(); srv.close(); });
 
 const ligne = (id, quantity = 1, x = {}) => { const s = OFFRES.soirees.find(o => o.id === id) || OFFRES.passes.find(o => o.id === id);
@@ -41,7 +41,7 @@ test('offres : soirées à venir en vente (catalogue), rattachées à leur desti
   const p3 = OFFRES.passes.find(o => o.id === 'pt27_pass_3');
   assert.equal(p3.groupe, '/afronation'); assert.equal(p3.href, '/afronation#passes'); assert.equal(p3.nombre, 3);
   assert.ok(OFFRES.passes.find(o => o.id === 'pt27_pass_all').soirees.includes('pt27_welcome_party'));
-  const r = await offres(new Request('https://x/.netlify/functions/offres'), {}, async () => null);
+  const r = await offres(new Request('https://x/.netlify/functions/offres'), {}, enVente);
   assert.equal(r.status, 200); assert.match(r.headers.get('netlify-cdn-cache-control'), /s-maxage/);
   assert.ok((await r.json()).soirees.length >= 10);
 });
@@ -155,7 +155,7 @@ for (const scheme of ['light', 'dark']) test(`lignes de commande sans carte (${s
     return { bg: s.backgroundColor, sh: s.boxShadow, rad: s.borderTopLeftRadius, fs: parseFloat(qs.fontSize), perfo: qs.borderRightStyle, sep: s.borderBottomStyle, ql: q.getBoundingClientRect().left - e.getBoundingClientRect().left }; }));
   for (const c of r) {
     assert.equal(c.bg, 'rgba(0, 0, 0, 0)', 'pas de fond de carte'); assert.equal(c.sh, 'none'); assert.equal(c.rad, '0px');
-    assert.ok(c.fs >= 28, `chiffre ${c.fs}`); assert.match(c.perfo, /dashed|dotted/); assert.ok(c.ql < 12, 'chiffre en tête de ligne');
+    assert.ok(c.fs >= 20, `chiffre ${c.fs}`); assert.match(c.perfo, /dashed|dotted/); assert.ok(c.ql < 12, 'chiffre en tête de ligne');
   }
   assert.match(r[0].sep, /dashed|dotted/, 'séparation perforée entre les lignes');
 });

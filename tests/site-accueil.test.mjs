@@ -38,12 +38,13 @@ test('accueil : titre animé, 6 villes, compte à rebours vers le prochain évé
   assert.match(html, /<h1 class="trl" aria-label="Golden hours\. White nights\. First class\." data-lignes="3">/);
   assert.equal(html.match(/class="rowb/g).length, 6);
   for (const id of ['berlin', 'portimao', 'paris', 'albania', 'london', 'dc']) assert.match(html, new RegExp(`id="ev-${id}"`));
-  assert.match(html, /<b>Jul 29 – Aug 2<\/b>/);
+  assert.match(html, /<span class="ev-dt">Jul 29 – Aug 2<\/span>/);
   assert.match(html, /data-cible="2027-06-05T00:00:00\+01:00"/);
   assert.doesNotMatch(html, /data-city=/);
 });
 
-test('accueil : JSON-LD Organization et 3 événements (voyages puis festival avec page)', async () => {
+/* les voyages de groupe ont quitté l'accueil : seul le festival avec page (Portimão) y a ses données */
+test('accueil : JSON-LD Organization et l’événement du festival avec page', async () => {
   const t = ld(await accueil());
   const org = t.find(x => x['@type'] === 'Organization');
   assert.equal(org.email, undefined, 'aucune adresse publiée');
@@ -51,10 +52,10 @@ test('accueil : JSON-LD Organization et 3 événements (voyages puis festival av
   assert.deepEqual(org.sameAs, ['https://www.instagram.com/makena_entertainment', 'https://tiktok.com/@makena_entertainment', 'https://www.eventbrite.com/o/makena-entertainment-110594774951']);
   const ev = t.filter(x => x['@type'] === 'Event');
   assert.deepEqual(ev.map(e => [e.name, e.startDate, e.endDate, e.url]), [
-    ['Afriskii Ski Trip', '2027-02-04', '2027-02-08', 'https://makenaevents.com/afriskii'],
-    ['Jamaica Group Trip', '2027-04-21', '2027-04-27', 'https://makenaevents.com/jamaica'],
-    ['Afronation Portugal with Makena', '2027-06-05', '2027-06-13', 'https://makenaevents.com/afronation'],
-  ]);
+    ['Makena returns to Portimão', '2027-06-05', '2027-06-13', 'https://makenaevents.com/afronation'],
+    ['Fête de la Musique, the Makena way', '2027-06-18', '2027-06-22', 'https://makenaevents.com/fete-de-la-musique'],
+    ['AfroPlusFest DC is back', '2027-09-02', '2027-09-06', 'https://makenaevents.com/afro-plus-dc'],
+  ]); /* une fiche Google par page destination publiée, reprise de sa page */
 });
 
 test('accueil : contenu publié modifié dans l\'admin → page modifiée', async () => {
@@ -63,18 +64,10 @@ test('accueil : contenu publié modifié dans l\'admin → page modifiée', asyn
   c.evenements = c.evenements.slice(0, 2);
   const html = await accueil({ 'site:page:en:accueil': c });
   assert.match(html, /aria-label="Big nights\. White nights\. First class\."/);
-  assert.equal(html.match(/class="rowb/g).length, 2);
+  assert.equal(html.match(/class="rowb/g).length, 5, '2 annonces gardées + les 3 destinations publiées');
 });
 
-test('accueil : texte du manifeste échappé deux fois dans data-t (le script le pose en innerHTML)', async () => {
-  const c = structuredClone(DEFAUTS.accueil);
-  c.manifeste = { texte: '<img src=x onerror=alert(1)>', accent: 'A "crew".' };
-  const html = await accueil({ 'site:page:en:accueil': c });
-  const t = html.match(/data-t="([^"]*)"/)[1];
-  assert.ok(!t.includes('&lt;img'), 'une seule fois échappé : dangereux');
-  assert.ok(t.includes('&amp;lt;img'), t);
-  assert.ok(t.includes('&lt;i&gt;'), 'balise <i> voulue');
-});
+// Le manifeste (data-t posé en innerHTML) a quitté l'accueil : son test d'échappement est retiré avec lui.
 
 test('commun : menu, lien « écrire un message » et réseaux viennent du contenu commun', async () => {
   const c = structuredClone(DEFAUTS.commun);
@@ -136,8 +129,12 @@ test('aperçu : l’en-tête, le menu et le pied en brouillon s’affichent ; ja
 
 test('une seule saisie : un bouton en adresse complète du site est aussi relié', async () => {
   const accueil = structuredClone(DEFAUTS.accueil);
-  accueil.evenements.find(e => e.bouton?.href === '/afronation').bouton.href = 'https://www.makenaevents.com/afronation';
+  /* ancienne ligne saisie à la main avec l'adresse complète : reconnue comme la carte de la destination, pas en double */
+  accueil.evenements.push({ id: 'vieux', ville: 'Portimão', debut: '2027-01-01', sous_titre: 'x', photo: 'images/accueil/boat.webp', couleur: 'rose', bouton: { texte: 'Go', href: 'https://www.makenaevents.com/afronation' } });
   const portimao = { ...DEFAUTS.portimao, debut: '2027-06-07', fin: '2027-06-15' };
   const { contenu } = await chargerPage({ chemin: '/', lireReglage: avec({ 'site:page:en:accueil': accueil, 'site:page:en:portimao': portimao }) });
-  assert.equal(contenu.evenements.find(e => /afronation/.test(e.bouton.href)).debut, '2027-06-07');
+  const l = contenu.evenements.filter(e => /afronation/.test(e.bouton.href));
+  assert.equal(l.length, 1);
+  assert.equal(l[0].debut, '2027-06-07');
+  assert.equal(l[0].couleur, 'orange', 'réglage de la page destination');
 });

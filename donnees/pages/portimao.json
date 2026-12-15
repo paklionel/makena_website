@@ -10,7 +10,7 @@
  "accroche": "The most iconic parties of Afronation week: 13 day and night parties in Portimão, Algarve.",
  "debut": "2027-06-05",
  "fin": "2027-06-13",
- "statut": "en_vente",
+ "statut": "annonce",
  "fomo": {
   "chiffre": "10K+ people",
   "texte": "partied with us last year. This year, be in the videos, not watching them."
@@ -579,5 +579,28 @@
    "texte": "Plan your boat day.",
    "lien": "/boat-parties-portimao"
   }
- ]
+ ],
+ "autres": [
+  {
+   "ville": "Berlin",
+   "dates": "May 14–17",
+   "lien": "/#ev-berlin"
+  },
+  {
+   "ville": "Paris",
+   "dates": "Jun 18–22",
+   "lien": "/fete-de-la-musique"
+  },
+  {
+   "ville": "Washington D.C.",
+   "dates": "Sep 2–6",
+   "lien": "/afro-plus-dc"
+  }
+ ],
+ "carte": {
+  "ville_courte": "",
+  "couleur": "orange",
+  "vedette": true,
+  "bouton": "See the events →"
+ }
 }

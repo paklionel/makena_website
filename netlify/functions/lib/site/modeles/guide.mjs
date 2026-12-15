@@ -5,6 +5,7 @@ import { discussion } from './questions.mjs';
 import { periode, instant } from '../format.mjs';
 import { soireesGuide } from './festival.mjs';
 import { cible as carteProchain } from './formulaire.mjs';
+import { tailles } from '../tailles.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -17,6 +18,7 @@ export const schema = [
   T('titre', 'Grand titre', 'Main title', { requis: true, max: 80 }),
   TL('intro', 'Introduction', 'Intro', { requis: true, max: 400 }),
   { cle: 'cible', type: 'groupe', requis: true, libelle: L('Prochaine édition (compte à rebours)', 'Next edition (countdown)'), champs: [
+    { cle: 'destination', type: 'ref', source: 'pages_festival', libelle: L('Destination (remplit la carte)', 'Destination (fills the card)'), aide: L('Nom, dates, texte, photo et lien viennent de la page destination. Les champs ci-dessous ne servent que sans destination.', 'Name, dates, text, photo and link come from the destination page. The fields below are only used without a destination.') },
     T('titre', 'Nom', 'Name', { requis: true, max: 60 }), { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true },
     { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') }, LIEN('lien', 'Page', 'Page', { requis: true }),
     T('bouton', 'Bouton', 'Button', { requis: true, max: 40 }), LIEN('inscription', 'Lien « Get notified »', '“Get notified” link', { defaut: '/sign-up' })] },
@@ -51,7 +53,7 @@ function haut(d) {
 }
 
 const carte = k => {
-  const corps = `${k.photo && imageSure(k.photo) ? `<img src="${img(k.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">` : ''}<span class="gd-cb"><span class="mk-mono">${TYPE[k.type] ? th(TYPE[k.type]) : ''} · ${e(k.quand)}</span><b>${e(k.nom)}</b>${k.texte ? `<span>${e(k.texte)}</span>` : ''}${k.lien ? `<span class="vs-go">${th('pages.voir_soiree')}</span>` : ''}</span>`;
+  const corps = `${k.photo && imageSure(k.photo) ? `<img src="${img(k.photo)}"${tailles(imageSure(k.photo), '(min-width: 768px) 480px, 100vw')} alt="" width="480" height="240" loading="lazy" decoding="async">` : ''}<span class="gd-cb"><span class="mk-mono">${TYPE[k.type] ? th(TYPE[k.type]) : ''} · ${e(k.quand)}</span><b>${e(k.nom)}</b>${k.texte ? `<span>${e(k.texte)}</span>` : ''}${k.lien ? `<span class="vs-go">${th('pages.voir_soiree')}</span>` : ''}</span>`;
   return `<li>${k.lien ? `<a class="gd-c" href="${href(k.lien)}">${corps}</a>` : `<div class="gd-c">${corps}</div>`}</li>`;
 };
 

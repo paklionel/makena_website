@@ -2,7 +2,7 @@
 // Ils complètent le catalogue du code (ticket-catalog.js) sans jamais en remplacer un : identifiants « site_… » seulement.
 // Format enregistré par l'admin : { id, nom, description, devise usd|eur (usd par défaut), date AAAA-MM-JJ, heure, lieu, actif, paliers: [{ id tier_N, nom, prix, capacite, seuil }] }.
 // L'identifiant de palier est stable (attribué par l'admin, jamais réutilisé) : prix modifiés et ventes y sont rattachés.
-const { setSiteTickets, setGroupesPass } = require('./ticket-catalog');
+const { setSiteTickets, setGroupesPass, setVentePages, setPaliersSite, tiersDuCode } = require('./ticket-catalog');
 
 const CACHE_MS = 60 * 1000;
 const ECHEC_MS = 10 * 1000; // base en panne : pas de nouvel essai avant 10 s (pas d'attente à chaque requête)
@@ -70,6 +70,39 @@ function appliquer(liste) {
     return retenus;
 }
 
+/* Releases des billets du code changées dans l'admin (clé site:paliers) :
+   { ticketId: [{ id, nom } (release du code) | { id plus_N, nom, montant (centimes), capacite (null : illimité) } (ajoutée)] }. */
+const CLE_PALIERS = 'site:paliers';
+const ID_AJOUT = /^plus_[0-9]{1,6}$/;
+const MONTANT_MAX = 10000000;
+
+/** Liste d'un billet → releases au format du catalogue ; null si invalide (billet du code inconnu, nom, prix, places, doublon). */
+function paliersValides(ticketId, liste) {
+    const code = tiersDuCode(ticketId);
+    if (!code || !Array.isArray(liste) || !liste.length || liste.length > 30) return null;
+    const ids = new Set(code.map(t => t.id)), vus = new Set(), tiers = [];
+    for (const p of liste) {
+        const nom = texte(p && p.nom, 80);
+        if (!nom || !p || typeof p.id !== 'string' || vus.has(p.id)) return null;
+        vus.add(p.id);
+        if (ids.has(p.id)) { tiers.push({ id: p.id, name: nom }); continue; }
+        const capacite = entierOuNull(p.capacite);
+        if (!ID_AJOUT.test(p.id) || !Number.isInteger(p.montant) || p.montant < 0 || p.montant > MONTANT_MAX || Number.isNaN(capacite)) return null;
+        tiers.push({ id: p.id, name: nom, amount: p.montant, capacity: capacite, lowInventoryThreshold: 10 });
+    }
+    return tiers;
+}
+
+/** Valeur enregistrée → { ticketId: releases } ; les billets invalides sont ignorés (le code reste). */
+function lirePaliers(valeur) {
+    let v = valeur;
+    try { if (typeof v === 'string') v = JSON.parse(v); } catch { return {}; }
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    const map = {};
+    for (const [id, liste] of Object.entries(v)) { const t = paliersValides(id, liste); if (t) map[id] = t; }
+    return map;
+}
+
 /** Pages destination publiées → { passId: programme } (les soirées de la page entrent dans ses pass). */
 function groupesDesPages(pages) {
     const map = {};
@@ -82,14 +115,32 @@ function groupesDesPages(pages) {
     return map;
 }
 
+/** Pages publiées → ce qu'elles vendent et leur statut : [{ groupe, statut, ouverture, billets: [{ id, ouverture }] }]. */
+function venteDesPages(pages) {
+    const id = x => (x && typeof x.billet_id === 'string' && x.billet_id ? x.billet_id : '');
+    const date = x => (typeof x === 'string' ? x : '');
+    return (Array.isArray(pages) ? pages : []).filter(d => d && typeof d === 'object').map(d => {
+        const groupe = Array.isArray(d.evenements);
+        const billets = groupe
+            ? [
+                ...d.evenements.flatMap(ev => [id(ev), ...(Array.isArray(ev && ev.autres_billets) ? ev.autres_billets.map(id) : [])].filter(Boolean).map(b => ({ id: b, ouverture: date(ev.ouverture) }))),
+                ...(d.packages && Array.isArray(d.packages.liste) ? d.packages.liste.map(id).filter(Boolean).map(b => ({ id: b, ouverture: '' })) : [])
+            ]
+            : (id(d) ? [{ id: id(d), ouverture: '' }] : []);
+        return { groupe, statut: String(d.statut || ''), ouverture: date(d.ouverture), billets };
+    }).filter(p => p.billets.length);
+}
+
 /** Programme des destinations publiées (pass du groupe) ; en cas d'échec, les groupes connus restent. */
 async function chargerGroupes(lire) {
     try {
         const index = JSON.parse((await lire(['site:index']))[0]?.value || 'null');
-        const ids = (Array.isArray(index) ? index : []).filter(p => p && p.modele === 'festival' && p.statut === 'publie' && /^[a-z0-9_-]{1,80}$/.test(p.id)).map(p => p.id);
-        if (!ids.length) return setGroupesPass({});
+        const ids = (Array.isArray(index) ? index : []).filter(p => p && (p.modele === 'festival' || p.modele === 'evenement') && p.statut === 'publie' && /^[a-z0-9_-]{1,80}$/.test(p.id)).map(p => p.id);
+        if (!ids.length) { setVentePages([]); return setGroupesPass({}); }
         const lignes = await lire(ids.map(id => `site:page:en:${id}`));
-        setGroupesPass(groupesDesPages(lignes.map(l => { try { return JSON.parse(l.value); } catch { return null; } })));
+        const pages = lignes.map(l => { try { return JSON.parse(l.value); } catch { return null; } });
+        setGroupesPass(groupesDesPages(pages.filter(d => d && Array.isArray(d.evenements))));
+        setVentePages(venteDesPages(pages));
     } catch (error) {
         console.error('programme des destinations non chargé :', error.message);
     }
@@ -108,6 +159,7 @@ async function chargerBilletsSite({ env = process.env, f = fetch, maintenant = D
         if (!r.ok) throw new Error('app_settings ' + r.status);
         const lignes = await r.json();
         appliquer(lignes[0] ? JSON.parse(lignes[0].value) : []);
+        await chargerPaliers(url, cle, f);
         await chargerGroupes(async cles => {
             const q = cles.length === 1 ? `key=eq.${encodeURIComponent(cles[0])}` : `key=in.(${encodeURIComponent(cles.map(k => `"${k}"`).join(','))})`;
             const rr = await f(`${url}/rest/v1/app_settings?select=key,value&${q}`, { headers: { apikey: cle, Authorization: `Bearer ${cle}` }, signal: AbortSignal.timeout(DELAI_MS) });
@@ -123,6 +175,19 @@ async function chargerBilletsSite({ env = process.env, f = fetch, maintenant = D
     }
 }
 
+/** Releases changées dans l'admin ; en cas d'échec, les dernières connues restent. */
+async function chargerPaliers(url, cle, f) {
+    try {
+        const r = await f(`${url}/rest/v1/app_settings?select=key,value&key=eq.${encodeURIComponent(CLE_PALIERS)}`, { headers: { apikey: cle, Authorization: `Bearer ${cle}` }, signal: AbortSignal.timeout(DELAI_MS) });
+        if (!r.ok) throw new Error('app_settings ' + r.status);
+        const lignes = await r.json();
+        const ligne = Array.isArray(lignes) ? lignes.find(l => l && l.key === CLE_PALIERS) : null;
+        setPaliersSite(lirePaliers(ligne ? ligne.value : null));
+    } catch (error) {
+        console.error('site:paliers non chargé :', error.message);
+    }
+}
+
 function oublierCache() { chargeA = -Infinity; echecA = -Infinity; }
 
-module.exports = { appliquer, chargerBilletsSite, groupesDesPages, oublierCache, versCatalogue };
+module.exports = { appliquer, chargerBilletsSite, groupesDesPages, oublierCache, venteDesPages, versCatalogue, CLE_PALIERS, paliersValides, lirePaliers };

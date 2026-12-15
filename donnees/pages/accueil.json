@@ -20,28 +20,32 @@
   ],
   "photo": "images/accueil/hero.webp",
   "photo_mobile": "images/accueil/hero-800.webp",
-  "photos": [
-   {
-    "photo": "images/accueil/fete.webp"
-   },
-   {
-    "photo": "images/accueil/boat.webp"
-   }
-  ],
+  "photos": [],
   "bouton": {
    "texte": "See upcoming events →",
    "href": "#events"
-  },
-  "bouton2": {
-   "texte": "Group trips",
-   "href": "#trips"
   }
  },
  "prochain": {
-  "evenement": "portimao",
-  "libelle": "Next",
-  "photo": "images/accueil/boat.webp"
+  "destination": "portimao",
+  "libelle": "Next"
  },
+ "soirees_titre": "Portimão · June 2027",
+ "soirees": [
+  {"slug":"portimao-2027-welcome-party","nom":"Welcome Party","date":"2027-06-05","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/welcome-party.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-brunch-day-party-june-6","nom":"Brunch & Day Party","date":"2027-06-06","debut":"12:00","ville":"Portimão","photo":"images/festival/portimao-2027/brunch-day-party-june-6.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-sunday-funday","nom":"Sunday Funday","date":"2027-06-06","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/sunday-funday.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-festival-kick-off","nom":"Official Festival Kick-Off","date":"2027-06-07","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/festival-kick-off.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-all-white-day","nom":"All White Day Party","date":"2027-06-08","debut":"12:00","ville":"Portimão","photo":"images/festival/portimao-2027/all-white-day.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-all-white-night","nom":"All White Night","date":"2027-06-08","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/all-white-night.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-amapiano-vs-afrobeat","nom":"Amapiano vs Afrobeat Night","date":"2027-06-09","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/amapiano-vs-afrobeat.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-soca-dancehall-kompa-reggaeton","nom":"Soca · Dancehall · Kompa · Reggaeton","date":"2027-06-10","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/soca-dancehall-kompa-reggaeton.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-red-flag-party","nom":"Red Flag Party","date":"2027-06-11","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/red-flag-party.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-rnb-day-party","nom":"RnB Day Party","date":"2027-06-12","debut":"12:00","ville":"Portimão","photo":"images/festival/portimao-2027/rnb-day-party.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-throwback-2000-hits","nom":"Throwback 2000 Hits","date":"2027-06-12","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/throwback-2000-hits.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-brunch-day-party-june-13","nom":"Brunch & Day Party","date":"2027-06-13","debut":"12:00","ville":"Portimão","photo":"images/festival/portimao-2027/brunch-day-party-june-13.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-closing-night","nom":"Makena Closing Night","date":"2027-06-13","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/closing-night.webp","statut":"annonce","prix_des":"€15"}
+ ],
  "evenements_titre": {
   "debut": "Coming",
   "accent": "up."
@@ -59,42 +63,6 @@
    "bouton": {
     "texte": "Get notified →",
     "href": "/sign-up"
-   }
-  },
-  {
-   "id": "portimao",
-   "ville": "Portimão",
-   "debut": "2027-06-05",
-   "fin": "2027-06-13",
-   "sous_titre": "Afronation week",
-   "photo": "images/accueil/boat.webp",
-   "couleur": "orange",
-   "vedette": true,
-   "bouton": {
-    "texte": "See the events →",
-    "href": "/afronation"
-   },
-   "seo": {
-    "nom": "Afronation Portugal with Makena",
-    "description": "Makena pool, boat and night events around Afronation Portugal.",
-    "lieu": "Portimão",
-    "ville": "Portimão",
-    "region": "Faro",
-    "pays": "PT"
-   }
-  },
-  {
-   "id": "paris",
-   "ville": "Paris",
-   "debut": "2027-06-18",
-   "fin": "2027-06-22",
-   "sous_titre": "Fête de la Musique",
-   "photo": "images/accueil/roof.webp",
-   "couleur": "orange",
-   "vedette": true,
-   "bouton": {
-    "texte": "See the week →",
-    "href": "/fete-de-la-musique"
    }
   },
   {
@@ -124,75 +92,13 @@
     "texte": "Get notified →",
     "href": "/sign-up"
    }
-  },
-  {
-   "id": "dc",
-   "ville": "Washington D.C.",
-   "court": "D.C.",
-   "debut": "2027-09-02",
-   "fin": "2027-09-06",
-   "sous_titre": "AfroPlusFest DC",
-   "photo": "images/accueil/white.webp",
-   "couleur": "turquoise",
-   "vedette": true,
-   "bouton": {
-    "texte": "See the week →",
-    "href": "/afro-plus-dc"
-   }
   }
  ],
  "voyages_titre": {
   "debut": "Group",
   "accent": "trips."
  },
- "voyages": [
-  {
-   "titre": "Afriskii ski trip",
-   "lieu": "Camelback Resort, Pennsylvania",
-   "debut": "2027-02-04",
-   "fin": "2027-02-08",
-   "accroche": "Pool party · bonfire · après parties",
-   "badge": "ON SALE · 21+",
-   "photo": "images/accueil/ski.webp",
-   "bouton": {
-    "texte": "Book now →",
-    "href": "/afriskii"
-   },
-   "reserver": true,
-   "seo": {
-    "nom": "Afriskii Ski Trip",
-    "description": "A Makena ski weekend: skiing, group dinners and nights out.",
-    "lieu": "Camelback Resort",
-    "ville": "Tannersville",
-    "region": "PA",
-    "pays": "US",
-    "age": "21-"
-   }
-  },
-  {
-   "titre": "Jamaica group trip",
-   "lieu": "Jamaica",
-   "debut": "2027-04-21",
-   "fin": "2027-04-27",
-   "accroche": "Sun, sea, community",
-   "badge": "COMING SOON",
-   "photo": "images/accueil/orange.webp",
-   "bouton": {
-    "texte": "Join the list",
-    "href": "/jamaica"
-   },
-   "reserver": false,
-   "seo": {
-    "nom": "Jamaica Group Trip",
-    "description": "A Makena group trip to Jamaica: sun, sea and community.",
-    "lieu": "Jamaica",
-    "ville": "",
-    "region": "",
-    "pays": "JM",
-    "age": ""
-   }
-  }
- ],
+ "voyages": [],
  "genres": [
   {
    "texte": "Afrobeats"
@@ -469,8 +375,7 @@
   "bouton": {
    "texte": "Get your spot · Portimão",
    "href": "/afronation"
-  },
-  "rebours": "starts in"
+  }
  },
  "faq": {
   "titre": "Questions.",

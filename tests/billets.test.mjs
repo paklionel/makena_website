@@ -93,7 +93,7 @@ test('les fonctions de paiement chargent les billets du site avant de lire le ca
 /* ───────── Admin : billets ajoutés (site:billets) ───────── */
 import { SCHEMA_BILLETS } from '../netlify/functions/lib/site/billets.mjs';
 import { traiter } from '../netlify/functions/lib/site/admin.mjs';
-import { baseMemoire, createAdminToken, ouvrirAdmin } from './aide-admin.mjs';
+import { baseMemoire, createAdminToken, ouvrirAdmin, ouvrirSoiree } from './aide-admin.mjs';
 import { before, after } from 'node:test';
 import { serveur, chromium } from './aide.mjs';
 
@@ -140,8 +140,9 @@ test('écran Billets et prix : prix d’un palier modifié en dollars, envoyé e
     r.fulfill({ contentType: 'application/json', body: JSON.stringify(CONFIG) });
   } } });
   await p.goto(srv.url + '/admin#/billets');
+  await ouvrirSoiree(p, 'dc_welcome_party');
   await p.waitForSelector('[data-palier="dc_welcome_party:tier_1"]');
-  assert.equal(await p.inputValue('[data-palier="dc_welcome_party:tier_1"] [data-prix]'), '30.00');
+  assert.equal(await p.inputValue('[data-palier="dc_welcome_party:tier_1"] [data-prix]'), '30'); /* 30 plutôt que 30.00 : la ligne de la release tient sur un téléphone */
   assert.match(await p.textContent('[data-palier="dc_welcome_party:tier_1"]'), /25\.00/, 'prix d’origine rappelé');
   await p.fill('[data-palier="dc_welcome_party:tier_1"] [data-prix]', '32.5');
   await p.fill('[data-palier="dc_welcome_party:tier_1"] [data-capacite]', '');
@@ -231,6 +232,7 @@ test('écran Billets : refus du serveur (400) affiché tel quel, pas « erreur r
     r.fulfill({ contentType: 'application/json', body: JSON.stringify(CONFIG) });
   } } });
   await p.goto(srv.url + '/admin#/billets');
+  await ouvrirSoiree(p, 'dc_welcome_party');
   await p.waitForSelector('[data-palier="dc_welcome_party:tier_1"]');
   await p.fill('[data-palier="dc_welcome_party:tier_1"] [data-capacite]', '5');
   await p.click('[data-palier="dc_welcome_party:tier_1"] [data-enregistrer]');
@@ -261,4 +263,12 @@ test('Billets : saisie faite pendant l’enregistrement gardée et toujours « n
   await p.evaluate(() => { location.hash = '#/'; });
   await p.waitForTimeout(300);
   assert.match(vu, /pas enregistr/);
+});
+
+test('admin : billets rangés sous leur destination (page festival ou page soirée qui les vend)', async () => {
+  const d = await (await appel(baseMemoire(), null, '?action=billets')).json();
+  assert.ok(Array.isArray(d.destinations) && d.destinations.some(x => x.id === 'dc'), 'destinations');
+  assert.equal(d.rangement.dc_welcome_party, 'dc', 'soirée D.C. via sa page');
+  assert.equal(d.rangement.pt27_pass_3, 'portimao', 'pass via les packages');
+  assert.equal(d.rangement.welcome_party, 'portimao', 'soirée 2026 via la page soirée');
 });

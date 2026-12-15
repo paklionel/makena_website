@@ -1,20 +1,30 @@
 // Admin du site : connexion, liste des pages (#/), éditeur d'une page (#/page/<id>), aperçu du brouillon.
 import { remplir, bloquerFond } from './dom.js';
+import { icone } from './nav.js';
 import { t, lib, langue, changerLangue } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
+import { apercuDirect } from './apercu-direct.js';
 import { ouvrirCreation } from './creer.js';
 import { afficherBillets } from './billets.js';
 import { afficherComptes } from './comptes.js';
 import { blocHistorique } from './historique.js';
 import { afficherScan, quitterScan, extraireCode } from './scan.js';
 import { afficherVentes } from './ventes.js';
-import { afficherVoyages } from './voyages.js';
+import { afficherImages } from './images-ecran.js';
 import { afficherAmbassadeurs } from './ambassadeurs.js';
 import { afficherReglages } from './reglages.js';
+import { afficherCodesPromo } from './codes-promo.js';
+import { apercuPages } from './pages-apercu.js';
+import { arbrePages } from './pages-arbre.js';
+import { dossiersPages } from './pages-dossiers.js';
+/** Téléphone : dossiers en cascade, éditeur plein écran (même seuil que les onglets du bas). */
+const TEL = '(max-width: 767.98px)';
+const surTel = () => matchMedia(TEL).matches;
+import { ecranPages } from './pages-fiche.js';
+import { demarrerInstallation, blocInstaller } from './installer.js';
 
 const JETON = 'makena_admin_token';
 const API = '/.netlify/functions/admin-site';
-const PAR_PAGE = 25;
 const $ = s => document.querySelector(s);
 const main = $('#ad-main');
 const etat = $('[data-ad-etat]');
@@ -40,14 +50,14 @@ function sessionExpiree() {
 window.addEventListener('ad:session-expiree', () => sessionExpiree());
 /** Quitter l'écran courant sans enregistrer : demande confirmation s'il reste des modifications. */
 const peutQuitter = () => !sale || window.confirm(t('quitter'));
-let filtre = { q: '', type: '', page: 0 };
+let filtre = { q: '', statut: 'tout', choisie: null };
 
 const jeton = () => { try { return localStorage.getItem(JETON); } catch { return null; } };
 /** Identité lue dans le jeton (le serveur vérifie chaque droit ; ceci ne sert qu'à montrer les bons écrans). */
 function moi() {
   try { const p = JSON.parse(atob(jeton().split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); return { nom: p.username, role: p.role || 'proprietaire' }; } catch { return { nom: '', role: '' }; }
 }
-const PEUT = { proprietaire: ['pages', 'billets', 'scan', 'ventes', 'voyages', 'ambassadeurs', 'reglages', 'comptes'], editeur: ['pages'], accueil: ['scan'] };
+const PEUT = { proprietaire: ['pages', 'images', 'billets', 'scan', 'ventes', 'ambassadeurs', 'codes', 'reglages', 'comptes'], editeur: ['pages', 'images'], accueil: ['scan'] };
 const ACCUEIL = { proprietaire: '#/', editeur: '#/', accueil: '#/scan' };
 const peut = ecran => (PEUT[moi().role] || []).includes(ecran);
 function el(tag, attrs = {}, ...enfants) {
@@ -123,34 +133,69 @@ function boutonsLangue() {
     onclick: () => { if (langue !== l && peutQuitter()) { sale = false; changerLangue(l); route(); } },
   })));
 }
+/* ───────── Coque : tiroir à gauche (ordinateur, se replie en rail) ; onglets en bas + « Plus » (mobile) ───────── */
+const ECRANS = ['pages', 'billets', 'ventes', 'scan', 'images', 'ambassadeurs', 'codes', 'reglages', 'comptes'];
+const LIEN = { pages: '#/', images: '#/images', billets: '#/billets', ventes: '#/ventes', scan: '#/scan', ambassadeurs: '#/ambassadeurs', codes: '#/codes', reglages: '#/reglages', comptes: '#/comptes' };
+/** Nom court des onglets du bas (téléphone) quand le nom complet ne tient pas sur une ligne. */
+const COURT = { billets: 'bi_nav_court' };
+const NOM = { pages: 'pages', images: 'images', billets: 'bi_nav', ventes: 'ventes', scan: 'scan', ambassadeurs: 'ambassadeurs', codes: 'codes_nav', reglages: 'reglages', comptes: 'comptes' };
+const RAIL = 'mk-admin-rail';
+const enRail = () => { try { return localStorage.getItem(RAIL) === '1'; } catch { return false; } };
+function deconnecter() { if (!peutQuitter()) return; try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; fermerFeuille(); afficherConnexion(); }
+function lienEcran(k, i) {
+  return el('a', { href: LIEN[k], 'data-ad-ecran': k, class: i >= 4 ? 'ad-nav-sup' : null, title: t(NOM[k]), 'aria-current': ecranCourant() === k ? 'page' : null }, icone(k), el('span', { class: 'ad-nav-t' }, ...(COURT[k] ? [el('span', { class: 'ad-nav-long', texte: t(NOM[k]) }), el('span', { class: 'ad-nav-court', texte: t(COURT[k]) })] : [t(NOM[k])])));
+}
 function coque() {
   document.documentElement.lang = langue;
   $('.ad-saut').textContent = t('saut');
+  document.body.classList.add('ad-avec-nav');
+  document.body.classList.toggle('ad-rail', enRail());
   const tete = $('.ad-tete');
   tete.hidden = false;
-  remplir(tete, 
-    el('a', { class: 'ad-logo', href: '#/' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') })),
-    el('nav', { class: 'ad-nav', 'aria-label': t('admin') },
-      peut('pages') ? el('a', { href: '#/', 'aria-current': ecranCourant() === 'pages' ? 'page' : null, texte: t('pages') }) : null,
-      peut('billets') ? el('a', { href: '#/billets', 'aria-current': ecranCourant() === 'billets' ? 'page' : null, texte: t('bi_nav') }) : null,
-      peut('scan') ? el('a', { href: '#/scan', 'aria-current': ecranCourant() === 'scan' ? 'page' : null, texte: t('scan') }) : null,
-      peut('ventes') ? el('a', { href: '#/ventes', 'aria-current': ecranCourant() === 'ventes' ? 'page' : null, texte: t('ventes') }) : null,
-      peut('voyages') ? el('a', { href: '#/voyages', 'aria-current': ecranCourant() === 'voyages' ? 'page' : null, texte: t('voyages') }) : null,
-      peut('ambassadeurs') ? el('a', { href: '#/ambassadeurs', 'aria-current': ecranCourant() === 'ambassadeurs' ? 'page' : null, texte: t('ambassadeurs') }) : null,
-      peut('reglages') ? el('a', { href: '#/reglages', 'aria-current': ecranCourant() === 'reglages' ? 'page' : null, texte: t('reglages') }) : null,
-      peut('comptes') ? el('a', { href: '#/comptes', 'aria-current': ecranCourant() === 'comptes' ? 'page' : null, texte: t('comptes') }) : null,),
-    boutonsLangue(),
-    el('button', { type: 'button', class: 'ad-bt ad-bt--discret', texte: t('deconnexion'), onclick: () => { if (!peutQuitter()) return; try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; afficherConnexion(); } }),
+  const ecrans = ECRANS.filter(peut);
+  const courantSup = ecrans.indexOf(ecranCourant()) >= 4;
+  const replier = el('button', { type: 'button', class: 'ad-replier', 'data-ad-replier': true, 'aria-expanded': String(!enRail()), 'aria-label': t('nav_replier'), title: t('nav_replier'), onclick: () => {
+    const r = !document.body.classList.contains('ad-rail');
+    document.body.classList.toggle('ad-rail', r); replier.setAttribute('aria-expanded', String(!r));
+    try { localStorage.setItem(RAIL, r ? '1' : '0'); } catch { /* rien */ }
+  } }, icone('replier'));
+  remplir(tete,
+    el('div', { class: 'ad-marque' }, el('a', { class: 'ad-logo', href: ACCUEIL[moi().role] || '#/', 'aria-label': 'Makena ' + t('admin') }, el('img', { class: 'ad-logo-m', src: '/assets/socle/logo-120.webp', srcset: '/assets/socle/logo-120.webp 120w, /assets/socle/logo.webp 240w', sizes: '40px', width: 40, height: 36, alt: '' }), el('span', { class: 'ad-logo-t' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') }))), replier),
+    el('nav', { class: 'ad-nav', 'aria-label': t('admin') }, ...ecrans.map(lienEcran),
+      el('button', { type: 'button', class: 'ad-nav-plus' + (courantSup ? ' ad-on' : ''), 'data-ad-plus': true, 'aria-haspopup': 'dialog', onclick: ouvrirFeuille }, icone('plus'), el('span', { class: 'ad-nav-t', texte: t('nav_plus') }))),
+    el('div', { class: 'ad-tete-pied' }, boutonsLangue(),
+      el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-sortir', 'data-ad-sortir': true, title: t('deconnexion'), onclick: deconnecter }, icone('sortir'), el('span', { class: 'ad-nav-t', texte: t('deconnexion') }))),
   );
-  /* menu défilant sur mobile : l'onglet courant reste visible */
-  const courant = tete.querySelector('.ad-nav [aria-current]'), nav = tete.querySelector('.ad-nav');
-  if (courant && nav.scrollWidth > nav.clientWidth) { const n = nav.getBoundingClientRect(), c = courant.getBoundingClientRect(); nav.scrollLeft += c.left - n.left - (n.width - c.width) / 2; }
+}
+/* Feuille « Plus » (mobile) : écrans restants, installation de l'appli, langue, déconnexion */
+let retourFeuille = null;
+function ouvrirFeuille() {
+  const f = $('#ad-feuille');
+  retourFeuille = document.activeElement;
+  const ecrans = ECRANS.filter(peut).slice(4);
+  remplir(f, el('div', { class: 'ad-feuille-corps' },
+    el('div', { class: 'ad-feuille-tete' }, el('h2', { id: 'ad-feuille-t', texte: t('nav_plus') }), el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-bt--icone', 'aria-label': t('nav_fermer'), onclick: fermerFeuille }, icone('fermer'))),
+    ecrans.length ? el('nav', { class: 'ad-feuille-nav', 'aria-label': t('admin') }, ...ecrans.map(k => el('a', { href: LIEN[k], 'aria-current': ecranCourant() === k ? 'page' : null, onclick: fermerFeuille }, icone(k), el('span', { texte: t(NOM[k]) })))) : null,
+    blocInstaller(el, t),
+    el('div', { class: 'ad-feuille-pied' }, boutonsLangue(), el('button', { type: 'button', class: 'ad-bt', texte: t('deconnexion'), onclick: deconnecter }))));
+  f.hidden = false;
+  requestAnimationFrame(() => f.classList.add('ad-ouvert'));
+  bloquerFond(true);
+  f.querySelector('button').focus();
+}
+function fermerFeuille() {
+  const f = $('#ad-feuille');
+  if (!f || f.hidden) return;
+  f.classList.remove('ad-ouvert'); f.hidden = true; f.replaceChildren();
+  bloquerFond(false);
+  retourFeuille?.focus?.();
 }
 
 /* ───────── Connexion (formulaire d'authentification) ───────── */
 function afficherConnexion() {
   document.documentElement.lang = langue;
   $('.ad-tete').hidden = true;
+  document.body.classList.remove('ad-avec-nav', 'ad-rail');
   annoncer('');
   const err = el('p', { class: 'ad-err', id: 'ad-login-err', role: 'alert' });
   const form = el('form', { id: 'ad-login', class: 'ad-carte ad-login', novalidate: true },
@@ -183,63 +228,29 @@ function afficherConnexion() {
 /* ───────── Liste des pages (index) ───────── */
 async function afficherListe() {
   coque();
-  main.className = 'ad-main';
+  main.className = 'ad-main ad-main--pages';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('h1', { texte: t('pages') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
   let d;
   try { d = await api('?action=liste'); } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, afficherListe); } finally { main.removeAttribute('aria-busy'); }
   annoncer('');
-  const pages = d.pages.map(p => ({ ...p, titre: p.id === 'commun' ? t('commun_titre') : p.titre })).sort((a, b) => (b.id === 'accueil') - (a.id === 'accueil') || a.titre.localeCompare(b.titre));
-  const types = [...new Set(pages.map(p => p.modele))].sort();
-  const corps = el('tbody');
-  const pied = el('div', { class: 'ad-pagination' });
-  const cherche = el('input', { id: 'ad-cherche', type: 'search', placeholder: t('chercher_aide'), autocomplete: 'off', value: filtre.q });
-  const type = el('select', { id: 'ad-type' }, el('option', { value: '', texte: t('tous') }), ...types.map(m => el('option', { value: m, texte: t('modeles.' + m) })));
-  type.value = filtre.type;
-
-  const dessiner = () => {
-    const q = filtre.q.trim().toLowerCase();
-    const vus = pages.filter(p => (!filtre.type || p.modele === filtre.type) && (!q || `${p.titre} ${p.chemin || ''} ${p.id}`.toLowerCase().includes(q)));
-    const n = Math.max(1, Math.ceil(vus.length / PAR_PAGE));
-    filtre.page = Math.min(filtre.page, n - 1);
-    const tranche = vus.slice(filtre.page * PAR_PAGE, (filtre.page + 1) * PAR_PAGE);
-    remplir(corps, ...(tranche.length ? tranche.map(p => el('tr', { 'data-ad-ligne': p.id },
-      el('th', { scope: 'row' }, el('a', { href: '#/page/' + encodeURIComponent(p.id), class: 'ad-lien-ligne' }, el('span', {}, el('span', { texte: p.titre }), el('span', { class: 'ad-ligne-sous ad-mono', texte: p.chemin || t('modeles.' + p.modele) })), el('span', { class: 'ad-chevron', 'aria-hidden': 'true', texte: '›' }))),
-      el('td', { class: 'ad-mono', texte: p.chemin || '—' }),
-      el('td', { texte: t('modeles.' + p.modele) }),
-      el('td', { class: 'ad-statuts' }, el('span', { class: 'ad-statut ad-statut--' + p.statut, texte: t(p.statut) }), p.brouillon && p.statut !== 'brouillon' ? el('span', { class: 'ad-statut ad-statut--brouillon', 'data-ad-attente': true, texte: t('modifs_attente') }) : null),
-      el('td', { class: 'ad-meta', texte: p.maj ? `${heure(p.maj)}${p.par ? ' · ' + p.par : ''}` : t('jamais') }),
-    )) : [el('tr', {}, el('td', { colspan: 5, class: 'ad-vide', texte: t('aucune') }))]));
-    const debut = vus.length ? filtre.page * PAR_PAGE + 1 : 0;
-    remplir(pied, 
-      el('p', { class: 'ad-meta', texte: `${debut}–${filtre.page * PAR_PAGE + tranche.length} ${t('sur')} ${vus.length}` }),
-      el('div', { class: 'ad-pag-bts' },
-        el('button', { type: 'button', class: 'ad-bt ad-bt--petit', disabled: filtre.page === 0, texte: t('precedent'), onclick: () => { filtre.page--; dessiner(); } }),
-        el('button', { type: 'button', class: 'ad-bt ad-bt--petit', disabled: filtre.page >= n - 1, texte: t('suivant'), onclick: () => { filtre.page++; dessiner(); } })),
-    );
+  const pages = d.pages.map(p => ({ ...p, titre: p.id === 'commun' ? t('commun_titre') : p.titre }));
+  const tel = surTel();
+  const creer = async (choix = {}) => {
+    const id = await ouvrirCreation({ pages, versionIndex: d.versionIndex, api, ...choix });
+    if (id) location.hash = '#/page/' + encodeURIComponent(id);
   };
-  cherche.addEventListener('input', () => { filtre.q = cherche.value; filtre.page = 0; dessiner(); });
-  type.addEventListener('change', () => { filtre.type = type.value; filtre.page = 0; dessiner(); });
-  dessiner();
   remplir(main, 
     el('div', { class: 'ad-titre ad-titre--actions' }, el('h1', { texte: t('pages') }),
-      el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-creer': true, texte: t('cr_bouton'), onclick: async () => {
-        const id = await ouvrirCreation({ pages, versionIndex: d.versionIndex, api });
-        if (id) location.hash = '#/page/' + encodeURIComponent(id);
-      } })),
-    el('p', { class: 'ad-sous', texte: t('liste_texte') }),
-    el('div', { class: 'ad-outils' },
-      el('div', { class: 'ad-champ ad-champ--cherche' }, el('label', { for: 'ad-cherche' }, t('chercher'), el('kbd', { texte: '/' })), cherche),
-      el('div', { class: 'ad-champ' }, el('label', { for: 'ad-type', texte: t('type') }), type)),
-    el('div', { class: 'ad-cadre' }, el('table', { class: 'ad-table ad-table--pages' },
-      el('thead', {}, el('tr', {}, ...['col_titre', 'col_adresse', 'col_type', 'col_statut', 'col_maj'].map((k, i) => el('th', { scope: 'col', 'aria-sort': i === 0 ? 'ascending' : null, texte: t(k) })))),
-      corps)),
-    pied,
+      el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-creer': true, texte: t('cr_bouton'), onclick: () => creer() })),
+    tel ? null : el('p', { class: 'ad-sous', texte: t('liste_texte') }),
+    apercuPages(pages, heure),
+    ecranPages({ pages, api, jeton, etat: filtre, arbre: o => (tel ? dossiersPages : arbrePages)({ pages, heure, etat: filtre, surCreer: creer, ...o }) }),
   );
 }
 
 /* ───────── Éditeur d'une page (formulaire) ───────── */
-async function afficherPage(id, { restaurer = null } = {}) {
+async function afficherPage(id, { restaurer = null, section = 1 } = {}) {
   coque();
   main.className = 'ad-main ad-main--form';
   main.setAttribute('aria-busy', 'true');
@@ -255,7 +266,8 @@ async function afficherPage(id, { restaurer = null } = {}) {
   let reprise = null;
   if (!restaurer) { try { reprise = JSON.parse(localStorage.getItem(REPRISE + id) || 'null'); } catch { /* copie illisible */ } }
   let changements = 0; /* saisie faite pendant un envoi : reste « non enregistrée » */
-  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; changements++; }, liens: d.liens || [], references: d.references || {} });
+  let direct = null;
+  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; changements++; direct?.maj(); }, liens: d.liens || [], references: d.references || {}, decouper: true });
   if (restaurer) sale = true;
   formCourant = { id, valeurs: () => f.valeurs() };
   const boutons = {};
@@ -281,11 +293,17 @@ async function afficherPage(id, { restaurer = null } = {}) {
     } finally { occupe(false); }
   }
 
-  const bt = (cle, classe, faire) => (boutons[cle] = el('button', { type: 'button', class: 'ad-bt ' + classe, 'data-ad-action': cle, texte: t(cle === 'brouillon' ? 'enregistrer' : cle), onclick: faire }));
+  const bt = (cle, classe, faire) => (boutons[cle] = el('button', { type: 'button', class: 'ad-bt ' + classe, 'data-ad-action': cle, onclick: faire },
+    ...(cle === 'brouillon' ? [el('span', { class: 'ad-bt-long', texte: t('enregistrer') }), el('span', { class: 'ad-bt-court', texte: t('enregistrer_court') })] : [t(cle)])));
   bt('brouillon', '', async () => { if (await envoyer('brouillon')) annoncer(t('ok_brouillon'), { ton: 'ok' }); });
   /* commun (en-tête, menu, pied) : aperçu sur l'accueil */
   const cheminApercu = d.page.id === 'commun' ? '/' : d.page.chemin;
   if (cheminApercu) bt('apercu', '', async () => { if (sale || versions.brouillon === null) { if (!(await envoyer('brouillon'))) return; } ouvrirApercu(cheminApercu); });
+  /* en direct : la saisie rendue sans enregistrer (pas pour Commun, rendu sur toutes les pages) */
+  if (d.page.chemin && d.page.id !== 'commun') {
+    direct = apercuDirect({ chemin: d.page.chemin, valeurs: () => f.valeurs(), jeton, refus: afficherConnexion });
+    boutons.direct = direct.bouton;
+  }
   bt('publier', 'ad-bt--principal', async () => { const r = await envoyer('publier'); if (r) annoncer(r.purge ? t('ok_publie') : t('ok_publie_lent'), { ton: 'ok' }); });
 
   const historique = blocHistorique(id, { api, signaler, heure, restaurer: async (n, quand, le) => {
@@ -305,28 +323,117 @@ async function afficherPage(id, { restaurer = null } = {}) {
       try { const r = await api('', { action: 'archiver', id, versionIndex }); versionIndex = r.version; sale = false; location.hash = '#/'; annoncer(t('ok_archive'), { ton: 'ok' }); } catch (e) { signaler(e, () => afficherPage(id)); }
     } }));
 
+  f.element.append(el('section', { class: 'ad-section ad-section--plus' }, el('h2', { texte: t('section_plus') }), plus));
+  /* téléphone : retour au dossier d'où l'on vient ; ailleurs : l'arborescence s'ouvre sur place */
+  const retour = surTel()
+    ? el('button', { type: 'button', class: 'ad-retour', 'data-ad-retour': true, texte: '‹ ' + t('pages'), onclick: () => { location.hash = '#/'; } })
+    : el('button', { type: 'button', class: 'ad-retour', 'data-ad-retour': true, 'aria-haspopup': 'dialog', texte: '‹ ' + t('retour'), onclick: () => ouvrirTiroirPages(id, retour) });
+  /* lien vers la page publiée : un bouton bien visible, pas un petit lien */
+  const live = d.page.chemin && d.page.id !== 'commun' ? el('a', { href: d.page.chemin, target: '_blank', rel: 'noopener', class: 'ad-live', 'data-ad-live': true, title: t('voir_en_ligne_aide'), 'aria-label': t('voir_en_ligne') + ' (' + d.page.chemin + ')' },
+    el('span', { class: 'ad-live-t' }, el('span', { texte: t('voir_en_ligne') }), el('span', { 'aria-hidden': 'true', texte: ' ↗' })),
+    el('span', { class: 'ad-live-c ad-mono', texte: d.page.chemin })) : null;
   remplir(main, 
-    el('a', { href: '#/', class: 'ad-retour', 'data-ad-retour': true, texte: '‹ ' + t('retour') }),
-    el('div', { class: 'ad-titre' }, el('h1', { texte: nom })),
-    el('p', { class: 'ad-meta-ligne' }, source, el('span', { class: 'ad-meta', texte: t('modeles.' + d.page.modele) }),
-      d.page.chemin ? el('a', { href: d.page.chemin, target: '_blank', rel: 'noopener', class: 'ad-mono', texte: d.page.chemin + ' ↗' }) : null),
-    el('div', { class: 'ad-edit' }, sommaire(f.element), el('div', { class: 'ad-edit-corps' }, f.element, plus)),
+    retour,
+    el('div', { class: 'ad-edit-tete' },
+      el('div', { class: 'ad-edit-tete-t' },
+        el('div', { class: 'ad-titre' }, el('h1', { texte: nom })),
+        el('p', { class: 'ad-meta-ligne' }, source, el('span', { class: 'ad-meta', texte: t('modeles.' + d.page.modele) }))),
+      live),
+    el('div', { class: 'ad-edit' }, sommaire(f.element, section - 1), el('div', { class: 'ad-edit-corps' }, f.element)),
     el('div', { class: 'ad-barre' }, ...Object.values(boutons)),
+    direct?.panneau,
   );
+  direct?.demarrer();
   if (reprise) annoncer(t('reprise_dispo'), { ton: 'erreur', action: { texte: t('reprise_restaurer'), faire: () => {
     try { localStorage.removeItem(REPRISE + id); } catch { /* rien */ }
     afficherPage(id, { restaurer: reprise }).then(() => annoncer(t('reprise_ok'), { ton: 'ok' }));
   } } });
 }
 
-/** Sommaire des sections du formulaire (colonne de gauche sur grand écran). */
-function sommaire(form) {
-  const liens = [...form.querySelectorAll(':scope > .ad-section')].map((s, i) => {
+/** Blocs de l'éditeur : une section à la fois (onglets, précédent/suivant), ou toutes (choix retenu). */
+const MODE_SECTIONS = 'mk-admin-sections';
+function sommaire(form, depart = 0) {
+  const secs = [...form.querySelectorAll(':scope > .ad-section')];
+  const titre = s => s.querySelector(':scope > h2, :scope > fieldset > legend')?.textContent || '';
+  let tout = false;
+  try { tout = localStorage.getItem(MODE_SECTIONS) === 'toutes'; } catch { /* stockage bloqué */ }
+  let cour = 0;
+  const onglets = secs.map((s, i) => {
     s.id = 'sec-' + (i + 1);
-    const titre = s.querySelector(':scope > h2, :scope > fieldset > legend')?.textContent || '';
-    return el('li', {}, el('a', { href: '#' + s.id, 'data-som': true, texte: titre, onclick: ev => { ev.preventDefault(); s.scrollIntoView({ block: 'start' }); s.querySelector('input, textarea, select, button')?.focus({ preventScroll: true }); } }));
+    return el('button', { type: 'button', class: 'ad-som-bt', 'data-som': i, 'aria-controls': s.id, texte: titre(s), onclick: () => montrer(i, { vers: 'onglet' }) });
   });
-  return el('nav', { class: 'ad-som', 'aria-label': t('sections') }, el('p', { class: 'ad-som-t', texte: t('sections') }), el('ol', {}, ...liens));
+  secs.forEach((s, i) => {
+    const prec = secs[i - 1], suiv = secs[i + 1];
+    s.append(el('div', { class: 'ad-som-pied' },
+      prec ? el('button', { type: 'button', class: 'ad-bt ad-som-pas', 'data-som-precedent': true, onclick: () => montrer(i - 1, { vers: 'champ' }) },
+        '‹ ' + t('som_precedent'), el('span', { class: 'ad-som-pas-x', texte: ' : ' + titre(prec) })) : el('span'),
+      suiv ? el('button', { type: 'button', class: 'ad-bt ad-som-pas ad-som-pas--suiv', 'data-som-suivant': true, onclick: () => montrer(i + 1, { vers: 'champ' }) },
+        t('som_suivant'), el('span', { class: 'ad-som-pas-x', texte: ' : ' + titre(suiv) }), ' ›') : null));
+  });
+  const bascule = el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--discret ad-som-tout', 'data-som-tout': true, onclick: () => {
+    tout = !tout;
+    try { localStorage.setItem(MODE_SECTIONS, tout ? 'toutes' : 'une'); } catch { /* stockage bloqué */ }
+    montrer(cour, {});
+  } });
+  /* téléphone : ‹ liste des sections › (une section à la fois) */
+  const choix = el('select', { class: 'ad-som-select', 'data-som-select': true, 'aria-label': t('som_choisir') },
+    ...secs.map((s, i) => el('option', { value: String(i), texte: `${i + 1}. ${titre(s)} · ${i + 1}/${secs.length}` })));
+  choix.addEventListener('change', () => montrer(Number(choix.value), { vers: 'onglet' }));
+  const pas = (d, cle, attr) => el('button', { type: 'button', class: 'ad-bt ad-bt--icone ad-som-tel-pas', [attr]: true, 'aria-label': t(cle), onclick: () => { const j = cour + d; if (j >= 0 && j < secs.length) montrer(j, { vers: 'onglet' }); } }, el('span', { 'aria-hidden': 'true', texte: d < 0 ? '‹' : '›' }));
+  const precTel = pas(-1, 'som_precedent', 'data-som-tel-precedent'), suivTel = pas(1, 'som_suivant', 'data-som-tel-suivant');
+  const nav = el('nav', { class: 'ad-som', 'aria-label': t('sections') }, el('p', { class: 'ad-som-t', texte: t('sections') }), el('div', { class: 'ad-som-liste' }, ...onglets), bascule,
+    el('div', { class: 'ad-som-tel' }, precTel, choix, suivTel));
+  function montrer(i, { vers } = {}) {
+    cour = i;
+    const tous = tout;
+    secs.forEach((s, j) => { s.hidden = !tous && j !== i; });
+    choix.value = String(i);
+    precTel.disabled = i === 0;
+    suivTel.disabled = i === secs.length - 1;
+    onglets.forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
+    form.classList.toggle('ad-form--toutes', tous);
+    bascule.textContent = t(tout ? 'som_une' : 'som_tout');
+    bascule.setAttribute('aria-pressed', String(tout));
+    onglets[i]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    if (!vers) return;
+    const s = secs[i];
+    if (tous || nav.getBoundingClientRect().top < 0) (tous ? s : nav).scrollIntoView({ block: 'start' });
+    if (vers === 'champ') (s.querySelector('input, textarea, select, summary, button:not([data-som-precedent])') || onglets[i]).focus({ preventScroll: true });
+  }
+  /* champ en erreur : son bloc s'affiche avant de recevoir le focus */
+  form.addEventListener('ad-montrer', ev => { const i = secs.indexOf(ev.target.closest('.ad-form > .ad-section')); if (i >= 0 && !tout && i !== cour) montrer(i, {}); });
+  montrer(Math.min(Math.max(0, depart), secs.length - 1), {});
+  return nav;
+}
+
+/** « Toutes les pages » depuis l'éditeur : l'arborescence s'ouvre sur place, la page courante en vue. */
+async function ouvrirTiroirPages(courante, declencheur) {
+  if (document.querySelector('[data-ad-tiroir-pages]')) return;
+  const corps = el('div', { class: 'ad-tiroir-corps', 'aria-busy': 'true' }, el('p', { class: 'ad-sous', texte: t('chargement') }));
+  const d = el('dialog', { class: 'ad-tiroir-pages', 'data-ad-tiroir-pages': true, 'aria-labelledby': 'ad-tiroir-t' },
+    el('div', { class: 'ad-tiroir-tete' }, el('h2', { id: 'ad-tiroir-t', texte: t('pages') }),
+      el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-ad-fermer-tiroir': true, texte: t('tiroir_fermer'), onclick: () => d.close() })),
+    corps,
+    el('div', { class: 'ad-tiroir-pied' }, el('a', { href: '#/', class: 'ad-bt', 'data-ad-liste-complete': true, texte: t('tiroir_liste') })));
+  let part = false;
+  d.addEventListener('close', () => { d.remove(); if (!part && declencheur?.isConnected) declencheur.focus(); });
+  d.addEventListener('click', ev => {
+    if (ev.target === d) return d.close();
+    const a = ev.target.closest('a[href^="#"]');
+    if (a) { part = true; d.close(); }
+  });
+  document.body.append(d);
+  d.showModal();
+  try {
+    const r = await api('?action=liste');
+    const pages = r.pages.map(p => ({ ...p, titre: p.id === 'commun' ? t('commun_titre') : p.titre }));
+    remplir(corps, arbrePages({ pages, heure, etat: { q: '', statut: 'tout' }, courante, surCreer: () => { part = true; d.close(); location.hash = '#/'; } }));
+    const ici = corps.querySelector('a[aria-current="page"]');
+    ici?.scrollIntoView({ block: 'center' });
+    ici?.focus({ preventScroll: true });
+  } catch (e) {
+    remplir(corps, el('p', { class: 'ad-err', role: 'alert', texte: t('err_reseau') }));
+  } finally { corps.removeAttribute('aria-busy'); }
 }
 
 /* ───────── Aperçu du brouillon (panneau) ───────── */
@@ -366,12 +473,14 @@ function fermerApercu() {
 let hashPrecedent = location.hash;
 function ecranCourant() {
   if (location.hash.startsWith('#/billets')) return 'billets';
+  if (location.hash.startsWith('#/images')) return 'images';
   if (location.hash.startsWith('#/comptes')) return 'comptes';
   if (location.hash.startsWith('#/scan')) return 'scan';
   if (location.hash.startsWith('#/ventes')) return 'ventes';
-  if (location.hash.startsWith('#/voyages')) return 'voyages';
+  if (location.hash.startsWith('#/voyages')) return 'ventes'; // Voyages fusionné dans Ventes (section des réservations)
   if (location.hash.startsWith('#/ambassadeurs')) return 'ambassadeurs';
   if (location.hash.startsWith('#/reglages')) return 'reglages';
+  if (location.hash.startsWith('#/codes')) return 'codes';
   return 'pages';
 }
 let navigation = 0;
@@ -393,13 +502,14 @@ function route() {
     main.className = 'ad-main';
     return remplir(main, el('h1', { texte: t('admin') }), el('p', { class: 'ad-sous', 'data-ad-refus': true, texte: t('pas_acces') }));
   }
-  const m = location.hash.match(/^#\/page\/(.+)$/);
-  if (m) return afficherPage(decodeURIComponent(m[1]));
+  const m = location.hash.match(/^#\/page\/([^/]+)(?:\/(\d+))?$/);
+  if (m) return afficherPage(decodeURIComponent(m[1]), { section: Number(m[2]) || 1 });
   if (ecran === 'billets') { coque(); return afficherBillets(main, { api, fonction, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }); }
   if (ecran === 'scan') return afficherScanAvec('');
   if (ecran === 'ventes') { coque(); annoncer(''); return afficherVentes(main, { fonction, annoncer, signaler }); }
-  if (ecran === 'voyages') { coque(); annoncer(''); return afficherVoyages(main, { fonction, annoncer, signaler }); }
+  if (ecran === 'images') { coque(); annoncer(''); return afficherImages(main, { annoncer }); }
   if (ecran === 'ambassadeurs') { coque(); annoncer(''); return afficherAmbassadeurs(main, { fonction, annoncer, signaler, actif: gardien() }); }
+  if (ecran === 'codes') { coque(); annoncer(''); return afficherCodesPromo(main, { api, fonction, annoncer, signaler, actif: gardien() }); }
   if (ecran === 'reglages') { coque(); annoncer(''); return afficherReglages(main, { api, heure, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }, location.hash.split('/')[2] || 'sejours'); }
   if (ecran === 'comptes') { coque(); annoncer(''); return afficherComptes(main, { api, annoncer, signaler, moi: moi().nom }); }
   return afficherListe();
@@ -410,13 +520,14 @@ window.addEventListener('hashchange', () => {
   sale = false; hashPrecedent = location.hash; route(); window.scrollTo(0, 0);
 });
 document.addEventListener('click', ev => {
-  const a = ev.target.closest('[data-ad-retour]');
+  const a = ev.target.closest('a[data-ad-retour]');
   if (a && sale && !window.confirm(t('quitter'))) ev.preventDefault();
   else if (a) sale = false;
 });
 window.addEventListener('beforeunload', ev => { if (sale) { ev.preventDefault(); ev.returnValue = ''; } });
 document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && !$('#ad-feuille').hidden) { fermerFeuille(); return; }
   if (ev.key === 'Escape' && !$('#ad-apercu').hidden) fermerApercu();
   if (ev.key === '/' && !ev.target.closest('input, textarea, select') && $('#ad-cherche')) { ev.preventDefault(); $('#ad-cherche').focus(); }
 });
-route();
+if (demarrerInstallation()) route();

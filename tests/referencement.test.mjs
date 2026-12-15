@@ -25,16 +25,17 @@ test('référencement : icônes du site au nouveau logo, aux bonnes tailles', ()
   assert.deepEqual(taille('apple-touch-icon.png'), [180, 180]);
 });
 
-test('référencement : données structurées Organization et 3 événements, sans prix', () => {
+/* Les voyages de groupe ont quitté l'accueil (doublon « Group trips » retiré) : seul l'événement Portimão du tableau y a ses données. */
+test('référencement : données structurées Organization et l’événement Portimão, sans prix', () => {
   const t = ld();
   const org = t.find(x => x['@type'] === 'Organization');
   assert.equal(org.logo, 'https://makenaevents.com/images/logo-makena-2026.png');
   const ev = t.filter(x => x['@type'] === 'Event');
   assert.deepEqual(ev.map(e => [e.name, e.startDate, e.endDate, e.url]), [
-    ['Afriskii Ski Trip', '2027-02-04', '2027-02-08', 'https://makenaevents.com/afriskii'],
-    ['Jamaica Group Trip', '2027-04-21', '2027-04-27', 'https://makenaevents.com/jamaica'],
-    ['Afronation Portugal with Makena', '2027-06-05', '2027-06-13', 'https://makenaevents.com/afronation'],
-  ]);
+    ['Makena returns to Portimão', '2027-06-05', '2027-06-13', 'https://makenaevents.com/afronation'],
+    ['Fête de la Musique, the Makena way', '2027-06-18', '2027-06-22', 'https://makenaevents.com/fete-de-la-musique'],
+    ['AfroPlusFest DC is back', '2027-09-02', '2027-09-06', 'https://makenaevents.com/afro-plus-dc'],
+  ]); /* une fiche Google par page destination publiée, reprise de sa page */
   for (const e of ev) {
     assert.equal(e.eventStatus, 'https://schema.org/EventScheduled');
     assert.equal(e.eventAttendanceMode, 'https://schema.org/OfflineEventAttendanceMode');
@@ -44,9 +45,7 @@ test('référencement : données structurées Organization et 3 événements, sa
     assert.ok(/^https:\/\/makenaevents\.com\/images\//.test(e.image[0]));
     assert.ok(!JSON.stringify(e).match(/price|offers/i), 'aucun prix');
   }
-  assert.equal(ev[0].typicalAgeRange, '21-');
-  assert.equal(ev[0].location.name, 'Camelback Resort');
-  assert.equal(ev[2].location.address.addressLocality, 'Portimão');
+  assert.equal(ev[0].location.address.addressLocality, 'Portimão');
 });
 
 test('référencement : texte de partage à jour (prochains voyages, pas un événement passé)', () => {

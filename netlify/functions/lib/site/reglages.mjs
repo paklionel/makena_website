@@ -4,6 +4,8 @@ import trips from '../trips.js';
 import mails from '../emails-site.js';
 import amb from '../ambassadeurs-site.js';
 import * as textes from './textes.mjs';
+import promo from '../codes-promo.js';
+import fp from '../paiement-fois.js';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -78,6 +80,11 @@ const SCHEMA_EMAILS = [
     T('pied', 'Raison de l’envoi (bas de l’e-mail)', 'Why they get it (bottom of the email)', { max: 200 }),
   ]),
   groupeMail('ambassadeur', 'Ambassadeur approuvé (bienvenue)', 'Ambassador approved (welcome)', '{name}, {code}, {percent}, {contact}', [SUJET, TITRE, INTRO, T('code_titre', 'Titre au-dessus du code', 'Heading above the code', { max: 60 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
+  groupeMail('fp_confirmation', 'Paiement en plusieurs fois : échéancier', 'Pay in installments: schedule', '{event}, {name}, {amount}', [SUJET, TITRE, INTRO]),
+  groupeMail('fp_rappel', 'Paiement en plusieurs fois : rappel 3 jours avant', 'Pay in installments: reminder 3 days before', '{event}, {name}, {amount}, {date}, {n}, {count}', [SUJET, TITRE, INTRO]),
+  groupeMail('fp_recu', 'Paiement en plusieurs fois : paiement reçu', 'Pay in installments: payment received', '{event}, {name}, {amount}, {n}, {count}', [SUJET, TITRE, INTRO]),
+  groupeMail('fp_echec', 'Paiement en plusieurs fois : carte refusée', 'Pay in installments: card declined', '{event}, {name}, {amount}, {retry}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
+  groupeMail('fp_annulation', 'Paiement en plusieurs fois : billets annulés', 'Pay in installments: tickets cancelled', '{event}, {name}, {contact}', [SUJET, TITRE, INTRO]),
   { cle: 'candidature', type: 'groupe', libelle: L('Candidatures d’ambassadeurs', 'Ambassador applications'), champs: [
     T('destinataire', 'Adresse qui reçoit les candidatures', 'Address that receives applications', { requis: true, max: 120, motif: MAIL })] },
   { cle: 'messages', type: 'groupe', libelle: L('Messages de la page Contact', 'Contact page messages'), champs: [
@@ -100,10 +107,65 @@ function erreursSejours(c) {
     message: L('prix par personne supérieur à l’acompte, personnes de 1 à 10', 'price per person above the deposit, 1 to 10 people') }]));
 }
 
+/* Codes promo (écran « Codes promo », propriétaire) : le formulaire est propre à l'écran, ce schéma valide ce qui est enregistré. */
+const ID = { cle: 'id', type: 'texte', requis: true, max: 120, motif: '^[A-Za-z0-9_-]{1,120}$', libelle: L('Identifiant', 'Id') };
+const SCHEMA_CODES_PROMO = [{ cle: 'codes', type: 'liste', unique: 'code', libelle: L('Codes promo', 'Promo codes'), champs: [
+  T('code', 'Code', 'Code', { requis: true, max: 30, motif: promo.FORMAT.source }),
+  B('actif', 'Actif', 'Active'),
+  { cle: 'type', type: 'choix', requis: true, valeurs: ['pourcentage', 'montant'], libelle: L('Type de remise', 'Discount type') },
+  N('valeur', 'Remise', 'Discount', { requis: true }),
+  { cle: 'portee', type: 'choix', requis: true, valeurs: ['tout', 'destinations', 'billets'], libelle: L('Billets concernés', 'Tickets covered') },
+  B('pass', 'Pass compris', 'Passes included'),
+  { cle: 'destinations', type: 'liste', libelle: L('Destinations', 'Destinations'), champs: [ID] },
+  { cle: 'billets', type: 'liste', libelle: L('Billets', 'Tickets'), champs: [ID] },
+  { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') },
+  N('max', 'Utilisations maximum', 'Maximum uses'),
+  T('note', 'Note interne', 'Internal note', { max: 200 }),
+] }];
+
+function erreursCodes(c) {
+  const e = (i, champ, fr, en) => ({ champ: `codes[${i}].${champ}`, code: 'code_promo', message: L(fr, en) });
+  return (c.codes || []).flatMap((x, i) => [
+    ...(x.type === 'pourcentage' && !(x.valeur >= 1 && x.valeur <= promo.REMISE_MAX) ? [e(i, 'valeur', `entre 1 et ${promo.REMISE_MAX} %`, `between 1 and ${promo.REMISE_MAX}%`)] : []),
+    ...(x.type === 'montant' && !(x.valeur > 0 && x.valeur <= 10000) ? [e(i, 'valeur', 'montant entre 0,01 et 10 000', 'amount between 0.01 and 10,000')] : []),
+    ...(x.portee === 'destinations' && !(x.destinations || []).length ? [e(i, 'destinations', 'choisissez au moins une destination', 'pick at least one destination')] : []),
+    ...(x.portee === 'billets' && !(x.billets || []).length ? [e(i, 'billets', 'choisissez au moins un billet', 'pick at least one ticket')] : []),
+    ...(x.max != null && !(Number.isInteger(x.max) && x.max >= 1) ? [e(i, 'max', 'nombre entier, 1 ou plus', 'whole number, 1 or more')] : []),
+  ]);
+}
+
+/* Paiement en plusieurs fois (panneau des billets, écran Billets et prix) : une règle par billet. */
+const SCHEMA_PAIEMENT_FOIS = [{ cle: 'regles', type: 'liste', unique: 'billet', libelle: L('Paiement en plusieurs fois', 'Pay in installments'), champs: [
+  { ...ID, cle: 'billet', libelle: L('Billet', 'Ticket') },
+  B('actif', 'Proposé', 'Offered'),
+  N('fois', 'Nombre de fois', 'Number of payments', { requis: true }),
+  { cle: 'acompte_type', type: 'choix', requis: true, valeurs: ['montant', 'pourcentage'], libelle: L('Premier paiement', 'First payment') },
+  N('acompte', 'Montant du premier paiement', 'First payment amount', { requis: true }),
+  { cle: 'rythme', type: 'choix', requis: true, valeurs: fp.RYTHMES, libelle: L('Rythme', 'Schedule') },
+  N('jours_avant', 'Dernier paiement (jours avant la soirée)', 'Last payment (days before the party)', { requis: true }),
+  N('relances', 'Nouveaux essais si refus', 'Retries if declined', { requis: true }),
+  N('min', 'À partir de (par commande)', 'From (per order)'),
+  { cle: 'emails', type: 'groupe', libelle: L('E-mails à l’acheteur', 'Buyer emails'), champs: fp.EMAILS.map(k => B(k, k, k)) },
+] }];
+
+function erreursPaiementFois(c) {
+  const e = (i, champ, fr, en) => ({ champ: `regles[${i}].${champ}`, code: 'paiement_fois', message: L(fr, en) });
+  return (c.regles || []).flatMap((x, i) => [
+    ...(!(Number.isInteger(x.fois) && x.fois >= fp.FOIS_MIN && x.fois <= fp.FOIS_MAX) ? [e(i, 'fois', `de ${fp.FOIS_MIN} à ${fp.FOIS_MAX} fois`, `${fp.FOIS_MIN} to ${fp.FOIS_MAX} payments`)] : []),
+    ...(x.acompte_type === 'pourcentage' && !(x.acompte >= 1 && x.acompte <= fp.POURCENT_MAX) ? [e(i, 'acompte', `entre 1 et ${fp.POURCENT_MAX} %`, `between 1 and ${fp.POURCENT_MAX}%`)] : []),
+    ...(x.acompte_type === 'montant' && !(x.acompte > 0 && x.acompte <= 100000) ? [e(i, 'acompte', 'montant supérieur à 0', 'amount above 0')] : []),
+    ...(!(Number.isInteger(x.jours_avant) && x.jours_avant >= 0 && x.jours_avant <= 365) ? [e(i, 'jours_avant', 'de 0 à 365 jours', '0 to 365 days')] : []),
+    ...(!(Number.isInteger(x.relances) && x.relances >= 0 && x.relances <= 5) ? [e(i, 'relances', 'de 0 à 5', '0 to 5')] : []),
+    ...(x.min != null && !(x.min >= 0) ? [e(i, 'min', '0 ou plus', '0 or more')] : []),
+  ]);
+}
+
 export const REGLAGES = {
   sejours: { cle: trips.CLE, schema: SCHEMA_SEJOURS, defauts: () => ({ sejours: structuredClone(trips.DEFAUTS_SEJOURS) }), erreurs: erreursSejours, purge: ['site'] },
   emails: { cle: mails.CLE, schema: SCHEMA_EMAILS, defauts: () => structuredClone(mails.DEFAUTS_EMAILS) },
   ambassadeurs: { cle: amb.CLE, schema: SCHEMA_AMBASSADEURS, defauts: () => ({ ...amb.DEFAUTS_AMBASSADEURS }),
     erreurs: c => bornes(c, [['pourcentage', 1, amb.REMISE_MAX], ['commission_scout', 0, 100], ['commission_elite', 0, 100], ['seuil_elite', 1, 100000]]) },
+  codes_promo: { cle: promo.CLE, schema: SCHEMA_CODES_PROMO, defauts: () => ({ codes: [] }), erreurs: erreursCodes, usages: promo.PREFIXE_USAGE },
+  paiement_fois: { cle: fp.CLE, schema: SCHEMA_PAIEMENT_FOIS, defauts: () => ({ regles: [] }), erreurs: erreursPaiementFois },
   textes: { cle: textes.CLE, schema: textes.SCHEMA_TEXTES, defauts: () => structuredClone(textes.DEFAUTS_TEXTES), purge: ['site'] },
 };

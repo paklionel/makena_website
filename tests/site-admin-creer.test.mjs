@@ -88,19 +88,21 @@ test('deux créations avec la même version d’index : la seconde reçoit un co
   assert.equal((await appel(base, { action: 'creer', modele: 'simple', titre: 'B', chemin: '/b-page', versionIndex: null })).status, 409);
 });
 
-test('événements d’un festival : ajout, modification, suppression visibles après publication', async () => {
+test('événements d’un festival : ligne sans page ajoutée, soirée liée tirée de sa page (la page soirée fait foi)', async () => {
   const base = baseMemoire();
   const p = await lire(await appel(base, null, '?action=page&id=portimao'));
   const c = structuredClone(p.corps.contenu);
-  const evs = c.evenements; /* le programme (les éditions passées ne sont plus affichées) */
+  const evs = c.evenements;
+  const nomPage = evs[0].nom;
   evs[0] = { ...evs[0], nom: 'Welcome Party Deluxe' };
-  const supprime = evs.splice(1, 1)[0];
-  evs.push({ ...evs[0], id: 'sunrise-yoga', nom: 'Sunrise Yoga Session', page: null });
+  const retire = evs.splice(1, 1)[0];
+  evs.push({ ...evs[0], id: 'sunrise-yoga', nom: 'Sunrise Yoga Session', page: null, billet_id: 'sunrise_yoga' });
   assert.equal((await appel(base, { action: 'publier', id: 'portimao', contenu: c, version: null })).status, 200);
   const html = await (await servir(base, '/afronation')).text();
-  assert.match(html, /Welcome Party Deluxe/);
   assert.match(html, /Sunrise Yoga Session/);
-  assert.doesNotMatch(html, new RegExp(supprime.nom));
+  assert.doesNotMatch(html, /Welcome Party Deluxe/);
+  assert.ok(html.includes(nomPage));
+  assert.ok(html.includes(retire.nom.replace(/&/g, '&amp;')));
 });
 
 /* ───────── Dans l'admin (navigateur) ───────── */
@@ -197,4 +199,30 @@ test('panneau « créer » : page de départ refusée par le serveur → erreur 
   await p.waitForFunction(() => document.querySelector('#cr-depuis')?.getAttribute('aria-invalid') === 'true');
   assert.doesNotMatch(await p.textContent('#ad-creer'), /réseau/i);
   assert.equal(await p.evaluate(() => document.activeElement?.id), 'cr-depuis');
+});
+
+test('publier une soirée renommée : son nom dans la liste des pages suit le nouveau nom', async () => {
+  const base = baseMemoire();
+  const p = await lire(await appel(base, null, '?action=page&id=dc-brunch-day-party'));
+  const pub = await lire(await appel(base, { action: 'publier', id: 'dc-brunch-day-party', contenu: { ...p.corps.contenu, nom: 'Sunday Brunch' }, version: p.corps.version ?? null }));
+  assert.equal(pub.statut, 200, JSON.stringify(pub.corps));
+  assert.equal(index(base).find(x => x.id === 'dc-brunch-day-party').titre, 'Sunday Brunch');
+  const liste = await lire(await appel(base, null, '?action=liste'));
+  assert.equal(liste.corps.pages.find(x => x.id === 'dc-brunch-day-party').titre, 'Sunday Brunch');
+});
+
+test('enregistrer un brouillon de soirée renommée ne change pas encore son nom dans la liste', async () => {
+  const base = baseMemoire();
+  const p = await lire(await appel(base, null, '?action=page&id=dc-brunch-day-party'));
+  const avant = (await lire(await appel(base, null, '?action=liste'))).corps.pages.find(x => x.id === 'dc-brunch-day-party').titre;
+  await appel(base, { action: 'brouillon', id: 'dc-brunch-day-party', contenu: { ...p.corps.contenu, nom: 'Sunday Brunch' }, version: null });
+  assert.equal((await lire(await appel(base, null, '?action=liste'))).corps.pages.find(x => x.id === 'dc-brunch-day-party').titre, avant);
+});
+
+test('soirée déjà renommée et publiée avant ce correctif : la liste montre le nom publié', async () => {
+  const base = baseMemoire();
+  const p = await lire(await appel(base, null, '?action=page&id=dc-brunch-day-party'));
+  await base.ecrire('site:page:en:dc-brunch-day-party', JSON.stringify({ ...p.corps.contenu, nom: 'Old Renamed Brunch' }), { version: null, qui: 'lea' });
+  const liste = await lire(await appel(base, null, '?action=liste'));
+  assert.equal(liste.corps.pages.find(x => x.id === 'dc-brunch-day-party').titre, 'Old Renamed Brunch');
 });
